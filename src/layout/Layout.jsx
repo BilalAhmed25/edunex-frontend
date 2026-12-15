@@ -10,7 +10,6 @@ import useMenuHidden from "@/hooks/useMenuHidden";
 import Footer from "@/components/partials/footer";
 import MobileMenu from "../components/partials/sidebar/MobileMenu";
 import useMobileMenu from "@/hooks/useMobileMenu";
-import MobileFooter from "@/components/partials/footer/MobileFooter";
 import { toast } from "@/components/ui/NotificationCenter";
 import { useSelector } from "react-redux";
 import Loading from "@/components/Loading";

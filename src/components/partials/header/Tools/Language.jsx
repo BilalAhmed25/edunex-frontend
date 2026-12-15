@@ -1,9 +1,9 @@
 import { Fragment, useState } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 
-import Usa from "@/assets/images/flags/usa.png";
-import Gn from "@/assets/images/flags/gn.png";
-import Spa from "@/assets/images/flags/spa.png";
+const Usa = "";
+const Gn = "";
+const Spa = "";
 const months = [
   { name: "English", image: Usa },
   { name: "Germany", image: Gn },

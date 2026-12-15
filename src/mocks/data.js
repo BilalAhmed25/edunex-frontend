@@ -643,10 +643,10 @@ export const topMenu = [
   },
 ];
 
-import User1 from "@/assets/images/avatar/avatar-1.jpg";
-import User2 from "@/assets/images/avatar/avatar-2.jpg";
-import User3 from "@/assets/images/avatar/avatar-3.jpg";
-import User4 from "@/assets/images/avatar/avatar-4.jpg";
+const User1 = "";
+const User2 = "";
+const User3 = "";
+const User4 = "";
 export const notifications = [
   {
     title:
@@ -833,10 +833,10 @@ export const bottomFilterLists = [
   },
 ];
 
-import meetsImage1 from "@/assets/images/svg/sk.svg";
-import meetsImage2 from "@/assets/images/svg/path.svg";
-import meetsImage3 from "@/assets/images/svg/dc.svg";
-import meetsImage4 from "@/assets/images/svg/sk.svg";
+const meetsImage1 = "";
+const meetsImage2 = "";
+const meetsImage3 = "";
+const meetsImage4 = "";
 
 export const meets = [
   {
@@ -864,11 +864,11 @@ export const meets = [
     meet: "Zoom meeting",
   },
 ];
-import file1Img from "@/assets/images/icon/file-1.svg";
-import file2Img from "@/assets/images/icon/pdf-1.svg";
-import file3Img from "@/assets/images/icon/zip-1.svg";
-import file4Img from "@/assets/images/icon/pdf-2.svg";
-import file5Img from "@/assets/images/icon/scr-1.svg";
+const file1Img = "";
+const file2Img = "";
+const file3Img = "";
+const file4Img = "";
+const file5Img = "";
 
 export const files = [
   {

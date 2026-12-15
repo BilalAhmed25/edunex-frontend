@@ -1,9 +1,9 @@
-import user1 from "@/assets/images/avatar/avatar.jpg";
-import user2 from "@/assets/images/avatar/avatar-1.jpg";
-import user3 from "@/assets/images/avatar/avatar-2.jpg";
-import user4 from "@/assets/images/avatar/avatar-3.jpg";
-import user5 from "@/assets/images/avatar/avatar-4.jpg";
-import user6 from "@/assets/images/avatar/avatar-5.jpg";
+const user1 = "";
+const user2 = "";
+const user3 = "";
+const user4 = "";
+const user5 = "";
+const user6 = "";
 
 export const tableData = [
   {
