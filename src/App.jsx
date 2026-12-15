@@ -16,6 +16,7 @@ const Subjects = lazy(() => import("./pages/saas/academic/Subjects"));
 const TimeSlotManager = lazy(() => import("./pages/saas/academic/TimeSlotManager"));
 const AdminTeacherAssignments = lazy(() => import("./pages/saas/academic/TeacherAssignments"));
 const TimetableManager = lazy(() => import("./pages/saas/academic/TimetableManager"));
+const ExtraCourses = lazy(() => import("./pages/saas/academic/ExtraCourses"));
 
 // ── Users ──────────────────────────────────────────────────────────────────
 const Staff = lazy(() => import("./pages/saas/users/Staff"));
@@ -114,6 +115,7 @@ function App() {
           <Route path="academic/timeslots" element={<TimeSlotManager />} />
           <Route path="academic/assignments" element={<AdminTeacherAssignments />} />
           <Route path="academic/timetable" element={<TimetableManager />} />
+          <Route path="academic/courses" element={<ExtraCourses />} />
 
           {/* Users */}
           <Route path="users/staff" element={<Staff />} />

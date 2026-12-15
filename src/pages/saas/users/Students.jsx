@@ -20,11 +20,15 @@ const Students = () => {
     const [isConcessionOpen, setIsConcessionOpen] = useState(false);
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [submitting, setSubmitting] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+    const [deleting, setDeleting] = useState(false);
 
     // Metadata
     const [classes, setClasses] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [sections, setSections] = useState([]);
+    const [courseBatches, setCourseBatches] = useState([]);
     const [schoolInfo, setSchoolInfo] = useState(null);
 
     // Form States
@@ -45,6 +49,7 @@ const Students = () => {
         classID: "",
         sectionID: "",
         academicYearID: "",
+        courseBatchIDs: [],
         parentName: "",
         parentPhone: "",
         parentEmail: "",
@@ -67,16 +72,25 @@ const Students = () => {
             if (filters.classID) queryParams.append("classID", filters.classID);
             if (filters.sectionID) queryParams.append("sectionID", filters.sectionID);
 
-            const [stdRes, clsRes, sessRes, schoolRes] = await Promise.all([
+            const [stdRes, clsRes, sessRes, schoolRes, batchRes] = await Promise.all([
                 get(`/users/students?${queryParams.toString()}`),
                 get("/academic/classes"),
                 get("/academic/years"),
-                get("/users/school/profile")
+                get("/users/school/profile"),
+                get("/courses/batches/all").catch(() => ({ data: [] }))
             ]);
             if (stdRes?.data) setStudents(stdRes.data);
             if (clsRes?.data) setClasses(clsRes.data.map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
             if (sessRes?.data) setSessions(sessRes.data.map(s => ({ value: s.ID, label: s.Name })));
             if (schoolRes?.data || schoolRes) setSchoolInfo(schoolRes.data || schoolRes);
+            if (batchRes?.data) {
+                setCourseBatches(
+                    batchRes.data.map(b => ({
+                        value: b.ID,
+                        label: `${b.CourseTitle} — ${b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                    }))
+                );
+            }
         } catch (err) {
             toast.error("Failed to load student data");
         } finally {
@@ -115,6 +129,11 @@ const Students = () => {
     };
 
     const handleClassChange = (selected) => {
+        if (!selected) {
+            setFormData(prev => ({ ...prev, classID: "", sectionID: "" }));
+            setSections([]);
+            return;
+        }
         setFormData(prev => ({ ...prev, classID: selected.value, sectionID: "" }));
         const classSections = selected.sections ? (typeof selected.sections === 'string' ? JSON.parse(selected.sections) : selected.sections) : [];
         setSections(classSections.map(s => ({ value: s.ID, label: s.Name })));
@@ -135,9 +154,15 @@ const Students = () => {
         // Validation logic
         if (!formData.firstName?.trim()) return toast.error("First Name is required");
         if (!formData.lastName?.trim()) return toast.error("Last Name is required");
-        if (!formData.academicYearID) return toast.error("Admission Year is required");
-        if (!formData.classID) return toast.error("Target Class is required");
-        if (!formData.sectionID) return toast.error("Target Section is required");
+        if (!isEditMode && !formData.classID && (!formData.courseBatchIDs || formData.courseBatchIDs.length === 0)) {
+            return toast.error("Select a regular class or at least one extra-curricular course batch");
+        }
+        if (formData.classID && !formData.academicYearID) {
+            return toast.error("Admission Year is required when assigning a regular class");
+        }
+        if (formData.classID && !formData.sectionID) {
+            return toast.error("Target Section is required when assigning a regular class");
+        }
         if (!formData.parentName?.trim()) return toast.error("Guardian Name is required");
         if (!formData.parentPhone?.trim()) return toast.error("Guardian contact number is required");
 
@@ -175,14 +200,42 @@ const Students = () => {
         }
     };
 
+    const handleConfirmDelete = async (e) => {
+        e.preventDefault();
+        if (!deleteTarget) return;
+        const expectedName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.trim();
+        if (deleteConfirmText.trim().toLowerCase() !== expectedName.toLowerCase()) {
+            toast.warning(`Please type "${expectedName}" to confirm deletion.`);
+            return;
+        }
+        try {
+            setDeleting(true);
+            const res = await del(`/users/students/${deleteTarget.ID}`);
+            const cloudDeleted = res?.data?.cloudinary?.deleted || 0;
+            toast.success(
+                cloudDeleted > 0
+                    ? `Student permanently deleted (${cloudDeleted} Cloudinary file${cloudDeleted > 1 ? "s" : ""} removed)`
+                    : "Student and all associated records permanently deleted"
+            );
+            setDeleteTarget(null);
+            setDeleteConfirmText("");
+            fetchData();
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to delete student");
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     const resetForm = () => {
         setFormData({
             firstName: "", lastName: "", email: "", password: "", admissionNumber: "", rollNumber: "",
             dob: "", gender: "", bloodGroup: "", admissionDate: new Date().toISOString().split('T')[0],
-            religion: "", classID: "", sectionID: "", academicYearID: "",
-            parentName: "", parentPhone: "", parentOccupation: "", parentRelation: "Father",
+            religion: "", classID: "", sectionID: "", academicYearID: "", courseBatchIDs: [],
+            parentName: "", parentPhone: "", parentEmail: "", parentOccupation: "", parentRelation: "Father",
             address: "", phone: "", photo: null
         });
+        setSections([]);
         setIsEditMode(false);
         setEditId(null);
     };
@@ -217,14 +270,21 @@ const Students = () => {
             Header: "Class & Section",
             accessor: "ClassName",
             Cell: ({ row }) => (
-                <div>
-                    <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                        {row.original.ClassName}
+                row.original.ClassName ? (
+                    <div>
+                        <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                            {row.original.ClassName}
+                        </div>
+                        <div className="text-xs text-primary-500 font-bold">
+                            Section: {row.original.SectionName || "None"}
+                        </div>
                     </div>
-                    <div className="text-xs text-primary-500 font-bold">
-                        Section: {row.original.SectionName || "None"}
+                ) : (
+                    <div className="space-y-0.5">
+                        <Badge label="Course Only" className="bg-primary-500/10 text-primary-600 dark:text-primary-400" />
+                        <div className="text-xs text-slate-400">Extra-curricular</div>
                     </div>
-                </div>
+                )
             )
         },
         {
@@ -269,6 +329,11 @@ const Students = () => {
                         onClick={() => {
                             const student = row.original;
                             setEditId(student.ID);
+                            const matchedClass = classes.find(c => c.value === student.ClassID);
+                            const classSections = matchedClass?.sections
+                                ? (typeof matchedClass.sections === 'string' ? JSON.parse(matchedClass.sections) : matchedClass.sections)
+                                : [];
+                            setSections(classSections.map(s => ({ value: s.ID, label: s.Name })));
                             setFormData({
                                 firstName: student.FirstName || "",
                                 lastName: student.LastName || "",
@@ -282,6 +347,7 @@ const Students = () => {
                                 classID: student.ClassID || "",
                                 sectionID: student.SectionID || "",
                                 academicYearID: student.AcademicYearID || "",
+                                courseBatchIDs: [],
                                 parentName: student.ParentName || "",
                                 parentPhone: student.ParentPhone || "",
                                 parentEmail: student.ParentEmail || "",
@@ -299,18 +365,12 @@ const Students = () => {
                         <Icon icon="heroicons-outline:pencil-alt" className="w-5 h-5" />
                     </button>
                     <button
-                        onClick={async () => {
-                            if (window.confirm("Delete student?")) {
-                                try {
-                                    await del(`/users/students/${row.original.ID}`);
-                                    toast.success("Student deleted successfully");
-                                    fetchData();
-                                } catch (err) {
-                                    toast.error(err.response?.data || "Failed to delete student");
-                                }
-                            }
+                        onClick={() => {
+                            setDeleteTarget(row.original);
+                            setDeleteConfirmText("");
                         }}
                         className="text-slate-400 hover:text-danger-500 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
+                        title="Permanently Delete Student"
                     >
                         <Icon icon="heroicons-outline:trash" className="w-5 h-5" />
                     </button>
@@ -421,14 +481,34 @@ const Students = () => {
                                     <Icon icon="ph:chalkboard-teacher-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Academic Mapping</h4>
-                                    <p className="text-xs text-slate-400 font-medium">Assignment to current academic session and class structure.</p>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Academic & Course Enrollment</h4>
+                                    <p className="text-xs text-slate-400 font-medium">Enroll into a regular class, extra-curricular course batch(es), or both.</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3 pt-2">
-                                <Select label="Admission Year" options={sessions} value={sessions.find(s => s.value === formData.academicYearID)} onChange={(s) => setFormData(p => ({ ...p, academicYearID: s.value }))} className="" icon="ph:calendar-bold" />
-                                <Select label="Target Class" options={classes} value={classes.find(c => c.value === formData.classID)} onChange={handleClassChange} className="" icon="ph:chalkboard-bold" />
-                                <Select label="Section" options={sections} value={sections.find(s => s.value === formData.sectionID)} onChange={(s) => setFormData(p => ({ ...p, sectionID: s.value }))} className="" icon="ph:layout-bold" />
+                                <Select label="Admission Year" options={sessions} value={sessions.find(s => s.value === formData.academicYearID) || null} onChange={(s) => setFormData(p => ({ ...p, academicYearID: s?.value || "" }))} isClearable isSearchable className="" icon="ph:calendar-bold" />
+                                <Select label="Target Class (Optional)" options={classes} value={classes.find(c => c.value === formData.classID) || null} onChange={handleClassChange} isClearable isSearchable className="" icon="ph:chalkboard-bold" />
+                                <Select label="Section (Optional)" options={sections} value={sections.find(s => s.value === formData.sectionID) || null} onChange={(s) => setFormData(p => ({ ...p, sectionID: s?.value || "" }))} isClearable isSearchable className="" icon="ph:layout-bold" />
+                                {!isEditMode && (
+                                    <div className="md:col-span-3">
+                                        <Select
+                                            label="Extra-Curricular Course Batches (Optional)"
+                                            options={courseBatches}
+                                            value={courseBatches.filter(b => (formData.courseBatchIDs || []).includes(b.value))}
+                                            onChange={(selected) =>
+                                                setFormData(p => ({
+                                                    ...p,
+                                                    courseBatchIDs: Array.isArray(selected) ? selected.map(s => s.value) : [],
+                                                }))
+                                            }
+                                            isMulti
+                                            isSearchable
+                                            isClearable
+                                            placeholder="Select one or more course batches (leave Class blank for Course-Only admission)"
+                                            icon="ph:certificate-bold"
+                                        />
+                                    </div>
+                                )}
                                 <div className="space-y-1">
                                     <Textinput
                                         name="admissionNumber"
@@ -528,6 +608,95 @@ const Students = () => {
                         </div>
                     </div>
                 </div>
+            </Modal>
+
+            {/* Permanently Delete Student Confirmation Modal */}
+            <Modal
+                title="Permanently Delete Student"
+                activeModal={Boolean(deleteTarget)}
+                onClose={() => {
+                    if (!deleting) {
+                        setDeleteTarget(null);
+                        setDeleteConfirmText("");
+                    }
+                }}
+                className="max-w-xl"
+            >
+                {deleteTarget && (() => {
+                    const fullName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.trim();
+                    const isMatch = deleteConfirmText.trim().toLowerCase() === fullName.toLowerCase();
+                    return (
+                        <form onSubmit={handleConfirmDelete} className="space-y-4">
+                            <div className="p-3.5 rounded-xl bg-danger-500/10 border border-danger-500/25 flex items-start gap-3">
+                                <Icon icon="ph:warning-octagon-duotone" className="text-2xl text-danger-500 shrink-0 mt-0.5" />
+                                <div className="text-xs text-slate-700 dark:text-slate-200 space-y-1">
+                                    <p className="font-semibold text-danger-600 dark:text-danger-400 mb-0">
+                                        This action is permanent and cannot be undone.
+                                    </p>
+                                    <p className="mb-0 leading-relaxed">
+                                        Deleting <strong>{fullName}</strong> (GR: {deleteTarget.AdmissionNumber || "N/A"}) will permanently erase their profile, login account, attendance, fee vouchers &amp; payments, assignments, assessments, extra-curricular enrollments, and all associated Cloudinary files (profile photo &amp; uploads).
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40">
+                                <div className="h-11 w-11 rounded-lg bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+                                    {deleteTarget.Photo ? (
+                                        <img src={deleteTarget.Photo} alt={fullName} className="h-full w-full object-cover" />
+                                    ) : (
+                                        <div className="h-full w-full flex items-center justify-center font-bold text-primary-500 text-sm">
+                                            {deleteTarget.FirstName?.[0]}{deleteTarget.LastName?.[0]}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                        {fullName}
+                                    </div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                        {deleteTarget.ClassName
+                                            ? `${deleteTarget.ClassName}${deleteTarget.SectionName ? ` — ${deleteTarget.SectionName}` : ""}`
+                                            : "Course Only (Extra-curricular)"}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 mb-0">
+                                    Type <span className="font-semibold text-danger-600 dark:text-danger-400 select-all">{fullName}</span> below to confirm:
+                                </p>
+                                <Textinput
+                                    label="Confirm Student Name"
+                                    placeholder={fullName}
+                                    value={deleteConfirmText}
+                                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                    icon="ph:shield-warning-bold"
+                                    autoFocus
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                                <Button
+                                    type="button"
+                                    text="Cancel"
+                                    className="btn-light"
+                                    disabled={deleting}
+                                    onClick={() => {
+                                        setDeleteTarget(null);
+                                        setDeleteConfirmText("");
+                                    }}
+                                />
+                                <Button
+                                    type="submit"
+                                    text={deleting ? "Deleting..." : "Permanently Delete"}
+                                    icon="ph:trash-bold"
+                                    className="bg-danger-500 hover:bg-danger-600 text-white disabled:opacity-50"
+                                    disabled={!isMatch || deleting}
+                                />
+                            </div>
+                        </form>
+                    );
+                })()}
             </Modal>
 
             {/* Fee Concession Modal */}

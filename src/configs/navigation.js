@@ -46,6 +46,11 @@ export const masterNavigation = [
         childlink: "academic/timetable",
         id: "2.1.6",
       },
+      {
+        childtitle: "Extra Courses",
+        childlink: "academic/courses",
+        id: "2.1.7",
+      },
     ],
   },
   {
@@ -165,6 +170,7 @@ export const masterNavigation = [
     icon: "ph:student",
     link: "#",
     id: 3.2,
+    studentOnly: true,
     child: [
       {
         childtitle: "My Subjects",
@@ -227,16 +233,30 @@ export const isSchoolAdminUser = (user) =>
       String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "schooladmin"
   );
 
+export const isStudentUser = (user) =>
+  Boolean(
+    user &&
+      String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "student"
+  );
+
 export const getNavigationByAccess = (access, user = null) => {
   const isSuper = isSuperAdminUser(user);
   const isSchoolAdmin = isSchoolAdminUser(user);
+  const isStudent = isStudentUser(user);
   const accessList = Array.isArray(access) ? access.map(String) : [];
-  if (!isSuper && !isSchoolAdmin && accessList.length === 0) return [];
+  if (!isSuper && !isSchoolAdmin && !isStudent && accessList.length === 0) return [];
 
   const filterMenu = (menu) => {
     return menu.reduce((acc, item) => {
       if (item.superAdminOnly) {
         if (isSuper) {
+          acc.push({ ...item });
+        }
+        return acc;
+      }
+
+      if (item.studentOnly) {
+        if (isStudent) {
           acc.push({ ...item });
         }
         return acc;
@@ -270,19 +290,22 @@ export const getNavigationByAccess = (access, user = null) => {
  */
 export const checkAccess = (moduleId, accessList, user = null) => {
   const idStr = String(moduleId);
-  const findItem = (menu) => {
+  const findItemWithParent = (menu, parent = null) => {
     for (const item of menu) {
-      if (String(item.id) === idStr) return item;
+      if (String(item.id) === idStr) return { item, parent };
       if (item.child) {
-        const found = findItem(item.child);
+        const found = findItemWithParent(item.child, item);
         if (found) return found;
       }
     }
     return null;
   };
-  const target = findItem(masterNavigation);
-  if (target?.superAdminOnly) {
+  const found = findItemWithParent(masterNavigation);
+  if (found?.item?.superAdminOnly || found?.parent?.superAdminOnly) {
     return isSuperAdminUser(user);
+  }
+  if (found?.item?.studentOnly || found?.parent?.studentOnly) {
+    return isStudentUser(user);
   }
   if (isSchoolAdminUser(user)) {
     return true;

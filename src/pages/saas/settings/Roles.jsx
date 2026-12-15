@@ -236,8 +236,8 @@ const RolesManagement = () => {
                                             {role.Access?.length || 0} Modules Assigned
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                                {(Boolean(role.IsSystem) || String(role.Name || "").trim().toLowerCase().replace(/\s+/g, "") === "schooladmin") ? (
-                                                    <div className="h-8 w-8 rounded flex items-center justify-center text-slate-300" title="Protected role with immutable full access">
+                                                {(Boolean(role.IsSystem) || ["schooladmin", "student"].includes(String(role.Name || "").trim().toLowerCase().replace(/\s+/g, ""))) ? (
+                                                    <div className="h-8 w-8 rounded flex items-center justify-center text-slate-300 ml-auto" title="System-defined role cannot be modified or deleted">
                                                         <Icon icon="ph:lock-key-bold" />
                                                     </div>
                                                 ) : (
@@ -294,7 +294,7 @@ const RolesManagement = () => {
 
                         <div className="max-h-[500px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
                             {masterNavigation
-                                .filter((item) => !item.superAdminOnly)
+                                .filter((item) => !item.superAdminOnly && !item.studentOnly)
                                 .map(item => renderPermissionSection(item))}
                         </div>
                     </div>

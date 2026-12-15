@@ -14,6 +14,7 @@ const SchoolProfile = () => {
     const [schoolData, setSchoolData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [logoHovered, setLogoHovered] = useState(false);
     const [formData, setFormData] = useState({
         name: "",
         logoUrl: "",
@@ -24,7 +25,10 @@ const SchoolProfile = () => {
         endTime: "14:00"
     });
 
-    const isAuthorized = user?.RoleID === 1 || user?.RoleID === 2;
+    const isAuthorized =
+        user?.RoleID === 1 ||
+        user?.RoleID === 2 ||
+        String(user?.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "schooladmin";
 
     useEffect(() => {
         if (isAuthorized) {
@@ -99,133 +103,118 @@ const SchoolProfile = () => {
                 description="Configure global school identity, branding, and contact details."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Branding Sidebar */}
-                <div className="lg:col-span-1 space-y-6">
-                    <Card className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-3xl">
-                        <div className="flex flex-col items-center text-center p-4">
-                            <div className="relative group p-2 border border-dashed border-slate-200 dark:border-slate-700 rounded-3xl mb-4 bg-slate-50/50 dark:bg-slate-800/30">
-                                <div className="h-40 w-40 rounded-2xl overflow-hidden relative bg-white">
-                                    <img src={formData.logoUrl || SchoolPlaceholder} alt="School Logo" className="h-full w-full object-contain p-4" />
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={handleLogoChange}
-                                        className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                                        disabled={submitting}
-                                    />
-                                    <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center ">
-                                        <Icon icon="ph:upload-simple-bold" className="text-white text-3xl mb-1" />
-                                        <span className="text-xs text-white font-bold">Change Logo</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <h3 className="text-lg font-bold text-slate-800 dark:text-white tracking-wider">{schoolData?.Name}</h3>
-                        </div>
-                    </Card>
-
-                    <Card className="border border-slate-100 dark:border-slate-800 rounded-3xl overflow-hidden" bodyClass="p-0">
-                        <div className="bg-slate-50 dark:bg-slate-800/50 p-4 border-b dark:border-slate-700">
-                            <h4 className="text-xs font-bold text-slate-500 flex items-center gap-2">
-                                <Icon icon="ph:shield-check-fill" className="text-green-500" /> Institution Status
-                            </h4>
-                        </div>
-                        <div className="p-4 space-y-3">
-                            <div className="flex justify-between items-center text-sm">
-                                <span className="text-slate-400 font-medium">Subscription</span>
-                                <span className="font-bold text-primary-500">Premium Plan</span>
-                            </div>
-                            <div className="flex justify-between items-center text-sm">
-                                <span className="text-slate-400 font-medium">Status</span>
-                                <span className="bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-xs font-bold tracking-tighter">Active</span>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
-
-                {/* Profile Editor */}
-                <div className="lg:col-span-2">
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <Card title="General Identity Settings" className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-3xl">
-                            <div className="grid grid-cols-1 gap-6">
-                                <Textinput
-                                    label="Institution Legal Name"
-                                    placeholder="e.g. Cambridge International School"
-                                    value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    required
-                                    disabled={submitting}
-                                    icon="ph:buildings-bold"
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <Card className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-3xl">
+                    <div className="flex flex-col md:flex-row gap-6 items-start">
+                        {/* Institute Logo (No padding, border line only, hover overlay) */}
+                        <div className="shrink-0">
+                            <label
+                                onMouseEnter={() => setLogoHovered(true)}
+                                onMouseLeave={() => setLogoHovered(false)}
+                                className="relative block h-36 w-36 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
+                                title="Change Logo"
+                            >
+                                <img
+                                    src={formData.logoUrl || SchoolPlaceholder}
+                                    alt="Institute Logo"
+                                    className="h-full w-full object-contain block"
                                 />
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                    <Textinput
-                                        label="Official Contact Number"
-                                        placeholder="+92 300 0000000"
-                                        value={formData.phone}
-                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                        disabled={submitting}
-                                        icon="ph:phone-bold"
-                                    />
-                                    <Textinput
-                                        label="Corporate Email Address"
-                                        placeholder="administration@school.edu"
-                                        value={formData.email}
-                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        disabled={submitting}
-                                        icon="ph:envelope-bold"
-                                    />
-                                </div>
-                                <Textinput
-                                    label="Physical Campus Address"
-                                    placeholder="Complete street address, sector, and city"
-                                    value={formData.address}
-                                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleLogoChange}
+                                    className="hidden"
                                     disabled={submitting}
-                                    icon="ph:map-pin-bold"
                                 />
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                    <Textinput
-                                        type="time"
-                                        label="Business Start Hours (e.g. 08:00 AM)"
-                                        value={formData.startTime}
-                                        onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                                        disabled={submitting}
-                                        icon="ph:clock-bold"
-                                    />
-                                    <Textinput
-                                        type="time"
-                                        label="Business End Hours (e.g. 02:00 PM)"
-                                        value={formData.endTime}
-                                        onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                                        disabled={submitting}
-                                        icon="ph:clock-afternoon-bold"
-                                    />
+                                <div
+                                    style={{ opacity: logoHovered ? 1 : 0 }}
+                                    className="absolute inset-0 z-10 bg-black/60 transition-opacity duration-200 flex flex-col items-center justify-center pointer-events-none"
+                                >
+                                    <Icon icon="ph:upload-simple-bold" className="text-white text-2xl mb-1" />
+                                    <span className="text-xs text-white font-semibold">Change Logo</span>
                                 </div>
-                                <div className="pt-6 border-t dark:border-slate-700">
-                                    <Button
-                                        type="submit"
-                                        text={submitting ? "Applying Changes..." : "Update Institutional Profile"}
-                                        className="btn-primary w-full text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
-                                        disabled={submitting}
-                                        icon="ph:cloud-arrow-up-bold"
-                                    />
-                                </div>
-                            </div>
-                        </Card>
+                            </label>
+                        </div>
 
-                        <div className="bg-yellow-50 dark:bg-yellow-500/10 p-3 rounded-2xl border border-yellow-100 dark:border-yellow-500/20 flex items-start space-x-4">
-                            <div className="h-10 w-10 bg-white dark:bg-slate-800 text-yellow-500 rounded-xl flex items-center justify-center flex-none shadow-sm">
-                                <Icon icon="ph:info-bold" className="text-xl" />
+                        {/* Identity Form Fields */}
+                        <div className="flex-1 w-full grid grid-cols-1 gap-4">
+                            <Textinput
+                                label="Institution Legal Name"
+                                placeholder="e.g. Cambridge International School"
+                                value={formData.name}
+                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                required
+                                disabled={submitting}
+                                icon="ph:buildings-bold"
+                            />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Textinput
+                                    label="Official Contact Number"
+                                    placeholder="+92 300 0000000"
+                                    value={formData.phone}
+                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    disabled={submitting}
+                                    icon="ph:phone-bold"
+                                />
+                                <Textinput
+                                    label="Corporate Email Address"
+                                    placeholder="administration@school.edu"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    disabled={submitting}
+                                    icon="ph:envelope-bold"
+                                />
                             </div>
-                            <div>
-                                <h4 className="text-sm font-semibold text-yellow-800 dark:text-yellow-400">Profile Integrity Notice</h4>
-                                <p className="text-xs text-yellow-700 dark:text-yellow-500/80 leading-relaxed mt-1">Changes made here will be reflected across all institutional documents, invoices, and the student admission gateway immediately. Please ensure all details are legally accurate.</p>
+                            <Textinput
+                                label="Physical Campus Address"
+                                placeholder="Complete street address, sector, and city"
+                                value={formData.address}
+                                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                disabled={submitting}
+                                icon="ph:map-pin-bold"
+                            />
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Textinput
+                                    type="time"
+                                    label="Business Start Hours (e.g. 08:00 AM)"
+                                    value={formData.startTime}
+                                    onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                                    disabled={submitting}
+                                    icon="ph:clock-bold"
+                                />
+                                <Textinput
+                                    type="time"
+                                    label="Business End Hours (e.g. 02:00 PM)"
+                                    value={formData.endTime}
+                                    onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                                    disabled={submitting}
+                                    icon="ph:clock-afternoon-bold"
+                                />
+                            </div>
+                            <div className="pt-3 border-t dark:border-slate-700 flex justify-end">
+                                <Button
+                                    type="submit"
+                                    text={submitting ? "Applying Changes..." : "Update Institutional Profile"}
+                                    className="btn-primary px-8 text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
+                                    disabled={submitting}
+                                    icon="ph:cloud-arrow-up-bold"
+                                />
                             </div>
                         </div>
-                    </form>
+                    </div>
+                </Card>
+
+                <div className="bg-yellow-50 dark:bg-yellow-500/10 p-3 rounded-2xl border border-yellow-100 dark:border-yellow-500/20 flex items-start space-x-4">
+                    <div className="h-10 w-10 bg-white dark:bg-slate-800 text-yellow-500 rounded-xl flex items-center justify-center flex-none shadow-sm">
+                        <Icon icon="ph:info-bold" className="text-xl" />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-semibold text-yellow-800 dark:text-yellow-400">Profile Integrity Notice</h4>
+                        <p className="text-xs text-yellow-700 dark:text-yellow-500/80 leading-relaxed mt-1">Changes made here will be reflected across all institutional documents, invoices, and the student admission gateway immediately. Please ensure all details are legally accurate.</p>
+                    </div>
                 </div>
-            </div>
+            </form>
         </div>
     );
 };

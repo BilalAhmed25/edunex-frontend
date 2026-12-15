@@ -45,12 +45,12 @@ const Dashboard = () => {
         att.totalMarked > 0 ? Math.round((att.present / att.totalMarked) * 100) : 0;
 
     return (
-        <div className="space-y-5 pb-8">
+        <div className="space-y-4 pb-6">
             <PageHeader title="Dashboard" icon="ph:squares-four-duotone" />
 
             {/* Top KPI Cards (Live Data) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] px-4 py-3.5">
+                <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -71,7 +71,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] px-4 py-3.5">
+                <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -92,7 +92,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] px-4 py-3.5">
+                <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -113,7 +113,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] px-4 py-3.5">
+                <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -136,10 +136,10 @@ const Dashboard = () => {
             </div>
 
             {/* Charts Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* 7-Day Attendance Trend */}
-                <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                    <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                             7-Day Student Attendance
                         </h3>
@@ -195,8 +195,8 @@ const Dashboard = () => {
                 </div>
 
                 {/* Students per Class */}
-                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                    <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                             Students by Class
                         </h3>
@@ -239,9 +239,9 @@ const Dashboard = () => {
             </div>
 
             {/* Bottom Row: Recent Admissions & Recent Communications */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5">
-                    <div className="flex items-center justify-between mb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                    <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                             Recent Student Admissions
                         </h3>
@@ -253,13 +253,13 @@ const Dashboard = () => {
                         </Link>
                     </div>
                     {(data?.recentStudents || []).length === 0 ? (
-                        <p className="text-xs text-slate-400 py-8 text-center mb-0">
+                        <p className="text-xs text-slate-400 py-5 text-center mb-0">
                             No students admitted yet.
                         </p>
                     ) : (
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
                             {data.recentStudents.map((st) => (
-                                <div key={st.ID} className="py-2.5 flex items-center justify-between gap-3">
+                                <div key={st.ID} className="py-2 flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3 min-w-0">
                                         <img
                                             src={st.Photo || BlankProfile}
@@ -284,8 +284,8 @@ const Dashboard = () => {
                     )}
                 </div>
 
-                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                    <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                             Recent Alerts &amp; Activity
                         </h3>
@@ -294,15 +294,15 @@ const Dashboard = () => {
                         </span>
                     </div>
                     {(data?.recentCommunications || []).length === 0 ? (
-                        <p className="text-xs text-slate-400 py-8 text-center mb-0">
+                        <p className="text-xs text-slate-400 py-5 text-center mb-0">
                             No recent communication logs.
                         </p>
                     ) : (
-                        <div className="space-y-2.5">
+                        <div className="space-y-2">
                             {data.recentCommunications.map((log) => (
                                 <div
                                     key={log.ID}
-                                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 flex items-start justify-between gap-3"
+                                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 flex items-start justify-between gap-3"
                                 >
                                     <div className="min-w-0">
                                         <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">

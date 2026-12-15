@@ -21,6 +21,7 @@ const UserProfile = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+    const [photoHovered, setPhotoHovered] = useState(false);
 
     // Edit Profile Form State
     const [editForm, setEditForm] = useState({
@@ -164,152 +165,220 @@ const UserProfile = () => {
     const displayRole = profileData?.RoleName || "User";
 
     return (
-        <div className="space-y-6 animate-fade-in  pb-10">
+        <div className="space-y-6 animate-fade-in pb-10">
             <PageHeader
                 icon="ph:user-gear"
                 title="Account Settings"
                 description="Manage your professional identity and security settings."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Profile Overview */}
-                <div className="lg:col-span-1 space-y-6">
-                    <Card className="border dark:border-slate-700/50 shadow-sm rounded-3xl">
-                        <div className="flex flex-col items-center text-center">
-                            <div className="relative group">
-                                <div className="h-32 w-32 rounded-full border-4 border-white dark:border-slate-800 shadow-xl overflow-hidden mb-4 bg-slate-100 dark:bg-slate-800">
-                                    <img src={profileData?.Photo || UserAvatar} alt="Profile" className="h-full w-full object-cover" />
-                                </div>
-                                <div className="absolute bottom-8 right-1 flex space-x-1">
-                                    <button
-                                        onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
-                                        className="bg-indigo-500 text-white p-2 rounded-full shadow-lg hover:scale-110 transition-transform active:scale-95"
-                                        title="Edit Profile & Photo"
-                                    >
-                                        <Icon icon="ph:camera-bold" />
-                                    </button>
-                                </div>
-                            </div>
-                            <h3 className="text-xl font-semibold text-slate-800 dark:text-white">{displayName}</h3>
-                            <p className="text-xs text-slate-500 font-semibold tracking-widest mt-1 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">{displayRole}</p>
-
-                            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 italic max-w-[270px]">
-                                {profileData?.Bio || "No bio added yet. Tell us a bit about yourself!"}
-                            </p>
-
-                            <div className="w-full mt-8 space-y-3">
-                                <div className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-                                    <span className="h-8 w-8 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-500 rounded-lg flex items-center justify-center">
-                                        <Icon icon="ph:envelope-bold" className="text-lg" />
-                                    </span>
-                                    <div className="text-left overflow-hidden">
-                                        <p className="text-xs text-slate-400 font-semibold">Email Address</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 truncate font-semibold">{profileData?.Email}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-                                    <span className="h-8 w-8 bg-green-100 dark:bg-green-500/20 text-green-500 rounded-lg flex items-center justify-center">
-                                        <Icon icon="ph:phone-bold" className="text-lg" />
-                                    </span>
-                                    <div className="text-left">
-                                        <p className="text-xs text-slate-400 font-semibold">Contact Number</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold">{profileData?.Phone || "Not Set"}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-
-                    <Card title="Quick Security" className="border dark:border-slate-700/50 shadow-sm rounded-3xl">
-                        <button
-                            onClick={() => { setIsPasswordModalOpen(true); setPasswordStep(1); }}
-                            className="w-full flex items-center space-x-4 p-4 rounded-2xl border-2 border-slate-100 dark:border-slate-800 hover:border-yellow-500 transition-all group"
-                        >
-                            <div className="h-10 w-10 bg-yellow-50 dark:bg-yellow-500/10 text-yellow-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <Icon icon="ph:shield-check-bold" className="text-xl" />
-                            </div>
-                            <div className="text-left">
-                                <h4 className="font-semibold text-slate-800 dark:text-white text-sm">Update Password</h4>
-                                <p className="text-xs text-slate-500">Secure your account</p>
-                            </div>
-                        </button>
-                    </Card>
+            {/* Unified Full Profile Card */}
+            <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                {/* Card Header */}
+                <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2.5">
+                        <Icon icon="ph:identification-card-duotone" className="text-xl text-primary-600 dark:text-primary-400" />
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
+                            Full Profile Details
+                        </h3>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-colors"
+                    >
+                        <Icon icon="ph:pencil-simple" className="text-sm" />
+                        <span>Edit Profile</span>
+                    </button>
                 </div>
 
-                {/* Detailed Info - Merged Professional & Contact/Location */}
-                <div className="lg:col-span-2 space-y-6">
-                    <Card title="Full Profile Details" className="border dark:border-slate-700/50 shadow-sm rounded-3xl">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            {/* Academic & Experience Column */}
-                            <div className="space-y-6">
-                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Academic & Experience</h4>
-                                <div className="flex items-start space-x-4">
-                                    <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:student-bold" className="text-lg" /></div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-400">Qualification</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold mt-1">{profileData?.Qualification || "Not provided"}</p>
-                                    </div>
+                {/* Card Body */}
+                <div className="p-4 space-y-5">
+                    {/* Profile Identity Banner */}
+                    <div className="rounded-xl bg-slate-50/80 dark:bg-slate-900/50 p-3 flex flex-col sm:flex-row items-center sm:items-center gap-4 mb-[1.9rem]">
+                        <div className="relative shrink-0">
+                            <div className="h-24 w-24 rounded-full border-2 border-white dark:border-slate-700 shadow-sm overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                <img
+                                    src={profileData?.Photo || UserAvatar}
+                                    alt={displayName}
+                                    className="h-full w-full object-cover"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
+                                className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-primary-600 hover:bg-primary-700 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center shadow-sm transition-transform hover:scale-105"
+                                title="Change Photo"
+                            >
+                                <Icon icon="ph:camera-bold" className="text-sm" />
+                            </button>
+                        </div>
+
+                        <div className="text-center sm:text-left min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                                <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-0">
+                                    {displayName}
+                                </h2>
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-500/10 text-primary-600 dark:text-primary-400">
+                                    {displayRole}
+                                </span>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                <span className={profileData?.Bio ? "" : "italic"}>
+                                    {profileData?.Bio || "No bio added yet. Tell us a bit about yourself!"}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 transition-colors"
+                                >
+                                    <Icon icon="ph:pencil-simple" className="text-xs" />
+                                    <span>{profileData?.Bio ? "Edit bio" : "Add bio"}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 3-Column Details Grid */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-0 lg:divide-x divide-slate-100 dark:divide-slate-800 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        {/* Column 1: Academic & Experience */}
+                        <div className="lg:pr-6 space-y-4">
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
+                                <Icon icon="ph:graduation-cap" className="text-base text-slate-500 dark:text-slate-400" />
+                                <span>Academic &amp; Experience</span>
+                            </h4>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:student" className="text-base" />
                                 </div>
-                                <div className="flex items-start space-x-4">
-                                    <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:chart-bar-bold" className="text-lg" /></div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-400">Experience</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold mt-1">{profileData?.Experience || "Not provided"}</p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Qualification</p>
+                                    <p className={`text-sm mt-0.5 mb-0 ${profileData?.Qualification ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                                        {profileData?.Qualification || "Not provided"}
+                                    </p>
                                 </div>
                             </div>
 
-                            {/* Personal Details Column */}
-                            <div className="space-y-6">
-                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Personal Identity</h4>
-                                <div className="flex items-start space-x-4">
-                                    <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:gender-intersex-bold" className="text-lg" /></div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-400">Gender</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold mt-1 capitalize">{profileData?.Gender || "Not Set"}</p>
-                                    </div>
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:chart-bar" className="text-base" />
                                 </div>
-                                <div className="flex items-start space-x-4">
-                                    <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:calendar-bold" className="text-lg" /></div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-400">Date of Birth</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold mt-1">
-                                            {profileData?.DOB ? moment(profileData.DOB).format("dddd, DD MMMM YYYY") : "Not Set"}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Location & Contact Column */}
-                            <div className="md:col-span-2 space-y-6">
-                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Contact & Location</h4>
-                                <div className="flex items-start space-x-4">
-                                    <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:map-pin-bold" className="text-lg" /></div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-400">Residential Address</p>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold mt-1">
-                                            {profileData?.Address || "Please provide your residential address for official records."}
-                                        </p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Experience</p>
+                                    <p className={`text-sm mt-0.5 mb-0 ${profileData?.Experience ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                                        {profileData?.Experience || "Not provided"}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="mt-12 flex flex-col md:flex-row gap-3">
-                            <Button
-                                text="Edit Profile Information"
-                                className="btn-primary flex-1 text-sm shadow-indigo-100"
-                                icon="ph:pencil-simple-line-bold"
-                                onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
-                            />
-                            <Button
-                                text="Change Account Photo"
-                                className="btn-outline-primary flex-1 text-sm"
-                                icon="ph:camera-bold"
-                                onClick={() => { syncEditForm(profileData); setIsEditModalOpen(true); }}
-                            />
+                        {/* Column 2: Personal Identity */}
+                        <div className="lg:px-6 space-y-4">
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
+                                <Icon icon="ph:user" className="text-base text-slate-500 dark:text-slate-400" />
+                                <span>Personal Identity</span>
+                            </h4>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:gender-intersex" className="text-base" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Gender</p>
+                                    <p className={`text-sm mt-0.5 mb-0 capitalize ${profileData?.Gender ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                                        {profileData?.Gender || "Not Set"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:calendar-blank" className="text-base" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Date of Birth</p>
+                                    <p className={`text-sm mt-0.5 mb-0 ${profileData?.DOB ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                                        {profileData?.DOB ? moment(profileData.DOB).format("DD MMMM YYYY") : "Not Set"}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
-                    </Card>
+
+                        {/* Column 3: Contact & Location */}
+                        <div className="lg:pl-6 space-y-4">
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
+                                <Icon icon="ph:map-pin" className="text-base text-slate-500 dark:text-slate-400" />
+                                <span>Contact &amp; Location</span>
+                            </h4>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:envelope-simple" className="text-base" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Email Address</p>
+                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5 mb-0 break-all">
+                                        {profileData?.Email || "Not Set"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:phone" className="text-base" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Contact Number</p>
+                                    <p className={`text-sm mt-0.5 mb-0 ${profileData?.Phone ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                                        {profileData?.Phone || "Not Set"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3">
+                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:map-pin" className="text-base" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-slate-400 mb-0">Residential Address</p>
+                                    <p className={`text-sm mt-0.5 mb-0 ${profileData?.Address ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400 italic"}`}>
+                                        {profileData?.Address || "Please provide your residential address for official records."}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Quick Security Section */}
+                    <div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
+                            Quick Security
+                        </h4>
+                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="h-10 w-10 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:shield-check-bold" className="text-xl" />
+                                </div>
+                                <div className="min-w-0">
+                                    <h5 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                        Update Password
+                                    </h5>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-0 mt-0.5">
+                                        Secure your account
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => { setIsPasswordModalOpen(true); setPasswordStep(1); }}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0"
+                            >
+                                <span>Manage</span>
+                                <Icon icon="ph:arrow-right-bold" className="text-xs" />
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -321,18 +390,33 @@ const UserProfile = () => {
                 className="max-w-3xl"
             >
                 <form onSubmit={handleUpdateProfile} className="space-y-6">
-                    <div className="flex flex-col items-center mb-8">
-                        <div className="relative group p-1 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-3xl">
-                            <div className="h-32 w-32 rounded-2xl overflow-hidden relative bg-slate-100 dark:bg-slate-800">
-                                <img src={editForm.photo || profileData?.Photo || UserAvatar} alt="Preview" className="h-full w-full object-cover" />
-                                <input type="file" accept="image/*" onChange={handlePhotoChange} className="absolute inset-0 opacity-0 cursor-pointer z-10" disabled={isSubmitting} />
-                                <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center ">
-                                    <Icon icon="ph:camera-plus-bold" className="text-white text-3xl" />
-                                    <span className="text-xs text-white font-semibold mt-1">Upload New</span>
-                                </div>
+                    <div className="flex flex-col items-center mb-4">
+                        <label
+                            onMouseEnter={() => setPhotoHovered(true)}
+                            onMouseLeave={() => setPhotoHovered(false)}
+                            className="relative block h-32 w-32 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 cursor-pointer"
+                            title="Upload New"
+                        >
+                            <img
+                                src={editForm.photo || profileData?.Photo || UserAvatar}
+                                alt="Preview"
+                                className="h-full w-full object-cover block"
+                            />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handlePhotoChange}
+                                className="hidden"
+                                disabled={isSubmitting}
+                            />
+                            <div
+                                style={{ opacity: photoHovered ? 1 : 0 }}
+                                className="absolute inset-0 z-10 bg-black/55 transition-opacity duration-200 flex flex-col items-center justify-center pointer-events-none"
+                            >
+                                <Icon icon="ph:camera-plus-bold" className="text-white text-2xl" />
+                                <span className="text-xs text-white font-semibold mt-1">Upload New</span>
                             </div>
-                        </div>
-                        <p className="text-xs text-slate-400 mt-2 font-semibold tracking-widest text-center">Click image to upload profile picture</p>
+                        </label>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -29,7 +29,7 @@ const ProfileLabel = ({ user }) => {
                 />
             </div>
             <div className="hidden md:block text-left leading-tight">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-[150px] truncate">
+                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 max-w-[160px] truncate">
                     {displayName}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
