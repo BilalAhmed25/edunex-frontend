@@ -1,14 +1,53 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import Modal from "@/components/ui/Modal";
 import { useReactToPrint } from "react-to-print";
 import html2pdf from "html2pdf.js";
 
-const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
-    const reportRef = useRef();
-    const [processing, setProcessing] = React.useState(false);
+const A4_WIDTH_PX = 794; // 210mm at 96 DPI
+const A4_HEIGHT_PX = 1123; // 297mm at 96 DPI
 
-    // High-quality print handler
+const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
+    const reportRef = useRef(null);
+    const previewContainerRef = useRef(null);
+    const [processing, setProcessing] = useState(false);
+    const [exporting, setExporting] = useState(false);
+    const [scale, setScale] = useState(1);
+    const [docHeight, setDocHeight] = useState(A4_HEIGHT_PX);
+
+    // Measure available container width & document height so A4 preserves exact 210mm x 297mm proportions on mobile
+    useEffect(() => {
+        const updateScale = () => {
+            const container = previewContainerRef.current;
+            const docEl = reportRef.current;
+            if (container) {
+                const style = window.getComputedStyle(container);
+                const padX =
+                    (parseFloat(style.paddingLeft) || 0) +
+                    (parseFloat(style.paddingRight) || 0);
+                const availWidth = Math.max(240, container.clientWidth - padX);
+                const nextScale = Math.min(1, availWidth / A4_WIDTH_PX);
+                setScale(nextScale);
+            }
+            if (docEl) {
+                setDocHeight(Math.max(A4_HEIGHT_PX, docEl.scrollHeight || A4_HEIGHT_PX));
+            }
+        };
+
+        updateScale();
+        const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateScale) : null;
+        if (ro && previewContainerRef.current) ro.observe(previewContainerRef.current);
+        if (ro && reportRef.current) ro.observe(reportRef.current);
+        window.addEventListener("resize", updateScale);
+
+        return () => {
+            if (ro) ro.disconnect();
+            window.removeEventListener("resize", updateScale);
+        };
+    }, [children]);
+
+    // High-quality print handler (exact A4)
     const handlePrint = useReactToPrint({
         contentRef: reportRef,
         documentTitle: title,
@@ -22,33 +61,44 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
         },
         pageStyle: `
             @page {
-                size: A4;
-                margin: 5mm;
+                size: A4 portrait;
+                margin: 0;
             }
-        `
+            @media print {
+                html, body {
+                    width: 210mm;
+                    height: 297mm;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+            }
+        `,
     });
 
-    // High-quality PDF generation
+    // High-quality A4 PDF generation (temporarily unscaled so mobile captures full 210mm x 297mm A4)
     const handleDownload = async () => {
         if (processing) return;
         setProcessing(true);
+        setExporting(true);
 
-        // Ensure we are at the top to avoid capture offsets
-        window.scrollTo(0, 0);
+        // Wait a frame so scale resets to 1:1 before html2canvas captures
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
         const element = reportRef.current;
         const opt = {
             margin: 0,
-            filename: `${title.replace(/\s+/g, '_')}.pdf`,
-            image: { type: 'jpeg', quality: 1 },
+            filename: `${title.replace(/\s+/g, "_")}.pdf`,
+            image: { type: "jpeg", quality: 0.98 },
             html2canvas: {
                 scale: 2,
                 useCORS: true,
                 logging: false,
-                letterRendering: true,
-                width: 840 // Fixed A4 width at 96 DPI
+                width: A4_WIDTH_PX,
+                windowWidth: A4_WIDTH_PX,
             },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         };
 
         try {
@@ -56,85 +106,78 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
         } catch (err) {
             console.error("PDF Generation Error:", err);
         } finally {
+            setExporting(false);
             setProcessing(false);
         }
     };
 
+    const effectiveScale = exporting ? 1 : scale;
+
     return (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 md:p-8 animate-fade-in  no-print m-0">
-            {/* Modal Container */}
-            <div className="bg-white dark:bg-slate-900 w-full max-w-6xl h-full rounded-3xl shadow-2xl overflow-hidden flex flex-col border dark:border-slate-800">
-                {/* Header Control Bar */}
-                <div className="flex-none bg-white dark:bg-slate-800 border-b dark:border-slate-700 min-h-[4rem] flex flex-col sm:flex-row items-center justify-between px-4 py-3 sm:px-6 sm:py-0 shadow-sm gap-4 sm:gap-0">
-                    <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
-                        <button
-                            onClick={onClose}
-                            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex-none flex items-center justify-center bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-danger-500 transition-all active:scale-95"
-                        >
-                            <Icon icon="ph:arrow-left-bold" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                        </button>
-                        <div className="min-w-0">
-                            <h2 className="text-xs sm:text-sm font-black text-slate-800 dark:text-white tracking-tight truncate">{title}</h2>
-                            <p className="hidden sm:block text-xs text-slate-400 font-bold tracking-widest leading-tight">Document Review & Processing</p>
-                        </div>
+        <Modal
+            activeModal={true}
+            onClose={onClose}
+            title={title}
+            fullScreen
+        >
+            <div className="space-y-4">
+                {/* Action Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 no-print">
+                    <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <Icon icon="ph:file-text-duotone" className="text-base text-primary-500" />
+                        <span>A4 Document (210mm × 297mm)</span>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto overflow-x-auto no-scrollbar scroll-smooth">
+                    <div className="flex items-center gap-2.5">
                         <Button
-                            text={processing ? "Processing..." : "Download"}
+                            text={processing ? "Processing..." : "Download PDF"}
                             disabled={processing}
-                            className={`bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 h-9 sm:h-10 px-4 sm:px-6 text-xs sm:text-xs border border-slate-200 dark:border-slate-600 whitespace-nowrap ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className="btn-light h-10 px-4 text-xs whitespace-nowrap"
                             icon={processing ? "ph:spinner-gap-bold animate-spin" : "ph:download-simple-bold"}
                             onClick={handleDownload}
                         />
                         <Button
                             text={processing ? "Preparing..." : "Print Document"}
                             disabled={processing}
-                            className={`btn-primary h-9 sm:h-10 px-6 sm:px-8 text-xs sm:text-xs shadow-lg shadow-primary-500/20 whitespace-nowrap flex-1 sm:flex-none ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className="btn-primary h-10 px-5 text-xs whitespace-nowrap"
                             icon={processing ? "ph:spinner-gap-bold animate-spin" : "ph:printer-bold"}
                             onClick={handlePrint}
                         />
                     </div>
                 </div>
 
-                {/* Content Area - A4 Centered */}
-                <div className="flex-1 overflow-y-auto bg-slate-200/50 dark:bg-slate-950/50 p-4 md:p-12 custom-scrollbar">
-                    <div className="mx-auto flex flex-col items-center">
-                        {/* The Report Container - Forced Light Mode */}
+                {/* A4 Scaled Preview Canvas (preserves exact 210mm x 297mm layout on mobile & desktop) */}
+                <div
+                    ref={previewContainerRef}
+                    className="rounded-xl bg-slate-100/90 dark:bg-slate-950/70 p-2 sm:p-6 overflow-x-auto flex justify-center"
+                >
+                    <div
+                        style={{
+                            width: `${A4_WIDTH_PX * effectiveScale}px`,
+                            height: `${docHeight * effectiveScale}px`,
+                            position: "relative",
+                            flexShrink: 0,
+                        }}
+                    >
                         <div
-                            ref={reportRef}
-                            className="bg-white shadow-2xl print:shadow-none p-4"
-                            id="document-to-process"
+                            style={{
+                                width: `${A4_WIDTH_PX}px`,
+                                transform: `scale(${effectiveScale})`,
+                                transformOrigin: "top left",
+                            }}
                         >
-                            {children}
-                        </div>
-
-                        {/* Print Notice */}
-                        <div className="mt-8 mb-2 flex flex-col items-center opacity-50">
-                            <div className="flex items-center gap-2 text-slate-500 font-bold text-xs tracking-widest mb-2">
-                                <Icon icon="ph:info-bold" />
-                                Page Size: A4 • 210mm x 297mm
+                            <div
+                                ref={reportRef}
+                                id="document-to-process"
+                                className="bg-white shadow-lg print:shadow-none w-[210mm] min-w-[210mm] min-h-[297mm] mx-auto"
+                            >
+                                {children}
                             </div>
-                            <div className="h-1 w-20 bg-slate-300 dark:bg-slate-800 rounded-full"></div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            {/* Custom Print Styles (Fallback/Additional) */}
-            <style dangerouslySetInnerHTML={{
-                __html: `
-                @media print {
-                    #document-to-process {
-                        width: 100% !important;
-                        background: white !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        display: block !important;
-                    }
-                }
-            ` }} />
-        </div>
+        </Modal>
     );
 };
 

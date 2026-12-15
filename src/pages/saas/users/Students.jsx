@@ -5,11 +5,13 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textinput from "@/components/ui/Textinput";
 import Select from "@/components/ui/Select";
-import { toast } from "react-toastify";
+import { toast } from "@/components/ui/NotificationCenter";
 import DataTable from "@/components/ui/DataTable";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import SkeletonTable from "@/components/skeleton/Table";
+import ReportViewer from "@/components/ui/ReportViewer";
+import EnrollmentReceipt from "@/components/ui/EnrollmentReceipt";
 import { formatDate } from "@/lib/utils";
 
 const Students = () => {
@@ -23,6 +25,7 @@ const Students = () => {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [deleting, setDeleting] = useState(false);
+    const [receiptData, setReceiptData] = useState(null);
 
     // Metadata
     const [classes, setClasses] = useState([]);
@@ -116,6 +119,11 @@ const Students = () => {
                     batchRes.data.map(b => ({
                         value: b.ID,
                         label: `${b.CourseTitle} — ${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                        courseTitle: b.CourseTitle,
+                        batchName: b.BatchName || b.Name,
+                        startTime: b.StartTime || null,
+                        endTime: b.EndTime || null,
+                        schedule: b.Schedule || "",
                     }))
                 );
             }
@@ -200,8 +208,42 @@ const Students = () => {
                 await put(`/users/students/${editId}`, formData);
                 toast.success("Student profile updated");
             } else {
-                await post("/users/students", formData);
+                const res = await post("/users/students", formData);
                 toast.success("Student admitted successfully");
+
+                // Automatically open Enrollment Receipt for newly enrolled student
+                const matchedClass = classes.find((c) => String(c.value) === String(formData.classID));
+                const matchedSection = sections.find((s) => String(s.value) === String(formData.sectionID));
+                const matchedSession = sessions.find((s) => String(s.value) === String(formData.academicYearID));
+                const selectedCourses = courseBatches.filter((b) =>
+                    (formData.courseBatchIDs || []).includes(b.value)
+                );
+
+                setReceiptData({
+                    student: {
+                        FirstName: formData.firstName,
+                        LastName: formData.lastName,
+                        AdmissionNumber: res?.data?.admissionNumber || formData.admissionNumber,
+                        RollNumber: res?.data?.rollNumber || formData.rollNumber,
+                        AdmissionDate: formData.admissionDate,
+                        Dob: formData.dob,
+                        Gender: formData.gender,
+                        BloodGroup: formData.bloodGroup,
+                        Religion: formData.religion,
+                        Phone: formData.phone,
+                        Address: formData.address,
+                        Photo: formData.photo,
+                        ClassName: matchedClass?.label || "",
+                        SectionName: matchedSection?.label || "",
+                        AcademicYear: matchedSession?.label || "",
+                        ParentName: formData.parentName,
+                        ParentPhone: formData.parentPhone,
+                        ParentEmail: formData.parentEmail,
+                        ParentOccupation: formData.parentOccupation,
+                        ParentRelation: formData.parentRelation,
+                    },
+                    courses: selectedCourses,
+                });
             }
             setIsOpen(false);
             resetForm();
@@ -357,6 +399,13 @@ const Students = () => {
             Header: "Actions",
             Cell: ({ row }) => (
                 <div className="flex space-x-2">
+                    <button
+                        onClick={() => setReceiptData({ student: row.original, courses: [] })}
+                        className="text-slate-400 hover:text-emerald-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
+                        title="Enrollment Receipt"
+                    >
+                        <Icon icon="ph:receipt-bold" className="w-5 h-5" />
+                    </button>
                     <button
                         onClick={() => {
                             const student = row.original;
@@ -822,6 +871,19 @@ const Students = () => {
                     </div>
                 </div>
             </Modal>
+            {/* Enrollment Receipt Viewer */}
+            {receiptData && (
+                <ReportViewer
+                    title={`Enrollment Receipt - ${receiptData.student?.FirstName || ""} ${receiptData.student?.LastName || ""}`.trim()}
+                    onClose={() => setReceiptData(null)}
+                >
+                    <EnrollmentReceipt
+                        student={receiptData.student}
+                        school={schoolInfo}
+                        courses={receiptData.courses}
+                    />
+                </ReportViewer>
+            )}
         </div >
     );
 };
