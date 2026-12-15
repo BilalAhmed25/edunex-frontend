@@ -86,7 +86,7 @@ const Layout = () => {
     return (
         <HeaderProvider>
             <Header />
-            {menuType === "vertical" && width > breakpoints.xl && !menuHidden && (
+            {menuType === "vertical" && width >= breakpoints.xl && !menuHidden && (
                 <Sidebar />
             )}
 
@@ -106,9 +106,9 @@ const Layout = () => {
                 ></div>
             )}
 
-            <div className={`content-wrapper min-h-[100dvh] flex flex-col pt-[68px] transition-all duration-150 ${width > 1280 ? switchHeaderClass() : ""}`}>
+            <div className={`content-wrapper min-h-[100dvh] flex flex-col pt-[68px] transition-all duration-150 ${width >= breakpoints.xl ? switchHeaderClass() : ""}`}>
                 <div className="page-content flex-1">
-                    <div className={contentWidth === "boxed" ? "container mx-auto" : "container-fluid"}>
+                    <div className={contentWidth === "boxed" ? "container mx-auto" : "w-full"}>
                         <Suspense fallback={<Loading />}>
                             <motion.div
                                 key={location.pathname}

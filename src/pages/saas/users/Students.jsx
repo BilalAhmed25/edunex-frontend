@@ -28,6 +28,7 @@ const Students = () => {
     const [classes, setClasses] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [sections, setSections] = useState([]);
+    const [coursesList, setCoursesList] = useState([]);
     const [courseBatches, setCourseBatches] = useState([]);
     const [schoolInfo, setSchoolInfo] = useState(null);
 
@@ -61,33 +62,60 @@ const Students = () => {
     });
 
     const [concessionData, setConcessionData] = useState({ amount: "", notes: "" });
-    const [filters, setFilters] = useState({ yearID: "", classID: "", sectionID: "" });
+    const [filters, setFilters] = useState({
+        enrollmentType: "",
+        yearID: "",
+        classID: "",
+        sectionID: "",
+        courseID: "",
+        batchID: "",
+    });
     const [filterSections, setFilterSections] = useState([]);
+
+    const enrollmentTypeOptions = useMemo(() => [
+        { value: "", label: "All Students" },
+        { value: "regular", label: "Regular Classes" },
+        { value: "course_only", label: "Extra Courses Only" },
+    ], []);
+
+    const filterBatchOptions = useMemo(() => {
+        if (!filters.courseID) return [];
+        const matched = coursesList.find((c) => String(c.ID) === String(filters.courseID));
+        return (matched?.Batches || []).map((b) => ({
+            value: b.ID,
+            label: b.BatchName,
+        }));
+    }, [coursesList, filters.courseID]);
 
     const fetchData = async () => {
         try {
             setLoading(true);
             const queryParams = new URLSearchParams();
+            if (filters.enrollmentType) queryParams.append("enrollmentType", filters.enrollmentType);
             if (filters.yearID) queryParams.append("yearID", filters.yearID);
             if (filters.classID) queryParams.append("classID", filters.classID);
             if (filters.sectionID) queryParams.append("sectionID", filters.sectionID);
+            if (filters.courseID) queryParams.append("courseID", filters.courseID);
+            if (filters.batchID) queryParams.append("batchID", filters.batchID);
 
-            const [stdRes, clsRes, sessRes, schoolRes, batchRes] = await Promise.all([
+            const [stdRes, clsRes, sessRes, schoolRes, batchRes, coursesRes] = await Promise.all([
                 get(`/users/students?${queryParams.toString()}`),
                 get("/academic/classes"),
                 get("/academic/years"),
                 get("/users/school/profile"),
-                get("/courses/batches/all").catch(() => ({ data: [] }))
+                get("/courses/batches/all").catch(() => ({ data: [] })),
+                get("/courses").catch(() => ({ data: [] })),
             ]);
             if (stdRes?.data) setStudents(stdRes.data);
             if (clsRes?.data) setClasses(clsRes.data.map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
             if (sessRes?.data) setSessions(sessRes.data.map(s => ({ value: s.ID, label: s.Name })));
             if (schoolRes?.data || schoolRes) setSchoolInfo(schoolRes.data || schoolRes);
+            if (Array.isArray(coursesRes?.data)) setCoursesList(coursesRes.data);
             if (batchRes?.data) {
                 setCourseBatches(
                     batchRes.data.map(b => ({
                         value: b.ID,
-                        label: `${b.CourseTitle} — ${b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                        label: `${b.CourseTitle} — ${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
                     }))
                 );
             }
@@ -256,11 +284,11 @@ const Students = () => {
                         )}
                     </div>
                     <div>
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-xs text-slate-400 font-bold">
-                            GR NO: {row.original.AdmissionNumber || "N/A"}
+                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                            GR No: {row.original.AdmissionNumber || "N/A"}
                         </div>
                     </div>
                 </div>
@@ -272,17 +300,21 @@ const Students = () => {
             Cell: ({ row }) => (
                 row.original.ClassName ? (
                     <div>
-                        <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                             {row.original.ClassName}
                         </div>
-                        <div className="text-xs text-primary-500 font-bold">
+                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
                             Section: {row.original.SectionName || "None"}
                         </div>
                     </div>
                 ) : (
-                    <div className="space-y-0.5">
-                        <Badge label="Course Only" className="bg-primary-500/10 text-primary-600 dark:text-primary-400" />
-                        <div className="text-xs text-slate-400">Extra-curricular</div>
+                    <div>
+                        <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                            Course Only
+                        </div>
+                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                            {row.original.CourseSummary || "Extra-curricular"}
+                        </div>
                     </div>
                 )
             )
@@ -292,10 +324,10 @@ const Students = () => {
             accessor: "ParentName",
             Cell: ({ row }) => (
                 <div>
-                    <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {row.original.ParentName || "No Info"}
                     </div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
                         {row.original.ParentPhone || "---"}
                     </div>
                 </div>
@@ -306,17 +338,17 @@ const Students = () => {
             accessor: "ConcessionValue",
             Cell: ({ value, row }) => (
                 <div onClick={() => { setSelectedStudent(row.original); setConcessionData({ amount: value || "", notes: "" }); setIsConcessionOpen(true); }} className="cursor-pointer group">
-                    <div className="text-sm font-bold text-success-500 ">
+                    <div className="text-sm font-semibold text-success-600 dark:text-success-400">
                         PKR {value?.toLocaleString() || "0"}
                     </div>
-                    <div className="text-xs text-slate-400 group-hover:underline">Update Concession</div>
+                    <div className="text-xs font-normal text-slate-500 dark:text-slate-400 group-hover:underline">Update Concession</div>
                 </div>
             )
         },
         {
             Header: "History",
             Cell: ({ row }) => (
-                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-500 hover:text-primary-700 flex items-center gap-1 text-xs font-bold transition-all hover:scale-105 active:scale-95">
+                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-600 dark:text-primary-400 hover:text-primary-700 flex items-center gap-1.5 text-sm font-medium transition-colors">
                     <Icon icon="ph:clock-counter-clockwise-bold" className="w-4 h-4" /> Academic
                 </button>
             )
@@ -385,36 +417,106 @@ const Students = () => {
                 icon="ph:student-bold"
                 title="Student Management"
                 description="Manage admissions, view academic history, and oversee fee concessions for all students."
-                buttonText="Admit New Student"
-                onButtonClick={() => { resetForm(); setIsOpen(true); }}
             />
 
-            {/* Academic Filter Bar */}
-            <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border dark:border-[#2f3336] shadow-sm flex flex-wrap gap-3 items-center transition-all">
-                <div className="flex-1 min-w-[180px]">
-                    <Select options={sessions} value={sessions.find(s => s.value === filters.yearID)} onChange={(s) => setFilters(p => ({ ...p, yearID: s?.value || "" }))} isClearable label="Session" className="" icon="ph:calendar-blank-duotone" />
+            {/* Academic & Extra-Course Filter Bar */}
+            <div className="flex flex-wrap gap-3 items-center">
+                <div className="flex-1 min-w-[160px]">
+                    <Select
+                        options={enrollmentTypeOptions}
+                        value={enrollmentTypeOptions.find((o) => o.value === filters.enrollmentType) || enrollmentTypeOptions[0]}
+                        onChange={(s) => {
+                            const nextType = s?.value || "";
+                            setFilters((p) => ({
+                                ...p,
+                                enrollmentType: nextType,
+                                ...(nextType === "course_only"
+                                    ? { yearID: "", classID: "", sectionID: "" }
+                                    : nextType === "regular"
+                                    ? { courseID: "", batchID: "" }
+                                    : {}),
+                            }));
+                            if (nextType === "course_only") setFilterSections([]);
+                        }}
+                        label="Enrollment"
+                        icon="ph:funnel-duotone"
+                    />
                 </div>
-                <div className="flex-1 min-w-[180px]">
-                    <Select options={classes} value={classes.find(c => c.value === filters.classID)} onChange={(s) => {
-                        setFilters(p => ({ ...p, classID: s?.value || "", sectionID: "" }));
-                        if (s) {
-                            const cls = classes.find(c => c.value === s.value);
-                            const classSections = cls?.sections ? (typeof cls.sections === 'string' ? JSON.parse(cls.sections) : cls.sections) : [];
-                            setFilterSections(classSections.map(sec => ({ value: sec.ID, label: sec.Name })));
-                        } else {
-                            setFilterSections([]);
-                        }
-                    }} isClearable label="Class" className="" icon="ph:chalkboard-duotone" />
-                </div>
-                <div className="flex-1 min-w-[180px]">
-                    <Select options={filterSections} value={filterSections.find(s => s.value === filters.sectionID)} onChange={(s) => setFilters(p => ({ ...p, sectionID: s?.value || "" }))} isClearable label="Section" className="" icon="ph:layout-duotone" />
-                </div>
-                <Button
-                    text="Reset"
-                    icon="ph:arrow-counter-clockwise"
-                    className="btn-outline-secondary btn-sm h-[38px] px-5  font-bold flex-shrink-0"
-                    onClick={() => { setFilters({ yearID: "", classID: "", sectionID: "" }); setFilterSections([]); }}
 
+                {filters.enrollmentType !== "course_only" && (
+                    <>
+                        <div className="flex-1 min-w-[150px]">
+                            <Select options={sessions} value={sessions.find(s => s.value === filters.yearID) || null} onChange={(s) => setFilters(p => ({ ...p, yearID: s?.value || "" }))} isClearable label="Session" className="" icon="ph:calendar-blank-duotone" />
+                        </div>
+                        <div className="flex-1 min-w-[150px]">
+                            <Select options={classes} value={classes.find(c => c.value === filters.classID) || null} onChange={(s) => {
+                                setFilters(p => ({ ...p, classID: s?.value || "", sectionID: "" }));
+                                if (s) {
+                                    const cls = classes.find(c => c.value === s.value);
+                                    const classSections = cls?.sections ? (typeof cls.sections === 'string' ? JSON.parse(cls.sections) : cls.sections) : [];
+                                    setFilterSections(classSections.map(sec => ({ value: sec.ID, label: sec.Name })));
+                                } else {
+                                    setFilterSections([]);
+                                }
+                            }} isClearable label="Class" className="" icon="ph:chalkboard-duotone" />
+                        </div>
+                        <div className="flex-1 min-w-[150px]">
+                            <Select options={filterSections} value={filterSections.find(s => s.value === filters.sectionID) || null} onChange={(s) => setFilters(p => ({ ...p, sectionID: s?.value || "" }))} isClearable label="Section" className="" icon="ph:layout-duotone" />
+                        </div>
+                    </>
+                )}
+
+                {filters.enrollmentType !== "regular" && (
+                    <div className="flex-1 min-w-[160px]">
+                        <Select
+                            options={coursesList.map((c) => ({ value: c.ID, label: c.Title }))}
+                            value={
+                                filters.courseID
+                                    ? {
+                                        value: filters.courseID,
+                                        label: coursesList.find((c) => String(c.ID) === String(filters.courseID))?.Title || "Course",
+                                    }
+                                    : null
+                            }
+                            onChange={(s) => setFilters((p) => ({ ...p, courseID: s?.value || "", batchID: "" }))}
+                            isClearable
+                            label="Extra Course"
+                            icon="ph:certificate-duotone"
+                        />
+                    </div>
+                )}
+
+                {filters.enrollmentType === "course_only" && (
+                    <div className="flex-1 min-w-[150px]">
+                        <Select
+                            options={filterBatchOptions}
+                            value={filterBatchOptions.find((b) => String(b.value) === String(filters.batchID)) || null}
+                            onChange={(s) => setFilters((p) => ({ ...p, batchID: s?.value || "" }))}
+                            isClearable
+                            isDisabled={!filters.courseID}
+                            label="Batch"
+                            icon="ph:stack-duotone"
+                        />
+                    </div>
+                )}
+
+                <button
+                    type="button"
+                    title="Reset Filters"
+                    aria-label="Reset Filters"
+                    onClick={() => {
+                        setFilters({ enrollmentType: "", yearID: "", classID: "", sectionID: "", courseID: "", batchID: "" });
+                        setFilterSections([]);
+                    }}
+                    className="h-[48px] w-[48px] rounded-[10px] border border-[#e1e9f1] dark:border-[#2f3336] bg-white dark:bg-[#111111] text-slate-600 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 flex items-center justify-center flex-shrink-0 transition-colors"
+                >
+                    <Icon icon="ph:arrow-counter-clockwise-bold" className="text-lg" />
+                </button>
+                <Button
+                    text="Admit New Student"
+                    icon="ph:plus-bold"
+                    className="btn-primary h-[48px] px-4 rounded-[10px] text-xs font-semibold whitespace-nowrap flex-shrink-0"
+                    onClick={() => { resetForm(); setIsOpen(true); }}
                 />
             </div>
 
@@ -440,7 +542,7 @@ const Students = () => {
                                     <Icon icon="ph:user-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Personal Journey</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Personal Journey</h4>
                                     <p className="text-xs text-slate-400 font-medium">Official identity and demographic information of the student.</p>
                                 </div>
                             </div>
@@ -481,7 +583,7 @@ const Students = () => {
                                     <Icon icon="ph:chalkboard-teacher-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Academic & Course Enrollment</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Academic & Course Enrollment</h4>
                                     <p className="text-xs text-slate-400 font-medium">Enroll into a regular class, extra-curricular course batch(es), or both.</p>
                                 </div>
                             </div>
@@ -512,7 +614,7 @@ const Students = () => {
                                 <div className="space-y-1">
                                     <Textinput
                                         name="admissionNumber"
-                                        label={`Admission Number (GR) ${schoolInfo ? `[Prefix: ${schoolInfo.ID}-]` : ''}`}
+                                        label="Admission Number (GR)"
                                         placeholder="e.g. 501"
                                         value={formData.admissionNumber}
                                         onChange={(e) => {
@@ -521,7 +623,6 @@ const Students = () => {
                                         }}
                                         className="text-primary-500 font-bold"
                                         icon="ph:identification-card-bold"
-                                        description="Only enter the serial number. The school prefix is added automatically."
                                     />
                                 </div>
                                 <Textinput
@@ -532,7 +633,6 @@ const Students = () => {
                                     onChange={handleChange}
                                     className="font-bold"
                                     icon="ph:hash-bold"
-                                    description="Unique within the selected section."
                                 />
                                 <Textinput type="date" name="admissionDate" label="Admission Date" value={formData.admissionDate} onChange={handleChange} className="" icon="ph:calendar-plus-bold" />
                             </div>
@@ -545,7 +645,7 @@ const Students = () => {
                                     <Icon icon="ph:users-three-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Guardian & Governance</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Guardian & Governance</h4>
                                     <p className="text-xs text-slate-400 font-medium">Primary contact for emergency and regular communications.</p>
                                 </div>
                             </div>

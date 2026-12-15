@@ -716,14 +716,18 @@ const Staff = () => {
             accessor: "ID",
             Cell: ({ row }) => (
                 <div className="flex items-center space-x-3">
-                    <div className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold text-primary-500">
-                        {row.original.FirstName[0]}{row.original.LastName[0]}
+                    <div className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden flex items-center justify-center text-xs font-semibold text-primary-600 shrink-0">
+                        {row.original.Photo ? (
+                            <img src={row.original.Photo} alt={row.original.FirstName} className="h-full w-full object-cover" />
+                        ) : (
+                            <>{row.original.FirstName?.[0]}{row.original.LastName?.[0]}</>
+                        )}
                     </div>
                     <div>
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 lowercase">
+                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
                             {row.original.Email}
                         </div>
                     </div>
@@ -735,10 +739,10 @@ const Staff = () => {
             accessor: "RoleName",
             Cell: ({ row }) => (
                 <div>
-                    <div className="text-sm font-semibold text-slate-700 dark:text-slate-200 tracking-tight">
+                    <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {row.original.RoleName}
                     </div>
-                    <div className="text-xs text-slate-400 dark:text-slate-500 font-bold truncate max-w-[120px]">
+                    <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-normal">
                         {row.original.Designation || "No Designation"}
                     </div>
                 </div>
@@ -748,7 +752,7 @@ const Staff = () => {
             Header: "Department",
             accessor: "Department",
             Cell: ({ value }) => (
-                <Badge label={value || "N/A"} className="badge-soft-slate  font-bold text-xs" />
+                <Badge label={value || "N/A"} className="badge-soft-slate font-medium text-xs" />
             )
         },
         {
@@ -759,11 +763,11 @@ const Staff = () => {
                     onClick={() => handleSalaryClick(row.original)}
                     className="cursor-pointer group flex flex-col"
                 >
-                    <span className="text-sm font-bold text-slate-700 dark:text-slate-200 ">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                         PKR {value?.toLocaleString() || "0.00"}
                     </span>
-                    <span className="text-xs text-primary-500 font-bold group-hover:underline flex items-center gap-1">
-                        <Icon icon="heroicons-outline:clock" className="w-3 h-3" /> History
+                    <span className="text-xs font-normal text-primary-600 dark:text-primary-400 group-hover:underline flex items-center gap-1">
+                        <Icon icon="heroicons-outline:clock" className="w-3.5 h-3.5" /> History
                     </span>
                 </div>
             )
@@ -778,7 +782,7 @@ const Staff = () => {
                 >
                     <Badge
                         label={value}
-                        className={value === 'active' ? "badge-soft-success" : "badge-soft-danger"}
+                        className={`text-xs font-medium ${value === 'active' ? "badge-soft-success" : "badge-soft-danger"}`}
                     />
                 </button>
             )
