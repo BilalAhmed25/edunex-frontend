@@ -221,19 +221,6 @@ export const masterNavigation = [
       },
     ],
   },
-  {
-    isHeadr: true,
-    title: "Master Admin",
-    id: 5,
-    superAdminOnly: true,
-  },
-  {
-    title: "Institutes & Onboarding",
-    icon: "ph:buildings",
-    link: "superadmin/institutes",
-    id: "5.1",
-    superAdminOnly: true,
-  },
 ];
 
 export const isSuperAdminUser = (user) =>

@@ -1,16 +1,23 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { get, post, put } from "@/lib/apiClient";
-import Card from "@/components/ui/Card";
+import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import {
+    ResponsiveContainer,
+    AreaChart,
+    Area,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+} from "recharts";
+import { get, post, put, del } from "@/lib/apiClient";
+import { logOut } from "@/store/api/auth/authSlice";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Icon from "@/components/ui/Icon";
 import Badge from "@/components/ui/Badge";
-import PageHeader from "@/components/ui/PageHeader";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
-
-const SUBSCRIPTION_PLANS = ["Trial", "Basic", "Standard", "Pro", "Enterprise"];
-const SUBSCRIPTION_STATUSES = ["active", "trial", "expired", "suspended"];
+import LogoLight from "@/assets/images/logo/logo-light.png";
 
 const generateStrongPassword = (length = 12) => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$!";
@@ -21,28 +28,31 @@ const generateStrongPassword = (length = 12) => {
     return pass;
 };
 
-const formatDateInput = (val) => {
-    if (!val) return "";
-    const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toISOString().split("T")[0];
+const formatMinutes = (mins) => {
+    const n = Number(mins || 0);
+    if (n <= 0) return "0m";
+    if (n < 60) return `${Math.round(n)}m`;
+    const hrs = Math.floor(n / 60);
+    const rem = Math.round(n % 60);
+    return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
 };
 
-const formatDateDisplay = (val) => {
+const formatDateTime = (val) => {
     if (!val) return "—";
     const d = new Date(val);
     if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return d.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 };
 
 const getStatusBadgeClass = (status) => {
     switch ((status || "").toLowerCase()) {
         case "active":
             return "bg-success-500/15 text-success-600 dark:text-success-400";
-        case "trial":
-            return "bg-info-500/15 text-info-600 dark:text-info-400";
-        case "expired":
-            return "bg-warning-500/15 text-warning-600 dark:text-warning-400";
         case "suspended":
         case "inactive":
             return "bg-danger-500/15 text-danger-600 dark:text-danger-400";
@@ -59,51 +69,37 @@ const emptyOnboardForm = {
     address: "",
     adminEmail: "",
     adminPassword: "",
-    subscriptionPlan: "Standard",
-    subscriptionStatus: "active",
-    subscriptionStart: new Date().toISOString().split("T")[0],
-    subscriptionEnd: "",
-    maxStudents: "",
-    maxStaff: "",
     notes: "",
     sendWelcomeEmail: false,
 };
 
 const InstitutesManagement = () => {
-    const { user } = useSelector((state) => state.auth);
-    const isSuperAdmin = user?.RoleName === "SuperAdmin" || Number(user?.RoleID) === 1;
+    const { isAuth, user } = useSelector((state) => state.auth);
+    const isSuperAdmin = Boolean(
+        isAuth && user && (user.RoleName === "SuperAdmin" || Number(user.RoleID) === 1)
+    );
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [schools, setSchools] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
+    const [sortBy, setSortBy] = useState("traffic");
 
-    // Onboard Modal
-    const [onboardOpen, setOnboardOpen] = useState(false);
-    const [onboardForm, setOnboardForm] = useState(emptyOnboardForm);
-    const [showOnboardPass, setShowOnboardPass] = useState(false);
-    const [onboardSubmitting, setOnboardSubmitting] = useState(false);
+    // Selected institute & details full-screen popup
+    const [selectedSchoolId, setSelectedSchoolId] = useState(null);
+    const [detailsOpen, setDetailsOpen] = useState(false);
+    const [analytics, setAnalytics] = useState({ timeline: [], recentSessions: [] });
+    const [analyticsLoading, setAnalyticsLoading] = useState(false);
+    const [chartMetric, setChartMetric] = useState("traffic"); // 'traffic' | 'time'
 
-    // Edit School & Subscription Modal
-    const [editOpen, setEditOpen] = useState(false);
-    const [editingSchool, setEditingSchool] = useState(null);
-    const [editForm, setEditForm] = useState({});
-    const [editSubmitting, setEditSubmitting] = useState(false);
-
-    // Manage Admins & Reset Password Modal (per school)
-    const [adminsModalOpen, setAdminsModalOpen] = useState(false);
-    const [selectedSchool, setSelectedSchool] = useState(null);
-    const [schoolAdmins, setSchoolAdmins] = useState([]);
-    const [adminsLoading, setAdminsLoading] = useState(false);
-
-    // Inline Reset Password state inside Manage Admins Modal
+    // Inline admin actions inside selected institute panel
     const [resetTargetAdmin, setResetTargetAdmin] = useState(null);
     const [resetNewPassword, setResetNewPassword] = useState("");
     const [resetSendEmail, setResetSendEmail] = useState(false);
     const [showResetPass, setShowResetPass] = useState(false);
     const [resetSubmitting, setResetSubmitting] = useState(false);
 
-    // Add Admin state inside Manage Admins Modal
     const [showAddAdminForm, setShowAddAdminForm] = useState(false);
     const [newAdminForm, setNewAdminForm] = useState({
         email: "",
@@ -112,7 +108,24 @@ const InstitutesManagement = () => {
     });
     const [addingAdmin, setAddingAdmin] = useState(false);
 
-    // Quick Reset Password Modal (across any institution)
+    // Onboard Modal
+    const [onboardOpen, setOnboardOpen] = useState(false);
+    const [onboardForm, setOnboardForm] = useState(emptyOnboardForm);
+    const [showOnboardPass, setShowOnboardPass] = useState(false);
+    const [onboardSubmitting, setOnboardSubmitting] = useState(false);
+
+    // Edit Institute Modal
+    const [editOpen, setEditOpen] = useState(false);
+    const [editForm, setEditForm] = useState({});
+    const [editSubmitting, setEditSubmitting] = useState(false);
+    const [exportingSchoolId, setExportingSchoolId] = useState(null);
+
+    // Delete Institute Confirmation Modal
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+    const [deletingSchool, setDeletingSchool] = useState(false);
+
+    // Quick Reset Password Modal (any institute)
     const [quickResetOpen, setQuickResetOpen] = useState(false);
     const [quickResetSchoolId, setQuickResetSchoolId] = useState("");
     const [quickResetAdminId, setQuickResetAdminId] = useState("");
@@ -121,63 +134,119 @@ const InstitutesManagement = () => {
     const [showQuickResetPass, setShowQuickResetPass] = useState(false);
     const [quickResetSubmitting, setQuickResetSubmitting] = useState(false);
 
+    // Guard: redirect to dedicated Master Admin login if not authenticated as SuperAdmin
+    useEffect(() => {
+        if (!isSuperAdmin) {
+            navigate("/superadmin/login", { replace: true });
+        }
+    }, [isSuperAdmin, navigate]);
+
     const fetchSchools = async () => {
         try {
             setLoading(true);
             const res = await get("/superadmin/schools");
-            setSchools(Array.isArray(res.data) ? res.data : []);
+            const list = Array.isArray(res.data) ? res.data : [];
+            setSchools(list);
         } catch (err) {
-            toast.error(err.response?.data || "Failed to load institutions");
+            toast.error(err.response?.data || "Failed to load institutes");
         } finally {
             setLoading(false);
         }
     };
 
+    const openDetailsModal = (school) => {
+        setSelectedSchoolId(school.ID);
+        setDetailsOpen(true);
+    };
+
     useEffect(() => {
         if (isSuperAdmin) {
             fetchSchools();
-        } else {
-            setLoading(false);
         }
     }, [isSuperAdmin]);
 
-    const stats = useMemo(() => {
-        const total = schools.length;
-        const active = schools.filter(
-            (s) => (s.SubscriptionStatus || s.Status || "active").toLowerCase() === "active"
+    const fetchInstituteAnalytics = async (schoolId) => {
+        if (!schoolId) return;
+        try {
+            setAnalyticsLoading(true);
+            const res = await get(`/superadmin/schools/${schoolId}/analytics`);
+            setAnalytics(res.data || { timeline: [], recentSessions: [] });
+        } catch (err) {
+            setAnalytics({ timeline: [], recentSessions: [] });
+        } finally {
+            setAnalyticsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (detailsOpen && selectedSchoolId && isSuperAdmin) {
+            setResetTargetAdmin(null);
+            setShowAddAdminForm(false);
+            fetchInstituteAnalytics(selectedSchoolId);
+        }
+    }, [detailsOpen, selectedSchoolId, isSuperAdmin]);
+
+    const selectedSchool = useMemo(
+        () => schools.find((s) => s.ID === selectedSchoolId) || null,
+        [schools, selectedSchoolId]
+    );
+
+    const platformStats = useMemo(() => {
+        const totalInstitutes = schools.length;
+        const activeInstitutes = schools.filter(
+            (s) => (s.Status || "active").toLowerCase() === "active"
         ).length;
-        const trial = schools.filter(
-            (s) => (s.SubscriptionStatus || "").toLowerCase() === "trial"
-        ).length;
-        const inactive = schools.filter((s) => {
-            const sub = (s.SubscriptionStatus || "").toLowerCase();
-            const st = (s.Status || "").toLowerCase();
-            return sub === "suspended" || sub === "expired" || st !== "active";
-        }).length;
-        return { total, active, trial, inactive };
+        const totalPageViews30d = schools.reduce((sum, s) => sum + Number(s.PageViews30d || 0), 0);
+        const totalRequests30d = schools.reduce((sum, s) => sum + Number(s.TotalRequests30d || 0), 0);
+        const totalTraffic30d = totalPageViews30d + totalRequests30d;
+
+        const withLoginData = schools.filter((s) => Number(s.AvgDailyLoginMinutes || 0) > 0);
+        const avgLoginMinutes =
+            withLoginData.length > 0
+                ? withLoginData.reduce((sum, s) => sum + Number(s.AvgDailyLoginMinutes || 0), 0) /
+                  withLoginData.length
+                : 0;
+
+        const sortedByTraffic = [...schools].sort(
+            (a, b) => Number(b.TrafficScore30d || 0) - Number(a.TrafficScore30d || 0)
+        );
+        const topTrafficSchool = sortedByTraffic[0] || null;
+
+        return {
+            totalInstitutes,
+            activeInstitutes,
+            totalPageViews30d,
+            totalRequests30d,
+            totalTraffic30d,
+            avgLoginMinutes,
+            topTrafficSchool,
+            trafficLeaderboard: sortedByTraffic.slice(0, 6),
+        };
     }, [schools]);
 
     const filteredSchools = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
-        return schools.filter((s) => {
-            const subStatus = (s.SubscriptionStatus || s.Status || "active").toLowerCase();
-            if (statusFilter !== "all" && subStatus !== statusFilter) return false;
+        const filtered = schools.filter((s) => {
             if (!q) return true;
             const adminMatch = (s.Admins || []).some(
-                (a) =>
-                    (a.Email || "").toLowerCase().includes(q) ||
-                    String(a.ID).includes(q)
+                (a) => (a.Email || "").toLowerCase().includes(q) || String(a.ID).includes(q)
             );
             return (
                 String(s.ID).includes(q) ||
                 (s.Name || "").toLowerCase().includes(q) ||
                 (s.Subdomain || "").toLowerCase().includes(q) ||
                 (s.Email || "").toLowerCase().includes(q) ||
-                (s.SubscriptionPlan || "").toLowerCase().includes(q) ||
                 adminMatch
             );
         });
-    }, [schools, searchQuery, statusFilter]);
+
+        return filtered.sort((a, b) => {
+            if (sortBy === "traffic") return Number(b.TrafficScore30d || 0) - Number(a.TrafficScore30d || 0);
+            if (sortBy === "time") return Number(b.AvgDailyLoginMinutes || 0) - Number(a.AvgDailyLoginMinutes || 0);
+            if (sortBy === "students") return Number(b.StudentCount || 0) - Number(a.StudentCount || 0);
+            return Number(b.ID) - Number(a.ID);
+        });
+    }, [schools, searchQuery, sortBy]);
 
     const quickResetSchoolObj = useMemo(
         () => schools.find((s) => String(s.ID) === String(quickResetSchoolId)),
@@ -190,37 +259,35 @@ const InstitutesManagement = () => {
         toast.info(`${label} copied to clipboard`);
     };
 
-    // ── Onboard New Institution ─────────────────────────────────────────────
+    const handleSignOut = () => {
+        dispatch(logOut());
+        navigate("/superadmin/login", { replace: true });
+    };
+
+    // ── Onboard New Institute ───────────────────────────────────────────────
     const handleOnboardSubmit = async (e) => {
         e.preventDefault();
         if (!onboardForm.name || !onboardForm.subdomain || !onboardForm.adminEmail || !onboardForm.adminPassword) {
-            toast.warning("Please fill in institution name, subdomain, and admin credentials.");
+            toast.warning("Please fill in institute name, subdomain, and admin credentials.");
             return;
         }
         try {
             setOnboardSubmitting(true);
             const res = await post("/superadmin/create-school", onboardForm);
-            toast.success(
-                `Institution onboarded! (School ID: #${res.data?.schoolID})` +
-                    (onboardForm.sendWelcomeEmail
-                        ? res.data?.emailSent
-                            ? " — Welcome email sent."
-                            : " — Email could not be sent (check SMTP)."
-                        : "")
-            );
+            toast.success(`Institute onboarded (#${res.data?.schoolID})`);
             setOnboardOpen(false);
             setOnboardForm(emptyOnboardForm);
-            fetchSchools();
+            await fetchSchools();
+            if (res.data?.schoolID) setSelectedSchoolId(res.data.schoolID);
         } catch (err) {
-            toast.error(err.response?.data || "Failed to onboard institution");
+            toast.error(err.response?.data || "Failed to onboard institute");
         } finally {
             setOnboardSubmitting(false);
         }
     };
 
-    // ── Edit Institution & Subscription ─────────────────────────────────────
+    // ── Edit Selected Institute ─────────────────────────────────────────────
     const openEditModal = (school) => {
-        setEditingSchool(school);
         setEditForm({
             name: school.Name || "",
             subdomain: school.Subdomain || "",
@@ -228,12 +295,6 @@ const InstitutesManagement = () => {
             phone: school.Phone || "",
             address: school.Address || "",
             status: school.Status || "active",
-            subscriptionPlan: school.SubscriptionPlan || "Standard",
-            subscriptionStatus: school.SubscriptionStatus || "active",
-            subscriptionStart: formatDateInput(school.SubscriptionStart),
-            subscriptionEnd: formatDateInput(school.SubscriptionEnd),
-            maxStudents: school.MaxStudents ?? "",
-            maxStaff: school.MaxStaff ?? "",
             notes: school.Notes || "",
         });
         setEditOpen(true);
@@ -241,51 +302,103 @@ const InstitutesManagement = () => {
 
     const handleEditSubmit = async (e) => {
         e.preventDefault();
-        if (!editingSchool) return;
+        if (!selectedSchool) return;
         try {
             setEditSubmitting(true);
-            await put(`/superadmin/schools/${editingSchool.ID}`, editForm);
-            toast.success("Institution & subscription updated");
+            await put(`/superadmin/schools/${selectedSchool.ID}`, {
+                ...editForm,
+                subscriptionStatus: editForm.status === "active" ? "active" : "suspended",
+            });
+            toast.success("Institute updated");
             setEditOpen(false);
             fetchSchools();
         } catch (err) {
-            toast.error(err.response?.data || "Failed to update institution");
+            toast.error(err.response?.data || "Failed to update institute");
         } finally {
             setEditSubmitting(false);
         }
     };
 
-    // ── Manage Admins & Reset Password (Per School) ─────────────────────────
-    const openAdminsModal = async (school) => {
-        setSelectedSchool(school);
-        setResetTargetAdmin(null);
-        setResetNewPassword("");
-        setResetSendEmail(false);
-        setShowAddAdminForm(false);
-        setNewAdminForm({ email: "", password: "", sendWelcomeEmail: false });
-        setAdminsModalOpen(true);
-
+    const handleQuickToggleSchoolStatus = async (school) => {
+        const nextStatus = (school.Status || "active") === "active" ? "suspended" : "active";
         try {
-            setAdminsLoading(true);
-            const res = await get(`/superadmin/schools/${school.ID}/admins`);
-            setSchoolAdmins(Array.isArray(res.data) ? res.data : []);
+            await put(`/superadmin/schools/${school.ID}`, {
+                name: school.Name,
+                subdomain: school.Subdomain,
+                email: school.Email,
+                phone: school.Phone,
+                address: school.Address,
+                status: nextStatus,
+                subscriptionStatus: nextStatus,
+                notes: school.Notes,
+            });
+            toast.success(`${school.Name} marked ${nextStatus}`);
+            fetchSchools();
         } catch (err) {
-            toast.error("Failed to load institution admins");
-            setSchoolAdmins(school.Admins || []);
+            toast.error(err.response?.data || "Failed to update status");
+        }
+    };
+
+    const handleExportInstituteData = async (school) => {
+        if (!school) return;
+        try {
+            setExportingSchoolId(school.ID);
+            const res = await get(`/superadmin/schools/${school.ID}/export`, {
+                responseType: "blob",
+            });
+            const disposition = res.headers?.["content-disposition"] || "";
+            const match = disposition.match(/filename="?([^"]+)"?/i);
+            const filename =
+                match?.[1] ||
+                `edunex_${school.Subdomain || school.ID}_export_${new Date().toISOString().split("T")[0]}.zip`;
+
+            const url = window.URL.createObjectURL(new Blob([res.data], { type: "application/zip" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            toast.success(`Exported ${school.Name} (SQL + XLSX archive)`);
+        } catch (err) {
+            toast.error("Failed to export institute data");
         } finally {
-            setAdminsLoading(false);
+            setExportingSchoolId(null);
         }
     };
 
-    const refreshSelectedSchoolAdmins = async (schoolId) => {
+    const handleDeleteInstitute = async (e) => {
+        e.preventDefault();
+        if (!selectedSchool) return;
+        const expected = (selectedSchool.Subdomain || selectedSchool.Name || "").trim().toLowerCase();
+        if (deleteConfirmText.trim().toLowerCase() !== expected) {
+            toast.warning(`Please type "${expected}" to confirm permanent deletion.`);
+            return;
+        }
         try {
-            const res = await get(`/superadmin/schools/${schoolId}/admins`);
-            setSchoolAdmins(Array.isArray(res.data) ? res.data : []);
+            setDeletingSchool(true);
+            const res = await del(`/superadmin/schools/${selectedSchool.ID}`);
+            const data = res.data || {};
+            const cloudInfo = data.cloudinary
+                ? `, ${data.cloudinary.deleted || 0} Cloudinary file(s) removed`
+                : "";
+            toast.success(
+                `Deleted "${selectedSchool.Name}" (${data.rowsDeleted || 0} DB rows${cloudInfo})`
+            );
+            setDeleteModalOpen(false);
+            setDeleteConfirmText("");
+            setDetailsOpen(false);
+            setSelectedSchoolId(null);
+            fetchSchools();
         } catch (err) {
-            // ignore
+            toast.error(err.response?.data || "Failed to delete institute");
+        } finally {
+            setDeletingSchool(false);
         }
     };
 
+    // ── Inline Admin Actions ────────────────────────────────────────────────
     const handleResetAdminPassword = async (e) => {
         e.preventDefault();
         if (!resetTargetAdmin) return;
@@ -301,11 +414,7 @@ const InstitutesManagement = () => {
             });
             toast.success(
                 `Password reset for ${resetTargetAdmin.Email}` +
-                    (resetSendEmail
-                        ? res.data?.emailSent
-                            ? " (email sent)"
-                            : " (SMTP not configured — copy password manually)"
-                        : "")
+                    (resetSendEmail ? (res.data?.emailSent ? " (email sent)" : " (SMTP not configured)") : "")
             );
             setResetTargetAdmin(null);
             setResetNewPassword("");
@@ -322,9 +431,6 @@ const InstitutesManagement = () => {
         try {
             await put(`/superadmin/admins/${admin.ID}/status`, { status: nextStatus });
             toast.success(`${admin.Email} marked ${nextStatus}`);
-            if (selectedSchool) {
-                await refreshSelectedSchoolAdmins(selectedSchool.ID);
-            }
             fetchSchools();
         } catch (err) {
             toast.error(err.response?.data || "Failed to update admin status");
@@ -334,17 +440,12 @@ const InstitutesManagement = () => {
     const handleAddAdmin = async (e) => {
         e.preventDefault();
         if (!selectedSchool) return;
-        if (!newAdminForm.email || !newAdminForm.password) {
-            toast.warning("Email and password are required.");
-            return;
-        }
         try {
             setAddingAdmin(true);
             await post(`/superadmin/schools/${selectedSchool.ID}/admins`, newAdminForm);
-            toast.success(`Admin ${newAdminForm.email} added to ${selectedSchool.Name}`);
+            toast.success(`Admin ${newAdminForm.email} added`);
             setShowAddAdminForm(false);
             setNewAdminForm({ email: "", password: "", sendWelcomeEmail: false });
-            await refreshSelectedSchoolAdmins(selectedSchool.ID);
             fetchSchools();
         } catch (err) {
             toast.error(err.response?.data || "Failed to add admin");
@@ -353,14 +454,14 @@ const InstitutesManagement = () => {
         }
     };
 
-    // ── Quick Reset Password (Any Institution) ──────────────────────────────
+    // ── Quick Reset Password Modal (Any Institute) ──────────────────────────
     const openQuickResetModal = () => {
-        const firstSchool = schools[0];
-        setQuickResetSchoolId(firstSchool ? String(firstSchool.ID) : "");
-        setQuickResetAdminId(firstSchool?.Admins?.[0] ? String(firstSchool.Admins[0].ID) : "");
-        setQuickResetPassword("");
+        const target = selectedSchool || schools[0];
+        setQuickResetSchoolId(target ? String(target.ID) : "");
+        setQuickResetAdminId(target?.Admins?.[0] ? String(target.Admins[0].ID) : "");
+        setQuickResetPassword(generateStrongPassword());
         setQuickResetSendEmail(false);
-        setShowQuickResetPass(false);
+        setShowQuickResetPass(true);
         setQuickResetOpen(true);
     };
 
@@ -372,33 +473,18 @@ const InstitutesManagement = () => {
 
     const handleQuickResetSubmit = async (e) => {
         e.preventDefault();
-        if (!quickResetAdminId) {
-            toast.warning("Please select an institution admin.");
-            return;
-        }
-        if (!quickResetPassword || quickResetPassword.length < 6) {
-            toast.warning("New password must be at least 6 characters.");
+        if (!quickResetAdminId || quickResetPassword.length < 6) {
+            toast.warning("Select an admin and enter at least 6 characters.");
             return;
         }
         try {
             setQuickResetSubmitting(true);
-            const res = await put(`/superadmin/admins/${quickResetAdminId}/reset-password`, {
+            await put(`/superadmin/admins/${quickResetAdminId}/reset-password`, {
                 newPassword: quickResetPassword,
                 sendEmailNotification: quickResetSendEmail,
             });
-            const adminObj = quickResetSchoolObj?.Admins?.find(
-                (a) => String(a.ID) === String(quickResetAdminId)
-            );
-            toast.success(
-                `Password reset for ${adminObj?.Email || "admin"}` +
-                    (quickResetSendEmail
-                        ? res.data?.emailSent
-                            ? " (email sent)"
-                            : " (SMTP not configured — copy password manually)"
-                        : "")
-            );
+            toast.success("Admin password reset successfully");
             setQuickResetOpen(false);
-            setQuickResetPassword("");
         } catch (err) {
             toast.error(err.response?.data || "Failed to reset password");
         } finally {
@@ -406,428 +492,970 @@ const InstitutesManagement = () => {
         }
     };
 
-    if (!isSuperAdmin) {
-        return (
-            <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
-                <Icon icon="ph:shield-warning-bold" className="text-6xl text-slate-300" />
-                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Master Admin Only</h2>
-                <p className="text-slate-500 max-w-md">
-                    Institution onboarding, subscription management, and admin password resets are restricted to Master Administrators.
-                </p>
-            </div>
-        );
-    }
+    if (!isSuperAdmin) return null;
 
     return (
-        <div className="space-y-6 pb-10">
-            <PageHeader
-                icon="ph:buildings-bold"
-                title="Institutes & Onboarding"
-                description="Onboard institutions, manage subscriptions, and reset institution admin passwords."
-                buttonText="Onboard Institute"
-                buttonIcon="ph:plus-bold"
-                onButtonClick={() => {
-                    setOnboardForm({
-                        ...emptyOnboardForm,
-                        adminPassword: generateStrongPassword(),
-                    });
-                    setShowOnboardPass(true);
-                    setOnboardOpen(true);
-                }}
-            >
-                <Button
-                    text="Reset Admin Password"
-                    icon="ph:key-bold"
-                    className="btn-outline-dark dark:border-slate-600 dark:text-slate-200 px-4 py-2.5 rounded-lg text-xs"
-                    onClick={openQuickResetModal}
-                />
-            </PageHeader>
-
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card bodyClass="p-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Total Institutes</p>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{stats.total}</h3>
-                        </div>
-                        <div className="h-11 w-11 rounded-xl bg-primary-500/10 text-primary-500 flex items-center justify-center">
-                            <Icon icon="ph:buildings-duotone" className="text-2xl" />
-                        </div>
-                    </div>
-                </Card>
-
-                <Card bodyClass="p-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Active Subscriptions</p>
-                            <h3 className="text-2xl font-bold text-success-600 dark:text-success-400 mt-1">{stats.active}</h3>
-                        </div>
-                        <div className="h-11 w-11 rounded-xl bg-success-500/10 text-success-500 flex items-center justify-center">
-                            <Icon icon="ph:check-circle-duotone" className="text-2xl" />
-                        </div>
-                    </div>
-                </Card>
-
-                <Card bodyClass="p-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Trial Accounts</p>
-                            <h3 className="text-2xl font-bold text-info-600 dark:text-info-400 mt-1">{stats.trial}</h3>
-                        </div>
-                        <div className="h-11 w-11 rounded-xl bg-info-500/10 text-info-500 flex items-center justify-center">
-                            <Icon icon="ph:clock-countdown-duotone" className="text-2xl" />
-                        </div>
-                    </div>
-                </Card>
-
-                <Card bodyClass="p-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Suspended / Expired</p>
-                            <h3 className="text-2xl font-bold text-danger-600 dark:text-danger-400 mt-1">{stats.inactive}</h3>
-                        </div>
-                        <div className="h-11 w-11 rounded-xl bg-danger-500/10 text-danger-500 flex items-center justify-center">
-                            <Icon icon="ph:warning-circle-duotone" className="text-2xl" />
-                        </div>
-                    </div>
-                </Card>
-            </div>
-
-            {/* Search & Filter + Table */}
-            <Card>
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
-                    <div className="relative flex-1 max-w-md">
-                        <Icon
-                            icon="ph:magnifying-glass"
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"
+        <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0D14] text-slate-900 dark:text-slate-100">
+            {/* ── Standalone Top Bar (No Sidebar) ──────────────────────────── */}
+            <header className="sticky top-0 z-30 bg-gradient-to-r from-[#1A0A4A] via-[#3B158A] to-[#5B21B6] text-white shadow-md">
+                <div className="w-full px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                        <img
+                            src={LogoLight}
+                            alt="Edunex"
+                            className="h-9 sm:h-10 w-auto object-contain"
                         />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by ID, institute name, subdomain, or admin email..."
-                            className="form-control pl-10 py-2 text-sm w-full"
-                        />
+                        <span className="hidden sm:inline-block h-5 w-px bg-white/20" />
+                        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary-300">
+                            Master Console
+                        </span>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {["all", ...SUBSCRIPTION_STATUSES].map((st) => (
-                            <button
-                                key={st}
-                                type="button"
-                                onClick={() => setStatusFilter(st)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
-                                    statusFilter === st
-                                        ? "bg-primary-500 text-white"
-                                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-                                }`}
-                            >
-                                {st}
-                            </button>
-                        ))}
+
+                    <div className="flex items-center gap-2.5">
+                        <button
+                            type="button"
+                            onClick={openQuickResetModal}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+                        >
+                            <Icon icon="ph:key-bold" className="text-sm" />
+                            <span className="hidden sm:inline">Reset Admin Password</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setOnboardForm({
+                                    ...emptyOnboardForm,
+                                    adminPassword: generateStrongPassword(),
+                                });
+                                setShowOnboardPass(true);
+                                setOnboardOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-secondary-500 hover:bg-secondary-600 text-white shadow-sm transition-colors"
+                        >
+                            <Icon icon="ph:plus-bold" className="text-sm" />
+                            <span>Onboard Institute</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={fetchSchools}
+                            title="Refresh data"
+                            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                        >
+                            <Icon icon="ph:arrows-clockwise-bold" className="text-base" />
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleSignOut}
+                            title="Sign out"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-500/20 hover:bg-danger-500/35 text-red-100 border border-red-400/25 transition-colors"
+                        >
+                            <Icon icon="ph:sign-out-bold" className="text-sm" />
+                            <span className="hidden md:inline">Sign out</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* ── Main Content Container ───────────────────────────────────── */}
+            <main className="w-full px-5 sm:px-8 py-5 space-y-5">
+                {/* Platform Summary Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                    Institutes
+                                </p>
+                                <div className="flex items-baseline gap-2 mt-1">
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        {platformStats.totalInstitutes}
+                                    </h3>
+                                    <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
+                                        {platformStats.activeInstitutes} active
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="h-9 w-9 rounded-lg bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:buildings-duotone" className="text-xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                    30d Platform Traffic
+                                </p>
+                                <div className="flex items-baseline gap-2 mt-1">
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        {platformStats.totalTraffic30d.toLocaleString()}
+                                    </h3>
+                                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                                        {platformStats.totalPageViews30d.toLocaleString()} views
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="h-9 w-9 rounded-lg bg-secondary-500/12 text-secondary-600 dark:text-secondary-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:chart-line-up-duotone" className="text-xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                    Avg. Login Time / Day
+                                </p>
+                                <div className="flex items-baseline gap-2 mt-1">
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        {formatMinutes(platformStats.avgLoginMinutes)}
+                                    </h3>
+                                    <span className="text-xs text-slate-500 dark:text-slate-400">per institute</span>
+                                </div>
+                            </div>
+                            <div className="h-9 w-9 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:clock-duotone" className="text-xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                    Top Traffic Source
+                                </p>
+                                <div className="flex items-baseline gap-2 mt-1">
+                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate leading-tight mb-0">
+                                        {platformStats.topTrafficSchool?.Name || "—"}
+                                    </h3>
+                                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
+                                        {platformStats.topTrafficSchool
+                                            ? `${platformStats.topTrafficSchool.TrafficSharePct || 0}%`
+                                            : "0%"}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="h-9 w-9 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:trophy-duotone" className="text-xl" />
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                {loading ? (
-                    <div className="py-16 text-center text-slate-500 text-sm">Loading institutions...</div>
-                ) : filteredSchools.length === 0 ? (
-                    <div className="py-16 text-center text-slate-500 text-sm">
-                        No institutions found matching your filters.
+                {/* ── Institutes Directory List (Full Width) ───────────────── */}
+                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                    <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-0">
+                                Institutes
+                            </h2>
+                            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-300">
+                                {filteredSchools.length}
+                            </span>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <div className="relative sm:w-72">
+                                <Icon
+                                    icon="ph:magnifying-glass"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"
+                                />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search institute, ID, or admin..."
+                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500"
+                                />
+                            </div>
+                            <select
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-primary-500"
+                            >
+                                <option value="traffic">Sort: Highest Traffic</option>
+                                <option value="time">Sort: Avg. Login Time</option>
+                                <option value="students">Sort: Students</option>
+                                <option value="newest">Sort: Newest</option>
+                            </select>
+                        </div>
                     </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
-                            <thead className="bg-slate-50 dark:bg-slate-800/60">
-                                <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        ID &amp; Institute
-                                    </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Admin Account(s)
-                                    </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Subscription
-                                    </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Usage
-                                    </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Status
-                                    </th>
-                                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {filteredSchools.map((school) => {
-                                    const admins = school.Admins || [];
-                                    const subStatus = school.SubscriptionStatus || school.Status || "active";
-                                    return (
-                                        <tr
-                                            key={school.ID}
-                                            className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
-                                        >
-                                            <td className="px-4 py-3.5">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
-                                                        #{school.ID}
-                                                    </span>
-                                                    <div>
-                                                        <div className="font-semibold text-sm text-slate-900 dark:text-white">
-                                                            {school.Name}
-                                                        </div>
-                                                        <div className="text-xs text-slate-500">
-                                                            {school.Subdomain}
-                                                            {school.Phone ? ` • ${school.Phone}` : ""}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3.5">
-                                                {admins.length === 0 ? (
-                                                    <span className="text-xs text-slate-400 italic">No admin user</span>
-                                                ) : (
-                                                    <div className="space-y-1">
-                                                        {admins.slice(0, 2).map((adm) => (
-                                                            <div key={adm.ID} className="flex items-center gap-1.5 text-xs">
-                                                                <span className="font-mono text-slate-400">#{adm.ID}</span>
-                                                                <span className="text-slate-700 dark:text-slate-200 font-medium">
-                                                                    {adm.Email}
-                                                                </span>
-                                                                {adm.Status !== "active" && (
-                                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-danger-500/15 text-danger-600">
-                                                                        inactive
-                                                                    </span>
-                                                                )}
+
+                    {loading ? (
+                        <div className="py-16 text-center text-sm text-slate-500">
+                            Loading institutes...
+                        </div>
+                    ) : filteredSchools.length === 0 ? (
+                        <div className="py-16 text-center text-sm text-slate-500">
+                            No institutes found.
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
+                                <thead className="bg-slate-50/80 dark:bg-slate-900/50">
+                                    <tr>
+                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            Institute
+                                        </th>
+                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            Users
+                                        </th>
+                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            30d Traffic Share
+                                        </th>
+                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            Avg. Login / Day
+                                        </th>
+                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            Status
+                                        </th>
+                                        <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                    {filteredSchools.map((school) => {
+                                        const initials = (school.Name || "IN")
+                                            .split(" ")
+                                            .map((w) => w[0])
+                                            .join("")
+                                            .slice(0, 2)
+                                            .toUpperCase();
+                                        return (
+                                            <tr
+                                                key={school.ID}
+                                                className="hover:bg-slate-50/80 dark:hover:bg-slate-800/35 transition-colors"
+                                            >
+                                                <td className="px-5 py-3.5">
+                                                    <div className="flex items-center gap-3.5">
+                                                        {school.LogoUrl ? (
+                                                            <img
+                                                                src={school.LogoUrl}
+                                                                alt={school.Name}
+                                                                className="h-11 w-11 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1 shrink-0"
+                                                            />
+                                                        ) : (
+                                                            <div className="h-11 w-11 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 border border-primary-200/60 dark:border-primary-500/20 text-primary-700 dark:text-primary-300 font-bold text-sm flex items-center justify-center shrink-0">
+                                                                {initials}
                                                             </div>
-                                                        ))}
-                                                        {admins.length > 2 && (
-                                                            <span className="text-[11px] text-primary-500 font-medium">
-                                                                +{admins.length - 2} more admin(s)
-                                                            </span>
                                                         )}
+                                                        <div className="min-w-0">
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-[11px] font-mono font-semibold text-slate-400">
+                                                                    #{school.ID}
+                                                                </span>
+                                                                <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                                    {school.Name}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-xs text-slate-500 truncate">
+                                                                {school.Subdomain}
+                                                                {school.Email ? ` • ${school.Email}` : ""}
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-3.5">
-                                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                                    {school.SubscriptionPlan || "Standard"}
-                                                </div>
-                                                <div className="text-[11px] text-slate-500">
-                                                    Ends: {formatDateDisplay(school.SubscriptionEnd)}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                                                <div>
-                                                    Students: <strong>{school.StudentCount ?? 0}</strong>
-                                                    {school.MaxStudents ? ` / ${school.MaxStudents}` : ""}
-                                                </div>
-                                                <div>
-                                                    Staff: <strong>{school.StaffCount ?? 0}</strong>
-                                                    {school.MaxStaff ? ` / ${school.MaxStaff}` : ""}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3.5">
-                                                <Badge
-                                                    label={subStatus}
-                                                    className={`capitalize ${getStatusBadgeClass(subStatus)}`}
+                                                </td>
+
+                                                <td className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                                                    <div className="font-semibold text-slate-800 dark:text-slate-100">
+                                                        {school.StudentCount ?? 0} students
+                                                    </div>
+                                                    <div className="text-[11px] text-slate-500">
+                                                        {school.StaffCount ?? 0} staff &bull; {(school.Admins || []).length} admin(s)
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-5 py-3.5">
+                                                    <div className="w-44 space-y-1">
+                                                        <div className="flex items-center justify-between text-xs">
+                                                            <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                                                {Number(school.TrafficScore30d || 0).toLocaleString()}
+                                                            </span>
+                                                            <span className="text-[11px] font-semibold text-primary-600 dark:text-primary-400">
+                                                                {school.TrafficSharePct || 0}%
+                                                            </span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                                            <div
+                                                                className="h-full rounded-full bg-gradient-to-r from-primary-500 to-secondary-500"
+                                                                style={{
+                                                                    width: `${Math.min(100, Math.max(2, school.TrafficSharePct || 0))}%`,
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-5 py-3.5">
+                                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                        <Icon icon="ph:clock" className="text-primary-500" />
+                                                        {formatMinutes(school.AvgDailyLoginMinutes)}
+                                                    </span>
+                                                </td>
+
+                                                <td className="px-5 py-3.5">
+                                                    <Badge
+                                                        label={school.Status || "active"}
+                                                        className={`capitalize ${getStatusBadgeClass(school.Status || "active")}`}
+                                                    />
+                                                </td>
+
+                                                <td className="px-5 py-3.5 text-right">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openDetailsModal(school)}
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-colors"
+                                                    >
+                                                        <Icon icon="ph:eye-bold" className="text-sm" />
+                                                        View Details
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </main>
+
+            {/* ── Almost-Full-Screen Institute Details Popup (Shared Modal) ── */}
+            <Modal
+                activeModal={detailsOpen}
+                onClose={() => setDetailsOpen(false)}
+                title={
+                    selectedSchool
+                        ? `${selectedSchool.Name} (#${selectedSchool.ID})`
+                        : "Institute Details"
+                }
+                fullScreen
+            >
+                {selectedSchool && (
+                    <div className="space-y-6">
+                        {/* Institute Header Card */}
+                        <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="flex items-center gap-4">
+                                    {selectedSchool.LogoUrl ? (
+                                        <img
+                                            src={selectedSchool.LogoUrl}
+                                            alt={selectedSchool.Name}
+                                            className="h-14 w-14 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1.5 shrink-0"
+                                        />
+                                    ) : (
+                                        <div className="h-14 w-14 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-primary-300 font-bold text-lg flex items-center justify-center shrink-0">
+                                            {(selectedSchool.Name || "IN").slice(0, 2).toUpperCase()}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <div className="flex items-center gap-2.5 flex-wrap">
+                                            <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                                                ID #{selectedSchool.ID}
+                                            </span>
+                                            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-0">
+                                                {selectedSchool.Name}
+                                            </h2>
+                                            <Badge
+                                                label={selectedSchool.Status || "active"}
+                                                className={`capitalize ${getStatusBadgeClass(selectedSchool.Status || "active")}`}
+                                            />
+                                        </div>
+                                        <p className="text-xs text-slate-500 mt-1.5 mb-0">
+                                            Subdomain: <strong>{selectedSchool.Subdomain}</strong>
+                                            {selectedSchool.Email ? ` • ${selectedSchool.Email}` : ""}
+                                            {selectedSchool.Phone ? ` • ${selectedSchool.Phone}` : ""}
+                                            {selectedSchool.Address ? ` • ${selectedSchool.Address}` : ""}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <button
+                                                type="button"
+                                                disabled={exportingSchoolId === selectedSchool.ID}
+                                                onClick={() => handleExportInstituteData(selectedSchool)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-secondary-500/12 text-secondary-700 dark:text-secondary-400 hover:bg-secondary-500/20 disabled:opacity-60 transition-colors"
+                                            >
+                                                <Icon
+                                                    icon={
+                                                        exportingSchoolId === selectedSchool.ID
+                                                            ? "ph:spinner-gap-bold"
+                                                            : "ph:download-simple-bold"
+                                                    }
+                                                    className={exportingSchoolId === selectedSchool.ID ? "animate-spin" : ""}
                                                 />
-                                            </td>
-                                            <td className="px-4 py-3.5 text-right">
-                                                <div className="flex items-center justify-end gap-2">
+                                                {exportingSchoolId === selectedSchool.ID ? "Exporting..." : "Export Data"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(selectedSchool)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                            >
+                                                <Icon icon="ph:pencil-simple-bold" />
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleQuickToggleSchoolStatus(selectedSchool)}
+                                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                                                    (selectedSchool.Status || "active") === "active"
+                                                        ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
+                                                        : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
+                                                }`}
+                                            >
+                                                <Icon
+                                                    icon={
+                                                        (selectedSchool.Status || "active") === "active"
+                                                            ? "ph:prohibit-bold"
+                                                            : "ph:check-circle-bold"
+                                                    }
+                                                />
+                                                {(selectedSchool.Status || "active") === "active"
+                                                    ? "Suspend"
+                                                    : "Activate"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setDeleteConfirmText("");
+                                                    setDeleteModalOpen(true);
+                                                }}
+                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
+                                            >
+                                                <Icon icon="ph:trash-bold" />
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Selected Institute KPIs */}
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
+                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                            <p className="text-[11px] font-medium text-slate-500 mb-1">Users</p>
+                                            <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
+                                                {selectedSchool.StudentCount ?? 0}{" "}
+                                                <span className="text-xs font-normal text-slate-500">students</span>
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mb-0">
+                                                {selectedSchool.StaffCount ?? 0} staff &bull; {selectedSchool.UserCount ?? 0} logins
+                                            </p>
+                                        </div>
+
+                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                                Avg. Login Time / Day
+                                            </p>
+                                            <p className="text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
+                                                {formatMinutes(selectedSchool.AvgDailyLoginMinutes)}
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mb-0">
+                                                {selectedSchool.TotalSessions30d ?? 0} sessions (30d)
+                                            </p>
+                                        </div>
+
+                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                                30d Traffic Share
+                                            </p>
+                                            <p className="text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
+                                                {selectedSchool.TrafficSharePct || 0}%
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mb-0">
+                                                {Number(selectedSchool.PageViews30d || 0).toLocaleString()} views &bull;{" "}
+                                                {Number(selectedSchool.TotalRequests30d || 0).toLocaleString()} hits
+                                            </p>
+                                        </div>
+
+                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                                Active Today
+                                            </p>
+                                            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
+                                                {selectedSchool.ActiveUsersToday ?? 0}{" "}
+                                                <span className="text-xs font-normal text-slate-500">users</span>
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mb-0">
+                                                {selectedSchool.LoginsToday ?? 0} logins &bull;{" "}
+                                                {selectedSchool.PageViewsToday ?? 0} views
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 14-Day Traffic & Daily Login Time Chart */}
+                                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                        <div>
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                                14-Day Activity &amp; Traffic Trend
+                                            </h3>
+                                            <p className="text-xs text-slate-500 mb-0">
+                                                Track ad-monetizable page views, API activity, and daily login duration
+                                            </p>
+                                        </div>
+                                        <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => setChartMetric("traffic")}
+                                                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                                                    chartMetric === "traffic"
+                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                                        : "text-slate-500"
+                                                }`}
+                                            >
+                                                Traffic &amp; Page Views
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setChartMetric("time")}
+                                                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                                                    chartMetric === "time"
+                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                                        : "text-slate-500"
+                                                }`}
+                                            >
+                                                Login Time (mins)
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {analyticsLoading ? (
+                                        <div className="h-[240px] flex items-center justify-center text-xs text-slate-500">
+                                            Loading analytics...
+                                        </div>
+                                    ) : (
+                                        <div className="h-[240px] w-full">
+                                            <ResponsiveContainer width="100%" height="100%">
+                                                <AreaChart data={analytics.timeline || []}>
+                                                    <defs>
+                                                        <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
+                                                            <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                                                        </linearGradient>
+                                                        <linearGradient id="gradSecondary" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.3} />
+                                                            <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
+                                                    <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                                                    <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" allowDecimals={false} />
+                                                    <Tooltip
+                                                        contentStyle={{
+                                                            borderRadius: "10px",
+                                                            border: "1px solid #e2e8f0",
+                                                            fontSize: "12px",
+                                                        }}
+                                                    />
+                                                    {chartMetric === "traffic" ? (
+                                                        <>
+                                                            <Area
+                                                                type="monotone"
+                                                                dataKey="totalRequests"
+                                                                name="Total Requests"
+                                                                stroke="#7C3AED"
+                                                                strokeWidth={2}
+                                                                fill="url(#gradPrimary)"
+                                                            />
+                                                            <Area
+                                                                type="monotone"
+                                                                dataKey="pageViews"
+                                                                name="Page Views"
+                                                                stroke="#06B6D4"
+                                                                strokeWidth={2}
+                                                                fill="url(#gradSecondary)"
+                                                            />
+                                                        </>
+                                                    ) : (
+                                                        <Area
+                                                            type="monotone"
+                                                            dataKey="totalMinutes"
+                                                            name="Total Login Mins"
+                                                            stroke="#7C3AED"
+                                                            strokeWidth={2}
+                                                            fill="url(#gradPrimary)"
+                                                        />
+                                                    )}
+                                                </AreaChart>
+                                            </ResponsiveContainer>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Admin Accounts & Password Reset for Selected Institute */}
+                                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                                Institute Admin Accounts ({(selectedSchool.Admins || []).length})
+                                            </h3>
+                                            <p className="text-xs text-slate-500 mb-0">
+                                                Reset passwords, add new admins, or toggle access
+                                            </p>
+                                        </div>
+                                        <Button
+                                            text={showAddAdminForm ? "Close" : "Add Admin"}
+                                            icon={showAddAdminForm ? "ph:x" : "ph:user-plus-bold"}
+                                            className="btn-primary py-1.5 px-3 text-xs"
+                                            onClick={() => {
+                                                setShowAddAdminForm((v) => !v);
+                                                setResetTargetAdmin(null);
+                                                setNewAdminForm({
+                                                    email: "",
+                                                    password: generateStrongPassword(),
+                                                    sendWelcomeEmail: false,
+                                                });
+                                            }}
+                                        />
+                                    </div>
+
+                                    {showAddAdminForm && (
+                                        <form
+                                            onSubmit={handleAddAdmin}
+                                            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
+                                        >
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <input
+                                                    type="email"
+                                                    required
+                                                    placeholder="admin@institute.edu"
+                                                    value={newAdminForm.email}
+                                                    onChange={(e) =>
+                                                        setNewAdminForm({ ...newAdminForm, email: e.target.value })
+                                                    }
+                                                    className="form-control py-2 text-xs"
+                                                />
+                                                <div className="flex gap-1.5">
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        minLength={6}
+                                                        value={newAdminForm.password}
+                                                        onChange={(e) =>
+                                                            setNewAdminForm({ ...newAdminForm, password: e.target.value })
+                                                        }
+                                                        className="form-control py-2 text-xs"
+                                                    />
                                                     <button
                                                         type="button"
-                                                        onClick={() => openAdminsModal(school)}
-                                                        title="Manage Admins & Reset Password"
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
+                                                        onClick={() => copyToClipboard(newAdminForm.password, "Password")}
+                                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
                                                     >
-                                                        <Icon icon="ph:key-bold" className="text-sm" />
-                                                        Admins / Reset
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openEditModal(school)}
-                                                        title="Edit Institute & Subscription"
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
-                                                    >
-                                                        <Icon icon="ph:pencil-simple-bold" className="text-sm" />
-                                                        Edit
+                                                        <Icon icon="ph:copy" />
                                                     </button>
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                                            </div>
+                                            <div className="flex justify-end">
+                                                <Button
+                                                    type="submit"
+                                                    text={addingAdmin ? "Creating..." : "Create Admin"}
+                                                    className="btn-primary py-1.5 px-4 text-xs"
+                                                    isLoading={addingAdmin}
+                                                />
+                                            </div>
+                                        </form>
+                                    )}
+
+                                    {resetTargetAdmin && (
+                                        <form
+                                            onSubmit={handleResetAdminPassword}
+                                            className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                                                    Reset Password for {resetTargetAdmin.Email} (#{resetTargetAdmin.ID})
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setResetTargetAdmin(null)}
+                                                    className="text-slate-400 hover:text-slate-600"
+                                                >
+                                                    <Icon icon="ph:x" />
+                                                </button>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <div className="relative flex-1">
+                                                    <input
+                                                        type={showResetPass ? "text" : "password"}
+                                                        required
+                                                        minLength={6}
+                                                        value={resetNewPassword}
+                                                        onChange={(e) => setResetNewPassword(e.target.value)}
+                                                        placeholder="New password (min 6 chars)"
+                                                        className="form-control py-2 pr-9 text-xs"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowResetPass((v) => !v)}
+                                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                                    >
+                                                        <Icon icon={showResetPass ? "ph:eye-slash" : "ph:eye"} />
+                                                    </button>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    title="Generate"
+                                                    onClick={() => {
+                                                        setResetNewPassword(generateStrongPassword());
+                                                        setShowResetPass(true);
+                                                    }}
+                                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                                >
+                                                    <Icon icon="ph:arrows-clockwise" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    title="Copy"
+                                                    onClick={() => copyToClipboard(resetNewPassword, "Password")}
+                                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                                >
+                                                    <Icon icon="ph:copy" />
+                                                </button>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={resetSendEmail}
+                                                        onChange={(e) => setResetSendEmail(e.target.checked)}
+                                                        className="rounded"
+                                                    />
+                                                    Email new password to admin
+                                                </label>
+                                                <Button
+                                                    type="submit"
+                                                    text={resetSubmitting ? "Resetting..." : "Confirm Reset"}
+                                                    className="btn-warning py-1.5 px-4 text-xs"
+                                                    isLoading={resetSubmitting}
+                                                />
+                                            </div>
+                                        </form>
+                                    )}
+
+                                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+                                        {(selectedSchool.Admins || []).length === 0 ? (
+                                            <div className="p-6 text-center text-xs text-slate-500">
+                                                No admin accounts found for this institute.
+                                            </div>
+                                        ) : (
+                                            (selectedSchool.Admins || []).map((admin) => (
+                                                <div
+                                                    key={admin.ID}
+                                                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-xs font-mono text-slate-400">
+                                                                #{admin.ID}
+                                                            </span>
+                                                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                                {admin.Email}
+                                                            </span>
+                                                            <Badge
+                                                                label={admin.Status}
+                                                                className={`capitalize text-[10px] ${getStatusBadgeClass(admin.Status)}`}
+                                                            />
+                                                        </div>
+                                                        <p className="text-[11px] text-slate-500 mb-0">
+                                                            Role: {admin.RoleName}
+                                                        </p>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setResetTargetAdmin(admin);
+                                                                setResetNewPassword(generateStrongPassword());
+                                                                setShowResetPass(true);
+                                                                setShowAddAdminForm(false);
+                                                            }}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25"
+                                                        >
+                                                            <Icon icon="ph:key-bold" />
+                                                            Reset Password
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleToggleAdminStatus(admin)}
+                                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium ${
+                                                                admin.Status === "active"
+                                                                    ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
+                                                                    : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
+                                                            }`}
+                                                        >
+                                                            {admin.Status === "active" ? "Deactivate" : "Activate"}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Bottom Row: Traffic Share Leaderboard + Recent Sessions */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Traffic Leaderboard (for Google Ads planning) */}
+                                    <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                                            Traffic Share by Institute (30d)
+                                        </h3>
+                                        <p className="text-xs text-slate-500 mb-4">
+                                            Top traffic generators for ad monetization
+                                        </p>
+                                        <div className="space-y-3">
+                                            {platformStats.trafficLeaderboard.map((s) => (
+                                                <div key={s.ID} className="space-y-1">
+                                                    <div className="flex items-center justify-between text-xs">
+                                                        <span className="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">
+                                                            #{s.ID} {s.Name}
+                                                        </span>
+                                                        <span className="font-semibold text-primary-600 dark:text-primary-400 shrink-0">
+                                                            {s.TrafficSharePct || 0}% ({Number(s.TrafficScore30d || 0).toLocaleString()})
+                                                        </span>
+                                                    </div>
+                                                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                                        <div
+                                                            className="h-full rounded-full bg-gradient-to-r from-primary-600 to-secondary-500"
+                                                            style={{
+                                                                width: `${Math.min(100, Math.max(2, s.TrafficSharePct || 0))}%`,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Recent Login Sessions */}
+                                    <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                                            Recent Logins ({selectedSchool.Name})
+                                        </h3>
+                                        <p className="text-xs text-slate-500 mb-4">
+                                            Latest user sessions &amp; active duration
+                                        </p>
+                                        {(analytics.recentSessions || []).length === 0 ? (
+                                            <p className="text-xs text-slate-400 py-6 text-center">
+                                                No sessions recorded yet. Sessions appear as users sign in.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
+                                                {analytics.recentSessions.map((sess) => (
+                                                    <div
+                                                        key={sess.ID}
+                                                        className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60"
+                                                    >
+                                                        <div className="min-w-0 pr-2">
+                                                            <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                                                                {sess.Email}
+                                                            </div>
+                                                            <div className="text-[11px] text-slate-500">
+                                                                {sess.RoleName} &bull; {formatDateTime(sess.LoginAt)}
+                                                            </div>
+                                                        </div>
+                                                        <span className="px-2 py-0.5 rounded bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold shrink-0">
+                                                            {formatMinutes(sess.DurationMinutes)}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                     </div>
                 )}
-            </Card>
+            </Modal>
 
-            {/* ── Modal 1: Onboard New Institution ───────────────────────────── */}
+            {/* ── Modal 1: Onboard New Institute ───────────────────────────── */}
             <Modal
                 activeModal={onboardOpen}
                 onClose={() => setOnboardOpen(false)}
-                title="Onboard New Institution"
-                className="max-w-2xl"
+                title="Onboard New Institute"
+                className="max-w-xl"
                 scrollContent
             >
-                <form onSubmit={handleOnboardSubmit} className="space-y-5">
-                    <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                            Institution Details
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="form-label">Institution Name *</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={onboardForm.name}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
-                                    placeholder="e.g. Beaconhouse Academy"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Subdomain / Unique Code *</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={onboardForm.subdomain}
-                                    onChange={(e) =>
-                                        setOnboardForm({
-                                            ...onboardForm,
-                                            subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                                        })
-                                    }
-                                    placeholder="e.g. beaconhouse"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Official Contact Email</label>
-                                <input
-                                    type="email"
-                                    value={onboardForm.email}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
-                                    placeholder="info@school.edu"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Contact Phone</label>
-                                <input
-                                    type="text"
-                                    value={onboardForm.phone}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
-                                    placeholder="+92 300 1234567"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="form-label">Address</label>
-                                <input
-                                    type="text"
-                                    value={onboardForm.address}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, address: e.target.value })}
-                                    placeholder="Campus address"
-                                    className="form-control py-2"
-                                />
-                            </div>
+                <form onSubmit={handleOnboardSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="form-label">Institute Name *</label>
+                            <input
+                                type="text"
+                                required
+                                value={onboardForm.name}
+                                onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
+                                placeholder="e.g. City Public School"
+                                className="form-control py-2"
+                            />
+                        </div>
+                        <div>
+                            <label className="form-label">Subdomain / Code *</label>
+                            <input
+                                type="text"
+                                required
+                                value={onboardForm.subdomain}
+                                onChange={(e) =>
+                                    setOnboardForm({
+                                        ...onboardForm,
+                                        subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                                    })
+                                }
+                                placeholder="e.g. citypublic"
+                                className="form-control py-2"
+                            />
+                        </div>
+                        <div>
+                            <label className="form-label">Contact Email</label>
+                            <input
+                                type="email"
+                                value={onboardForm.email}
+                                onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
+                                placeholder="info@institute.edu"
+                                className="form-control py-2"
+                            />
+                        </div>
+                        <div>
+                            <label className="form-label">Phone</label>
+                            <input
+                                type="text"
+                                value={onboardForm.phone}
+                                onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
+                                placeholder="+92 300 0000000"
+                                className="form-control py-2"
+                            />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <label className="form-label">Address</label>
+                            <input
+                                type="text"
+                                value={onboardForm.address}
+                                onChange={(e) => setOnboardForm({ ...onboardForm, address: e.target.value })}
+                                placeholder="Campus address"
+                                className="form-control py-2"
+                            />
                         </div>
                     </div>
 
                     <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                            Subscription &amp; Limits
+                            Initial Admin Credentials
                         </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="form-label">Plan</label>
-                                <select
-                                    value={onboardForm.subscriptionPlan}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, subscriptionPlan: e.target.value })}
-                                    className="form-control py-2"
-                                >
-                                    {SUBSCRIPTION_PLANS.map((p) => (
-                                        <option key={p} value={p}>
-                                            {p}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="form-label">Subscription Status</label>
-                                <select
-                                    value={onboardForm.subscriptionStatus}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, subscriptionStatus: e.target.value })}
-                                    className="form-control py-2 capitalize"
-                                >
-                                    {SUBSCRIPTION_STATUSES.map((s) => (
-                                        <option key={s} value={s}>
-                                            {s}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="form-label">Start Date</label>
-                                <input
-                                    type="date"
-                                    value={onboardForm.subscriptionStart}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, subscriptionStart: e.target.value })}
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Expiry Date</label>
-                                <input
-                                    type="date"
-                                    value={onboardForm.subscriptionEnd}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, subscriptionEnd: e.target.value })}
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Max Students (optional)</label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={onboardForm.maxStudents}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, maxStudents: e.target.value })}
-                                    placeholder="Unlimited"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Max Staff (optional)</label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={onboardForm.maxStaff}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, maxStaff: e.target.value })}
-                                    placeholder="Unlimited"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                            Initial Institution Admin Account
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="form-label">Admin Login Email *</label>
+                                <label className="form-label">Admin Email *</label>
                                 <input
                                     type="email"
                                     required
                                     value={onboardForm.adminEmail}
                                     onChange={(e) => setOnboardForm({ ...onboardForm, adminEmail: e.target.value })}
-                                    placeholder="admin@school.edu"
+                                    placeholder="admin@institute.edu"
                                     className="form-control py-2"
                                 />
                             </div>
@@ -843,39 +1471,35 @@ const InstitutesManagement = () => {
                                             onChange={(e) =>
                                                 setOnboardForm({ ...onboardForm, adminPassword: e.target.value })
                                             }
-                                            placeholder="Min 6 characters"
                                             className="form-control py-2 pr-9"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => setShowOnboardPass((v) => !v)}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
                                         >
                                             <Icon icon={showOnboardPass ? "ph:eye-slash" : "ph:eye"} />
                                         </button>
                                     </div>
                                     <button
                                         type="button"
-                                        title="Generate Password"
                                         onClick={() =>
                                             setOnboardForm({ ...onboardForm, adminPassword: generateStrongPassword() })
                                         }
-                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
                                     >
                                         <Icon icon="ph:arrows-clockwise" />
                                     </button>
                                     <button
                                         type="button"
-                                        title="Copy Password"
                                         onClick={() => copyToClipboard(onboardForm.adminPassword, "Password")}
-                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
                                     >
                                         <Icon icon="ph:copy" />
                                     </button>
                                 </div>
                             </div>
                         </div>
-
                         <label className="flex items-center gap-2 mt-3 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
                             <input
                                 type="checkbox"
@@ -885,16 +1509,12 @@ const InstitutesManagement = () => {
                                 }
                                 className="rounded"
                             />
-                            Send welcome email with login credentials to this admin
+                            Email credentials to this admin
                         </label>
                     </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <Button
-                            text="Cancel"
-                            className="btn-outline-dark"
-                            onClick={() => setOnboardOpen(false)}
-                        />
+                        <Button text="Cancel" className="btn-outline-dark" onClick={() => setOnboardOpen(false)} />
                         <Button
                             type="submit"
                             text={onboardSubmitting ? "Onboarding..." : "Onboard Institute"}
@@ -905,18 +1525,17 @@ const InstitutesManagement = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 2: Edit Institution & Subscription ────────────────────── */}
+            {/* ── Modal 2: Edit Institute ──────────────────────────────────── */}
             <Modal
                 activeModal={editOpen}
                 onClose={() => setEditOpen(false)}
-                title={editingSchool ? `Edit Institute #${editingSchool.ID} — ${editingSchool.Name}` : "Edit Institute"}
-                className="max-w-2xl"
-                scrollContent
+                title={selectedSchool ? `Edit Institute #${selectedSchool.ID}` : "Edit Institute"}
+                className="max-w-xl"
             >
                 <form onSubmit={handleEditSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="form-label">Institution Name *</label>
+                            <label className="form-label">Institute Name *</label>
                             <input
                                 type="text"
                                 required
@@ -941,7 +1560,7 @@ const InstitutesManagement = () => {
                             />
                         </div>
                         <div>
-                            <label className="form-label">Contact Email</label>
+                            <label className="form-label">Email</label>
                             <input
                                 type="email"
                                 value={editForm.email || ""}
@@ -958,17 +1577,8 @@ const InstitutesManagement = () => {
                                 className="form-control py-2"
                             />
                         </div>
-                        <div className="md:col-span-2">
-                            <label className="form-label">Address</label>
-                            <input
-                                type="text"
-                                value={editForm.address || ""}
-                                onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
                         <div>
-                            <label className="form-label">Account Status</label>
+                            <label className="form-label">Status</label>
                             <select
                                 value={editForm.status || "active"}
                                 onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
@@ -980,85 +1590,24 @@ const InstitutesManagement = () => {
                             </select>
                         </div>
                         <div>
-                            <label className="form-label">Subscription Plan</label>
-                            <select
-                                value={editForm.subscriptionPlan || "Standard"}
-                                onChange={(e) => setEditForm({ ...editForm, subscriptionPlan: e.target.value })}
-                                className="form-control py-2"
-                            >
-                                {SUBSCRIPTION_PLANS.map((p) => (
-                                    <option key={p} value={p}>
-                                        {p}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="form-label">Subscription Status</label>
-                            <select
-                                value={editForm.subscriptionStatus || "active"}
-                                onChange={(e) => setEditForm({ ...editForm, subscriptionStatus: e.target.value })}
-                                className="form-control py-2 capitalize"
-                            >
-                                {SUBSCRIPTION_STATUSES.map((s) => (
-                                    <option key={s} value={s}>
-                                        {s}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="form-label">Start Date</label>
+                            <label className="form-label">Address</label>
                             <input
-                                type="date"
-                                value={editForm.subscriptionStart || ""}
-                                onChange={(e) => setEditForm({ ...editForm, subscriptionStart: e.target.value })}
+                                type="text"
+                                value={editForm.address || ""}
+                                onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                                 className="form-control py-2"
                             />
                         </div>
-                        <div>
-                            <label className="form-label">Expiry Date</label>
-                            <input
-                                type="date"
-                                value={editForm.subscriptionEnd || ""}
-                                onChange={(e) => setEditForm({ ...editForm, subscriptionEnd: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Max Students</label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={editForm.maxStudents ?? ""}
-                                onChange={(e) => setEditForm({ ...editForm, maxStudents: e.target.value })}
-                                placeholder="Unlimited"
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Max Staff</label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={editForm.maxStaff ?? ""}
-                                onChange={(e) => setEditForm({ ...editForm, maxStaff: e.target.value })}
-                                placeholder="Unlimited"
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div className="md:col-span-2">
-                            <label className="form-label">Internal Notes</label>
+                        <div className="sm:col-span-2">
+                            <label className="form-label">Notes</label>
                             <textarea
                                 rows={2}
                                 value={editForm.notes || ""}
                                 onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                                placeholder="Billing notes, contract details, etc."
                                 className="form-control py-2"
                             />
                         </div>
                     </div>
-
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                         <Button text="Cancel" className="btn-outline-dark" onClick={() => setEditOpen(false)} />
                         <Button
@@ -1071,265 +1620,23 @@ const InstitutesManagement = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 3: Manage Institution Admins & Reset Password ─────────── */}
-            <Modal
-                activeModal={adminsModalOpen}
-                onClose={() => setAdminsModalOpen(false)}
-                title={
-                    selectedSchool
-                        ? `Admins — ${selectedSchool.Name} (#${selectedSchool.ID})`
-                        : "Institution Admins"
-                }
-                className="max-w-2xl"
-                scrollContent
-            >
-                <div className="space-y-5">
-                    <div className="flex items-center justify-between">
-                        <p className="text-xs text-slate-500">
-                            Reset passwords, toggle status, or add new administrators for this institution.
-                        </p>
-                        <Button
-                            text={showAddAdminForm ? "Close Form" : "Add Admin"}
-                            icon={showAddAdminForm ? "ph:x" : "ph:user-plus-bold"}
-                            className="btn-primary btn-sm text-xs"
-                            onClick={() => {
-                                setShowAddAdminForm((v) => !v);
-                                setResetTargetAdmin(null);
-                                setNewAdminForm({
-                                    email: "",
-                                    password: generateStrongPassword(),
-                                    sendWelcomeEmail: false,
-                                });
-                            }}
-                        />
-                    </div>
-
-                    {/* Add New Admin Form */}
-                    {showAddAdminForm && (
-                        <form
-                            onSubmit={handleAddAdmin}
-                            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
-                        >
-                            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                                Add New Institution Admin
-                            </h5>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="form-label">Admin Email *</label>
-                                    <input
-                                        type="email"
-                                        required
-                                        value={newAdminForm.email}
-                                        onChange={(e) =>
-                                            setNewAdminForm({ ...newAdminForm, email: e.target.value })
-                                        }
-                                        placeholder="newadmin@school.edu"
-                                        className="form-control py-2 text-sm"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="form-label">Password *</label>
-                                    <div className="flex gap-1.5">
-                                        <input
-                                            type="text"
-                                            required
-                                            minLength={6}
-                                            value={newAdminForm.password}
-                                            onChange={(e) =>
-                                                setNewAdminForm({ ...newAdminForm, password: e.target.value })
-                                            }
-                                            className="form-control py-2 text-sm"
-                                        />
-                                        <button
-                                            type="button"
-                                            title="Copy Password"
-                                            onClick={() => copyToClipboard(newAdminForm.password, "Password")}
-                                            className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
-                                        >
-                                            <Icon icon="ph:copy" />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-between pt-1">
-                                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={newAdminForm.sendWelcomeEmail}
-                                        onChange={(e) =>
-                                            setNewAdminForm({
-                                                ...newAdminForm,
-                                                sendWelcomeEmail: e.target.checked,
-                                            })
-                                        }
-                                        className="rounded"
-                                    />
-                                    Email credentials to admin
-                                </label>
-                                <Button
-                                    type="submit"
-                                    text={addingAdmin ? "Adding..." : "Create Admin"}
-                                    className="btn-primary btn-sm text-xs"
-                                    isLoading={addingAdmin}
-                                />
-                            </div>
-                        </form>
-                    )}
-
-                    {/* Inline Reset Password Panel */}
-                    {resetTargetAdmin && (
-                        <form
-                            onSubmit={handleResetAdminPassword}
-                            className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
-                        >
-                            <div className="flex items-center justify-between">
-                                <h5 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                                    Reset Password for {resetTargetAdmin.Email} (User #{resetTargetAdmin.ID})
-                                </h5>
-                                <button
-                                    type="button"
-                                    onClick={() => setResetTargetAdmin(null)}
-                                    className="text-slate-400 hover:text-slate-600"
-                                >
-                                    <Icon icon="ph:x" />
-                                </button>
-                            </div>
-                            <div className="flex gap-2">
-                                <div className="relative flex-1">
-                                    <input
-                                        type={showResetPass ? "text" : "password"}
-                                        required
-                                        minLength={6}
-                                        value={resetNewPassword}
-                                        onChange={(e) => setResetNewPassword(e.target.value)}
-                                        placeholder="Enter new password (min 6 chars)"
-                                        className="form-control py-2 pr-9 text-sm"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowResetPass((v) => !v)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                    >
-                                        <Icon icon={showResetPass ? "ph:eye-slash" : "ph:eye"} />
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    title="Generate Strong Password"
-                                    onClick={() => {
-                                        setResetNewPassword(generateStrongPassword());
-                                        setShowResetPass(true);
-                                    }}
-                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
-                                >
-                                    <Icon icon="ph:arrows-clockwise" />
-                                </button>
-                                <button
-                                    type="button"
-                                    title="Copy Password"
-                                    onClick={() => copyToClipboard(resetNewPassword, "New password")}
-                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
-                                >
-                                    <Icon icon="ph:copy" />
-                                </button>
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={resetSendEmail}
-                                        onChange={(e) => setResetSendEmail(e.target.checked)}
-                                        className="rounded"
-                                    />
-                                    Email new password to admin
-                                </label>
-                                <Button
-                                    type="submit"
-                                    text={resetSubmitting ? "Resetting..." : "Confirm Password Reset"}
-                                    className="btn-warning btn-sm text-xs"
-                                    isLoading={resetSubmitting}
-                                />
-                            </div>
-                        </form>
-                    )}
-
-                    {/* Admins List */}
-                    {adminsLoading ? (
-                        <div className="py-8 text-center text-sm text-slate-500">Loading admin accounts...</div>
-                    ) : schoolAdmins.length === 0 ? (
-                        <div className="py-8 text-center text-sm text-slate-500">
-                            No admin accounts found for this institution.
-                        </div>
-                    ) : (
-                        <div className="divide-y divide-slate-200 dark:divide-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                            {schoolAdmins.map((admin) => (
-                                <div
-                                    key={admin.ID}
-                                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/40"
-                                >
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs font-mono text-slate-400">#{admin.ID}</span>
-                                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                                {admin.Email}
-                                            </span>
-                                            <Badge
-                                                label={admin.Status}
-                                                className={`capitalize text-[10px] ${getStatusBadgeClass(admin.Status)}`}
-                                            />
-                                        </div>
-                                        <p className="text-xs text-slate-500 mt-0.5">Role: {admin.RoleName}</p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setResetTargetAdmin(admin);
-                                                setResetNewPassword(generateStrongPassword());
-                                                setShowResetPass(true);
-                                                setShowAddAdminForm(false);
-                                            }}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25"
-                                        >
-                                            <Icon icon="ph:key-bold" />
-                                            Reset Password
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleToggleAdminStatus(admin)}
-                                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium ${
-                                                admin.Status === "active"
-                                                    ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
-                                                    : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
-                                            }`}
-                                        >
-                                            {admin.Status === "active" ? "Deactivate" : "Activate"}
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </Modal>
-
-            {/* ── Modal 4: Quick Reset Admin Password (Any Institution) ──────── */}
+            {/* ── Modal 3: Quick Reset Admin Password (Any Institute) ──────── */}
             <Modal
                 activeModal={quickResetOpen}
                 onClose={() => setQuickResetOpen(false)}
-                title="Reset Institution Admin Password"
+                title="Reset Institute Admin Password"
                 className="max-w-lg"
             >
                 <form onSubmit={handleQuickResetSubmit} className="space-y-4">
                     <div>
-                        <label className="form-label">Select Institution *</label>
+                        <label className="form-label">Select Institute *</label>
                         <select
                             required
                             value={quickResetSchoolId}
                             onChange={(e) => handleQuickSchoolChange(e.target.value)}
                             className="form-control py-2"
                         >
-                            <option value="">-- Choose an institution --</option>
+                            <option value="">-- Choose an institute --</option>
                             {schools.map((s) => (
                                 <option key={s.ID} value={s.ID}>
                                     #{s.ID} — {s.Name} ({s.Subdomain})
@@ -1348,9 +1655,9 @@ const InstitutesManagement = () => {
                             className="form-control py-2"
                         >
                             {!quickResetSchoolObj ? (
-                                <option value="">Select an institution first</option>
+                                <option value="">Select an institute first</option>
                             ) : (quickResetSchoolObj.Admins || []).length === 0 ? (
-                                <option value="">No admin accounts found for this institution</option>
+                                <option value="">No admin accounts found</option>
                             ) : (
                                 quickResetSchoolObj.Admins.map((adm) => (
                                     <option key={adm.ID} value={adm.ID}>
@@ -1371,33 +1678,30 @@ const InstitutesManagement = () => {
                                     minLength={6}
                                     value={quickResetPassword}
                                     onChange={(e) => setQuickResetPassword(e.target.value)}
-                                    placeholder="Min 6 characters"
                                     className="form-control py-2 pr-9"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowQuickResetPass((v) => !v)}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
                                 >
                                     <Icon icon={showQuickResetPass ? "ph:eye-slash" : "ph:eye"} />
                                 </button>
                             </div>
                             <button
                                 type="button"
-                                title="Generate Strong Password"
                                 onClick={() => {
                                     setQuickResetPassword(generateStrongPassword());
                                     setShowQuickResetPass(true);
                                 }}
-                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
                             >
                                 <Icon icon="ph:arrows-clockwise" />
                             </button>
                             <button
                                 type="button"
-                                title="Copy Password"
-                                onClick={() => copyToClipboard(quickResetPassword, "New password")}
-                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                onClick={() => copyToClipboard(quickResetPassword, "Password")}
+                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
                             >
                                 <Icon icon="ph:copy" />
                             </button>
@@ -1411,15 +1715,11 @@ const InstitutesManagement = () => {
                             onChange={(e) => setQuickResetSendEmail(e.target.checked)}
                             className="rounded"
                         />
-                        Email the new credentials to this admin
+                        Email new credentials to admin
                     </label>
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <Button
-                            text="Cancel"
-                            className="btn-outline-dark"
-                            onClick={() => setQuickResetOpen(false)}
-                        />
+                        <Button text="Cancel" className="btn-outline-dark" onClick={() => setQuickResetOpen(false)} />
                         <Button
                             type="submit"
                             text={quickResetSubmitting ? "Resetting..." : "Reset Password"}
@@ -1428,6 +1728,77 @@ const InstitutesManagement = () => {
                         />
                     </div>
                 </form>
+            </Modal>
+
+            {/* ── Modal 4: Permanent Delete Institute Confirmation ─────────── */}
+            <Modal
+                activeModal={deleteModalOpen}
+                onClose={() => !deletingSchool && setDeleteModalOpen(false)}
+                title="Permanently Delete Institute"
+                className="max-w-lg"
+            >
+                {selectedSchool && (
+                    <form onSubmit={handleDeleteInstitute} className="space-y-4">
+                        <div className="rounded-xl bg-danger-500/10 border border-danger-500/25 p-4 text-xs text-danger-700 dark:text-danger-300 space-y-1.5">
+                            <div className="flex items-center gap-2 font-bold text-sm">
+                                <Icon icon="ph:warning-octagon-bold" className="text-lg shrink-0" />
+                                <span>This action cannot be undone</span>
+                            </div>
+                            <p className="mb-0 leading-relaxed">
+                                Deleting <strong>{selectedSchool.Name}</strong> (#{selectedSchool.ID}) will permanently erase:
+                            </p>
+                            <ul className="list-disc pl-5 space-y-0.5 mb-0">
+                                <li>All database records (users, students, staff, attendance, finance, payroll, logs, analytics)</li>
+                                <li>All Cloudinary media assets (institute logo, staff &amp; student profile pictures, attachments)</li>
+                            </ul>
+                        </div>
+
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                            Need a backup first? Close this popup and click <strong>Export Data</strong> to download the SQL + XLSX archive.
+                        </p>
+
+                        <div>
+                            <label className="form-label">
+                                Type{" "}
+                                <span className="font-mono font-bold text-danger-600 dark:text-danger-400">
+                                    {selectedSchool.Subdomain || selectedSchool.Name}
+                                </span>{" "}
+                                to confirm
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                autoComplete="off"
+                                value={deleteConfirmText}
+                                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                placeholder={selectedSchool.Subdomain || selectedSchool.Name}
+                                disabled={deletingSchool}
+                                className="form-control py-2"
+                            />
+                        </div>
+
+                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                            <Button
+                                text="Cancel"
+                                className="btn-outline-dark"
+                                disabled={deletingSchool}
+                                onClick={() => setDeleteModalOpen(false)}
+                            />
+                            <Button
+                                type="submit"
+                                text={deletingSchool ? "Deleting..." : "Permanently Delete"}
+                                icon="ph:trash-bold"
+                                className="btn-danger"
+                                disabled={
+                                    deletingSchool ||
+                                    deleteConfirmText.trim().toLowerCase() !==
+                                        (selectedSchool.Subdomain || selectedSchool.Name || "").trim().toLowerCase()
+                                }
+                                isLoading={deletingSchool}
+                            />
+                        </div>
+                    </form>
+                )}
             </Modal>
         </div>
     );

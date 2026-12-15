@@ -11,22 +11,22 @@
 .edunex-input-group,
 .edunex-floating {
   background-color: #fff;
-  transition: all 0.3s ease-in-out;
+  transition: all 0.2s ease-in-out;
   border: 1px solid #e1e9f1;
-  border-radius: 8px !important;
-  min-height: 56px;
+  border-radius: 10px !important;
+  min-height: 48px;
   overflow: hidden;
 
   &:focus-within {
-    border-color: #0177D7;
-    box-shadow: 0 0 0 0.1rem rgba(1, 119, 215, 0.15);
+    border-color: #7C3AED;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
   }
 
   &.is-invalid {
     border-color: #dc3545;
 
     &:focus-within {
-      box-shadow: 0 0 0 0.1rem rgba(220, 53, 69, 0.15);
+      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.14);
     }
   }
 
@@ -34,16 +34,20 @@
     border-color: #198754;
 
     &:focus-within {
-      box-shadow: 0 0 0 0.1rem rgba(25, 135, 84, 0.15);
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14);
     }
   }
 
   .form-control,
   .form-select {
     border: none;
-    min-height: 54px;
+    height: 46px !important;
+    min-height: 46px !important;
+    padding-top: calc(1.15rem + 2px) !important;
+    padding-bottom: calc(0.3rem - 2px) !important;
     background-color: transparent !important;
-    font-size: 0.9rem;
+    font-size: 0.9rem !important;
+    line-height: 1.35;
     box-shadow: none !important;
 
     &:focus {
@@ -58,6 +62,19 @@
     &:not(:placeholder-shown)::placeholder {
       color: #64748b;
     }
+  }
+
+  > label {
+    padding: calc(0.72rem + 2px) 0.75rem 0.72rem !important;
+    font-size: 13.5px !important;
+    line-height: 1.2;
+  }
+
+  > .form-control:focus ~ label,
+  > .form-control:not(:placeholder-shown) ~ label,
+  > .form-select ~ label {
+    transform: scale(0.8) translateY(calc(-0.55rem - 1px)) translateX(0.15rem) !important;
+    opacity: 0.75;
   }
 }
 
@@ -122,8 +139,8 @@ body.dark {
   height: 56px;
 
   &:focus {
-    border-color: #0177D7;
-    box-shadow: 0 0 0 1px #0177D7;
+    border-color: #7C3AED;
+    box-shadow: 0 0 0 1px #7C3AED;
     outline: none;
   }
 }
@@ -155,6 +172,6 @@ body.dark {
 .flatpickr-day.selected.nextMonthDay,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
-  background: #0177D7 !important;
-  border-color: #0177D7 !important;
+  background: #7C3AED !important;
+  border-color: #7C3AED !important;
 }

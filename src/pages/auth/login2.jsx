@@ -1,75 +1,95 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import LoginForm from "./common/login-form";
-import useDarkMode from "@/hooks/useDarkMode";
-import Logo from "@/assets/images/logo/logo.jpeg";
-import VectorsImage from "@/assets/images/vectors-image/vectors-1.svg";
-// import VectorsImage from "@/assets/images/vectors-image/login.jpg";
+import Icon from "@/components/ui/Icon";
+import LogoLight from "@/assets/images/logo/logo-light.png";
 
-const login2 = () => {
-	const [isDark] = useDarkMode();
-	return (
-		<div className="container-fluid p-0">
-			<div className="row g-0 min-vh-100">
-				{/* Background Illustration - Visible only on LG screens and above */}
-				<div className="col-lg-7 col-xl-8 d-none d-lg-block bg-secondary bg-opacity-10 h-screen overflow-hidden">
-					<div className="w-100 h-100 d-flex align-items-center justify-content-center p-4">
-						<img
-							src={VectorsImage}
-							alt="Authentication Illustration"
-							className="h-100 w-auto"
-							style={{ objectFit: 'contain' }}
-						/>
-					</div>
-				</div>
+const LoginPage = () => {
+    return (
+        <div className="relative min-h-screen w-full flex flex-col bg-[#F5F6FA] dark:bg-[#0B0D14]">
+            {/* Upper Brand Horizon Band */}
+            <div className="relative h-[42vh] min-h-[270px] w-full overflow-hidden bg-gradient-to-br from-[#1C0B54] via-[#4C1D95] to-[#6D28D9]">
+                {/* Soft cyan accent wash */}
+                <div className="pointer-events-none absolute -top-20 right-1/4 h-72 w-72 rounded-full bg-secondary-400/25 blur-[95px]" />
+                <div className="pointer-events-none absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-primary-400/25 blur-[85px]" />
 
-				{/* Login Form Section */}
-				<div className="col-12 col-lg-5 col-xl-4 h-screen overflow-y-auto bg-white dark:bg-slate-900 custom-scrollbar flex flex-col">
-					{/* Branding & Welcome Header - Fixed at Top */}
-					<div className="flex-none p-8 px-md-5">
-						<Link to="/">
-							<img
-								src={Logo}
-								alt="Edunex Logo"
-								className="img-fluid"
-								style={{ height: "58px", marginLeft: '-5px' }}
-							/>
-						</Link>
-					</div>
+                {/* Subtle diagonal lines */}
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                    style={{
+                        backgroundImage:
+                            "repeating-linear-gradient(135deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 28px)",
+                    }}
+                />
 
-					{/* Vertically centered form container - Expands to fill space */}
-					<div className="flex-grow-1 d-flex flex-column justify-content-center px-4 px-md-5 py-2 w-100 mb-5">
-						<div className="mx-auto w-100" style={{ maxWidth: "540px" }}>
-							<div className="mb-6">
-								<h2 className="text-2xl font-bold text-slate-600 dark:text-slate-300 mb-2 ">
-									Login to edunex.
-								</h2>
-								<p className="text-xs text-slate-400">
-									Access your institutional dashboard
-								</p>
-							</div>
-							<LoginForm />
-						</div>
-					</div>
+                {/* Curved bottom separator */}
+                <svg
+                    className="pointer-events-none absolute bottom-0 left-0 w-full h-12 sm:h-16 text-[#F5F6FA] dark:text-[#0B0D14]"
+                    viewBox="0 0 1440 80"
+                    preserveAspectRatio="none"
+                >
+                    <path
+                        fill="currentColor"
+                        d="M0,48 C360,92 1080,0 1440,56 L1440,80 L0,80 Z"
+                    />
+                </svg>
 
-					{/* Aligned Footer at the bottom */}
-					<div className="flex-none p-8 text-center w-100">
-						<div className="d-flex justify-content-center items-center small text-slate-800 gap-4 mb-3">
-							<a href="#" className="text-decoration-none hover:text-primary transition-all  text-[11px]">Privacy Notice</a>
-							<div className="h-1 w-1 bg-slate-300 rounded-full"></div>
-							<a href="#" className="text-decoration-none hover:text-primary transition-all  text-[11px]">Terms of Service</a>
-						</div>
-						<p className="small text-slate-400 text-[11px] mb-0 ">
-							&copy; {new Date().getFullYear()} Edunex. All rights reserved.
-						</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	);
+                {/* Centered Brand Lockup */}
+                <div className="relative z-10 flex flex-col items-center justify-center pt-10 sm:pt-12 px-4">
+                    <Link to="/">
+                        <img
+                            src={LogoLight}
+                            alt="Edunex"
+                            className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_18px_rgba(0,0,0,0.28)]"
+                        />
+                    </Link>
+                </div>
+            </div>
+
+            {/* Overlapping Sign-In Card */}
+            <div className="relative z-20 flex-1 flex flex-col items-center px-4 pb-10 -mt-28 sm:-mt-32">
+                <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="w-full max-w-[440px]"
+                >
+                    <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-7 sm:p-9 shadow-[0_24px_60px_-15px_rgba(34,14,99,0.2)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]">
+                        <div className="flex items-center gap-3.5 mb-7">
+                            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary-500/15 to-secondary-500/15 border border-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 shrink-0">
+                                <Icon icon="ph:sign-in-duotone" className="text-2xl" />
+                            </div>
+                            <div>
+                                <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                                    Sign in
+                                </h1>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                    Access your Edunex workspace
+                                </p>
+                            </div>
+                        </div>
+
+                        <LoginForm />
+                    </div>
+
+                    {/* Footer */}
+                    <div className="mt-6 flex items-center justify-between px-2 text-xs text-slate-400">
+                        <span>&copy; {new Date().getFullYear()} Edunex</span>
+                        <div className="flex items-center gap-3">
+                            <a href="#" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                Privacy
+                            </a>
+                            <span>&middot;</span>
+                            <a href="#" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                Terms
+                            </a>
+                        </div>
+                    </div>
+                </motion.div>
+            </div>
+        </div>
+    );
 };
 
-export default login2;
-
-
-
+export default LoginPage;

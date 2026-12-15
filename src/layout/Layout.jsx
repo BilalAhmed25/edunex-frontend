@@ -17,6 +17,7 @@ import Loading from "@/components/Loading";
 import { motion, AnimatePresence } from "framer-motion";
 import useDarkmode from "@/hooks/useDarkMode";
 import { getModuleIdByPath, checkAccess } from "@/configs/navigation";
+import { post } from "@/lib/apiClient";
 
 const Layout = () => {
     const [isDark] = useDarkmode();
@@ -36,9 +37,9 @@ const Layout = () => {
 
     useEffect(() => {
         if (!isAuth || !user) {
-            navigate("/");
+            navigate("/", { state: { from: location.pathname }, replace: true });
         }
-    }, [isAuth, user, navigate]);
+    }, [isAuth, user, navigate, location.pathname]);
 
     // Granular Route Guard
     useEffect(() => {
@@ -51,6 +52,13 @@ const Layout = () => {
             }
         }
     }, [location.pathname, isAuth, user, navigate]);
+
+    // Lightweight page-view telemetry for Master Admin traffic analytics
+    useEffect(() => {
+        if (isAuth && user?.SchoolID && user?.RoleName !== "SuperAdmin") {
+            post("/activity/pageview", { path: location.pathname }).catch(() => {});
+        }
+    }, [location.pathname, isAuth, user?.SchoolID, user?.RoleName]);
 
     // Guard: render nothing before redirect fires (prevents dashboard flash)
     if (!isAuth || !user) return null;

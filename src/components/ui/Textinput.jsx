@@ -63,16 +63,16 @@ const Textinput = ({
                         placeholder={effectivePlaceholder}
                         readOnly={readonly}
                         disabled={disabled}
-                        className={`form-control text-[12px]  text-slate-700 dark:text-slate-100 ${error ? "is-invalid" : ""} ${validate ? "is-valid" : ""} ${className} ${'inputClass'}`}
+                        className={`form-control text-sm text-slate-700 dark:text-slate-100 ${error ? "is-invalid" : ""} ${validate ? "is-valid" : ""} ${className} ${inputClass}`}
                         onChange={onChange}
                         {...(isMask ? { options } : {})}
                         {...(register && name ? register(name) : {})} // Minimal react-hook-form support
                         {...rest}
-                        style={{ fontSize: '13px' }}
+                        style={{ fontSize: '14.5px' }}
                     />
 
                     {label && (
-                        <label htmlFor={inputId} className="text-slate-500 dark:text-slate-400 text-[12px] transition-all duration-200" style={{ marginTop: '2px' }}>
+                        <label htmlFor={inputId} className="text-slate-500 dark:text-slate-400 text-[13px] transition-all duration-200">
                             {label}
                         </label>
                     )}

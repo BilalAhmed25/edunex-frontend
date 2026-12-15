@@ -55,7 +55,8 @@ const StudentAttend = lazy(() => import("./pages/saas/student/StudentAttendance"
 const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"));
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
 
-// ── Master Admin ───────────────────────────────────────────────────────────
+// ── Master Admin (Standalone — No Sidebar) ─────────────────────────────────
+const SuperAdminLogin = lazy(() => import("./pages/saas/superadmin/SuperAdminLogin"));
 const InstitutesManagement = lazy(() => import("./pages/saas/superadmin/InstitutesManagement"));
 
 // ── Layouts ────────────────────────────────────────────────────────────────
@@ -75,6 +76,28 @@ function App() {
           <Route index element={<Login />} />
           <Route path="forgot-password" element={<ForgotPass />} />
         </Route>
+
+        {/* ── Standalone Master Admin Portal (Separate Login & No Sidebar) ── */}
+        <Route
+          path="/superadmin/login"
+          element={
+            <Suspense fallback={<Loading />}>
+              <SuperAdminLogin />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/superadmin"
+          element={<Navigate to="/superadmin/institutes" replace />}
+        />
+        <Route
+          path="/superadmin/institutes"
+          element={
+            <Suspense fallback={<Loading />}>
+              <InstitutesManagement />
+            </Suspense>
+          }
+        />
 
         {/* ── Protected App Shell ── */}
         <Route path="/*" element={<Layout />}>
@@ -129,9 +152,6 @@ function App() {
           <Route path="student/attendance" element={<StudentAttend />} />
           <Route path="student/results" element={<StudentResults />} />
           <Route path="student/timetable" element={<StudentTimetable />} />
-
-          {/* Master Admin */}
-          <Route path="superadmin/institutes" element={<InstitutesManagement />} />
 
           {/* Catch-all → 404 */}
           <Route path="*" element={<Navigate to="/404" replace />} />

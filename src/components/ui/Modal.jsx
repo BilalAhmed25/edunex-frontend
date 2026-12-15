@@ -18,6 +18,7 @@ const Modal = ({
     label = "Basic Modal",
     labelClass,
     isBlur,
+    fullScreen = false,
 }) => {
     const [showModal, setShowModal] = useState(false);
 
@@ -119,7 +120,7 @@ const Modal = ({
                         </Transition.Child>
 
                         <div className="fixed inset-0 overflow-y-auto">
-                            <div className={`flex min-h-full justify-center text-center p-6 ${centered ? "items-center" : "items-start "}`} >
+                            <div className={`flex min-h-full justify-center text-center ${fullScreen ? "p-2 sm:p-4 items-center" : `p-6 ${centered ? "items-center" : "items-start"}`}`} >
                                 <Transition.Child
                                     as={Fragment}
                                     enter={"duration-300  ease-out"}
@@ -129,20 +130,27 @@ const Modal = ({
                                     leaveFrom={`opacity-100  ${leaveFrom}`}
                                     leaveTo={`opacity-0 ${enterFrom}`}
                                 >
-                                    <Dialog.Panel className={`w-full transform overflow-hidden rounded-3xl bg-white dark:bg-[#111111] text-left align-middle shadow-2xl border dark:border-[#2f3336] transition-all ${className}`}>
+                                    <Dialog.Panel className={`w-full transform overflow-hidden bg-white dark:bg-[#111111] text-left align-middle shadow-2xl border dark:border-[#2f3336] transition-all ${fullScreen ? "max-w-[96vw] rounded-2xl" : `rounded-3xl ${className}`}`}>
                                         {title && (
-                                            <div className={`relative overflow-hidden py-4 px-8 border-b border-slate-100 dark:border-slate-700 text-slate-800 flex justify-between items-center`}>
-                                                <h2 className="capitalize leading-6 text-lg dark:text-slate-100 ">
+                                            <div className={`relative overflow-hidden ${fullScreen ? "py-3.5 px-6" : "py-4 px-8"} border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex justify-between items-center`}>
+                                                <h2 className="leading-6 font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100 mb-0">
                                                     {title}
                                                 </h2>
-                                                <button onClick={onClose} className="text-[22px]">
+                                                <button
+                                                    type="button"
+                                                    onClick={onClose}
+                                                    className="p-1.5 rounded-lg text-[20px] text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+                                                >
                                                     <Icon icon="heroicons-outline:x" />
                                                 </button>
                                             </div>
                                         )}
                                         <div
-                                            className={`px-6 py-8 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""
-                                                }`}
+                                            className={
+                                                fullScreen
+                                                    ? "px-5 sm:px-7 py-5 overflow-y-auto max-h-[calc(94vh-68px)]"
+                                                    : `px-6 py-8 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""}`
+                                            }
                                         >
                                             {children}
                                         </div>
