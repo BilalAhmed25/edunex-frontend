@@ -82,6 +82,45 @@ body.dark {
     background-color: #111111 !important;
     color: #eff3f4 !important;
   }
+
+  /* Keep printable A4 documents & receipts strictly light/white in dark mode */
+  .printable-paper,
+  .printable-paper.bg-white {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    color-scheme: light;
+  }
+
+  .printable-paper {
+    .bg-white {
+      background-color: #ffffff !important;
+    }
+
+    .text-slate-900,
+    .text-gray-900,
+    .text-dark {
+      color: #0f172a !important;
+    }
+
+    .border,
+    .border-b,
+    .border-t,
+    .border-r,
+    .border-l,
+    .border-slate-200 {
+      border-color: #e2e8f0 !important;
+    }
+
+    .border-slate-300 {
+      border-color: #cbd5e1 !important;
+    }
+
+    .border-slate-100,
+    .divide-y > *,
+    .divide-x > * {
+      border-color: #f1f5f9 !important;
+    }
+  }
 }
 
 /* Custom Select Component Styles (For dark mode support) */

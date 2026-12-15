@@ -90,7 +90,7 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
 
     return (
         <div
-            className="bg-white w-[210mm] min-w-[210mm] min-h-[297mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
+            className="printable-paper bg-white w-[210mm] min-w-[210mm] min-h-[297mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
             style={{ fontFamily: "'Poppins', 'Inter', system-ui, sans-serif" }}
         >
             <div>
@@ -122,154 +122,127 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                     </div>
                 </div>
 
-                {/* ── BODY ── */}
-                <div className="px-8 py-6 space-y-6">
-                    {/* Student Identity Hero Box */}
-                    <div className="rounded-xl bg-slate-50/80 border border-slate-200 p-4 flex items-center gap-5">
-                        <div className="h-28 w-24 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                            <img
-                                src={photo || BlankProfile}
-                                alt={fullName}
-                                crossOrigin="anonymous"
-                                className="h-full w-full object-cover"
-                            />
-                        </div>
+                {/* ── BODY: Modern Clean Editorial Print Layout ── */}
+                <div className="px-8 py-6 space-y-7">
+                    {/* Student Identity Band */}
+                    <div className="flex items-center gap-6 pb-6 border-b border-slate-200">
+                        <img
+                            src={photo || BlankProfile}
+                            alt={fullName}
+                            crossOrigin="anonymous"
+                            className="h-28 w-24 rounded-lg object-cover ring-1 ring-slate-200 bg-slate-50 shrink-0"
+                        />
 
-                        <div className="flex-1 min-w-0 space-y-3">
-                            <div className="flex items-start justify-between gap-3">
-                                <div>
-                                    <p className="text-xs text-slate-500 mb-0.5">Student Full Name</p>
-                                    <h2 className="text-lg font-bold text-slate-900 leading-tight mb-0">
+                        <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="min-w-0">
+                                    <p className="text-xs font-medium text-slate-400 mb-1">
+                                        Student Enrollment Receipt
+                                    </p>
+                                    <h2 className="text-2xl font-bold text-slate-900 leading-tight mb-0 truncate">
                                         {fullName}
                                     </h2>
                                 </div>
-                                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 whitespace-nowrap shrink-0">
                                     {enrollmentMode}
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200/80">
+                            <div className="flex flex-wrap items-center gap-x-8 gap-y-2 mt-4">
                                 <div>
-                                    <div className="text-xs text-slate-500">GR #</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">{admissionNo}</div>
+                                    <div className="text-xs text-slate-400">GR #</div>
+                                    <div className="text-sm font-semibold text-slate-900 mt-0.5">{admissionNo}</div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-slate-500">Enrollment Date</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">
+                                    <div className="text-xs text-slate-400">Enrollment Date</div>
+                                    <div className="text-sm font-semibold text-slate-900 mt-0.5">
                                         {admissionDate ? formatDate(admissionDate) : issuedOn}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-slate-500">Session</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">
+                                    <div className="text-xs text-slate-400">Session</div>
+                                    <div className="text-sm font-semibold text-slate-900 mt-0.5">
                                         {academicYear || "Current"}
                                     </div>
                                 </div>
+                                {hasClass && (
+                                    <div>
+                                        <div className="text-xs text-slate-400">Class &amp; Section</div>
+                                        <div className="text-sm font-semibold text-slate-900 mt-0.5">
+                                            {className}{sectionName ? ` – ${sectionName}` : ""}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
 
-                    {/* Academic & Extra-Curricular Enrollment Summary */}
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2 pb-1.5 border-b border-slate-200">
-                            <Icon icon="ph:graduation-cap-bold" className="text-primary-600 text-base" />
-                            <h3 className="text-sm font-bold text-slate-900 mb-0">
-                                Enrollment Details
+                    {/* Enrolled Courses (Minimal Horizontal Hairlines) */}
+                    {hasCourses && (
+                        <div>
+                            <h3 className="text-xs font-semibold text-slate-500 pb-2 mb-0 border-b border-slate-200">
+                                Enrolled Courses
                             </h3>
-                        </div>
-
-                        {hasClass && (
-                            <div className="grid grid-cols-3 gap-4 rounded-xl border border-slate-200 p-3.5 bg-white">
-                                <div>
-                                    <div className="text-xs text-slate-500">Assigned Class</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">{className}</div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-slate-500">Section</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">{sectionName || "Default"}</div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-slate-500">Academic Year</div>
-                                    <div className="text-sm font-bold text-slate-900 mt-0.5">{academicYear || "Active Session"}</div>
-                                </div>
-                            </div>
-                        )}
-
-                        {hasCourses && (
-                            <div className="rounded-xl border border-slate-200 overflow-hidden">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-200">
-                                            <th className="px-3.5 py-2 text-xs font-semibold text-slate-600">Extra-Curricular Course</th>
-                                            <th className="px-3.5 py-2 text-xs font-semibold text-slate-600">Batch</th>
-                                            <th className="px-3.5 py-2 text-xs font-semibold text-slate-600">Timing / Schedule</th>
-                                            <th className="px-3.5 py-2 text-xs font-semibold text-slate-600 text-right">Status</th>
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-200">
+                                        <th className="py-2.5 pr-4 text-xs font-medium text-slate-400">Course</th>
+                                        <th className="py-2.5 px-4 text-xs font-medium text-slate-400">Batch</th>
+                                        <th className="py-2.5 pl-4 text-xs font-medium text-slate-400 text-right">Schedule</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {courseList.map((c, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-3 pr-4 text-sm font-semibold text-slate-900">
+                                                {c.courseTitle || c.CourseTitle || "Course"}
+                                            </td>
+                                            <td className="py-3 px-4 text-sm text-slate-700">
+                                                {c.batchName || c.BatchName || "—"}
+                                            </td>
+                                            <td className="py-3 pl-4 text-sm text-slate-600 text-right">
+                                                {c.timing
+                                                    ? c.timing
+                                                    : c.startTime && c.endTime
+                                                        ? `${formatTime12(c.startTime)} – ${formatTime12(c.endTime)}`
+                                                        : c.schedule || c.Schedule || "Flexible"}
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {courseList.map((c, idx) => (
-                                            <tr key={idx}>
-                                                <td className="px-3.5 py-2.5 text-xs font-semibold text-slate-900">
-                                                    {c.courseTitle || c.CourseTitle || "Course"}
-                                                </td>
-                                                <td className="px-3.5 py-2.5 text-xs font-medium text-primary-700">
-                                                    {c.batchName || c.BatchName || "—"}
-                                                </td>
-                                                <td className="px-3.5 py-2.5 text-xs text-slate-600">
-                                                    {c.timing
-                                                        ? c.timing
-                                                        : c.startTime && c.endTime
-                                                            ? `${formatTime12(c.startTime)} – ${formatTime12(c.endTime)}`
-                                                            : c.schedule || c.Schedule || "Flexible"}
-                                                </td>
-                                                <td className="px-3.5 py-2.5 text-xs font-semibold text-emerald-700 text-right">
-                                                    {c.status || "Active"}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </div>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
 
-                    {/* Personal & Guardian Details Two-Column Grid */}
-                    <div className="grid grid-cols-2 gap-6">
-                        {/* Personal Information */}
-                        <div className="rounded-xl border border-slate-200 p-4 space-y-2">
-                            <div className="flex items-center gap-2 pb-1.5 border-b border-slate-200">
-                                <Icon icon="ph:identification-card-bold" className="text-primary-600 text-base" />
-                                <h3 className="text-sm font-bold text-slate-900 mb-0">
-                                    Personal Information
-                                </h3>
-                            </div>
-                            <div>
-                                <DetailRow label="Date of Birth" value={dob ? formatDate(dob) : "Not Provided"} />
-                                <DetailRow label="Gender" value={gender || "Not Provided"} />
-                                <DetailRow label="Blood Group" value={bloodGroup || "Not Provided"} />
+                    {/* Personal & Guardian Details — Clean Two-Column Editorial Grid */}
+                    <div className="grid grid-cols-2 gap-10">
+                        <div>
+                            <h3 className="text-xs font-semibold text-slate-500 pb-2 mb-1 border-b border-slate-200">
+                                Personal Information
+                            </h3>
+                            <div className="divide-y divide-slate-100">
+                                <DetailRow label="Date of Birth" value={dob ? formatDate(dob) : "—"} />
+                                <DetailRow label="Gender" value={gender || "—"} />
+                                <DetailRow label="Blood Group" value={bloodGroup || "—"} />
                                 {religion && <DetailRow label="Religion" value={religion} />}
-                                <DetailRow label="Personal Phone" value={phone || "Not Provided"} />
-                                <DetailRow label="Home Address" value={address || "Not Provided"} />
+                                <DetailRow label="Personal Phone" value={phone || "—"} />
+                                <DetailRow label="Home Address" value={address || "—"} />
                             </div>
                         </div>
 
-                        {/* Guardian & Contact Information */}
-                        <div className="rounded-xl border border-slate-200 p-4 space-y-2">
-                            <div className="flex items-center gap-2 pb-1.5 border-b border-slate-200">
-                                <Icon icon="ph:users-three-bold" className="text-primary-600 text-base" />
-                                <h3 className="text-sm font-bold text-slate-900 mb-0">
-                                    Guardian &amp; Contact
-                                </h3>
-                            </div>
-                            <div>
-                                <DetailRow label="Guardian Name" value={parentName || "Not Provided"} />
-                                <DetailRow label="Relation" value={parentRelation} />
-                                <DetailRow label="Primary Contact" value={parentPhone || "Not Provided"} />
-                                <DetailRow label="Guardian Email" value={parentEmail || "Not Provided"} />
-                                <DetailRow label="Occupation" value={parentOccupation || "Not Provided"} />
+                        <div>
+                            <h3 className="text-xs font-semibold text-slate-500 pb-2 mb-1 border-b border-slate-200">
+                                Guardian &amp; Contact
+                            </h3>
+                            <div className="divide-y divide-slate-100">
+                                <DetailRow label="Guardian Name" value={parentName || "—"} />
+                                <DetailRow label="Relation" value={parentRelation || "—"} />
+                                <DetailRow label="Primary Contact" value={parentPhone || "—"} />
+                                <DetailRow label="Email" value={parentEmail || "—"} />
+                                <DetailRow label="Occupation" value={parentOccupation || "—"} />
                                 {concessionValue > 0 && (
                                     <DetailRow
-                                        label="Approved Fee Concession"
+                                        label="Fee Concession"
                                         value={`PKR ${concessionValue.toLocaleString()}`}
                                     />
                                 )}
@@ -278,41 +251,38 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                     </div>
 
                     {/* Institutional Confirmation Note */}
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-600 leading-relaxed flex items-start gap-2.5">
-                        <Icon icon="ph:info-bold" className="text-primary-600 text-base shrink-0 mt-0.5" />
-                        <span>
-                            This receipt certifies that <strong>{fullName}</strong> (Admission / GR No:{" "}
-                            <strong>{admissionNo}</strong>) has been officially enrolled at{" "}
-                            <strong>{schoolName}</strong>. Please preserve this receipt for fee verification, ID card
-                            issuance, and official academic records.
-                        </span>
+                    <div className="pt-4 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+                        This receipt certifies that <strong className="text-slate-900">{fullName}</strong> (GR #{" "}
+                        <strong className="text-slate-900">{admissionNo}</strong>) has been officially enrolled at{" "}
+                        <strong className="text-slate-900">{schoolName}</strong>. Please preserve this receipt for fee
+                        verification, ID card issuance, and official academic records.
                     </div>
                 </div>
             </div>
 
-            {/* ── FOOTER: Signatures & Verification Metadata ── */}
+            {/* ── FOOTER: Signatures ── */}
             <div className="px-8 pb-7 pt-6">
-                <div className="grid grid-cols-3 gap-8 pt-10 text-center">
+                <div className="grid grid-cols-3 gap-10 pt-10 text-center">
                     <div>
-                        <div className="border-t border-slate-300 pt-2 text-xs font-semibold text-slate-700">
+                        <div className="border-t border-slate-300 pt-2 text-xs font-medium text-slate-600">
                             Parent / Guardian Signature
                         </div>
                     </div>
                     <div>
-                        <div className="border-t border-slate-300 pt-2 text-xs font-semibold text-slate-700">
+                        <div className="border-t border-slate-300 pt-2 text-xs font-medium text-slate-600">
                             Admissions Officer
                         </div>
                     </div>
                     <div>
-                        <div className="border-t border-slate-300 pt-2 text-xs font-semibold text-slate-700">
+                        <div className="border-t border-slate-300 pt-2 text-xs font-medium text-slate-600">
                             Principal / Official Stamp
                         </div>
                     </div>
                 </div>
 
                 <div className="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                    <span>Computer-generated official enrollment receipt • {schoolName}</span>
-                    <span>Printed on {issuedOn}</span>
+                    <span>{schoolName}</span>
+                    <span>Issued {issuedOn}</span>
                 </div>
             </div>
         </div>
