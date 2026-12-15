@@ -1,7 +1,15 @@
 import axios from "axios";
 
-const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-const API_URL = isLocalhost ? "http://localhost:3000" : "https://edunex-api.creavics.com";
+const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+const isLocalOrLan =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname.endsWith(".local") ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(hostname);
+
+const API_URL = isLocalOrLan ? `http://${hostname}:3000` : "https://edunex-api.creavics.com";
 
 const axiosApi = axios.create({
     baseURL: API_URL,

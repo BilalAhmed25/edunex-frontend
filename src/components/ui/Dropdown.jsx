@@ -43,7 +43,7 @@ const Dropdown = ({
           leaveTo="transform opacity-0 scale-95"
         >
           <Menu.Items
-            className={`dropdown-menu show position-absolute end-0 shadow border border-light rounded-lg z-modal ${classMenuItems}`}
+            className={`dropdown-menu show position-absolute end-0 shadow border !border-slate-200 dark:!border-slate-700/80 rounded-lg z-modal outline-none focus:outline-none ${classMenuItems}`}
             style={{ minWidth: "220px" }}
           >
             <div className="py-1">

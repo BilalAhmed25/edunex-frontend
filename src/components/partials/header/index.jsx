@@ -8,7 +8,7 @@ import useSidebar from "@/hooks/useSidebar";
 import useMobileMenu from "@/hooks/useMobileMenu";
 import useDarkMode from "@/hooks/useDarkMode";
 import { usePageHeader } from "@/context/HeaderContext";
-import BrandLogo from "@/assets/images/logo/logo.jpeg";
+import BrandLogo from "@/assets/images/logo/logo.png";
 import BrandLogoLight from "@/assets/images/logo/logo-light.png";
 
 const Header = () => {

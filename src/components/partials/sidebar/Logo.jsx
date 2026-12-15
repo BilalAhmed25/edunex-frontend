@@ -6,7 +6,7 @@ import useSidebar from "@/hooks/useSidebar";
 import useSemiDark from "@/hooks/useSemiDark";
 
 // import images
-import BrandLogo from "@/assets/images/logo/logo.jpeg";
+import BrandLogo from "@/assets/images/logo/logo.png";
 
 const SidebarLogo = ({ menuHover }) => {
     const [isDark] = useDarkMode();

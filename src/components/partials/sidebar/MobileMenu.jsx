@@ -10,7 +10,7 @@ import useMobileMenu from "@/hooks/useMobileMenu";
 import Icon from "@/components/ui/Icon";
 
 // import images
-import BrandLogo from "@/assets/images/logo/logo.jpeg";
+import BrandLogo from "@/assets/images/logo/logo.png";
 
 const MobileMenu = ({ className = "custom-class" }) => {
   const scrollableNodeRef = useRef();

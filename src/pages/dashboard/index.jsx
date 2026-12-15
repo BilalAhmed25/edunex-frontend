@@ -152,7 +152,7 @@ const Dashboard = () => {
                     </div>
                     <div className="h-[250px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data?.attendanceTrend || []}>
+                            <AreaChart data={data?.attendanceTrend || []} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="dashPresent" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.28} />
@@ -164,8 +164,8 @@ const Dashboard = () => {
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                                <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
+                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" height={24} />
+                                <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
                                 <Tooltip
                                     contentStyle={{
                                         borderRadius: "10px",
@@ -214,15 +214,16 @@ const Dashboard = () => {
                     ) : (
                         <div className="h-[250px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={data.classDistribution}>
+                                <BarChart data={data.classDistribution} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
                                     <XAxis
                                         dataKey="name"
                                         tick={{ fontSize: 11 }}
                                         stroke="#94a3b8"
+                                        height={24}
                                         tickFormatter={(v) => (v.length > 12 ? `${v.slice(0, 12)}…` : v)}
                                     />
-                                    <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
+                                    <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
                                     <Tooltip
                                         contentStyle={{
                                             borderRadius: "10px",

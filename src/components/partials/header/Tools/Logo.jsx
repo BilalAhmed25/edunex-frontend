@@ -3,7 +3,7 @@ import useDarkMode from "@/hooks/useDarkMode";
 import { Link } from "react-router-dom";
 import useWidth from "@/hooks/useWidth";
 
-import BrandLogo from "@/assets/images/logo/logo.jpeg";
+import BrandLogo from "@/assets/images/logo/logo.png";
 const Logo = () => {
   const [isDark] = useDarkMode();
   const { width, breakpoints } = useWidth();
