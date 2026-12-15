@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import PageHeader from "@/components/ui/PageHeader";
@@ -86,7 +86,7 @@ const StudentAttendance = () => {
         {
             Header: "Remarks",
             accessor: "Remarks",
-            Cell: ({ value }) => <span className="text-slate-400 italic text-xs">{value || "â€”"}</span>
+            Cell: ({ value }) => <span className="text-slate-400 italic text-xs">{value || "—"}</span>
         }
     ];
 
@@ -100,7 +100,7 @@ const StudentAttendance = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Left: Summary Card */}
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none flex flex-col items-center justify-center text-center space-y-6">
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none flex flex-col items-center justify-center text-center space-y-6">
                     <div className="text-xs font-bold text-slate-400 tracking-widest">Attendance Health</div>
                     <CircularProgress pct={pct} />
                     <div className="grid grid-cols-2 gap-x-8 gap-y-4 w-full pt-4 border-t dark:border-slate-800">
@@ -140,7 +140,7 @@ const StudentAttendance = () => {
                         </div>
                     </div>
 
-                    <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none">
+                    <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none">
                         {loading ? <SkeletonTable count={3} /> : (
                             <div className="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-10 gap-2">
                                 {currentMonthData.map(d => (

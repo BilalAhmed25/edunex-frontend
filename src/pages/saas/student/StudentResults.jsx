@@ -104,7 +104,7 @@ const StudentResults = () => {
 
             {/* Results List */}
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none"><SkeletonTable count={5} /></div>
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none"><SkeletonTable count={5} /></div>
             ) : combined.length === 0 ? (
                 <div className="card p-12 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none flex flex-col items-center gap-3 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">

@@ -13,10 +13,11 @@ const Dashboard = lazy(() => import("./pages/dashboard"));
 const AcademicYears = lazy(() => import("./pages/saas/academic/AcademicYears"));
 const ClassesSections = lazy(() => import("./pages/saas/academic/ClassesSections"));
 const Subjects = lazy(() => import("./pages/saas/academic/Subjects"));
-const TimeSlotManager = lazy(() => import("./pages/saas/academic/TimeSlotManager"));
-const AdminTeacherAssignments = lazy(() => import("./pages/saas/academic/TeacherAssignments"));
 const TimetableManager = lazy(() => import("./pages/saas/academic/TimetableManager"));
+
+// ── Extra Courses ──────────────────────────────────────────────────────────
 const ExtraCourses = lazy(() => import("./pages/saas/academic/ExtraCourses"));
+const CourseTimetable = lazy(() => import("./pages/saas/courses/CourseTimetable"));
 
 // ── Users ──────────────────────────────────────────────────────────────────
 const Staff = lazy(() => import("./pages/saas/users/Staff"));
@@ -112,10 +113,14 @@ function App() {
           <Route path="academic/years" element={<AcademicYears />} />
           <Route path="academic/classes" element={<ClassesSections />} />
           <Route path="academic/subjects" element={<Subjects />} />
-          <Route path="academic/timeslots" element={<TimeSlotManager />} />
-          <Route path="academic/assignments" element={<AdminTeacherAssignments />} />
+          <Route path="academic/timeslots" element={<Navigate to="/academic/timetable" replace />} />
+          <Route path="academic/assignments" element={<Navigate to="/academic/timetable" replace />} />
           <Route path="academic/timetable" element={<TimetableManager />} />
-          <Route path="academic/courses" element={<ExtraCourses />} />
+          <Route path="academic/courses" element={<Navigate to="/courses/manage" replace />} />
+
+          {/* Extra Courses */}
+          <Route path="courses/manage" element={<ExtraCourses />} />
+          <Route path="courses/timetable" element={<CourseTimetable />} />
 
           {/* Users */}
           <Route path="users/staff" element={<Staff />} />

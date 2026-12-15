@@ -349,7 +349,7 @@ const StudentAssessments = () => {
             />
 
             {submitted && submitResult && (
-                <div className="card p-5 border border-success-200 dark:border-success-800/30 bg-success-50 dark:bg-success-900/10 rounded-xl shadow-none flex items-start gap-4">
+                <div className="card p-4 border border-success-200 dark:border-success-800/30 bg-success-50 dark:bg-success-900/10 rounded-xl shadow-none flex items-start gap-4">
                     <div className="w-10 h-10 rounded-xl bg-success-500 flex items-center justify-center flex-shrink-0">
                         <Icon icon="ph:check-bold" className="w-5 h-5 text-white" />
                     </div>
@@ -368,7 +368,7 @@ const StudentAssessments = () => {
             )}
 
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none"><SkeletonTable count={4} /></div>
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none"><SkeletonTable count={4} /></div>
             ) : assessments.length === 0 ? (
                 <div className="card p-12 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none flex flex-col items-center gap-3 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
@@ -383,7 +383,7 @@ const StudentAssessments = () => {
                         const status = getTimeStatus(a);
                         const isActive = status.label === "Active";
                         return (
-                            <div key={a.ID} className="card border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none p-5 flex items-start gap-4 hover:border-primary-200 dark:hover:border-primary-800/50 transition-all">
+                            <div key={a.ID} className="card border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none p-4 flex items-start gap-4 hover:border-primary-200 dark:hover:border-primary-800/50 transition-all">
                                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${a.AssessmentType === "MCQ" ? "bg-primary-50 dark:bg-primary-900/20" : "bg-warning-50 dark:bg-warning-900/20"}`}>
                                     <Icon icon={a.AssessmentType === "MCQ" ? "ph:list-checks-bold" : "ph:pencil-line-bold"} className={`w-5 h-5 ${a.AssessmentType === "MCQ" ? "text-primary-500" : "text-warning-500"}`} />
                                 </div>

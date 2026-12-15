@@ -6,12 +6,38 @@ import Textinput from "@/components/ui/Textinput";
 import { get, put } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
-import SchoolPlaceholder from "@/assets/images/logo/logo.png"; // Fallback logo
+import SchoolPlaceholder from "@/assets/images/logo/logo.png";
 import PageHeader from "@/components/ui/PageHeader";
+
+const WEEK_DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+];
+
+const DEFAULT_SCHEDULE = {
+    shiftsEnabled: false,
+    shifts: [
+        { id: "Morning", name: "Morning Shift", enabled: true, startTime: "08:00", endTime: "14:00" },
+        { id: "Afternoon", name: "Afternoon Shift", enabled: false, startTime: "14:00", endTime: "19:00" },
+    ],
+    days: {
+        Monday:    { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Tuesday:   { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Wednesday: { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Thursday:  { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Friday:    { status: "half",    startTime: "08:00", endTime: "12:30", afternoonStart: "14:30", afternoonEnd: "18:00" },
+        Saturday:  { status: "off",     startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
+        Sunday:    { status: "off",     startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
+    },
+};
 
 const SchoolProfile = () => {
     const { user } = useSelector((state) => state.auth);
-    const [schoolData, setSchoolData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [logoHovered, setLogoHovered] = useState(false);
@@ -22,7 +48,8 @@ const SchoolProfile = () => {
         phone: "",
         email: "",
         startTime: "08:00",
-        endTime: "14:00"
+        endTime: "14:00",
+        scheduleConfig: DEFAULT_SCHEDULE,
     });
 
     const isAuthorized =
@@ -43,15 +70,27 @@ const SchoolProfile = () => {
             setLoading(true);
             const res = await get("/users/school/profile");
             const data = res.data || res;
-            setSchoolData(data);
+            const parsedSchedule =
+                data.ScheduleConfig && typeof data.ScheduleConfig === "object"
+                    ? data.ScheduleConfig
+                    : DEFAULT_SCHEDULE;
+
             setFormData({
                 name: data.Name || "",
                 logoUrl: data.LogoUrl || "",
                 address: data.Address || "",
                 phone: data.Phone || "",
                 email: data.Email || "",
-                startTime: data.StartTime || "08:00",
-                endTime: data.EndTime || "14:00"
+                startTime: data.StartTime ? String(data.StartTime).slice(0, 5) : "08:00",
+                endTime: data.EndTime ? String(data.EndTime).slice(0, 5) : "14:00",
+                scheduleConfig: {
+                    ...DEFAULT_SCHEDULE,
+                    ...parsedSchedule,
+                    days: {
+                        ...DEFAULT_SCHEDULE.days,
+                        ...(parsedSchedule.days || {}),
+                    },
+                },
             });
         } catch (error) {
             toast.error("Failed to load institutional profile");
@@ -64,9 +103,42 @@ const SchoolProfile = () => {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onloadend = () => setFormData(prev => ({ ...prev, logoUrl: reader.result }));
+            reader.onloadend = () => setFormData((prev) => ({ ...prev, logoUrl: reader.result }));
             reader.readAsDataURL(file);
         }
+    };
+
+    const toggleShiftsMode = (twoShifts) => {
+        setFormData((prev) => {
+            const sc = prev.scheduleConfig;
+            return {
+                ...prev,
+                scheduleConfig: {
+                    ...sc,
+                    shiftsEnabled: twoShifts,
+                    shifts: [
+                        { ...(sc.shifts?.[0] || DEFAULT_SCHEDULE.shifts[0]), enabled: true },
+                        { ...(sc.shifts?.[1] || DEFAULT_SCHEDULE.shifts[1]), enabled: twoShifts },
+                    ],
+                },
+            };
+        });
+    };
+
+    const updateDaySchedule = (day, patch) => {
+        setFormData((prev) => ({
+            ...prev,
+            scheduleConfig: {
+                ...prev.scheduleConfig,
+                days: {
+                    ...prev.scheduleConfig.days,
+                    [day]: {
+                        ...prev.scheduleConfig.days[day],
+                        ...patch,
+                    },
+                },
+            },
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -83,28 +155,33 @@ const SchoolProfile = () => {
         }
     };
 
-    if (loading) return <div className="text-center py-20  text-slate-500">Loading school metadata...</div>;
+    if (loading) return <div className="text-center py-20 text-slate-500">Loading school metadata...</div>;
 
     if (!isAuthorized) {
         return (
             <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
                 <Icon icon="ph:lock-key-bold" className="text-6xl text-slate-300" />
                 <h2 className="text-2xl font-bold text-slate-800">Restricted Access</h2>
-                <p className="text-slate-500 max-w-md">Institutional profile management is reserved for School Administrators. Please contact your system head for assistance.</p>
+                <p className="text-slate-500 max-w-md">
+                    Institutional profile management is reserved for School Administrators. Please contact your system head for assistance.
+                </p>
             </div>
         );
     }
 
+    const sc = formData.scheduleConfig || DEFAULT_SCHEDULE;
+
     return (
-        <div className="space-y-6 animate-fade-in  pb-10">
+        <div className="space-y-4 animate-fade-in pb-10">
             <PageHeader
                 icon="ph:buildings-bold"
                 title="Institutional Profile"
-                description="Configure global school identity, branding, and contact details."
+                description="Configure global school identity, branding, weekly schedule, and contact details."
             />
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <Card className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-3xl">
+            <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Identity Card */}
+                <Card className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-2xl">
                     <div className="flex flex-col md:flex-row gap-6 items-start">
                         {/* Institute Logo (No padding, border line only, hover overlay) */}
                         <div className="shrink-0">
@@ -177,7 +254,7 @@ const SchoolProfile = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <Textinput
                                     type="time"
-                                    label="Business Start Hours (e.g. 08:00 AM)"
+                                    label="Default Start Time"
                                     value={formData.startTime}
                                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                                     disabled={submitting}
@@ -185,25 +262,172 @@ const SchoolProfile = () => {
                                 />
                                 <Textinput
                                     type="time"
-                                    label="Business End Hours (e.g. 02:00 PM)"
+                                    label="Default End Time"
                                     value={formData.endTime}
                                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                                     disabled={submitting}
                                     icon="ph:clock-afternoon-bold"
                                 />
                             </div>
-                            <div className="pt-3 border-t dark:border-slate-700 flex justify-end">
-                                <Button
-                                    type="submit"
-                                    text={submitting ? "Applying Changes..." : "Update Institutional Profile"}
-                                    className="btn-primary px-8 text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
-                                    disabled={submitting}
-                                    icon="ph:cloud-arrow-up-bold"
-                                />
-                            </div>
                         </div>
                     </div>
                 </Card>
+
+                {/* Weekly Schedule, Shifts & Off Days Card */}
+                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 space-y-4">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center gap-2.5">
+                            <span className="h-9 w-9 rounded-xl bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:calendar-blank-duotone" className="text-xl" />
+                            </span>
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                    School Shifts, Daily Duration &amp; Off Days
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                                    Used automatically by Timetable &amp; Schedule for shifts, half-days, and off days.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Shift Mode Switcher */}
+                        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start">
+                            <button
+                                type="button"
+                                onClick={() => toggleShiftsMode(false)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                    !sc.shiftsEnabled
+                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                                }`}
+                            >
+                                Single Shift
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => toggleShiftsMode(true)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                    sc.shiftsEnabled
+                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                                }`}
+                            >
+                                2 Shifts (Morning &amp; Afternoon)
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Per-Day Schedule Rows */}
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/70 dark:border-slate-800 rounded-xl overflow-hidden">
+                        {WEEK_DAYS.map((day) => {
+                            const cfg = sc.days?.[day] || DEFAULT_SCHEDULE.days[day];
+                            const isOff = cfg.status === "off";
+
+                            return (
+                                <div
+                                    key={day}
+                                    className={`px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${
+                                        isOff
+                                            ? "bg-slate-50/70 dark:bg-slate-900/40"
+                                            : "bg-white dark:bg-[#14161F]"
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between lg:justify-start gap-3 shrink-0">
+                                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 w-24 shrink-0">
+                                            {day}
+                                        </span>
+
+                                        <div className="inline-flex shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900 p-0.5">
+                                            {[
+                                                { id: "working", label: "Working", active: "bg-emerald-500 text-white" },
+                                                { id: "half", label: "Half Day", active: "bg-amber-500 text-white" },
+                                                { id: "off", label: "Off", active: "bg-slate-500 text-white" },
+                                            ].map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateDaySchedule(day, {
+                                                            status: opt.id,
+                                                            ...(opt.id === "half" && cfg.endTime === formData.endTime
+                                                                ? { endTime: "12:30" }
+                                                                : {}),
+                                                        })
+                                                    }
+                                                    className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                                                        cfg.status === opt.id
+                                                            ? opt.active
+                                                            : "text-slate-500 dark:text-slate-400 hover:text-slate-800"
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {isOff ? (
+                                        <span className="text-xs text-slate-400 italic">
+                                            Day off — excluded from weekly timetable
+                                        </span>
+                                    ) : (
+                                        <div className="flex flex-wrap items-center gap-3 flex-1 lg:justify-end">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xs font-medium text-slate-500">
+                                                    {sc.shiftsEnabled ? "Morning:" : "Hours:"}
+                                                </span>
+                                                <input
+                                                    type="time"
+                                                    value={cfg.startTime || "08:00"}
+                                                    onChange={(e) => updateDaySchedule(day, { startTime: e.target.value })}
+                                                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                />
+                                                <span className="text-xs text-slate-400">to</span>
+                                                <input
+                                                    type="time"
+                                                    value={cfg.endTime || "14:00"}
+                                                    onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
+                                                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                />
+                                            </div>
+
+                                            {sc.shiftsEnabled && (
+                                                <div className="flex items-center gap-2 pl-2 lg:border-l border-slate-200 dark:border-slate-700">
+                                                    <span className="text-xs font-medium text-secondary-600 dark:text-secondary-400">
+                                                        Afternoon:
+                                                    </span>
+                                                    <input
+                                                        type="time"
+                                                        value={cfg.afternoonStart || "14:00"}
+                                                        onChange={(e) => updateDaySchedule(day, { afternoonStart: e.target.value })}
+                                                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                    />
+                                                    <span className="text-xs text-slate-400">to</span>
+                                                    <input
+                                                        type="time"
+                                                        value={cfg.afternoonEnd || "19:00"}
+                                                        onChange={(e) => updateDaySchedule(day, { afternoonEnd: e.target.value })}
+                                                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pt-2 flex justify-end">
+                        <Button
+                            type="submit"
+                            text={submitting ? "Applying Changes..." : "Update Institutional Profile"}
+                            className="btn-primary px-8 text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
+                            disabled={submitting}
+                            icon="ph:cloud-arrow-up-bold"
+                        />
+                    </div>
+                </div>
 
                 <div className="bg-yellow-50 dark:bg-yellow-500/10 p-3 rounded-2xl border border-yellow-100 dark:border-yellow-500/20 flex items-start space-x-4">
                     <div className="h-10 w-10 bg-white dark:bg-slate-800 text-yellow-500 rounded-xl flex items-center justify-center flex-none shadow-sm">
@@ -211,7 +435,9 @@ const SchoolProfile = () => {
                     </div>
                     <div>
                         <h4 className="text-sm font-semibold text-yellow-800 dark:text-yellow-400">Profile Integrity Notice</h4>
-                        <p className="text-xs text-yellow-700 dark:text-yellow-500/80 leading-relaxed mt-1">Changes made here will be reflected across all institutional documents, invoices, and the student admission gateway immediately. Please ensure all details are legally accurate.</p>
+                        <p className="text-xs text-yellow-700 dark:text-yellow-500/80 leading-relaxed mt-1">
+                            Changes made here will be reflected across all institutional documents, timetables, invoices, and the student admission gateway immediately.
+                        </p>
                     </div>
                 </div>
             </form>

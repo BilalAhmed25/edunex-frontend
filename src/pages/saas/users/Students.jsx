@@ -475,7 +475,7 @@ const Students = () => {
                         </div>
 
                         {/* SECTION 2: ACADEMIC ASSIGNMENT */}
-                        <div className="space-y-4 bg-slate-50/50 dark:bg-slate-800/10 p-6 rounded-3xl border dark:border-slate-700/50">
+                        <div className="space-y-4 bg-slate-50/50 dark:bg-slate-800/10 p-4 rounded-3xl border dark:border-slate-700/50">
                             <div className="flex items-center space-x-3 pb-2">
                                 <div className="h-9 w-9 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500">
                                     <Icon icon="ph:chalkboard-teacher-bold" className="w-5 h-5" />

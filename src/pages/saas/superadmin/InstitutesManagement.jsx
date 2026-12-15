@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -41,9 +41,9 @@ const formatMinutes = (mins) => {
 };
 
 const formatDateTime = (val) => {
-    if (!val) return "â€”";
+    if (!val) return "—";
     const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return "â€”";
+    if (Number.isNaN(d.getTime())) return "—";
     return d.toLocaleString("en-US", {
         month: "short",
         day: "numeric",
@@ -214,7 +214,7 @@ const InstitutesManagement = () => {
         const avgLoginMinutes =
             withLoginData.length > 0
                 ? withLoginData.reduce((sum, s) => sum + Number(s.AvgDailyLoginMinutes || 0), 0) /
-                  withLoginData.length
+                withLoginData.length
                 : 0;
 
         const sortedByTraffic = [...schools].sort(
@@ -421,7 +421,7 @@ const InstitutesManagement = () => {
             });
             toast.success(
                 `Password reset for ${resetTargetAdmin.Email}` +
-                    (resetSendEmail ? (res.data?.emailSent ? " (email sent)" : " (SMTP not configured)") : "")
+                (resetSendEmail ? (res.data?.emailSent ? " (email sent)" : " (SMTP not configured)") : "")
             );
             setResetTargetAdmin(null);
             setResetNewPassword("");
@@ -679,7 +679,7 @@ const InstitutesManagement = () => {
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
                                     <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate leading-tight mb-0">
-                                        {platformStats.topTrafficSchool?.Name || "â€”"}
+                                        {platformStats.topTrafficSchool?.Name || "—"}
                                     </h3>
                                     <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
                                         {platformStats.topTrafficSchool
@@ -887,7 +887,7 @@ const InstitutesManagement = () => {
                 {selectedSchool && (
                     <div className="space-y-6">
                         {/* Institute Header Card */}
-                        <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
+                        <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
                                 <div className="flex items-stretch gap-5">
                                     {selectedSchool.LogoUrl ? (
@@ -946,508 +946,504 @@ const InstitutesManagement = () => {
                                     </div>
                                 </div>
 
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <button
-                                                type="button"
-                                                disabled={exportingSchoolId === selectedSchool.ID}
-                                                onClick={() => handleExportInstituteData(selectedSchool)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-secondary-500/12 text-secondary-700 dark:text-secondary-400 hover:bg-secondary-500/20 disabled:opacity-60 transition-colors"
-                                            >
-                                                <Icon
-                                                    icon={
-                                                        exportingSchoolId === selectedSchool.ID
-                                                            ? "ph:spinner-gap-bold"
-                                                            : "ph:download-simple-bold"
-                                                    }
-                                                    className={exportingSchoolId === selectedSchool.ID ? "animate-spin" : ""}
-                                                />
-                                                {exportingSchoolId === selectedSchool.ID ? "Exporting..." : "Export Data"}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditModal(selectedSchool)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
-                                            >
-                                                <Icon icon="ph:pencil-simple-bold" />
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleQuickToggleSchoolStatus(selectedSchool)}
-                                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                                                    (selectedSchool.Status || "active") === "active"
-                                                        ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
-                                                        : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
-                                                }`}
-                                            >
-                                                <Icon
-                                                    icon={
-                                                        (selectedSchool.Status || "active") === "active"
-                                                            ? "ph:prohibit-bold"
-                                                            : "ph:check-circle-bold"
-                                                    }
-                                                />
-                                                {(selectedSchool.Status || "active") === "active"
-                                                    ? "Suspend"
-                                                    : "Activate"}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setDeleteConfirmText("");
-                                                    setDeleteModalOpen(true);
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <button
+                                        type="button"
+                                        disabled={exportingSchoolId === selectedSchool.ID}
+                                        onClick={() => handleExportInstituteData(selectedSchool)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-secondary-500/12 text-secondary-700 dark:text-secondary-400 hover:bg-secondary-500/20 disabled:opacity-60 transition-colors"
+                                    >
+                                        <Icon
+                                            icon={
+                                                exportingSchoolId === selectedSchool.ID
+                                                    ? "ph:spinner-gap-bold"
+                                                    : "ph:download-simple-bold"
+                                            }
+                                            className={exportingSchoolId === selectedSchool.ID ? "animate-spin" : ""}
+                                        />
+                                        {exportingSchoolId === selectedSchool.ID ? "Exporting..." : "Export Data"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => openEditModal(selectedSchool)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                    >
+                                        <Icon icon="ph:pencil-simple-bold" />
+                                        Edit
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleQuickToggleSchoolStatus(selectedSchool)}
+                                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${(selectedSchool.Status || "active") === "active"
+                                                ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
+                                                : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
+                                            }`}
+                                    >
+                                        <Icon
+                                            icon={
+                                                (selectedSchool.Status || "active") === "active"
+                                                    ? "ph:prohibit-bold"
+                                                    : "ph:check-circle-bold"
+                                            }
+                                        />
+                                        {(selectedSchool.Status || "active") === "active"
+                                            ? "Suspend"
+                                            : "Activate"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setDeleteConfirmText("");
+                                            setDeleteModalOpen(true);
+                                        }}
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
+                                    >
+                                        <Icon icon="ph:trash-bold" />
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Selected Institute KPIs */}
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                    <p className="text-xs font-medium text-slate-500 mb-1">Users</p>
+                                    <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
+                                        {selectedSchool.StudentCount ?? 0}{" "}
+                                        <span className="text-xs font-normal text-slate-500">students</span>
+                                    </p>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        {selectedSchool.StaffCount ?? 0} staff &bull; {selectedSchool.UserCount ?? 0} logins
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                    <p className="text-xs font-medium text-slate-500 mb-1">
+                                        Avg. Login Time / Day
+                                    </p>
+                                    <p className="text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
+                                        {formatMinutes(selectedSchool.AvgDailyLoginMinutes)}
+                                    </p>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        {selectedSchool.TotalSessions30d ?? 0} sessions (30d)
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                    <p className="text-xs font-medium text-slate-500 mb-1">
+                                        30d Traffic Share
+                                    </p>
+                                    <p className="text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
+                                        {selectedSchool.TrafficSharePct || 0}%
+                                    </p>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        {Number(selectedSchool.PageViews30d || 0).toLocaleString()} views &bull;{" "}
+                                        {Number(selectedSchool.TotalRequests30d || 0).toLocaleString()} hits
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
+                                    <p className="text-xs font-medium text-slate-500 mb-1">
+                                        Active Today
+                                    </p>
+                                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
+                                        {selectedSchool.ActiveUsersToday ?? 0}{" "}
+                                        <span className="text-xs font-normal text-slate-500">users</span>
+                                    </p>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        {selectedSchool.LoginsToday ?? 0} logins &bull;{" "}
+                                        {selectedSchool.PageViewsToday ?? 0} views
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 14-Day Traffic & Daily Login Time Chart */}
+                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                        14-Day Activity &amp; Traffic Trend
+                                    </h3>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        Track ad-monetizable page views, API activity, and daily login duration
+                                    </p>
+                                </div>
+                                <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setChartMetric("traffic")}
+                                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "traffic"
+                                                ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                                : "text-slate-500"
+                                            }`}
+                                    >
+                                        Traffic &amp; Page Views
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setChartMetric("time")}
+                                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "time"
+                                                ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                                : "text-slate-500"
+                                            }`}
+                                    >
+                                        Login Time (mins)
+                                    </button>
+                                </div>
+                            </div>
+
+                            {analyticsLoading ? (
+                                <div className="h-[240px] flex items-center justify-center text-xs text-slate-500">
+                                    Loading analytics...
+                                </div>
+                            ) : (
+                                <div className="h-[240px] w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <AreaChart data={analytics.timeline || []}>
+                                            <defs>
+                                                <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
+                                                    <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                                                </linearGradient>
+                                                <linearGradient id="gradSecondary" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.3} />
+                                                    <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
+                                                </linearGradient>
+                                            </defs>
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
+                                            <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                                            <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" allowDecimals={false} />
+                                            <Tooltip
+                                                contentStyle={{
+                                                    borderRadius: "10px",
+                                                    border: "1px solid #e2e8f0",
+                                                    fontSize: "12px",
                                                 }}
-                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
-                                            >
-                                                <Icon icon="ph:trash-bold" />
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {/* Selected Institute KPIs */}
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-xs font-medium text-slate-500 mb-1">Users</p>
-                                            <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
-                                                {selectedSchool.StudentCount ?? 0}{" "}
-                                                <span className="text-xs font-normal text-slate-500">students</span>
-                                            </p>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                {selectedSchool.StaffCount ?? 0} staff &bull; {selectedSchool.UserCount ?? 0} logins
-                                            </p>
-                                        </div>
-
-                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-xs font-medium text-slate-500 mb-1">
-                                                Avg. Login Time / Day
-                                            </p>
-                                            <p className="text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
-                                                {formatMinutes(selectedSchool.AvgDailyLoginMinutes)}
-                                            </p>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                {selectedSchool.TotalSessions30d ?? 0} sessions (30d)
-                                            </p>
-                                        </div>
-
-                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-xs font-medium text-slate-500 mb-1">
-                                                30d Traffic Share
-                                            </p>
-                                            <p className="text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
-                                                {selectedSchool.TrafficSharePct || 0}%
-                                            </p>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                {Number(selectedSchool.PageViews30d || 0).toLocaleString()} views &bull;{" "}
-                                                {Number(selectedSchool.TotalRequests30d || 0).toLocaleString()} hits
-                                            </p>
-                                        </div>
-
-                                        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-xs font-medium text-slate-500 mb-1">
-                                                Active Today
-                                            </p>
-                                            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
-                                                {selectedSchool.ActiveUsersToday ?? 0}{" "}
-                                                <span className="text-xs font-normal text-slate-500">users</span>
-                                            </p>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                {selectedSchool.LoginsToday ?? 0} logins &bull;{" "}
-                                                {selectedSchool.PageViewsToday ?? 0} views
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* 14-Day Traffic & Daily Login Time Chart */}
-                                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                                        <div>
-                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                                                14-Day Activity &amp; Traffic Trend
-                                            </h3>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                Track ad-monetizable page views, API activity, and daily login duration
-                                            </p>
-                                        </div>
-                                        <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => setChartMetric("traffic")}
-                                                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                                                    chartMetric === "traffic"
-                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                                        : "text-slate-500"
-                                                }`}
-                                            >
-                                                Traffic &amp; Page Views
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setChartMetric("time")}
-                                                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                                                    chartMetric === "time"
-                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                                        : "text-slate-500"
-                                                }`}
-                                            >
-                                                Login Time (mins)
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {analyticsLoading ? (
-                                        <div className="h-[240px] flex items-center justify-center text-xs text-slate-500">
-                                            Loading analytics...
-                                        </div>
-                                    ) : (
-                                        <div className="h-[240px] w-full">
-                                            <ResponsiveContainer width="100%" height="100%">
-                                                <AreaChart data={analytics.timeline || []}>
-                                                    <defs>
-                                                        <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1">
-                                                            <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
-                                                            <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
-                                                        </linearGradient>
-                                                        <linearGradient id="gradSecondary" x1="0" y1="0" x2="0" y2="1">
-                                                            <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.3} />
-                                                            <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
-                                                        </linearGradient>
-                                                    </defs>
-                                                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                                                    <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                                                    <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" allowDecimals={false} />
-                                                    <Tooltip
-                                                        contentStyle={{
-                                                            borderRadius: "10px",
-                                                            border: "1px solid #e2e8f0",
-                                                            fontSize: "12px",
-                                                        }}
+                                            />
+                                            {chartMetric === "traffic" ? (
+                                                <>
+                                                    <Area
+                                                        type="monotone"
+                                                        dataKey="totalRequests"
+                                                        name="Total Requests"
+                                                        stroke="#7C3AED"
+                                                        strokeWidth={2}
+                                                        fill="url(#gradPrimary)"
                                                     />
-                                                    {chartMetric === "traffic" ? (
-                                                        <>
-                                                            <Area
-                                                                type="monotone"
-                                                                dataKey="totalRequests"
-                                                                name="Total Requests"
-                                                                stroke="#7C3AED"
-                                                                strokeWidth={2}
-                                                                fill="url(#gradPrimary)"
-                                                            />
-                                                            <Area
-                                                                type="monotone"
-                                                                dataKey="pageViews"
-                                                                name="Page Views"
-                                                                stroke="#06B6D4"
-                                                                strokeWidth={2}
-                                                                fill="url(#gradSecondary)"
-                                                            />
-                                                        </>
-                                                    ) : (
-                                                        <Area
-                                                            type="monotone"
-                                                            dataKey="totalMinutes"
-                                                            name="Total Login Mins"
-                                                            stroke="#7C3AED"
-                                                            strokeWidth={2}
-                                                            fill="url(#gradPrimary)"
-                                                        />
-                                                    )}
-                                                </AreaChart>
-                                            </ResponsiveContainer>
-                                        </div>
-                                    )}
+                                                    <Area
+                                                        type="monotone"
+                                                        dataKey="pageViews"
+                                                        name="Page Views"
+                                                        stroke="#06B6D4"
+                                                        strokeWidth={2}
+                                                        fill="url(#gradSecondary)"
+                                                    />
+                                                </>
+                                            ) : (
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="totalMinutes"
+                                                    name="Total Login Mins"
+                                                    stroke="#7C3AED"
+                                                    strokeWidth={2}
+                                                    fill="url(#gradPrimary)"
+                                                />
+                                            )}
+                                        </AreaChart>
+                                    </ResponsiveContainer>
                                 </div>
+                            )}
+                        </div>
 
-                                {/* Admin Accounts & Password Reset for Selected Institute */}
-                                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                                                Institute Admin Accounts
-                                            </h3>
-                                            <p className="text-xs text-slate-500 mb-0">
-                                                Reset passwords, add new admins, or manage access
-                                            </p>
+                        {/* Admin Accounts & Password Reset for Selected Institute */}
+                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                        Institute Admin Accounts
+                                    </h3>
+                                    <p className="text-xs text-slate-500 mb-0">
+                                        Reset passwords, add new admins, or manage access
+                                    </p>
+                                </div>
+                                <Button
+                                    text={showAddAdminForm ? "Close" : "Add Admin"}
+                                    icon={showAddAdminForm ? "ph:x" : "ph:user-plus-bold"}
+                                    className="btn-primary py-1.5 px-3 text-xs"
+                                    onClick={() => {
+                                        setShowAddAdminForm((v) => !v);
+                                        setResetTargetAdmin(null);
+                                        setNewAdminForm({
+                                            email: "",
+                                            password: generateStrongPassword(),
+                                            sendWelcomeEmail: false,
+                                        });
+                                    }}
+                                />
+                            </div>
+
+                            {showAddAdminForm && (
+                                <form
+                                    onSubmit={handleAddAdmin}
+                                    className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
+                                >
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <input
+                                            type="email"
+                                            required
+                                            placeholder="admin@institute.edu"
+                                            value={newAdminForm.email}
+                                            onChange={(e) =>
+                                                setNewAdminForm({ ...newAdminForm, email: e.target.value })
+                                            }
+                                            className="form-control py-2 text-xs"
+                                        />
+                                        <div className="flex gap-1.5">
+                                            <input
+                                                type="text"
+                                                required
+                                                minLength={6}
+                                                value={newAdminForm.password}
+                                                onChange={(e) =>
+                                                    setNewAdminForm({ ...newAdminForm, password: e.target.value })
+                                                }
+                                                className="form-control py-2 text-xs"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(newAdminForm.password, "Password")}
+                                                className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
+                                            >
+                                                <Icon icon="ph:copy" />
+                                            </button>
                                         </div>
+                                    </div>
+                                    <div className="flex justify-end">
                                         <Button
-                                            text={showAddAdminForm ? "Close" : "Add Admin"}
-                                            icon={showAddAdminForm ? "ph:x" : "ph:user-plus-bold"}
-                                            className="btn-primary py-1.5 px-3 text-xs"
-                                            onClick={() => {
-                                                setShowAddAdminForm((v) => !v);
-                                                setResetTargetAdmin(null);
-                                                setNewAdminForm({
-                                                    email: "",
-                                                    password: generateStrongPassword(),
-                                                    sendWelcomeEmail: false,
-                                                });
-                                            }}
+                                            type="submit"
+                                            text={addingAdmin ? "Creating..." : "Create Admin"}
+                                            className="btn-primary py-1.5 px-4 text-xs"
+                                            isLoading={addingAdmin}
                                         />
                                     </div>
+                                </form>
+                            )}
 
-                                    {showAddAdminForm && (
-                                        <form
-                                            onSubmit={handleAddAdmin}
-                                            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
+                            {resetTargetAdmin && (
+                                <form
+                                    onSubmit={handleResetAdminPassword}
+                                    className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                                            Reset Password for {resetTargetAdmin.Email} (#{resetTargetAdmin.ID})
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setResetTargetAdmin(null)}
+                                            className="text-slate-400 hover:text-slate-600"
                                         >
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                <input
-                                                    type="email"
-                                                    required
-                                                    placeholder="admin@institute.edu"
-                                                    value={newAdminForm.email}
-                                                    onChange={(e) =>
-                                                        setNewAdminForm({ ...newAdminForm, email: e.target.value })
-                                                    }
-                                                    className="form-control py-2 text-xs"
-                                                />
-                                                <div className="flex gap-1.5">
-                                                    <input
-                                                        type="text"
-                                                        required
-                                                        minLength={6}
-                                                        value={newAdminForm.password}
-                                                        onChange={(e) =>
-                                                            setNewAdminForm({ ...newAdminForm, password: e.target.value })
-                                                        }
-                                                        className="form-control py-2 text-xs"
+                                            <Icon icon="ph:x" />
+                                        </button>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <input
+                                                type={showResetPass ? "text" : "password"}
+                                                required
+                                                minLength={6}
+                                                value={resetNewPassword}
+                                                onChange={(e) => setResetNewPassword(e.target.value)}
+                                                placeholder="New password (min 6 chars)"
+                                                className="form-control py-2 pr-9 text-xs"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowResetPass((v) => !v)}
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                            >
+                                                <Icon icon={showResetPass ? "ph:eye-slash" : "ph:eye"} />
+                                            </button>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            title="Generate"
+                                            onClick={() => {
+                                                setResetNewPassword(generateStrongPassword());
+                                                setShowResetPass(true);
+                                            }}
+                                            className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                        >
+                                            <Icon icon="ph:arrows-clockwise" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            title="Copy"
+                                            onClick={() => copyToClipboard(resetNewPassword, "Password")}
+                                            className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                        >
+                                            <Icon icon="ph:copy" />
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={resetSendEmail}
+                                                onChange={(e) => setResetSendEmail(e.target.checked)}
+                                                className="rounded"
+                                            />
+                                            Email new password to admin
+                                        </label>
+                                        <Button
+                                            type="submit"
+                                            text={resetSubmitting ? "Resetting..." : "Confirm Reset"}
+                                            className="btn-warning py-1.5 px-4 text-xs"
+                                            isLoading={resetSubmitting}
+                                        />
+                                    </div>
+                                </form>
+                            )}
+
+                            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+                                {(selectedSchool.Admins || []).length === 0 ? (
+                                    <div className="p-6 text-center text-xs text-slate-500">
+                                        No admin accounts found for this institute.
+                                    </div>
+                                ) : (
+                                    (selectedSchool.Admins || []).map((admin) => (
+                                        <div
+                                            key={admin.ID}
+                                            className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                                        >
+                                            <div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xs font-mono text-slate-400">
+                                                        #{admin.ID}
+                                                    </span>
+                                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                        {admin.Email}
+                                                    </span>
+                                                    <Badge
+                                                        label={admin.Status}
+                                                        className={`capitalize text-xs ${getStatusBadgeClass(admin.Status)}`}
                                                     />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => copyToClipboard(newAdminForm.password, "Password")}
-                                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
-                                                    >
-                                                        <Icon icon="ph:copy" />
-                                                    </button>
                                                 </div>
+                                                <p className="text-xs text-slate-500 mb-0">
+                                                    Role: {admin.RoleName}
+                                                </p>
                                             </div>
-                                            <div className="flex justify-end">
-                                                <Button
-                                                    type="submit"
-                                                    text={addingAdmin ? "Creating..." : "Create Admin"}
-                                                    className="btn-primary py-1.5 px-4 text-xs"
-                                                    isLoading={addingAdmin}
-                                                />
-                                            </div>
-                                        </form>
-                                    )}
-
-                                    {resetTargetAdmin && (
-                                        <form
-                                            onSubmit={handleResetAdminPassword}
-                                            className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
-                                                    Reset Password for {resetTargetAdmin.Email} (#{resetTargetAdmin.ID})
-                                                </span>
+                                            <div className="flex items-center gap-2">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setResetTargetAdmin(null)}
-                                                    className="text-slate-400 hover:text-slate-600"
-                                                >
-                                                    <Icon icon="ph:x" />
-                                                </button>
-                                            </div>
-                                            <div className="flex gap-2">
-                                                <div className="relative flex-1">
-                                                    <input
-                                                        type={showResetPass ? "text" : "password"}
-                                                        required
-                                                        minLength={6}
-                                                        value={resetNewPassword}
-                                                        onChange={(e) => setResetNewPassword(e.target.value)}
-                                                        placeholder="New password (min 6 chars)"
-                                                        className="form-control py-2 pr-9 text-xs"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShowResetPass((v) => !v)}
-                                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
-                                                    >
-                                                        <Icon icon={showResetPass ? "ph:eye-slash" : "ph:eye"} />
-                                                    </button>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    title="Generate"
                                                     onClick={() => {
+                                                        setResetTargetAdmin(admin);
                                                         setResetNewPassword(generateStrongPassword());
                                                         setShowResetPass(true);
+                                                        setShowAddAdminForm(false);
                                                     }}
-                                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25"
                                                 >
-                                                    <Icon icon="ph:arrows-clockwise" />
+                                                    <Icon icon="ph:key-bold" />
+                                                    Reset Password
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    title="Copy"
-                                                    onClick={() => copyToClipboard(resetNewPassword, "Password")}
-                                                    className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                                    onClick={() => handleToggleAdminStatus(admin)}
+                                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium ${admin.Status === "active"
+                                                            ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
+                                                            : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
+                                                        }`}
                                                 >
-                                                    <Icon icon="ph:copy" />
+                                                    {admin.Status === "active" ? "Deactivate" : "Activate"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openDeleteAdminModal(admin)}
+                                                    title="Delete Admin Account"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
+                                                >
+                                                    <Icon icon="ph:trash-bold" />
+                                                    Delete
                                                 </button>
                                             </div>
-                                            <div className="flex items-center justify-between">
-                                                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={resetSendEmail}
-                                                        onChange={(e) => setResetSendEmail(e.target.checked)}
-                                                        className="rounded"
-                                                    />
-                                                    Email new password to admin
-                                                </label>
-                                                <Button
-                                                    type="submit"
-                                                    text={resetSubmitting ? "Resetting..." : "Confirm Reset"}
-                                                    className="btn-warning py-1.5 px-4 text-xs"
-                                                    isLoading={resetSubmitting}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Bottom Row: Traffic Share Leaderboard + Recent Sessions */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* Traffic Leaderboard (for Google Ads planning) */}
+                            <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                                    Traffic Share by Institute (30d)
+                                </h3>
+                                <p className="text-xs text-slate-500 mb-4">
+                                    Top traffic generators for ad monetization
+                                </p>
+                                <div className="space-y-3">
+                                    {platformStats.trafficLeaderboard.map((s) => (
+                                        <div key={s.ID} className="space-y-1">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">
+                                                    #{s.ID} {s.Name}
+                                                </span>
+                                                <span className="font-semibold text-primary-600 dark:text-primary-400 shrink-0">
+                                                    {s.TrafficSharePct || 0}% ({Number(s.TrafficScore30d || 0).toLocaleString()})
+                                                </span>
+                                            </div>
+                                            <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full bg-gradient-to-r from-primary-600 to-secondary-500"
+                                                    style={{
+                                                        width: `${Math.min(100, Math.max(2, s.TrafficSharePct || 0))}%`,
+                                                    }}
                                                 />
                                             </div>
-                                        </form>
-                                    )}
-
-                                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
-                                        {(selectedSchool.Admins || []).length === 0 ? (
-                                            <div className="p-6 text-center text-xs text-slate-500">
-                                                No admin accounts found for this institute.
-                                            </div>
-                                        ) : (
-                                            (selectedSchool.Admins || []).map((admin) => (
-                                                <div
-                                                    key={admin.ID}
-                                                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                                                >
-                                                    <div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-xs font-mono text-slate-400">
-                                                                #{admin.ID}
-                                                            </span>
-                                                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                                                {admin.Email}
-                                                            </span>
-                                                            <Badge
-                                                                label={admin.Status}
-                                                                className={`capitalize text-xs ${getStatusBadgeClass(admin.Status)}`}
-                                                            />
-                                                        </div>
-                                                        <p className="text-xs text-slate-500 mb-0">
-                                                            Role: {admin.RoleName}
-                                                        </p>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setResetTargetAdmin(admin);
-                                                                setResetNewPassword(generateStrongPassword());
-                                                                setShowResetPass(true);
-                                                                setShowAddAdminForm(false);
-                                                            }}
-                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25"
-                                                        >
-                                                            <Icon icon="ph:key-bold" />
-                                                            Reset Password
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleToggleAdminStatus(admin)}
-                                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium ${
-                                                                admin.Status === "active"
-                                                                    ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
-                                                                    : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
-                                                            }`}
-                                                        >
-                                                            {admin.Status === "active" ? "Deactivate" : "Activate"}
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openDeleteAdminModal(admin)}
-                                                            title="Delete Admin Account"
-                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
-                                                        >
-                                                            <Icon icon="ph:trash-bold" />
-                                                            Delete
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Bottom Row: Traffic Share Leaderboard + Recent Sessions */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {/* Traffic Leaderboard (for Google Ads planning) */}
-                                    <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
-                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
-                                            Traffic Share by Institute (30d)
-                                        </h3>
-                                        <p className="text-xs text-slate-500 mb-4">
-                                            Top traffic generators for ad monetization
-                                        </p>
-                                        <div className="space-y-3">
-                                            {platformStats.trafficLeaderboard.map((s) => (
-                                                <div key={s.ID} className="space-y-1">
-                                                    <div className="flex items-center justify-between text-xs">
-                                                        <span className="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">
-                                                            #{s.ID} {s.Name}
-                                                        </span>
-                                                        <span className="font-semibold text-primary-600 dark:text-primary-400 shrink-0">
-                                                            {s.TrafficSharePct || 0}% ({Number(s.TrafficScore30d || 0).toLocaleString()})
-                                                        </span>
-                                                    </div>
-                                                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                                        <div
-                                                            className="h-full rounded-full bg-gradient-to-r from-primary-600 to-secondary-500"
-                                                            style={{
-                                                                width: `${Math.min(100, Math.max(2, s.TrafficSharePct || 0))}%`,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            ))}
                                         </div>
-                                    </div>
-
-                                    {/* Recent Login Sessions */}
-                                    <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
-                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
-                                            Recent Logins ({selectedSchool.Name})
-                                        </h3>
-                                        <p className="text-xs text-slate-500 mb-4">
-                                            Latest user sessions &amp; active duration
-                                        </p>
-                                        {(analytics.recentSessions || []).length === 0 ? (
-                                            <p className="text-xs text-slate-400 py-6 text-center">
-                                                No sessions recorded yet. Sessions appear as users sign in.
-                                            </p>
-                                        ) : (
-                                            <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
-                                                {analytics.recentSessions.map((sess) => (
-                                                    <div
-                                                        key={sess.ID}
-                                                        className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60"
-                                                    >
-                                                        <div className="min-w-0 pr-2">
-                                                            <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
-                                                                {sess.Email}
-                                                            </div>
-                                                            <div className="text-xs text-slate-500">
-                                                                {sess.RoleName} &bull; {formatDateTime(sess.LoginAt)}
-                                                            </div>
-                                                        </div>
-                                                        <span className="px-2 py-0.5 rounded bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold shrink-0">
-                                                            {formatMinutes(sess.DurationMinutes)}
-                                                        </span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
+                                    ))}
                                 </div>
+                            </div>
+
+                            {/* Recent Login Sessions */}
+                            <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                                    Recent Logins ({selectedSchool.Name})
+                                </h3>
+                                <p className="text-xs text-slate-500 mb-4">
+                                    Latest user sessions &amp; active duration
+                                </p>
+                                {(analytics.recentSessions || []).length === 0 ? (
+                                    <p className="text-xs text-slate-400 py-6 text-center">
+                                        No sessions recorded yet. Sessions appear as users sign in.
+                                    </p>
+                                ) : (
+                                    <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
+                                        {analytics.recentSessions.map((sess) => (
+                                            <div
+                                                key={sess.ID}
+                                                className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60"
+                                            >
+                                                <div className="min-w-0 pr-2">
+                                                    <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                                                        {sess.Email}
+                                                    </div>
+                                                    <div className="text-xs text-slate-500">
+                                                        {sess.RoleName} &bull; {formatDateTime(sess.LoginAt)}
+                                                    </div>
+                                                </div>
+                                                <span className="px-2 py-0.5 rounded bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold shrink-0">
+                                                    {formatMinutes(sess.DurationMinutes)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 )}
             </Modal>
@@ -1680,14 +1676,14 @@ const InstitutesManagement = () => {
                     {(() => {
                         const schoolOptions = schools.map((s) => ({
                             value: String(s.ID),
-                            label: `#${s.ID} â€” ${s.Name}`,
+                            label: `#${s.ID} — ${s.Name}`,
                         }));
                         const selectedSchoolOption =
                             schoolOptions.find((o) => o.value === String(quickResetSchoolId)) || null;
 
                         const adminOptions = (quickResetSchoolObj?.Admins || []).map((adm) => ({
                             value: String(adm.ID),
-                            label: `#${adm.ID} â€” ${adm.Email} (${adm.RoleName})`,
+                            label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
                         }));
                         const selectedAdminOption =
                             adminOptions.find((o) => o.value === String(quickResetAdminId)) || null;
@@ -1723,8 +1719,8 @@ const InstitutesManagement = () => {
                                         !quickResetSchoolObj
                                             ? "Select an institute first..."
                                             : adminOptions.length === 0
-                                            ? "No admin accounts found"
-                                            : "Search and select an admin..."
+                                                ? "No admin accounts found"
+                                                : "Search and select an admin..."
                                     }
                                 />
                             </>
@@ -1845,7 +1841,7 @@ const InstitutesManagement = () => {
                                 disabled={
                                     deletingSchool ||
                                     deleteConfirmText.trim().toLowerCase() !==
-                                        (selectedSchool.Name || "").trim().toLowerCase()
+                                    (selectedSchool.Name || "").trim().toLowerCase()
                                 }
                                 isLoading={deletingSchool}
                             />
@@ -1902,11 +1898,11 @@ const InstitutesManagement = () => {
                                         const migrationOptions = [
                                             ...adminRefs.eligibleAdmins.map((adm) => ({
                                                 value: String(adm.ID),
-                                                label: `#${adm.ID} â€” ${adm.Email} (${adm.RoleName})`,
+                                                label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
                                             })),
                                             {
                                                 value: "",
-                                                label: "Do not migrate â€” permanently delete associated records",
+                                                label: "Do not migrate — permanently delete associated records",
                                             },
                                         ];
                                         const selectedMigrationOption =
@@ -1953,8 +1949,8 @@ const InstitutesManagement = () => {
                                     deletingAdmin
                                         ? "Deleting..."
                                         : migrateToUserId
-                                        ? "Migrate & Delete Admin"
-                                        : "Delete Admin"
+                                            ? "Migrate & Delete Admin"
+                                            : "Delete Admin"
                                 }
                                 icon="ph:trash-bold"
                                 className="btn-danger"

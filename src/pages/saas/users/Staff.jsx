@@ -5,12 +5,572 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textinput from "@/components/ui/Textinput";
 import Select from "@/components/ui/Select";
-import { toast } from "react-toastify";
+import { toast } from "@/components/ui/NotificationCenter";
+import Checkbox from "@/components/ui/Checkbox";
 import DataTable from "@/components/ui/DataTable";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import SkeletonTable from "@/components/skeleton/Table";
 import { formatDate } from "@/lib/utils";
+
+const ALL_WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const toMinutes = (hhmm) => {
+    if (!hhmm || typeof hhmm !== "string") return null;
+    const [h, m] = hhmm.slice(0, 5).split(":").map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return null;
+    return h * 60 + m;
+};
+
+const fromMinutes = (mins) => {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, mins));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const formatTime12h = (hhmm) => {
+    const mins = toMinutes(hhmm);
+    if (mins === null) return "--:--";
+    const h24 = Math.floor(mins / 60);
+    const m = mins % 60;
+    const period = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+};
+
+const formatDuration = (start, end) => {
+    const s = toMinutes(start);
+    const e = toMinutes(end);
+    if (s === null || e === null || e <= s) return "--";
+    const diff = e - s;
+    const h = Math.floor(diff / 60);
+    const m = diff % 60;
+    if (h > 0 && m > 0) return `${h}h ${m}m`;
+    if (h > 0) return `${h}h`;
+    return `${m}m`;
+};
+
+const getDayOpenInfo = (dayName, schoolInfo) => {
+    const sc = schoolInfo?.scheduleConfig;
+    const dayCfg = sc?.days?.[dayName];
+    const fallbackStart = schoolInfo?.startTime || "08:00";
+    const fallbackEnd = schoolInfo?.endTime || "14:00";
+
+    if (dayCfg?.status === "off") {
+        return { isOff: true, isHalf: false, windows: [], label: "Institute Closed" };
+    }
+
+    const rawWindows = [];
+    const mStart = (dayCfg?.startTime || fallbackStart).slice(0, 5);
+    const mEnd = (dayCfg?.endTime || fallbackEnd).slice(0, 5);
+    if (toMinutes(mStart) !== null && toMinutes(mEnd) !== null && toMinutes(mStart) < toMinutes(mEnd)) {
+        rawWindows.push({ start: mStart, end: mEnd });
+    }
+
+    if (sc?.shiftsEnabled && dayCfg?.afternoonStart && dayCfg?.afternoonEnd) {
+        const aStart = dayCfg.afternoonStart.slice(0, 5);
+        const aEnd = dayCfg.afternoonEnd.slice(0, 5);
+        if (toMinutes(aStart) !== null && toMinutes(aEnd) !== null && toMinutes(aStart) < toMinutes(aEnd)) {
+            rawWindows.push({ start: aStart, end: aEnd });
+        }
+    }
+
+    rawWindows.sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+    const merged = [];
+    for (const w of rawWindows) {
+        if (merged.length === 0) {
+            merged.push({ ...w });
+        } else {
+            const last = merged[merged.length - 1];
+            if (toMinutes(w.start) <= toMinutes(last.end)) {
+                if (toMinutes(w.end) > toMinutes(last.end)) last.end = w.end;
+            } else {
+                merged.push({ ...w });
+            }
+        }
+    }
+
+    const label = merged.map((w) => `${formatTime12h(w.start)} – ${formatTime12h(w.end)}`).join(", ");
+    return {
+        isOff: merged.length === 0,
+        isHalf: dayCfg?.status === "half",
+        windows: merged,
+        label: label || "Institute Closed",
+    };
+};
+
+const isWithinOpenWindows = (start, end, windows) => {
+    const s = toMinutes(start);
+    const e = toMinutes(end);
+    if (s === null || e === null || e <= s) return false;
+    return windows.some((w) => s >= toMinutes(w.start) && e <= toMinutes(w.end));
+};
+
+const buildStartTimeOptions = (windows, currentVal) => {
+    const set = new Set();
+    windows.forEach((w) => {
+        const s = toMinutes(w.start);
+        const e = toMinutes(w.end);
+        set.add(w.start);
+        const firstStep = Math.ceil(s / 15) * 15;
+        for (let t = firstStep; t < e; t += 15) {
+            set.add(fromMinutes(t));
+        }
+    });
+    const validSorted = Array.from(set).sort((a, b) => toMinutes(a) - toMinutes(b));
+    const options = validSorted.map((t) => ({ value: t, label: formatTime12h(t), invalid: false }));
+    if (currentVal && !set.has(currentVal.slice(0, 5))) {
+        options.unshift({
+            value: currentVal.slice(0, 5),
+            label: `${formatTime12h(currentVal)} (Outside)`,
+            invalid: true,
+        });
+    }
+    return options;
+};
+
+const buildEndTimeOptions = (windows, startTime, currentVal) => {
+    const s = toMinutes(startTime);
+    const matchingWindow =
+        s !== null
+            ? windows.find((w) => s >= toMinutes(w.start) && s < toMinutes(w.end))
+            : null;
+    const targetWindows = matchingWindow ? [matchingWindow] : windows;
+
+    const set = new Set();
+    targetWindows.forEach((w) => {
+        const ws = toMinutes(w.start);
+        const we = toMinutes(w.end);
+        const minEnd = s !== null ? Math.max(ws, s) : ws;
+        const firstStep = Math.floor(minEnd / 15) * 15 + 15;
+        for (let t = firstStep; t <= we; t += 15) {
+            if (t > minEnd) set.add(fromMinutes(t));
+        }
+        if (we > minEnd) set.add(w.end);
+    });
+
+    const validSorted = Array.from(set).sort((a, b) => toMinutes(a) - toMinutes(b));
+    const options = validSorted.map((t) => ({ value: t, label: formatTime12h(t), invalid: false }));
+    if (currentVal && !set.has(currentVal.slice(0, 5))) {
+        options.unshift({
+            value: currentVal.slice(0, 5),
+            label: `${formatTime12h(currentVal)} (Outside)`,
+            invalid: true,
+        });
+    }
+    return options;
+};
+
+const validateDayShifts = (daySlots, dayInfo) => {
+    return daySlots.map((slot, i) => {
+        if (dayInfo.isOff) return "Institute is closed on this day.";
+        const s = toMinutes(slot.startTime);
+        const e = toMinutes(slot.endTime);
+        if (s === null || e === null || e <= s) return "End time must be after start time.";
+        if (!isWithinOpenWindows(slot.startTime, slot.endTime, dayInfo.windows)) {
+            return `Outside institute hours (${dayInfo.label}).`;
+        }
+        const overlaps = daySlots.some((other, j) => {
+            if (i === j) return false;
+            const os = toMinutes(other.startTime);
+            const oe = toMinutes(other.endTime);
+            if (os === null || oe === null || oe <= os) return false;
+            return s < oe && os < e;
+        });
+        if (overlaps) return "Overlaps with another shift.";
+        return null;
+    });
+};
+
+const findNextSplitShift = (daySlots, dayInfo) => {
+    if (dayInfo.isOff || dayInfo.windows.length === 0) return null;
+    const sortedSlots = [...daySlots]
+        .filter((s) => toMinutes(s.startTime) !== null && toMinutes(s.endTime) !== null && toMinutes(s.endTime) > toMinutes(s.startTime))
+        .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
+
+    for (const w of dayInfo.windows) {
+        const ws = toMinutes(w.start);
+        const we = toMinutes(w.end);
+        let cursor = ws;
+        for (const sl of sortedSlots) {
+            const ss = toMinutes(sl.startTime);
+            const se = toMinutes(sl.endTime);
+            if (se <= ws || ss >= we) continue;
+            if (ss - cursor >= 15) {
+                return { startTime: fromMinutes(cursor), endTime: fromMinutes(Math.min(ss, we)) };
+            }
+            cursor = Math.max(cursor, Math.min(se, we));
+        }
+        if (we - cursor >= 15) {
+            return { startTime: fromMinutes(cursor), endTime: fromMinutes(we) };
+        }
+    }
+
+    // All open time already covered — fall back to last window so user can adjust
+    const lastW = dayInfo.windows[dayInfo.windows.length - 1];
+    return { startTime: lastW.start, endTime: lastW.end };
+};
+
+const StaffAvailabilityEditor = ({ value, onChange, schoolInfo }) => {
+    const sundayInfo = useMemo(() => getDayOpenInfo("Sunday", schoolInfo), [schoolInfo]);
+    const hasSundaySlot = useMemo(() => value.some((s) => s.day === "Sunday"), [value]);
+    const [includeSunday, setIncludeSunday] = useState(false);
+
+    useEffect(() => {
+        if (!sundayInfo.isOff || hasSundaySlot) {
+            setIncludeSunday(true);
+        }
+    }, [sundayInfo.isOff, hasSundaySlot]);
+
+    const visibleDays = includeSunday ? ALL_WEEK_DAYS : ALL_WEEK_DAYS.slice(0, 6);
+
+    const toggleDay = (dayName, dayInfo, isActive) => {
+        if (dayInfo.isOff) {
+            if (isActive) {
+                onChange(value.filter((s) => s.day !== dayName));
+            }
+            return;
+        }
+        if (isActive) {
+            onChange(value.filter((s) => s.day !== dayName));
+        } else {
+            const firstW = dayInfo.windows[0];
+            onChange([...value, { day: dayName, startTime: firstW.start, endTime: firstW.end }]);
+        }
+    };
+
+    const addShift = (dayName, dayInfo) => {
+        if (dayInfo.isOff) return;
+        const daySlots = value.filter((s) => s.day === dayName);
+        if (daySlots.length === 0) {
+            const firstW = dayInfo.windows[0];
+            onChange([...value, { day: dayName, startTime: firstW.start, endTime: firstW.end }]);
+            return;
+        }
+        const nextSlot = findNextSplitShift(daySlots, dayInfo);
+        if (nextSlot) {
+            onChange([...value, { day: dayName, ...nextSlot }]);
+        }
+    };
+
+    const removeSlot = (globalIndex) => {
+        const next = [...value];
+        next.splice(globalIndex, 1);
+        onChange(next);
+    };
+
+    const updateSlot = (globalIndex, field, newVal, dayInfo) => {
+        const next = [...value];
+        const current = { ...next[globalIndex], [field]: newVal };
+        if (field === "startTime") {
+            const ns = toMinutes(newVal);
+            const ce = toMinutes(current.endTime);
+            const matchingW = dayInfo.windows.find((w) => ns >= toMinutes(w.start) && ns < toMinutes(w.end));
+            if (matchingW) {
+                const we = toMinutes(matchingW.end);
+                if (ce === null || ce <= ns || ce > we) {
+                    current.endTime = matchingW.end;
+                }
+            }
+        }
+        next[globalIndex] = current;
+        onChange(next);
+    };
+
+    const copyDayToOthers = (sourceDay) => {
+        const sourceSlots = value.filter((s) => s.day === sourceDay);
+        if (sourceSlots.length === 0) return;
+
+        const targetDays = visibleDays.filter((d) => d !== sourceDay);
+        const next = value.filter((s) => s.day === sourceDay || !targetDays.includes(s.day));
+
+        let copiedCount = 0;
+        targetDays.forEach((targetDay) => {
+            const info = getDayOpenInfo(targetDay, schoolInfo);
+            if (info.isOff || info.windows.length === 0) return;
+
+            sourceSlots.forEach((slot) => {
+                const s = toMinutes(slot.startTime);
+                const e = toMinutes(slot.endTime);
+                if (s === null || e === null || e <= s) return;
+
+                // Clamp shift into matching open window for target day (e.g. Friday half-day)
+                const matched = info.windows.find((w) => s < toMinutes(w.end) && e > toMinutes(w.start));
+                if (matched) {
+                    const clampedStart = Math.max(s, toMinutes(matched.start));
+                    const clampedEnd = Math.min(e, toMinutes(matched.end));
+                    if (clampedEnd > clampedStart) {
+                        next.push({
+                            day: targetDay,
+                            startTime: fromMinutes(clampedStart),
+                            endTime: fromMinutes(clampedEnd),
+                        });
+                        copiedCount++;
+                    }
+                }
+            });
+        });
+
+        onChange(next);
+        if (copiedCount > 0) {
+            toast.success(`Copied ${sourceDay} schedule to open days (fitted to institute hours)`);
+        } else {
+            toast.warning("No other open days available to copy to");
+        }
+    };
+
+    const clearAll = () => {
+        if (value.length > 0) onChange([]);
+    };
+
+    return (
+        <div className="space-y-3">
+            {/* Top Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <Checkbox
+                    id="include-sunday-toggle"
+                    label="Include Sunday"
+                    value={includeSunday}
+                    onChange={() => {
+                        const nextVal = !includeSunday;
+                        setIncludeSunday(nextVal);
+                        if (!nextVal) {
+                            onChange(value.filter((s) => s.day !== "Sunday"));
+                        }
+                    }}
+                />
+                <button
+                    type="button"
+                    onClick={clearAll}
+                    disabled={value.length === 0}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                    <Icon icon="ph:trash" className="text-sm" />
+                    Clear All
+                </button>
+            </div>
+
+            {/* Responsive Day Cards Grid (3 -> 2 -> 1) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {visibleDays.map((dayName) => {
+                    const dayInfo = getDayOpenInfo(dayName, schoolInfo);
+                    const indexedSlots = value
+                        .map((slot, idx) => ({ slot, idx }))
+                        .filter((item) => item.slot.day === dayName);
+                    const isActive = indexedSlots.length > 0;
+                    const errors = validateDayShifts(
+                        indexedSlots.map((item) => item.slot),
+                        dayInfo
+                    );
+
+                    return (
+                        <div
+                            key={dayName}
+                            className={`rounded-2xl border p-4 flex flex-col justify-between transition-all min-h-[164px] ${isActive
+                                ? "bg-white dark:bg-[#14161F] border-slate-200 dark:border-slate-700 shadow-sm"
+                                : "bg-slate-50/50 dark:bg-slate-900/30 border-slate-200/70 dark:border-slate-800"
+                                }`}
+                        >
+                            {/* Card Header */}
+                            <div className="flex items-start justify-between gap-2 mb-3">
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className={`w-2 h-2 rounded-full shrink-0 ${isActive
+                                                ? "bg-emerald-500"
+                                                : "bg-slate-300 dark:bg-slate-600"
+                                                }`}
+                                        />
+                                        <span
+                                            className={`text-sm font-semibold ${isActive
+                                                ? "text-slate-900 dark:text-white"
+                                                : "text-slate-500 dark:text-slate-400"
+                                                }`}
+                                        >
+                                            {dayName}
+                                        </span>
+                                        {dayInfo.isHalf && (
+                                            <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 whitespace-nowrap">
+                                                Half Day
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 pl-4 truncate">
+                                        {dayInfo.label}
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 shrink-0">
+                                    {isActive && !dayInfo.isOff && (
+                                        <button
+                                            type="button"
+                                            onClick={() => copyDayToOthers(dayName)}
+                                            title="Copy this day's shifts to other open days"
+                                            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                                        >
+                                            <Icon icon="ph:copy" className="text-base" />
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={isActive}
+                                        disabled={dayInfo.isOff && !isActive}
+                                        onClick={() => toggleDay(dayName, dayInfo, isActive)}
+                                        title={
+                                            dayInfo.isOff
+                                                ? "Institute is closed on this day"
+                                                : isActive
+                                                    ? `Disable ${dayName}`
+                                                    : `Enable ${dayName}`
+                                        }
+                                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${isActive
+                                            ? "bg-primary-600"
+                                            : "bg-slate-200 dark:bg-slate-700"
+                                            } ${dayInfo.isOff && !isActive ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
+                                    >
+                                        <span
+                                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${isActive ? "translate-x-4.5" : "translate-x-1"
+                                                }`}
+                                            style={{ transform: isActive ? "translateX(18px)" : "translateX(3px)" }}
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Card Body */}
+                            {!isActive ? (
+                                <div className="flex-1 flex flex-col items-center justify-center py-4 text-center gap-2.5">
+                                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                                        {dayInfo.isOff ? "Institute Closed" : "Unavailable"}
+                                    </span>
+                                    {!dayInfo.isOff && (
+                                        <button
+                                            type="button"
+                                            onClick={() => addShift(dayName, dayInfo)}
+                                            className="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-primary-400 hover:text-primary-600 inline-flex items-center gap-1 transition-colors"
+                                        >
+                                            <Icon icon="ph:plus-bold" className="text-xs" />
+                                            Add Shift
+                                        </button>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="flex-1 flex flex-col justify-between gap-3">
+                                    <div className="space-y-2.5">
+                                        {indexedSlots.map(({ slot, idx }, localIdx) => {
+                                            const err = errors[localIdx];
+                                            const startOpts = buildStartTimeOptions(dayInfo.windows, slot.startTime);
+                                            const endOpts = buildEndTimeOptions(dayInfo.windows, slot.startTime, slot.endTime);
+
+                                            return (
+                                                <div key={idx}>
+                                                    <div className="flex items-center gap-2">
+                                                        <div
+                                                            className={`flex-1 flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-xl border transition-colors ${err
+                                                                ? "border-red-400 bg-red-50/40 dark:bg-red-950/20"
+                                                                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                                                }`}
+                                                        >
+                                                            <div className="relative flex items-center flex-1 min-w-0">
+                                                                <select
+                                                                    value={(slot.startTime || "").slice(0, 5)}
+                                                                    onChange={(e) =>
+                                                                        updateSlot(idx, "startTime", e.target.value, dayInfo)
+                                                                    }
+                                                                    disabled={dayInfo.isOff}
+                                                                    className="w-full appearance-none bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pr-5 py-0.5 focus:outline-none cursor-pointer disabled:cursor-not-allowed"
+                                                                >
+                                                                    {startOpts.map((opt) => (
+                                                                        <option key={opt.value} value={opt.value}>
+                                                                            {opt.label}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                                <Icon
+                                                                    icon="ph:clock"
+                                                                    className="pointer-events-none absolute right-0.5 text-sm text-slate-400"
+                                                                />
+                                                            </div>
+
+                                                            <span className="text-slate-300 dark:text-slate-600 text-xs px-0.5 shrink-0">
+                                                                –
+                                                            </span>
+
+                                                            <div className="relative flex items-center flex-1 min-w-0">
+                                                                <select
+                                                                    value={(slot.endTime || "").slice(0, 5)}
+                                                                    onChange={(e) =>
+                                                                        updateSlot(idx, "endTime", e.target.value, dayInfo)
+                                                                    }
+                                                                    disabled={dayInfo.isOff}
+                                                                    className="w-full appearance-none bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pr-5 py-0.5 focus:outline-none cursor-pointer disabled:cursor-not-allowed"
+                                                                >
+                                                                    {endOpts.map((opt) => (
+                                                                        <option key={opt.value} value={opt.value}>
+                                                                            {opt.label}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                                <Icon
+                                                                    icon="ph:clock"
+                                                                    className="pointer-events-none absolute right-0.5 text-sm text-slate-400"
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        <span
+                                                            className={`px-2 py-1 rounded-lg text-xs font-semibold shrink-0 min-w-[38px] text-center whitespace-nowrap ${err
+                                                                ? "bg-red-50 text-red-500 dark:bg-red-950/40 dark:text-red-400"
+                                                                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                                                }`}
+                                                        >
+                                                            {err ? "--" : formatDuration(slot.startTime, slot.endTime)}
+                                                        </span>
+
+                                                        {(indexedSlots.length > 1 || dayInfo.isOff) && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeSlot(idx)}
+                                                                title="Remove shift"
+                                                                className="p-1 rounded-lg text-slate-400 hover:text-red-500 transition-colors shrink-0"
+                                                            >
+                                                                <Icon icon="ph:trash" className="text-base" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+
+                                                    {err && (
+                                                        <div className="flex items-center gap-1 text-xs text-red-500 mt-1 pl-1">
+                                                            <Icon icon="ph:info" className="text-sm shrink-0" />
+                                                            <span>{err}</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {!dayInfo.isOff && (
+                                        <button
+                                            type="button"
+                                            onClick={() => addShift(dayName, dayInfo)}
+                                            className="w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-1.5 transition-colors"
+                                        >
+                                            <Icon icon="ph:plus-bold" className="text-xs" />
+                                            Add Split Shift
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
 
 const Staff = () => {
     const [staffList, setStaffList] = useState([]);
@@ -20,7 +580,7 @@ const Staff = () => {
     const [isSalaryOpen, setIsSalaryOpen] = useState(false);
     const [selectedStaff, setSelectedStaff] = useState(null);
     const [salaryHistory, setSalaryHistory] = useState([]);
-    const [schoolInfo, setSchoolInfo] = useState({ startTime: "08:00", endTime: "14:00" });
+    const [schoolInfo, setSchoolInfo] = useState({ startTime: "08:00", endTime: "14:00", scheduleConfig: null });
 
     // Form States
     const [isEditMode, setIsEditMode] = useState(false);
@@ -63,12 +623,13 @@ const Staff = () => {
                 setRoles(rolesRes.data.map(r => ({ value: r.ID, label: r.Name })));
             }
 
-            // Fetch school settings for availability defaults
+            // Fetch school settings for availability defaults & open hours
             const schoolRes = await get("/users/school/profile");
             if (schoolRes?.data) {
                 setSchoolInfo({
                     startTime: schoolRes.data.StartTime?.slice(0, 5) || "08:00",
-                    endTime: schoolRes.data.EndTime?.slice(0, 5) || "14:00"
+                    endTime: schoolRes.data.EndTime?.slice(0, 5) || "14:00",
+                    scheduleConfig: schoolRes.data.ScheduleConfig || null,
                 });
             }
         } catch (err) {
@@ -252,6 +813,18 @@ const Staff = () => {
         if (!isEditMode && (!formData.password || formData.password.length < 6)) return toast.error("Temporary password must be at least 6 characters");
         if (!selectedRole) return toast.error("Please assign a work role");
 
+        // Validate availability against institute hours & overlaps
+        for (const dayName of ALL_WEEK_DAYS) {
+            const daySlots = (formData.availability || []).filter((s) => s.day === dayName);
+            if (daySlots.length === 0) continue;
+            const dayInfo = getDayOpenInfo(dayName, schoolInfo);
+            const errs = validateDayShifts(daySlots, dayInfo);
+            const firstErr = errs.find(Boolean);
+            if (firstErr) {
+                return toast.error(`${dayName}: ${firstErr}`);
+            }
+        }
+
         const payload = { ...formData, roleID: selectedRole?.value };
         try {
             setSubmitting(true);
@@ -270,99 +843,6 @@ const Staff = () => {
         } finally {
             setSubmitting(false);
         }
-    };
-
-    const StaffAvailabilityEditor = ({ value, onChange }) => {
-        const days = [
-            { name: "Monday", short: "Mon" },
-            { name: "Tuesday", short: "Tue" },
-            { name: "Wednesday", short: "Wed" },
-            { name: "Thursday", short: "Thu" },
-            { name: "Friday", short: "Fri" },
-            { name: "Saturday", short: "Sat" }
-        ];
-
-        const addSlot = (day) => {
-            onChange([...value, { day, startTime: schoolInfo.startTime, endTime: schoolInfo.endTime }]);
-        };
-
-        const removeSlot = (index) => {
-            const newVal = [...value];
-            newVal.splice(index, 1);
-            onChange(newVal);
-        };
-
-        const updateSlot = (index, field, val) => {
-            const newVal = [...value];
-            newVal[index] = { ...newVal[index], [field]: val };
-            onChange(newVal);
-        };
-
-        return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {days.map(day => {
-                    const daySlots = value.filter(s => s.day === day.name);
-                    const isActive = daySlots.length > 0;
-                    return (
-                        <div key={day.name} className={`relative group p-4 rounded-2xl border transition-all duration-300 ${isActive ? 'bg-white dark:bg-slate-800/40 border-primary-100 dark:border-primary-900/30' : 'bg-slate-50/50 dark:bg-slate-900/20 border-slate-100 dark:border-slate-800 opacity-60 hover:opacity-100'}`}>
-                            {/* Day Header */}
-                            <div className="flex justify-between items-center mb-4">
-                                <div className="flex items-center gap-2">
-                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition-all ${isActive ? 'bg-primary-500 text-white rotate-6' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}`}>
-                                        {day.short}
-                                    </div>
-                                    <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 tracking-tight">{day.name}</span>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => addSlot(day.name)}
-                                    className="w-7 h-7 rounded-full bg-primary-50 dark:bg-primary-900 shadow-sm border border-primary-100 dark:border-primary-800 flex items-center justify-center text-primary-600 hover:bg-primary-500 hover:text-white transition-all transform hover:rotate-90 active:scale-90"
-                                >
-                                    <Icon icon="ph:plus-bold" className="text-xs" />
-                                </button>
-                            </div>
-
-                            {/* Slots Container */}
-                            <div className="space-y-2">
-                                {daySlots.length === 0 ? (
-                                    <div className="text-xs text-slate-400 font-bold tracking-widest py-3 flex items-center gap-1.5 opacity-40">
-                                        <div className="w-1 h-1 rounded-full bg-slate-300"></div> No Shift
-                                    </div>
-                                ) : (
-                                    value.map((slot, idx) => {
-                                        if (slot.day !== day.name) return null;
-                                        return (
-                                            <div key={idx} className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/80 p-2 rounded-xl border border-slate-100 dark:border-slate-800 group/slot hover:border-primary-300 dark:hover:border-primary-700 transition-all">
-                                                <input
-                                                    type="time"
-                                                    className="bg-transparent text-xs font-black text-slate-600 dark:text-slate-300 w-full outline-none focus:text-primary-500 text-center"
-                                                    value={slot.startTime}
-                                                    onChange={(e) => updateSlot(idx, "startTime", e.target.value)}
-                                                />
-                                                <span className="text-slate-300 font-bold mx-1">-</span>
-                                                <input
-                                                    type="time"
-                                                    className="bg-transparent text-xs font-black text-slate-600 dark:text-slate-300 w-full outline-none focus:text-primary-500 text-center"
-                                                    value={slot.endTime}
-                                                    onChange={(e) => updateSlot(idx, "endTime", e.target.value)}
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeSlot(idx)}
-                                                    className="text-danger transition-all p-1"
-                                                >
-                                                    <Icon icon="ph:trash-bold" className="text-sm" />
-                                                </button>
-                                            </div>
-                                        );
-                                    })
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        );
     };
 
     const resetForm = () => {
@@ -457,15 +937,15 @@ const Staff = () => {
                 </div>
             </Modal>
 
-            <Modal title={isEditMode ? `Edit Profile: ${formData.firstName}` : "Onboard New Staff Member"} activeModal={isOpen} onClose={() => { setIsOpen(false); resetForm(); }} className="max-w-5xl">
+            <Modal title={isEditMode ? `Edit Profile: ${formData.firstName}` : "Onboard New Staff Member"} activeModal={isOpen} onClose={() => { setIsOpen(false); resetForm(); }} className="max-w-7xl">
                 <form onSubmit={onSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-1">
                         <Textinput name="firstName" label="First Name" placeholder="John" value={formData.firstName} onChange={handleChange} required icon="ph:user-bold" />
                         <Textinput name="lastName" label="Last Name" placeholder="Smith" value={formData.lastName} onChange={handleChange} required icon="ph:user-bold" />
                         <Textinput type="date" name="joiningDate" label="Joining Date" value={formData.joiningDate} onChange={handleChange} icon="ph:calendar-plus-bold" />
 
-                        <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-xs font-bold text-slate-400 tracking-widest">Account & Access</h4>
+                        <div className="col-span-full pt-2">
+                            <h4 className="text-xs font-bold text-slate-400">Account & Access</h4>
                         </div>
 
                         <div className="md:col-span-1">
@@ -487,8 +967,8 @@ const Staff = () => {
                             />
                         </div>
 
-                        <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-xs font-bold text-slate-400 tracking-widest">Job Details</h4>
+                        <div className="col-span-full pt-2">
+                            <h4 className="text-xs font-bold text-slate-400">Job Details</h4>
                         </div>
 
                         <div className="md:col-span-1">
@@ -498,10 +978,9 @@ const Staff = () => {
                             <Textinput name="designation" label="Designation" placeholder="e.g. Senior Lecturer" value={formData.designation} onChange={handleChange} icon="ph:briefcase-bold" />
                         </div>
 
-                        <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-xs font-bold text-slate-400 tracking-widest flex items-center justify-between">
-                                Teacher Availability (Weekly Schedule)
-                                <span className="text-xs lowercase font-normal italic text-slate-500 normal-case">Strictly enforced during timetabling</span>
+                        <div className="col-span-full pt-2">
+                            <h4 className="text-xs font-bold text-slate-400">
+                                Teacher Availability
                             </h4>
                         </div>
 
@@ -509,11 +988,12 @@ const Staff = () => {
                             <StaffAvailabilityEditor
                                 value={formData.availability}
                                 onChange={(val) => setFormData(prev => ({ ...prev, availability: val }))}
+                                schoolInfo={schoolInfo}
                             />
                         </div>
                     </div>
 
-                    <div className="pt-4 border-t dark:border-slate-700 px-1 text-right">
+                    <div className="pt-2 px-1 text-right">
                         <Button
                             type="submit"
                             className="btn-primary px-10 py-2.5 rounded-lg text-sm"

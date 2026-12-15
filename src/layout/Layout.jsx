@@ -106,9 +106,8 @@ const Layout = () => {
                 ></div>
             )}
 
-            <div className={`content-wrapper pt-[68px] transition-all duration-150 ${width > 1280 ? switchHeaderClass() : ""}`}>
-                {/* md:min-h-screen will h-full*/}
-                <div className="page-content   page-min-height  ">
+            <div className={`content-wrapper min-h-[100dvh] flex flex-col pt-[68px] transition-all duration-150 ${width > 1280 ? switchHeaderClass() : ""}`}>
+                <div className="page-content flex-1">
                     <div className={contentWidth === "boxed" ? "container mx-auto" : "container-fluid"}>
                         <Suspense fallback={<Loading />}>
                             <motion.div
@@ -138,9 +137,9 @@ const Layout = () => {
                         </Suspense>
                     </div>
                 </div>
-            </div>
 
-            <Footer className={width > breakpoints.xl ? switchHeaderClass() : ""} />
+                <Footer className="mt-auto" />
+            </div>
         </HeaderProvider>
     );
 };

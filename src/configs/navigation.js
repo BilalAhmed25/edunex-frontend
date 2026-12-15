@@ -32,24 +32,27 @@ export const masterNavigation = [
         id: "2.1.3",
       },
       {
-        childtitle: "Time Slots",
-        childlink: "academic/timeslots",
-        id: "2.1.4",
-      },
-      {
-        childtitle: "Teacher Assignments",
-        childlink: "academic/assignments",
-        id: "2.1.5",
-      },
-      {
-        childtitle: "Timetable Manager",
+        childtitle: "Timetable & Periods",
         childlink: "academic/timetable",
         id: "2.1.6",
       },
+    ],
+  },
+  {
+    title: "Extra Courses",
+    icon: "ph:certificate",
+    link: "#",
+    id: 2.5,
+    child: [
       {
-        childtitle: "Extra Courses",
-        childlink: "academic/courses",
-        id: "2.1.7",
+        childtitle: "Courses & Batches",
+        childlink: "courses/manage",
+        id: "2.5.1",
+      },
+      {
+        childtitle: "Course Datesheet",
+        childlink: "courses/timetable",
+        id: "2.5.2",
       },
     ],
   },

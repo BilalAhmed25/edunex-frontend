@@ -193,7 +193,7 @@ const GeneralLedger = () => {
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
                                 <h4 className="text-xl font-black text-slate-900 leading-none mb-1">General Ledger Audit Statement</h4>
-                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} â€” {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
                                 <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
@@ -203,18 +203,18 @@ const GeneralLedger = () => {
 
                         {/* Summary Block in Report */}
                         <div className="grid grid-cols-3 border-y border-slate-200 py-4 mb-8 text-slate-800">
-                             <div className="text-center border-r border-slate-200">
-                                 <p className="text-xs font-black text-slate-400">Total Credits</p>
-                                 <p className="text-lg font-black text-success-600">Rs. {stats.income.toLocaleString()}</p>
-                             </div>
-                             <div className="text-center border-r border-slate-200">
-                                 <p className="text-xs font-black text-slate-400">Total Debits</p>
-                                 <p className="text-lg font-black text-rose-600">Rs. {stats.expense.toLocaleString()}</p>
-                             </div>
-                             <div className="text-center">
-                                 <p className="text-xs font-black text-slate-400">Net Fiscal Balance</p>
-                                 <p className={`text-lg font-black ${stats.balance >= 0 ? "text-success-600" : "text-rose-600"}`}>Rs. {stats.balance.toLocaleString()}</p>
-                             </div>
+                            <div className="text-center border-r border-slate-200">
+                                <p className="text-xs font-black text-slate-400">Total Credits</p>
+                                <p className="text-lg font-black text-success-600">Rs. {stats.income.toLocaleString()}</p>
+                            </div>
+                            <div className="text-center border-r border-slate-200">
+                                <p className="text-xs font-black text-slate-400">Total Debits</p>
+                                <p className="text-lg font-black text-rose-600">Rs. {stats.expense.toLocaleString()}</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-xs font-black text-slate-400">Net Fiscal Balance</p>
+                                <p className={`text-lg font-black ${stats.balance >= 0 ? "text-success-600" : "text-rose-600"}`}>Rs. {stats.balance.toLocaleString()}</p>
+                            </div>
                         </div>
 
                         <div className="overflow-visible">
@@ -238,10 +238,10 @@ const GeneralLedger = () => {
                                             </td>
                                             <td className="px-3 py-2 border border-slate-300 text-slate-600 text-xs italic">{item.Description}</td>
                                             <td className="px-3 py-2 border border-slate-300 text-right font-black text-rose-600">
-                                                {item.Type === 'Expense' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "â€”"}
+                                                {item.Type === 'Expense' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "—"}
                                             </td>
                                             <td className="px-3 py-2 border border-slate-300 text-right font-black text-success-600">
-                                                {item.Type === 'Income' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "â€”"}
+                                                {item.Type === 'Income' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "—"}
                                             </td>
                                         </tr>
                                     ))}
@@ -253,10 +253,10 @@ const GeneralLedger = () => {
                                         <td className="px-3 py-2 border border-slate-300 text-right text-xs text-success-600">Rs. {stats.income.toLocaleString()}</td>
                                     </tr>
                                     <tr className="bg-slate-200 font-black">
-                                         <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Audit Statement Net Balance</td>
-                                         <td colSpan={2} className={`px-3 py-2 border border-slate-300 text-right text-base ${stats.balance >=0 ? 'text-success-700' : 'text-rose-700'}`}>
-                                             Rs. {stats.balance.toLocaleString()}
-                                         </td>
+                                        <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Audit Statement Net Balance</td>
+                                        <td colSpan={2} className={`px-3 py-2 border border-slate-300 text-right text-base ${stats.balance >= 0 ? 'text-success-700' : 'text-rose-700'}`}>
+                                            Rs. {stats.balance.toLocaleString()}
+                                        </td>
                                     </tr>
                                 </tfoot>
                             </table>

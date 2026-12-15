@@ -148,8 +148,8 @@ const Modal = ({
                                         <div
                                             className={
                                                 fullScreen
-                                                    ? "px-5 sm:px-7 py-5 overflow-y-auto max-h-[calc(94vh-68px)]"
-                                                    : `px-6 py-8 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""}`
+                                                    ? "p-4 overflow-y-auto max-h-[calc(94vh-68px)]"
+                                                    : `px-6 py-6 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""}`
                                             }
                                         >
                                             {children}

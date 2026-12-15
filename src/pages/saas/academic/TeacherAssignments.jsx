@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get, post, del } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -38,7 +38,7 @@ const TeacherAssignments = () => {
 
             if (assignRes?.data) setAssignments(assignRes.data);
             if (classRes?.data) setClasses(classRes.data.map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
-            if (staffRes?.data) setStaff(staffRes.data.map(s => ({ value: s.ID, label: `${s.FirstName} ${s.LastName} (${s.Designation || 'Staff'})` })));
+            if (staffRes?.data) setStaff(staffRes.data.map(s => ({ value: s.ID, label: `${s.FirstName || ""} ${s.LastName || ""}`.trim() })));
             if (subRes?.data) setSubjects(subRes.data.map(s => ({ value: s.ID, label: `${s.Name} (${s.Code || 'No Code'})` })));
         } catch (err) {
             toast.error("Failed to load metadata");

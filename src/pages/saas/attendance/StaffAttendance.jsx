@@ -245,7 +245,7 @@ const StaffAttendance = () => {
 
             {/* Table */}
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={8} /></div>
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={8} /></div>
             ) : (
                 <div className="overflow-hidden border dark:border-[#2f3336] rounded-2xl bg-white dark:bg-[#111111] shadow-sm">
                     <DataTable

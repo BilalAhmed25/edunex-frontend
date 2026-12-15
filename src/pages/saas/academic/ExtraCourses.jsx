@@ -10,7 +10,60 @@ import Icon from "@/components/ui/Icon";
 import Dropdown from "@/components/ui/Dropdown";
 import { Menu } from "@headlessui/react";
 import GridSkeleton from "@/components/skeleton/Grid";
-import { toast } from "react-toastify";
+import { toast } from "@/components/ui/NotificationCenter";
+
+const toMinutes = (t) => {
+    if (!t) return null;
+    const parts = String(t).slice(0, 5).split(":").map(Number);
+    if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+    return parts[0] * 60 + parts[1];
+};
+
+const formatTime12 = (t) => {
+    const mins = toMinutes(t);
+    if (mins === null) return "";
+    const h24 = Math.floor(mins / 60);
+    const m = mins % 60;
+    const period = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+};
+
+const parseAvailability = (raw) => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+};
+
+const summarizeAvailability = (raw) => {
+    const list = parseAvailability(raw);
+    if (list.length === 0) return null;
+    const ranges = new Set();
+    list.forEach((av) => {
+        if (av.startTime && av.endTime) {
+            ranges.add(`${formatTime12(av.startTime)} – ${formatTime12(av.endTime)}`);
+        }
+    });
+    return Array.from(ranges).slice(0, 3).join(", ");
+};
+
+const isTeacherAvailableForBatch = (rawAvailability, startTime, endTime) => {
+    const s = toMinutes(startTime);
+    const e = toMinutes(endTime);
+    if (s === null || e === null || e <= s) return true;
+    const slots = parseAvailability(rawAvailability);
+    if (slots.length === 0) return true;
+    return slots.some((av) => {
+        const as = toMinutes(av.startTime);
+        const ae = toMinutes(av.endTime);
+        return as !== null && ae !== null && s >= as && e <= ae;
+    });
+};
 
 const COURSE_CARD_THEMES = [
     {
@@ -115,6 +168,8 @@ const emptyBatchForm = {
     instructorID: "",
     startDate: "",
     endDate: "",
+    startTime: "",
+    endTime: "",
     schedule: "",
     capacity: "",
     status: "Upcoming",
@@ -140,10 +195,15 @@ const ExtraCourses = () => {
     const [courseForm, setCourseForm] = useState(emptyCourseForm);
     const [savingCourse, setSavingCourse] = useState(false);
 
-    // Manage Course Full-Screen Modal
-    const [manageOpen, setManageOpen] = useState(false);
+    // Separate Preview & Form Modals (No cramped side-by-side preview + edit)
     const [activeCourseId, setActiveCourseId] = useState(null);
-    const [activeTab, setActiveTab] = useState("batches"); // 'batches' | 'enrollments' | 'badges'
+    const [batchesModalOpen, setBatchesModalOpen] = useState(false);
+    const [batchFormModalOpen, setBatchFormModalOpen] = useState(false);
+    const [studentsModalOpen, setStudentsModalOpen] = useState(false);
+    const [enrollModalOpen, setEnrollModalOpen] = useState(false);
+    const [badgesModalOpen, setBadgesModalOpen] = useState(false);
+    const [badgeFormModalOpen, setBadgeFormModalOpen] = useState(false);
+    const [returnToPreview, setReturnToPreview] = useState(null); // 'batches' | 'students' | 'badges' | null
 
     // Batches state
     const [batchForm, setBatchForm] = useState(emptyBatchForm);
@@ -161,6 +221,9 @@ const ExtraCourses = () => {
     const [enrollMode, setEnrollMode] = useState("existing"); // 'existing' | 'new'
     const [enrollBatchId, setEnrollBatchId] = useState("");
     const [enrollStudentId, setEnrollStudentId] = useState("");
+    const [eligibleStudents, setEligibleStudents] = useState([]);
+    const [eligibleLoading, setEligibleLoading] = useState(false);
+    const [excludedStudentsCount, setExcludedStudentsCount] = useState(0);
     const [newStudentForm, setNewStudentForm] = useState({
         firstName: "",
         lastName: "",
@@ -214,10 +277,42 @@ const ExtraCourses = () => {
     };
 
     useEffect(() => {
-        if (manageOpen && activeCourseId) {
+        if (studentsModalOpen && activeCourseId) {
             fetchEnrollments(activeCourseId, batchFilterId);
         }
-    }, [manageOpen, activeCourseId, batchFilterId]);
+    }, [studentsModalOpen, activeCourseId, batchFilterId]);
+
+    useEffect(() => {
+        if (!enrollModalOpen || !activeCourseId) return;
+        let cancelled = false;
+        const loadEligible = async () => {
+            try {
+                setEligibleLoading(true);
+                const url = enrollBatchId
+                    ? `/courses/${activeCourseId}/eligible-students?batchId=${enrollBatchId}`
+                    : `/courses/${activeCourseId}/eligible-students`;
+                const res = await get(url);
+                if (cancelled) return;
+                const list = Array.isArray(res?.data?.eligible) ? res.data.eligible : [];
+                setEligibleStudents(list);
+                setExcludedStudentsCount(Number(res?.data?.excludedCount || 0));
+                setEnrollStudentId((prev) =>
+                    prev && list.some((s) => String(s.ID) === String(prev)) ? prev : ""
+                );
+            } catch (_) {
+                if (!cancelled) {
+                    setEligibleStudents(studentsList);
+                    setExcludedStudentsCount(0);
+                }
+            } finally {
+                if (!cancelled) setEligibleLoading(false);
+            }
+        };
+        loadEligible();
+        return () => {
+            cancelled = true;
+        };
+    }, [enrollModalOpen, activeCourseId, enrollBatchId, studentsList]);
 
     const kpis = useMemo(() => {
         const totalCourses = courses.length;
@@ -285,29 +380,130 @@ const ExtraCourses = () => {
         try {
             await del(`/courses/${course.ID}`);
             toast.success("Course deleted");
-            if (activeCourseId === course.ID) setManageOpen(false);
+            if (activeCourseId === course.ID) {
+                setBatchesModalOpen(false);
+                setStudentsModalOpen(false);
+                setBadgesModalOpen(false);
+            }
             fetchAll();
         } catch (err) {
             toast.error(err.response?.data || "Failed to delete course");
         }
     };
 
-    const openManageCourse = (course) => {
+    // Separate Popup Openers
+    const openBatchesPreview = (course) => {
         setActiveCourseId(course.ID);
-        setActiveTab("batches");
-        setBatchFilterId("");
-        setEnrollBatchId(course.Batches?.[0] ? String(course.Batches[0].ID) : "");
-        setEditingBatchId(null);
-        setBatchForm(emptyBatchForm);
-        setBadgeForm(emptyBadgeForm);
-        setManageOpen(true);
+        setStudentsModalOpen(false);
+        setBadgesModalOpen(false);
+        setBatchesModalOpen(true);
     };
 
-    // â”€â”€ Batch CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const openCreateBatch = (course, returnAfter = null) => {
+        setActiveCourseId(course.ID);
+        setEditingBatchId(null);
+        setBatchForm(emptyBatchForm);
+        setReturnToPreview(returnAfter);
+        setBatchesModalOpen(false);
+        setBatchFormModalOpen(true);
+    };
+
+    const openEditBatch = (batch) => {
+        setEditingBatchId(batch.ID);
+        setBatchForm({
+            batchName: batch.BatchName || "",
+            instructorID: batch.InstructorID ? String(batch.InstructorID) : "",
+            startDate: batch.StartDate ? String(batch.StartDate).split("T")[0] : "",
+            endDate: batch.EndDate ? String(batch.EndDate).split("T")[0] : "",
+            startTime: batch.StartTime ? String(batch.StartTime).slice(0, 5) : "",
+            endTime: batch.EndTime ? String(batch.EndTime).slice(0, 5) : "",
+            schedule: batch.Schedule || "",
+            capacity: batch.Capacity ?? "",
+            status: batch.Status || "Active",
+        });
+        setReturnToPreview("batches");
+        setBatchesModalOpen(false);
+        setBatchFormModalOpen(true);
+    };
+
+    const closeBatchForm = () => {
+        setBatchFormModalOpen(false);
+        setEditingBatchId(null);
+        setBatchForm(emptyBatchForm);
+        if (returnToPreview === "batches") {
+            setBatchesModalOpen(true);
+        }
+        setReturnToPreview(null);
+    };
+
+    const openStudentsPreview = (course, initialBatchId = "") => {
+        setActiveCourseId(course.ID);
+        setBatchFilterId(initialBatchId ? String(initialBatchId) : "");
+        setBatchesModalOpen(false);
+        setBadgesModalOpen(false);
+        setStudentsModalOpen(true);
+    };
+
+    const openEnrollStudent = (course, presetBatchId = "", returnAfter = null) => {
+        setActiveCourseId(course.ID);
+        setEnrollMode("existing");
+        setEnrollStudentId("");
+        setNewStudentForm({ firstName: "", lastName: "", phone: "", parentName: "", parentPhone: "" });
+        setEnrollBatchId(
+            presetBatchId
+                ? String(presetBatchId)
+                : course.Batches?.[0]
+                ? String(course.Batches[0].ID)
+                : ""
+        );
+        setReturnToPreview(returnAfter);
+        setBatchesModalOpen(false);
+        setStudentsModalOpen(false);
+        setEnrollModalOpen(true);
+    };
+
+    const closeEnrollForm = () => {
+        setEnrollModalOpen(false);
+        if (returnToPreview === "students") {
+            setStudentsModalOpen(true);
+        } else if (returnToPreview === "batches") {
+            setBatchesModalOpen(true);
+        }
+        setReturnToPreview(null);
+    };
+
+    const openBadgesPreview = (course) => {
+        setActiveCourseId(course.ID);
+        setBatchesModalOpen(false);
+        setStudentsModalOpen(false);
+        setBadgesModalOpen(true);
+    };
+
+    const openCreateBadge = (course, returnAfter = null) => {
+        setActiveCourseId(course.ID);
+        setBadgeForm(emptyBadgeForm);
+        setReturnToPreview(returnAfter);
+        setBadgesModalOpen(false);
+        setBadgeFormModalOpen(true);
+    };
+
+    const closeBadgeForm = () => {
+        setBadgeFormModalOpen(false);
+        setBadgeForm(emptyBadgeForm);
+        if (returnToPreview === "badges") {
+            setBadgesModalOpen(true);
+        }
+        setReturnToPreview(null);
+    };
+
+    // Batch CRUD
     const handleSaveBatch = async (e) => {
         e.preventDefault();
         if (!activeCourse || !batchForm.batchName.trim()) {
             return toast.warning("Batch name is required");
+        }
+        if (batchTimingValidation.error) {
+            return toast.error(batchTimingValidation.error);
         }
         try {
             setSavingBatch(true);
@@ -318,9 +514,8 @@ const ExtraCourses = () => {
                 await post(`/courses/${activeCourse.ID}/batches`, batchForm);
                 toast.success("Batch created");
             }
-            setBatchForm(emptyBatchForm);
-            setEditingBatchId(null);
-            fetchAll();
+            await fetchAll();
+            closeBatchForm();
         } catch (err) {
             toast.error(err.response?.data || "Failed to save batch");
         } finally {
@@ -340,7 +535,7 @@ const ExtraCourses = () => {
         }
     };
 
-    // â”€â”€ Badge CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Badge CRUD
     const handleCreateBadge = async (e) => {
         e.preventDefault();
         if (!activeCourse || !badgeForm.name.trim()) return toast.warning("Badge name is required");
@@ -348,8 +543,8 @@ const ExtraCourses = () => {
             setSavingBadge(true);
             await post(`/courses/${activeCourse.ID}/badges`, badgeForm);
             toast.success("Badge created");
-            setBadgeForm(emptyBadgeForm);
-            fetchAll();
+            await fetchAll();
+            closeBadgeForm();
         } catch (err) {
             toast.error(err.response?.data || "Failed to create badge");
         } finally {
@@ -368,7 +563,7 @@ const ExtraCourses = () => {
         }
     };
 
-    // â”€â”€ Enrollments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Enrollments
     const handleEnroll = async (e) => {
         e.preventDefault();
         if (!activeCourse) return;
@@ -400,8 +595,9 @@ const ExtraCourses = () => {
                 setNewStudentForm({ firstName: "", lastName: "", phone: "", parentName: "", parentPhone: "" });
             }
             toast.success("Student enrolled in batch");
-            fetchAll();
-            fetchEnrollments(activeCourse.ID, batchFilterId);
+            await fetchAll();
+            await fetchEnrollments(activeCourse.ID, batchFilterId);
+            closeEnrollForm();
         } catch (err) {
             toast.error(err.response?.data || "Failed to enroll student");
         } finally {
@@ -448,23 +644,63 @@ const ExtraCourses = () => {
         }
     };
 
-    const staffOptions = useMemo(
-        () =>
-            staffList.map((s) => ({
-                value: String(s.ID),
-                label: `${s.FirstName || ""} ${s.LastName || ""}`.trim() || s.Email || `Staff #${s.ID}`,
-            })),
-        [staffList]
-    );
+    const batchTimingValidation = useMemo(() => {
+        const hasStart = Boolean(batchForm.startTime);
+        const hasEnd = Boolean(batchForm.endTime);
+        if (hasStart !== hasEnd) {
+            return { error: "Please select both start time and end time." };
+        }
+        if (hasStart && hasEnd) {
+            const s = toMinutes(batchForm.startTime);
+            const e = toMinutes(batchForm.endTime);
+            if (s === null || e === null || e <= s) {
+                return { error: "End time must be after start time." };
+            }
+            if (batchForm.instructorID) {
+                const st = staffList.find((x) => String(x.ID) === String(batchForm.instructorID));
+                if (st && !isTeacherAvailableForBatch(st.Availability, batchForm.startTime, batchForm.endTime)) {
+                    const name = `${st.FirstName || ""} ${st.LastName || ""}`.trim() || "Selected instructor";
+                    const avail = summarizeAvailability(st.Availability);
+                    return {
+                        error: `${name} is not available during ${formatTime12(batchForm.startTime)} – ${formatTime12(batchForm.endTime)}${avail ? ` (Available: ${avail})` : ""}.`,
+                    };
+                }
+            }
+        }
+        return { error: null };
+    }, [batchForm.startTime, batchForm.endTime, batchForm.instructorID, staffList]);
+
+    const staffOptions = useMemo(() => {
+        const hasRange =
+            batchForm.startTime &&
+            batchForm.endTime &&
+            toMinutes(batchForm.endTime) > toMinutes(batchForm.startTime);
+
+        return staffList
+            .map((s) => {
+                const fullName = `${s.FirstName || ""} ${s.LastName || ""}`.trim() || s.Email || `Staff #${s.ID}`;
+                const available = hasRange
+                    ? isTeacherAvailableForBatch(s.Availability, batchForm.startTime, batchForm.endTime)
+                    : true;
+                const availText = summarizeAvailability(s.Availability);
+                return {
+                    value: String(s.ID),
+                    label: !available ? `${fullName} (Unavailable)` : fullName,
+                    isDisabled: !available,
+                    availText,
+                };
+            })
+            .sort((a, b) => Number(a.isDisabled) - Number(b.isDisabled));
+    }, [staffList, batchForm.startTime, batchForm.endTime]);
 
     const studentOptions = useMemo(
         () =>
-            studentsList.map((s) => ({
+            eligibleStudents.map((s) => ({
                 value: String(s.ID),
                 label: `${s.FirstName || ""} ${s.LastName || ""}`.trim() +
                     (s.ClassName ? ` (${s.ClassName})` : " (Course Only)"),
             })),
-        [studentsList]
+        [eligibleStudents]
     );
 
     return (
@@ -625,9 +861,8 @@ const ExtraCourses = () => {
                                                         <button
                                                             type="button"
                                                             onClick={() => openEditCourse(course)}
-                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
-                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
-                                                            }`}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                                }`}
                                                         >
                                                             <Icon icon="ph:pencil-simple-bold" className="text-sm" />
                                                             Edit Course
@@ -638,10 +873,9 @@ const ExtraCourses = () => {
                                                     {({ active }) => (
                                                         <button
                                                             type="button"
-                                                            onClick={() => openManageCourse(course)}
-                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
-                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
-                                                            }`}
+                                                            onClick={() => openBatchesPreview(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                                }`}
                                                         >
                                                             <Icon icon="ph:stack-bold" className="text-sm" />
                                                             Manage Batches
@@ -652,13 +886,9 @@ const ExtraCourses = () => {
                                                     {({ active }) => (
                                                         <button
                                                             type="button"
-                                                            onClick={() => {
-                                                                openManageCourse(course);
-                                                                setActiveTab("students");
-                                                            }}
-                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
-                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
-                                                            }`}
+                                                            onClick={() => openStudentsPreview(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                                }`}
                                                         >
                                                             <Icon icon="ph:student-bold" className="text-sm" />
                                                             Enrolled Students
@@ -669,13 +899,9 @@ const ExtraCourses = () => {
                                                     {({ active }) => (
                                                         <button
                                                             type="button"
-                                                            onClick={() => {
-                                                                openManageCourse(course);
-                                                                setActiveTab("badges");
-                                                            }}
-                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
-                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
-                                                            }`}
+                                                            onClick={() => openBadgesPreview(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                                }`}
                                                         >
                                                             <Icon icon="ph:medal-bold" className="text-sm" />
                                                             Manage Badges
@@ -688,9 +914,8 @@ const ExtraCourses = () => {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDeleteCourse(course)}
-                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left text-danger-600 dark:text-danger-400 ${
-                                                                active ? "bg-danger-50 dark:bg-danger-500/10" : ""
-                                                            }`}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left text-danger-600 dark:text-danger-400 ${active ? "bg-danger-50 dark:bg-danger-500/10" : ""
+                                                                }`}
                                                         >
                                                             <Icon icon="ph:trash-bold" className="text-sm" />
                                                             Delete Course
@@ -743,16 +968,20 @@ const ExtraCourses = () => {
                                                     <button
                                                         key={b.ID}
                                                         type="button"
-                                                        onClick={() => openManageCourse(course)}
+                                                        onClick={() => openBatchesPreview(course)}
                                                         className={`px-2.5 py-0.5 rounded-full border text-xs font-medium transition-opacity hover:opacity-80 ${theme.chip}`}
                                                     >
                                                         {b.BatchName}
                                                     </button>
                                                 ))}
                                                 {batches.length > 5 && (
-                                                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openBatchesPreview(course)}
+                                                        className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary-600 text-xs font-medium"
+                                                    >
                                                         +{batches.length - 5}
-                                                    </span>
+                                                    </button>
                                                 )}
                                             </div>
                                         ) : (
@@ -763,7 +992,7 @@ const ExtraCourses = () => {
                                                 </span>
                                                 <button
                                                     type="button"
-                                                    onClick={() => openManageCourse(course)}
+                                                    onClick={() => openCreateBatch(course)}
                                                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline shrink-0"
                                                 >
                                                     <Icon icon="ph:plus-bold" className="text-xs" />
@@ -778,24 +1007,34 @@ const ExtraCourses = () => {
                                         <div className="flex items-start gap-2.5 min-w-0 flex-1">
                                             <Icon icon="ph:medal-duotone" className="text-lg text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
                                             <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => badges.length > 0 && openBadgesPreview(course)}
+                                                    className={`text-xs font-semibold text-slate-800 dark:text-slate-100 ${badges.length > 0 ? "hover:text-primary-600 cursor-pointer" : "cursor-default"}`}
+                                                >
                                                     Badges
-                                                </div>
+                                                </button>
                                                 {badges.length > 0 ? (
                                                     <div className="flex flex-wrap gap-1 mt-1">
                                                         {badges.slice(0, 4).map((bg) => (
-                                                            <span
+                                                            <button
                                                                 key={bg.ID}
-                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium"
+                                                                type="button"
+                                                                onClick={() => openBadgesPreview(course)}
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 text-xs font-medium transition-colors"
                                                             >
                                                                 <Icon icon={bg.Icon || "ph:medal-fill"} className="text-xs text-primary-500" />
                                                                 {bg.Name}
-                                                            </span>
+                                                            </button>
                                                         ))}
                                                         {badges.length > 4 && (
-                                                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openBadgesPreview(course)}
+                                                                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary-600 text-xs font-medium"
+                                                            >
                                                                 +{badges.length - 4} more
-                                                            </span>
+                                                            </button>
                                                         )}
                                                     </div>
                                                 ) : (
@@ -808,10 +1047,7 @@ const ExtraCourses = () => {
 
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                openManageCourse(course);
-                                                setActiveTab("badges");
-                                            }}
+                                            onClick={() => openCreateBadge(course)}
                                             className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline shrink-0 mt-0.5"
                                         >
                                             <Icon icon="ph:plus-bold" className="text-xs" />
@@ -822,17 +1058,37 @@ const ExtraCourses = () => {
 
                                 {/* Card Footer */}
                                 <div className="px-4 py-3 rounded-b-2xl border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                        <Icon icon="ph:users-three" className="text-sm" />
-                                        {batches.length} {batches.length === 1 ? "Batch" : "Batches"} &middot; {enrolledCount} {enrolledCount === 1 ? "Student" : "Students"}
-                                    </span>
+                                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        <Icon icon="ph:users-three" className="text-sm shrink-0" />
+                                        <button
+                                            type="button"
+                                            onClick={() => openBatchesPreview(course)}
+                                            className="hover:text-primary-600 dark:hover:text-primary-400 hover:underline transition-colors"
+                                        >
+                                            {batches.length} {batches.length === 1 ? "Batch" : "Batches"}
+                                        </button>
+                                        <span>&middot;</span>
+                                        {enrolledCount > 0 ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => openStudentsPreview(course)}
+                                                className="font-semibold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer"
+                                            >
+                                                {enrolledCount} {enrolledCount === 1 ? "Student" : "Students"}
+                                            </button>
+                                        ) : (
+                                            <span className="text-slate-400 cursor-default select-none">
+                                                0 Students
+                                            </span>
+                                        )}
+                                    </div>
 
                                     <button
                                         type="button"
-                                        onClick={() => openManageCourse(course)}
+                                        onClick={() => openBatchesPreview(course)}
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                                     >
-                                        <span>Manage Course</span>
+                                        <span>Batches</span>
                                         <Icon icon="ph:arrow-right-bold" className="text-xs" />
                                     </button>
                                 </div>
@@ -925,604 +1181,671 @@ const ExtraCourses = () => {
                 </form>
             </Modal>
 
-            {/* â”€â”€ Modal 2: Almost-Full-Screen Manage Course Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+            {/* Modal 2: Batches Preview Popup */}
             <Modal
-                activeModal={manageOpen}
-                onClose={() => setManageOpen(false)}
-                title={activeCourse ? `${activeCourse.Title} â€” Course Management` : "Manage Course"}
-                fullScreen
+                activeModal={batchesModalOpen}
+                onClose={() => setBatchesModalOpen(false)}
+                title={activeCourse ? `${activeCourse.Title} — Batches` : "Batches"}
+                className="max-w-4xl"
             >
                 {activeCourse && (
-                    <div className="space-y-6">
-                        {/* Course Header + Tabs */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div className="flex items-center gap-2.5 flex-wrap">
-                                    <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-0">
-                                        {activeCourse.Title}
-                                    </h2>
-                                    <Badge label={activeCourse.Status} className={statusBadgeStyle(activeCourse.Status)} />
-                                </div>
-                                <p className="text-xs text-slate-500 mt-1 mb-0">
-                                    {activeCourse.Category}
-                                    {activeCourse.Duration ? ` â€¢ ${activeCourse.Duration}` : ""}
-                                    {Number(activeCourse.Fee || 0) > 0 ? ` â€¢ Fee: ${Number(activeCourse.Fee).toLocaleString()}` : " â€¢ Free"}
+                                <p className="text-xs text-slate-500 mb-0">
+                                    {(activeCourse.Batches || []).length}{" "}
+                                    {(activeCourse.Batches || []).length === 1 ? "Batch" : "Batches"} •{" "}
+                                    {activeCourse.EnrolledCount || 0} Enrolled Students
                                 </p>
                             </div>
-
-                            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-                                {[
-                                    { id: "batches", label: `Batches (${(activeCourse.Batches || []).length})`, icon: "ph:stack-bold" },
-                                    { id: "enrollments", label: `Students (${activeCourse.EnrolledCount || 0})`, icon: "ph:student-bold" },
-                                    { id: "badges", label: `Badges (${(activeCourse.Badges || []).length})`, icon: "ph:medal-bold" },
-                                ].map((t) => (
-                                    <button
-                                        key={t.id}
-                                        type="button"
-                                        onClick={() => setActiveTab(t.id)}
-                                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                                            activeTab === t.id
-                                                ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                                : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                                        }`}
-                                    >
-                                        <Icon icon={t.icon} />
-                                        {t.label}
-                                    </button>
-                                ))}
-                            </div>
+                            <Button
+                                text="Create New Batch"
+                                icon="ph:plus-bold"
+                                className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap"
+                                onClick={() => openCreateBatch(activeCourse, "batches")}
+                            />
                         </div>
 
-                        {/* â”€â”€ TAB 1: BATCHES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-                        {activeTab === "batches" && (
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                                <form
-                                    onSubmit={handleSaveBatch}
-                                    className="lg:col-span-5 rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 h-fit"
-                                >
-                                    <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
-                                        {editingBatchId ? "Edit Batch" : "Create New Batch"}
-                                    </h3>
-                                    <Textinput
-                                        name="batch-name"
-                                        label="Batch Name *"
-                                        icon="ph:stack-duotone"
-                                        required
-                                        value={batchForm.batchName}
-                                        onChange={(e) => setBatchForm({ ...batchForm, batchName: e.target.value })}
-                                    />
-                                    <Select
-                                        label="Instructor (optional)"
-                                        icon="ph:chalkboard-teacher-duotone"
-                                        options={staffOptions}
-                                        value={staffOptions.find((o) => o.value === String(batchForm.instructorID)) || null}
-                                        onChange={(opt) => setBatchForm({ ...batchForm, instructorID: opt ? opt.value : "" })}
-                                        isClearable
-                                        isSearchable
-                                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                        placeholder="Select instructor..."
-                                    />
-                                    <Textinput
-                                        name="batch-schedule"
-                                        label="Schedule (e.g. Monâ€“Wed, 4:00 PM)"
-                                        icon="ph:clock-duotone"
-                                        value={batchForm.schedule}
-                                        onChange={(e) => setBatchForm({ ...batchForm, schedule: e.target.value })}
-                                    />
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <Textinput
-                                            name="batch-start"
-                                            type="date"
-                                            label="Start Date"
-                                            value={batchForm.startDate}
-                                            onChange={(e) => setBatchForm({ ...batchForm, startDate: e.target.value })}
-                                        />
-                                        <Textinput
-                                            name="batch-end"
-                                            type="date"
-                                            label="End Date"
-                                            value={batchForm.endDate}
-                                            onChange={(e) => setBatchForm({ ...batchForm, endDate: e.target.value })}
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <Textinput
-                                            name="batch-cap"
-                                            type="number"
-                                            label="Max Capacity"
-                                            value={batchForm.capacity}
-                                            onChange={(e) => setBatchForm({ ...batchForm, capacity: e.target.value })}
-                                        />
-                                        <Select
-                                            label="Status"
-                                            options={BATCH_STATUSES.map((s) => ({ value: s, label: s }))}
-                                            value={{ value: batchForm.status, label: batchForm.status }}
-                                            onChange={(opt) => setBatchForm({ ...batchForm, status: opt?.value || "Upcoming" })}
-                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                        />
-                                    </div>
-                                    <div className="flex justify-end gap-2 pt-2">
-                                        {editingBatchId && (
-                                            <Button
-                                                text="Cancel"
-                                                className="btn-outline-dark"
-                                                onClick={() => {
-                                                    setEditingBatchId(null);
-                                                    setBatchForm(emptyBatchForm);
-                                                }}
-                                            />
-                                        )}
-                                        <Button
-                                            type="submit"
-                                            text={savingBatch ? "Saving..." : editingBatchId ? "Update Batch" : "Create Batch"}
-                                            className="btn-primary"
-                                            isLoading={savingBatch}
-                                        />
-                                    </div>
-                                </form>
-
-                                <div className="lg:col-span-7 space-y-3">
-                                    {(activeCourse.Batches || []).length === 0 ? (
-                                        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center text-sm text-slate-500">
-                                            No batches created under this course yet. Create your first batch on the left.
-                                        </div>
-                                    ) : (
-                                        activeCourse.Batches.map((b) => (
-                                            <div
-                                                key={b.ID}
-                                                className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                                            >
-                                                <div className="space-y-1">
-                                                    <div className="flex items-center gap-2.5 flex-wrap">
-                                                        <h4 className="text-base font-bold text-slate-900 dark:text-white mb-0">
-                                                            {b.BatchName}
-                                                        </h4>
-                                                        <Badge label={b.Status} className={statusBadgeStyle(b.Status)} />
-                                                    </div>
-                                                    <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
-                                                        {b.InstructorName && <span>Instructor: {b.InstructorName}</span>}
-                                                        {b.Schedule && <span>Schedule: {b.Schedule}</span>}
-                                                        <span>
-                                                            Enrolled: <strong>{b.EnrolledCount || 0}</strong>
-                                                            {b.Capacity ? ` / ${b.Capacity}` : ""}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2 shrink-0">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setBatchFilterId(String(b.ID));
-                                                            setEnrollBatchId(String(b.ID));
-                                                            setActiveTab("enrollments");
-                                                        }}
-                                                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20"
-                                                    >
-                                                        Enroll Students
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setEditingBatchId(b.ID);
-                                                            setBatchForm({
-                                                                batchName: b.BatchName || "",
-                                                                instructorID: b.InstructorID ? String(b.InstructorID) : "",
-                                                                startDate: b.StartDate ? String(b.StartDate).split("T")[0] : "",
-                                                                endDate: b.EndDate ? String(b.EndDate).split("T")[0] : "",
-                                                                schedule: b.Schedule || "",
-                                                                capacity: b.Capacity ?? "",
-                                                                status: b.Status || "Active",
-                                                            });
-                                                        }}
-                                                        className="p-2 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                    >
-                                                        <Icon icon="ph:pencil-simple-bold" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteBatch(b)}
-                                                        className="p-2 rounded-lg text-slate-500 hover:text-danger-600 hover:bg-danger-500/10"
-                                                    >
-                                                        <Icon icon="ph:trash-bold" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))
-                                    )}
-                                </div>
+                        {(activeCourse.Batches || []).length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">
+                                No batches created under this course yet.
                             </div>
-                        )}
-
-                        {/* â”€â”€ TAB 2: ENROLLED STUDENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-                        {activeTab === "enrollments" && (
-                            <div className="space-y-5">
-                                {/* Enroll Form Bar */}
-                                <form
-                                    onSubmit={handleEnroll}
-                                    className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4"
-                                >
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
-                                            Enroll Student into Batch
-                                        </h3>
-                                        <div className="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-800 p-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => setEnrollMode("existing")}
-                                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    enrollMode === "existing"
-                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                                        : "text-slate-600 dark:text-slate-400"
-                                                }`}
-                                            >
-                                                Existing Student (Class or Course)
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setEnrollMode("new")}
-                                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    enrollMode === "new"
-                                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                                        : "text-slate-600 dark:text-slate-400"
-                                                }`}
-                                            >
-                                                New Course-Only Student
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {(activeCourse.Batches || []).length === 0 ? (
-                                        <p className="text-sm text-amber-600 mb-0">
-                                            Please create at least one batch in the Batches tab before enrolling students.
-                                        </p>
-                                    ) : (
-                                        <>
-                                            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                                                <div className="md:col-span-4">
-                                                    <Select
-                                                        label="Select Batch *"
-                                                        icon="ph:stack-duotone"
-                                                        options={(activeCourse.Batches || []).map((b) => ({
-                                                            value: String(b.ID),
-                                                            label: b.BatchName,
-                                                        }))}
-                                                        value={
-                                                            (activeCourse.Batches || [])
-                                                                .map((b) => ({ value: String(b.ID), label: b.BatchName }))
-                                                                .find((o) => o.value === String(enrollBatchId)) || null
-                                                        }
-                                                        onChange={(opt) => setEnrollBatchId(opt ? opt.value : "")}
-                                                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                                        placeholder="Choose batch..."
-                                                    />
-                                                </div>
-
-                                                {enrollMode === "existing" ? (
-                                                    <div className="md:col-span-6">
-                                                        <Select
-                                                            label="Select Student *"
-                                                            icon="ph:student-duotone"
-                                                            options={studentOptions}
-                                                            value={studentOptions.find((o) => o.value === String(enrollStudentId)) || null}
-                                                            onChange={(opt) => setEnrollStudentId(opt ? opt.value : "")}
-                                                            isSearchable
-                                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                                            placeholder="Search student by name..."
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <>
-                                                        <div className="md:col-span-3">
-                                                            <Textinput
-                                                                name="ns-first"
-                                                                label="First Name *"
-                                                                required
-                                                                value={newStudentForm.firstName}
-                                                                onChange={(e) =>
-                                                                    setNewStudentForm({ ...newStudentForm, firstName: e.target.value })
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="md:col-span-3">
-                                                            <Textinput
-                                                                name="ns-last"
-                                                                label="Last Name"
-                                                                value={newStudentForm.lastName}
-                                                                onChange={(e) =>
-                                                                    setNewStudentForm({ ...newStudentForm, lastName: e.target.value })
-                                                                }
-                                                            />
-                                                        </div>
-                                                    </>
+                        ) : (
+                            <div className="space-y-3">
+                                {activeCourse.Batches.map((b) => (
+                                    <div
+                                        key={b.ID}
+                                        className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    >
+                                        <div className="space-y-1 min-w-0">
+                                            <div className="flex items-center gap-2.5 flex-wrap">
+                                                <h4 className="text-base font-bold text-slate-900 dark:text-white mb-0">
+                                                    {b.BatchName}
+                                                </h4>
+                                                <Badge label={b.Status} className={statusBadgeStyle(b.Status)} />
+                                            </div>
+                                            <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+                                                {b.InstructorName && <span>Instructor: {b.InstructorName}</span>}
+                                                {b.StartTime && b.EndTime && (
+                                                    <span>
+                                                        Timing:{" "}
+                                                        <strong>
+                                                            {formatTime12(b.StartTime)} – {formatTime12(b.EndTime)}
+                                                        </strong>
+                                                    </span>
                                                 )}
-
-                                                <div className="md:col-span-2">
-                                                    <Button
-                                                        type="submit"
-                                                        text={enrolling ? "Enrolling..." : "Enroll"}
-                                                        icon="ph:user-plus-bold"
-                                                        className="btn-primary w-full h-[48px]"
-                                                        isLoading={enrolling}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {enrollMode === "new" && (
-                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                                    <Textinput
-                                                        name="ns-phone"
-                                                        label="Student Phone"
-                                                        value={newStudentForm.phone}
-                                                        onChange={(e) =>
-                                                            setNewStudentForm({ ...newStudentForm, phone: e.target.value })
-                                                        }
-                                                    />
-                                                    <Textinput
-                                                        name="ns-pname"
-                                                        label="Parent / Guardian Name"
-                                                        value={newStudentForm.parentName}
-                                                        onChange={(e) =>
-                                                            setNewStudentForm({ ...newStudentForm, parentName: e.target.value })
-                                                        }
-                                                    />
-                                                    <Textinput
-                                                        name="ns-pphone"
-                                                        label="Parent Phone"
-                                                        value={newStudentForm.parentPhone}
-                                                        onChange={(e) =>
-                                                            setNewStudentForm({ ...newStudentForm, parentPhone: e.target.value })
-                                                        }
-                                                    />
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-                                </form>
-
-                                {/* Filter & Enrolled List */}
-                                <div className="flex items-center justify-between gap-3">
-                                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                                        Enrolled Students ({enrollments.length})
-                                    </h4>
-                                    <div className="w-60">
-                                        <Select
-                                            label="Filter by Batch"
-                                            options={[
-                                                { value: "", label: "All Batches" },
-                                                ...(activeCourse.Batches || []).map((b) => ({
-                                                    value: String(b.ID),
-                                                    label: b.BatchName,
-                                                })),
-                                            ]}
-                                            value={
-                                                batchFilterId
-                                                    ? {
-                                                          value: batchFilterId,
-                                                          label:
-                                                              (activeCourse.Batches || []).find(
-                                                                  (b) => String(b.ID) === String(batchFilterId)
-                                                              )?.BatchName || "Batch",
-                                                      }
-                                                    : { value: "", label: "All Batches" }
-                                            }
-                                            onChange={(opt) => setBatchFilterId(opt?.value || "")}
-                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                        />
-                                    </div>
-                                </div>
-
-                                {enrollmentsLoading ? (
-                                    <div className="py-10 text-center text-sm text-slate-500">Loading enrollments...</div>
-                                ) : enrollments.length === 0 ? (
-                                    <div className="py-10 text-center text-sm text-slate-500 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
-                                        No students enrolled yet.
-                                    </div>
-                                ) : (
-                                    <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                                        <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
-                                            <thead className="bg-slate-50 dark:bg-slate-900/50">
-                                                <tr>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Student</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Batch</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Enrollment Type</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Award Badges</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Status</th>
-                                                    <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                                {enrollments.map((enr) => (
-                                                    <tr key={enr.ID}>
-                                                        <td className="px-4 py-3">
-                                                            <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                                {enr.FirstName} {enr.LastName}
-                                                            </div>
-                                                            <div className="text-xs text-slate-500">
-                                                                {enr.RollNumber ? `Roll #${enr.RollNumber}` : enr.AdmissionNumber}
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">
-                                                            {enr.BatchName}
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            <Badge
-                                                                label={
-                                                                    enr.ClassName
-                                                                        ? `${enr.ClassName}${enr.SectionName ? ` (${enr.SectionName})` : ""}`
-                                                                        : "Course Only"
-                                                                }
-                                                                className={
-                                                                    enr.ClassName
-                                                                        ? "bg-primary-500/12 text-primary-600 dark:text-primary-400"
-                                                                        : "bg-secondary-500/12 text-secondary-700 dark:text-secondary-400"
-                                                                }
-                                                            />
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            {(activeCourse.Badges || []).length === 0 ? (
-                                                                <span className="text-xs text-slate-400">No badges created</span>
-                                                            ) : (
-                                                                <div className="flex flex-wrap gap-1.5">
-                                                                    {activeCourse.Badges.map((bg) => {
-                                                                        const awarded = (enr.AwardedBadgeIDs || []).includes(bg.ID);
-                                                                        return (
-                                                                            <button
-                                                                                key={bg.ID}
-                                                                                type="button"
-                                                                                onClick={() => handleToggleStudentBadge(enr, bg.ID)}
-                                                                                style={
-                                                                                    awarded
-                                                                                        ? { backgroundColor: bg.Color, color: "#fff" }
-                                                                                        : {}
-                                                                                }
-                                                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
-                                                                                    awarded
-                                                                                        ? "border-transparent shadow-sm"
-                                                                                        : "border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary-400"
-                                                                                }`}
-                                                                            >
-                                                                                <Icon icon={bg.Icon || "ph:medal-duotone"} />
-                                                                                {bg.Name}
-                                                                            </button>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                            )}
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            <select
-                                                                value={enr.Status}
-                                                                onChange={(e) => handleUpdateEnrollmentStatus(enr, e.target.value)}
-                                                                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs"
-                                                            >
-                                                                {ENROLLMENT_STATUSES.map((s) => (
-                                                                    <option key={s} value={s}>
-                                                                        {s}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-right">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleRemoveEnrollment(enr)}
-                                                                className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-500/10"
-                                                                title="Unenroll"
-                                                            >
-                                                                <Icon icon="ph:trash-bold" />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* â”€â”€ TAB 3: BADGES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-                        {activeTab === "badges" && (
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                                <form
-                                    onSubmit={handleCreateBadge}
-                                    className="lg:col-span-5 rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 h-fit"
-                                >
-                                    <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
-                                        Create Course Badge
-                                    </h3>
-                                    <Textinput
-                                        name="badge-name"
-                                        label="Badge Name *"
-                                        icon="ph:medal-duotone"
-                                        required
-                                        value={badgeForm.name}
-                                        onChange={(e) => setBadgeForm({ ...badgeForm, name: e.target.value })}
-                                    />
-                                    <Textinput
-                                        name="badge-desc"
-                                        label="Criteria / Description"
-                                        icon="ph:note-duotone"
-                                        value={badgeForm.description}
-                                        onChange={(e) => setBadgeForm({ ...badgeForm, description: e.target.value })}
-                                    />
-                                    <Select
-                                        label="Badge Icon"
-                                        options={BADGE_ICONS}
-                                        value={BADGE_ICONS.find((i) => i.value === badgeForm.icon) || BADGE_ICONS[0]}
-                                        onChange={(opt) => setBadgeForm({ ...badgeForm, icon: opt?.value || "ph:medal-duotone" })}
-                                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                                    />
-                                    <div>
-                                        <label className="form-label">Badge Color</label>
-                                        <div className="flex items-center gap-2.5">
-                                            {BADGE_COLORS.map((col) => (
-                                                <button
-                                                    key={col}
-                                                    type="button"
-                                                    onClick={() => setBadgeForm({ ...badgeForm, color: col })}
-                                                    style={{ backgroundColor: col }}
-                                                    className={`h-8 w-8 rounded-full transition-transform ${
-                                                        badgeForm.color === col ? "ring-2 ring-offset-2 ring-slate-800 scale-110" : ""
-                                                    }`}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div className="flex justify-end pt-2">
-                                        <Button
-                                            type="submit"
-                                            text={savingBadge ? "Creating..." : "Create Badge"}
-                                            className="btn-primary"
-                                            isLoading={savingBadge}
-                                        />
-                                    </div>
-                                </form>
-
-                                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 h-fit">
-                                    {(activeCourse.Badges || []).length === 0 ? (
-                                        <div className="sm:col-span-2 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center text-sm text-slate-500">
-                                            No badges created yet. Create badges to award students enrolled in this course.
-                                        </div>
-                                    ) : (
-                                        activeCourse.Badges.map((bg) => (
-                                            <div
-                                                key={bg.ID}
-                                                className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between gap-3"
-                                            >
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <div
-                                                        style={{ backgroundColor: `${bg.Color}20`, color: bg.Color }}
-                                                        className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
+                                                {b.Schedule && <span>Schedule: {b.Schedule}</span>}
+                                                {Number(b.EnrolledCount || 0) > 0 ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openStudentsPreview(activeCourse, b.ID)}
+                                                        className="text-primary-600 dark:text-primary-400 hover:underline cursor-pointer"
                                                     >
-                                                        <Icon icon={bg.Icon || "ph:medal-duotone"} className="text-2xl" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                                                            {bg.Name}
-                                                        </div>
-                                                        {bg.Description && (
-                                                            <div className="text-xs text-slate-500 truncate">
-                                                                {bg.Description}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDeleteBadge(bg)}
-                                                    className="p-2 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-500/10 shrink-0"
-                                                >
-                                                    <Icon icon="ph:trash-bold" />
-                                                </button>
+                                                        Enrolled: <strong>{b.EnrolledCount}</strong>
+                                                        {b.Capacity ? ` / ${b.Capacity}` : ""}
+                                                    </button>
+                                                ) : (
+                                                    <span className="cursor-default">
+                                                        Enrolled: <strong>0</strong>
+                                                        {b.Capacity ? ` / ${b.Capacity}` : ""}
+                                                    </span>
+                                                )}
                                             </div>
-                                        ))
-                                    )}
-                                </div>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => openEnrollStudent(activeCourse, b.ID, "batches")}
+                                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                            >
+                                                Enroll Student
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditBatch(b)}
+                                                title="Edit Batch"
+                                                className="p-2 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                            >
+                                                <Icon icon="ph:pencil-simple-bold" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteBatch(b)}
+                                                title="Delete Batch"
+                                                className="p-2 rounded-lg text-slate-500 hover:text-danger-600 hover:bg-danger-500/10 transition-colors"
+                                            >
+                                                <Icon icon="ph:trash-bold" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
                 )}
+            </Modal>
+
+            {/* Modal 3: Create / Edit Batch Form Popup */}
+            <Modal
+                activeModal={batchFormModalOpen}
+                onClose={closeBatchForm}
+                title={editingBatchId ? "Edit Batch" : `Create New Batch${activeCourse ? ` — ${activeCourse.Title}` : ""}`}
+                className="max-w-2xl"
+            >
+                <form onSubmit={handleSaveBatch} className="space-y-4">
+                    <Textinput
+                        name="batch-name"
+                        label="Batch Name *"
+                        icon="ph:stack-duotone"
+                        required
+                        value={batchForm.batchName}
+                        onChange={(e) => setBatchForm({ ...batchForm, batchName: e.target.value })}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Textinput
+                            name="batch-start-time"
+                            type="time"
+                            label="Start Time"
+                            icon="ph:clock-duotone"
+                            value={batchForm.startTime}
+                            onChange={(e) => setBatchForm({ ...batchForm, startTime: e.target.value })}
+                        />
+                        <Textinput
+                            name="batch-end-time"
+                            type="time"
+                            label="End Time"
+                            icon="ph:clock-afternoon-duotone"
+                            value={batchForm.endTime}
+                            onChange={(e) => setBatchForm({ ...batchForm, endTime: e.target.value })}
+                        />
+                    </div>
+                    {batchForm.startTime && batchForm.endTime && toMinutes(batchForm.endTime) > toMinutes(batchForm.startTime) && (
+                        <div className="text-xs text-slate-500 flex items-center gap-1.5 -mt-2 pl-1">
+                            <Icon icon="ph:timer-bold" className="text-primary-500" />
+                            <span>
+                                Batch Timing:{" "}
+                                <strong className="text-slate-700 dark:text-slate-200">
+                                    {formatTime12(batchForm.startTime)} – {formatTime12(batchForm.endTime)}
+                                </strong>
+                            </span>
+                        </div>
+                    )}
+                    <div>
+                        <Select
+                            label="Instructor (optional)"
+                            icon="ph:chalkboard-teacher-duotone"
+                            options={staffOptions}
+                            value={staffOptions.find((o) => o.value === String(batchForm.instructorID)) || null}
+                            onChange={(opt) => setBatchForm({ ...batchForm, instructorID: opt ? opt.value : "" })}
+                            isClearable
+                            isSearchable
+                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                            placeholder="Select instructor..."
+                        />
+                        {batchForm.instructorID && (() => {
+                            const sel = staffOptions.find((o) => o.value === String(batchForm.instructorID));
+                            return sel?.availText ? (
+                                <p className="text-xs text-slate-500 mt-1 pl-1 mb-0">
+                                    Available window:{" "}
+                                    <strong className="text-slate-700 dark:text-slate-200">{sel.availText}</strong>
+                                </p>
+                            ) : null;
+                        })()}
+                    </div>
+                    {batchTimingValidation.error && (
+                        <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-start gap-2 text-xs text-red-600 dark:text-red-400">
+                            <Icon icon="ph:warning-circle-bold" className="text-sm shrink-0 mt-0.5" />
+                            <span>{batchTimingValidation.error}</span>
+                        </div>
+                    )}
+                    <Textinput
+                        name="batch-schedule"
+                        label="Schedule Notes (e.g. Mon–Wed)"
+                        icon="ph:calendar-dots-duotone"
+                        value={batchForm.schedule}
+                        onChange={(e) => setBatchForm({ ...batchForm, schedule: e.target.value })}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Textinput
+                            name="batch-start"
+                            type="date"
+                            label="Start Date"
+                            icon="ph:calendar-plus-duotone"
+                            value={batchForm.startDate}
+                            onChange={(e) => setBatchForm({ ...batchForm, startDate: e.target.value })}
+                        />
+                        <Textinput
+                            name="batch-end"
+                            type="date"
+                            label="End Date"
+                            icon="ph:calendar-check-duotone"
+                            value={batchForm.endDate}
+                            onChange={(e) => setBatchForm({ ...batchForm, endDate: e.target.value })}
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Textinput
+                            name="batch-cap"
+                            type="number"
+                            label="Max Capacity"
+                            icon="ph:users-three-duotone"
+                            value={batchForm.capacity}
+                            onChange={(e) => setBatchForm({ ...batchForm, capacity: e.target.value })}
+                        />
+                        <Select
+                            label="Status"
+                            icon="ph:flag-duotone"
+                            options={BATCH_STATUSES.map((s) => ({ value: s, label: s }))}
+                            value={{ value: batchForm.status, label: batchForm.status }}
+                            onChange={(opt) => setBatchForm({ ...batchForm, status: opt?.value || "Upcoming" })}
+                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                        />
+                    </div>
+                    <div className="flex justify-end gap-2.5 pt-2">
+                        <Button type="button" text="Cancel" className="btn-light" onClick={closeBatchForm} />
+                        <Button
+                            type="submit"
+                            text={savingBatch ? "Saving..." : editingBatchId ? "Update Batch" : "Create Batch"}
+                            className="btn-primary disabled:opacity-50"
+                            isLoading={savingBatch}
+                            disabled={savingBatch || Boolean(batchTimingValidation.error)}
+                        />
+                    </div>
+                </form>
+            </Modal>
+
+            {/* Modal 4: Enrolled Students Preview Popup */}
+            <Modal
+                activeModal={studentsModalOpen}
+                onClose={() => setStudentsModalOpen(false)}
+                title={activeCourse ? `${activeCourse.Title} — Enrolled Students` : "Enrolled Students"}
+                className="max-w-5xl"
+            >
+                {activeCourse && (
+                    <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="w-full sm:w-64">
+                                <Select
+                                    label="Filter by Batch"
+                                    icon="ph:stack-duotone"
+                                    options={[
+                                        { value: "", label: "All Batches" },
+                                        ...(activeCourse.Batches || []).map((b) => ({
+                                            value: String(b.ID),
+                                            label: b.BatchName,
+                                        })),
+                                    ]}
+                                    value={
+                                        batchFilterId
+                                            ? {
+                                                value: batchFilterId,
+                                                label:
+                                                    (activeCourse.Batches || []).find(
+                                                        (b) => String(b.ID) === String(batchFilterId)
+                                                    )?.BatchName || "Batch",
+                                            }
+                                            : { value: "", label: "All Batches" }
+                                    }
+                                    onChange={(opt) => setBatchFilterId(opt?.value || "")}
+                                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                />
+                            </div>
+                            <Button
+                                text="Enroll Student"
+                                icon="ph:user-plus-bold"
+                                className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap"
+                                disabled={(activeCourse.Batches || []).length === 0}
+                                onClick={() => openEnrollStudent(activeCourse, batchFilterId, "students")}
+                            />
+                        </div>
+
+                        {enrollmentsLoading ? (
+                            <div className="py-10 text-center text-sm text-slate-500">Loading enrollments...</div>
+                        ) : enrollments.length === 0 ? (
+                            <div className="py-10 text-center text-sm text-slate-500 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                                No students enrolled yet.
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                                <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
+                                    <thead className="bg-slate-50 dark:bg-slate-900/50">
+                                        <tr>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Student</th>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Batch</th>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Enrollment Type</th>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Award Badges</th>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500">Status</th>
+                                            <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                        {enrollments.map((enr) => (
+                                            <tr key={enr.ID}>
+                                                <td className="px-4 py-3">
+                                                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                        {enr.FirstName} {enr.LastName}
+                                                    </div>
+                                                    <div className="text-xs text-slate-500">
+                                                        {enr.RollNumber ? `Roll #${enr.RollNumber}` : enr.AdmissionNumber}
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">
+                                                    {enr.BatchName}
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <Badge
+                                                        label={
+                                                            enr.ClassName
+                                                                ? `${enr.ClassName}${enr.SectionName ? ` (${enr.SectionName})` : ""}`
+                                                                : "Course Only"
+                                                        }
+                                                        className={
+                                                            enr.ClassName
+                                                                ? "bg-primary-500/12 text-primary-600 dark:text-primary-400"
+                                                                : "bg-secondary-500/12 text-secondary-700 dark:text-secondary-400"
+                                                        }
+                                                    />
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    {(activeCourse.Badges || []).length === 0 ? (
+                                                        <span className="text-xs text-slate-400">No badges created</span>
+                                                    ) : (
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {activeCourse.Badges.map((bg) => {
+                                                                const awarded = (enr.AwardedBadgeIDs || []).includes(bg.ID);
+                                                                return (
+                                                                    <button
+                                                                        key={bg.ID}
+                                                                        type="button"
+                                                                        onClick={() => handleToggleStudentBadge(enr, bg.ID)}
+                                                                        style={
+                                                                            awarded
+                                                                                ? { backgroundColor: bg.Color, color: "#fff" }
+                                                                                : {}
+                                                                        }
+                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
+                                                                            awarded
+                                                                                ? "border-transparent shadow-sm"
+                                                                                : "border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary-400"
+                                                                        }`}
+                                                                    >
+                                                                        <Icon icon={bg.Icon || "ph:medal-duotone"} />
+                                                                        {bg.Name}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <select
+                                                        value={enr.Status}
+                                                        onChange={(e) => handleUpdateEnrollmentStatus(enr, e.target.value)}
+                                                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs"
+                                                    >
+                                                        {ENROLLMENT_STATUSES.map((s) => (
+                                                            <option key={s} value={s}>
+                                                                {s}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRemoveEnrollment(enr)}
+                                                        className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-500/10"
+                                                        title="Unenroll"
+                                                    >
+                                                        <Icon icon="ph:trash-bold" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
+            {/* Modal 5: Enroll Student Form Popup */}
+            <Modal
+                activeModal={enrollModalOpen}
+                onClose={closeEnrollForm}
+                title={`Enroll Student${activeCourse ? ` — ${activeCourse.Title}` : ""}`}
+                className="max-w-2xl"
+            >
+                {activeCourse && (
+                    <form onSubmit={handleEnroll} className="space-y-4">
+                        <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                            <button
+                                type="button"
+                                onClick={() => setEnrollMode("existing")}
+                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
+                                    enrollMode === "existing"
+                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                        : "text-slate-600 dark:text-slate-400"
+                                }`}
+                            >
+                                Existing Student
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setEnrollMode("new")}
+                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
+                                    enrollMode === "new"
+                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                        : "text-slate-600 dark:text-slate-400"
+                                }`}
+                            >
+                                New Course-Only Student
+                            </button>
+                        </div>
+
+                        {(activeCourse.Batches || []).length === 0 ? (
+                            <p className="text-sm text-amber-600 mb-0">
+                                Please create at least one batch before enrolling students.
+                            </p>
+                        ) : (
+                            <>
+                                <Select
+                                    label="Select Batch *"
+                                    icon="ph:stack-duotone"
+                                    options={(activeCourse.Batches || []).map((b) => ({
+                                        value: String(b.ID),
+                                        label: b.BatchName,
+                                    }))}
+                                    value={
+                                        (activeCourse.Batches || [])
+                                            .map((b) => ({ value: String(b.ID), label: b.BatchName }))
+                                            .find((o) => o.value === String(enrollBatchId)) || null
+                                    }
+                                    onChange={(opt) => setEnrollBatchId(opt ? opt.value : "")}
+                                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                    placeholder="Choose batch..."
+                                />
+
+                                {enrollMode === "existing" ? (
+                                    <div>
+                                        <Select
+                                            label="Select Student *"
+                                            icon="ph:student-duotone"
+                                            options={studentOptions}
+                                            value={studentOptions.find((o) => o.value === String(enrollStudentId)) || null}
+                                            onChange={(opt) => setEnrollStudentId(opt ? opt.value : "")}
+                                            isSearchable
+                                            isLoading={eligibleLoading}
+                                            noOptionsMessage={() =>
+                                                eligibleLoading
+                                                    ? "Checking eligible students..."
+                                                    : "No eligible students available for this batch"
+                                            }
+                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                            placeholder="Search eligible student by name..."
+                                        />
+                                        {!eligibleLoading && excludedStudentsCount > 0 && (
+                                            <p className="text-xs text-slate-500 mt-1.5 pl-1 mb-0">
+                                                Hiding {excludedStudentsCount}{" "}
+                                                {excludedStudentsCount === 1 ? "student" : "students"} already enrolled in this course or with conflicting active course timings.
+                                            </p>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <Textinput
+                                                name="ns-first"
+                                                label="First Name *"
+                                                icon="ph:user-duotone"
+                                                required
+                                                value={newStudentForm.firstName}
+                                                onChange={(e) =>
+                                                    setNewStudentForm({ ...newStudentForm, firstName: e.target.value })
+                                                }
+                                            />
+                                            <Textinput
+                                                name="ns-last"
+                                                label="Last Name"
+                                                icon="ph:user-duotone"
+                                                value={newStudentForm.lastName}
+                                                onChange={(e) =>
+                                                    setNewStudentForm({ ...newStudentForm, lastName: e.target.value })
+                                                }
+                                            />
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <Textinput
+                                                name="ns-phone"
+                                                label="Student Phone"
+                                                icon="ph:phone-duotone"
+                                                value={newStudentForm.phone}
+                                                onChange={(e) =>
+                                                    setNewStudentForm({ ...newStudentForm, phone: e.target.value })
+                                                }
+                                            />
+                                            <Textinput
+                                                name="ns-pname"
+                                                label="Parent / Guardian Name"
+                                                icon="ph:users-duotone"
+                                                value={newStudentForm.parentName}
+                                                onChange={(e) =>
+                                                    setNewStudentForm({ ...newStudentForm, parentName: e.target.value })
+                                                }
+                                            />
+                                            <Textinput
+                                                name="ns-pphone"
+                                                label="Parent Phone"
+                                                icon="ph:phone-call-duotone"
+                                                value={newStudentForm.parentPhone}
+                                                onChange={(e) =>
+                                                    setNewStudentForm({ ...newStudentForm, parentPhone: e.target.value })
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="flex justify-end gap-2.5 pt-2">
+                                    <Button type="button" text="Cancel" className="btn-light" onClick={closeEnrollForm} />
+                                    <Button
+                                        type="submit"
+                                        text={enrolling ? "Enrolling..." : "Enroll Student"}
+                                        icon="ph:user-plus-bold"
+                                        className="btn-primary"
+                                        isLoading={enrolling}
+                                    />
+                                </div>
+                            </>
+                        )}
+                    </form>
+                )}
+            </Modal>
+
+            {/* Modal 6: Badges Preview Popup */}
+            <Modal
+                activeModal={badgesModalOpen}
+                onClose={() => setBadgesModalOpen(false)}
+                title={activeCourse ? `${activeCourse.Title} — Course Badges` : "Course Badges"}
+                className="max-w-3xl"
+            >
+                {activeCourse && (
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-xs text-slate-500 mb-0">
+                                {(activeCourse.Badges || []).length}{" "}
+                                {(activeCourse.Badges || []).length === 1 ? "Badge" : "Badges"} configured
+                            </p>
+                            <Button
+                                text="Create Badge"
+                                icon="ph:plus-bold"
+                                className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap"
+                                onClick={() => openCreateBadge(activeCourse, "badges")}
+                            />
+                        </div>
+
+                        {(activeCourse.Badges || []).length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">
+                                No badges created yet.
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {activeCourse.Badges.map((bg) => (
+                                    <div
+                                        key={bg.ID}
+                                        className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between gap-3"
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div
+                                                style={{ backgroundColor: `${bg.Color}20`, color: bg.Color }}
+                                                className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
+                                            >
+                                                <Icon icon={bg.Icon || "ph:medal-duotone"} className="text-2xl" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                                    {bg.Name}
+                                                </div>
+                                                {bg.Description && (
+                                                    <div className="text-xs text-slate-500 truncate">
+                                                        {bg.Description}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteBadge(bg)}
+                                            className="p-2 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-500/10 shrink-0"
+                                        >
+                                            <Icon icon="ph:trash-bold" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
+            {/* Modal 7: Create Badge Form Popup */}
+            <Modal
+                activeModal={badgeFormModalOpen}
+                onClose={closeBadgeForm}
+                title={`Create Course Badge${activeCourse ? ` — ${activeCourse.Title}` : ""}`}
+                className="max-w-xl"
+            >
+                <form onSubmit={handleCreateBadge} className="space-y-4">
+                    <Textinput
+                        name="badge-name"
+                        label="Badge Name *"
+                        icon="ph:medal-duotone"
+                        required
+                        value={badgeForm.name}
+                        onChange={(e) => setBadgeForm({ ...badgeForm, name: e.target.value })}
+                    />
+                    <Textinput
+                        name="badge-desc"
+                        label="Criteria / Description"
+                        icon="ph:note-duotone"
+                        value={badgeForm.description}
+                        onChange={(e) => setBadgeForm({ ...badgeForm, description: e.target.value })}
+                    />
+                    <Select
+                        label="Badge Icon"
+                        icon={badgeForm.icon || "ph:medal-duotone"}
+                        options={BADGE_ICONS}
+                        value={BADGE_ICONS.find((i) => i.value === badgeForm.icon) || BADGE_ICONS[0]}
+                        onChange={(opt) => setBadgeForm({ ...badgeForm, icon: opt?.value || "ph:medal-duotone" })}
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    />
+                    <div>
+                        <label className="form-label">Badge Color</label>
+                        <div className="flex items-center gap-2.5">
+                            {BADGE_COLORS.map((col) => (
+                                <button
+                                    key={col}
+                                    type="button"
+                                    onClick={() => setBadgeForm({ ...badgeForm, color: col })}
+                                    style={{ backgroundColor: col }}
+                                    className={`h-8 w-8 rounded-full transition-transform ${
+                                        badgeForm.color === col ? "ring-2 ring-offset-2 ring-slate-800 scale-110" : ""
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    <div className="flex justify-end gap-2.5 pt-2">
+                        <Button type="button" text="Cancel" className="btn-light" onClick={closeBadgeForm} />
+                        <Button
+                            type="submit"
+                            text={savingBadge ? "Creating..." : "Create Badge"}
+                            className="btn-primary"
+                            isLoading={savingBadge}
+                        />
+                    </div>
+                </form>
             </Modal>
         </div>
     );

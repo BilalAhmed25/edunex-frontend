@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
@@ -85,7 +85,7 @@ const TeacherClasses = () => {
 
             {/* Schedule View */}
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={4} /></div>
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={4} /></div>
             ) : filteredSchedule.length === 0 ? (
                 <div className="card p-20 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl flex flex-col items-center justify-center text-center opacity-30">
                     <Icon icon="ph:calendar-x-light" className="text-7xl mb-4" />
@@ -95,7 +95,7 @@ const TeacherClasses = () => {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredSchedule.map((item, idx) => (
-                        <div key={idx} className="group relative card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-2xl hover:shadow-primary-500/10 transition-all duration-300">
+                        <div key={idx} className="group relative card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-2xl hover:shadow-primary-500/10 transition-all duration-300">
                             {/* Time Badge */}
                             <div className="absolute top-4 right-4 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
                                 <span className="text-xs font-black text-slate-600 dark:text-slate-300">{item.StartTime?.substring(0, 5)} - {item.EndTime?.substring(0, 5)}</span>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import PageHeader from "@/components/ui/PageHeader";
@@ -60,7 +60,7 @@ const StudentSubjects = () => {
             </div>
 
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={5} /></div>
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={5} /></div>
             ) : tab === "subjects" ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {subjects.length === 0 ? (
@@ -69,7 +69,7 @@ const StudentSubjects = () => {
                             <div className="text-lg font-bold">No Subjects Assigned</div>
                         </div>
                     ) : subjects.map(s => (
-                        <div key={s.ID} className="group relative card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-xl hover:shadow-primary-500/5 transition-all duration-300">
+                        <div key={s.ID} className="group relative card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-xl hover:shadow-primary-500/5 transition-all duration-300">
                             {/* Decorative Background Icon */}
                             <div className="absolute top-4 right-4 opacity-5 group-hover:opacity-10 transition-opacity">
                                 <Icon icon="ph:book-bookmark-fill" className="text-6xl text-primary-500" />
@@ -126,13 +126,13 @@ const StudentSubjects = () => {
                                 <div className="text-sm mt-1 font-medium italic">Enjoy your break!</div>
                             </div>
                         ) : filteredTimetable.map((item, idx) => (
-                            <div key={idx} className="group relative flex flex-col md:flex-row md:items-center gap-4 p-5 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl transition-all hover:bg-slate-50/50 dark:hover:bg-white/[0.02]">
+                            <div key={idx} className="group relative flex flex-col md:flex-row md:items-center gap-4 p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl transition-all hover:bg-slate-50/50 dark:hover:bg-white/[0.02]">
                                 {/* Time Column */}
                                 <div className="flex flex-row md:flex-col md:items-center md:justify-center md:w-32 md:border-r border-slate-100 dark:border-slate-800 md:pr-4">
                                     <div className="text-base font-black text-slate-800 dark:text-white">{item.StartTime?.substring(0, 5)}</div>
                                     <div className="mx-2 md:mx-0 md:my-1 text-slate-300 dark:text-slate-700">
                                         <Icon icon="ph:arrow-down-bold" className="hidden md:block" />
-                                        <span className="md:hidden">â€”</span>
+                                        <span className="md:hidden">—</span>
                                     </div>
                                     <div className="text-sm font-bold text-slate-400">{item.EndTime?.substring(0, 5)}</div>
                                 </div>

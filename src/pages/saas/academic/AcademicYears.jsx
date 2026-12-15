@@ -119,7 +119,7 @@ const AcademicYears = () => {
             />
 
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111]">
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111]">
                     <SkeletonTable count={data.length || 5} />
                 </div>
             ) : (

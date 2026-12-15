@@ -9,7 +9,8 @@
 }
 
 .edunex-input-group,
-.edunex-floating {
+.edunex-floating,
+.edunex-select-floating {
   background-color: #fff;
   transition: all 0.2s ease-in-out;
   border: 1px solid #e1e9f1;
@@ -17,7 +18,8 @@
   min-height: 48px;
   overflow: hidden;
 
-  &:focus-within {
+  &:focus-within,
+  &.is-focused {
     border-color: #7C3AED;
     box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
   }
@@ -90,16 +92,49 @@
   }
 }
 
+.edunex-select-floating {
+  overflow: visible;
+
+  .edunex-select-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: calc(0.72rem + 2px) 0.75rem 0.72rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: opacity 0.1s ease-in-out, transform 0.1s ease-in-out;
+    z-index: 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 2.25rem);
+  }
+
+  &.has-leading-icon .edunex-select-label {
+    left: 2.25rem;
+    max-width: calc(100% - 4.5rem);
+  }
+
+  &.is-floated .edunex-select-label {
+    transform: scale(0.8) translateY(calc(-0.55rem - 1px)) translateX(0.15rem);
+    opacity: 0.75;
+  }
+}
+
 body.dark {
 
   .edunex-input-group,
-  .edunex-floating {
+  .edunex-floating,
+  .edunex-select-floating {
     background-color: #111111 !important;
     border-color: #2f3336 !important;
 
     .form-control,
     .form-select,
-    .form-floating label {
+    .form-floating label,
+    .edunex-select-label {
       color: #eff3f4 !important;
     }
 

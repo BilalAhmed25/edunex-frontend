@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get, post, put, del } from "@/lib/apiClient";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -277,7 +277,7 @@ const FeeStructures = () => {
             </div>
 
             {loading ? (
-                <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
+                <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
                     <SkeletonTable count={5} />
                 </div>
             ) : (
