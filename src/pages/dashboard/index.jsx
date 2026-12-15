@@ -270,7 +270,7 @@ const Dashboard = () => {
                                             <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                                                 {st.FirstName} {st.LastName}
                                             </div>
-                                            <div className="text-[11px] text-slate-500 truncate">
+                                            <div className="text-xs text-slate-500 truncate">
                                                 {[st.ClassName, st.SectionName].filter(Boolean).join(" — ") || "Unassigned"}
                                             </div>
                                         </div>
@@ -308,11 +308,11 @@ const Dashboard = () => {
                                         <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                                             {log.Type} &bull; {log.Recipient}
                                         </div>
-                                        <p className="text-[11px] text-slate-500 truncate mb-0 mt-0.5">
+                                        <p className="text-xs text-slate-500 truncate mb-0 mt-0.5">
                                             {log.Message}
                                         </p>
                                     </div>
-                                    <span className="text-[11px] font-medium text-primary-600 dark:text-primary-400 shrink-0">
+                                    <span className="text-xs font-medium text-primary-600 dark:text-primary-400 shrink-0">
                                         {log.Status}
                                     </span>
                                 </div>

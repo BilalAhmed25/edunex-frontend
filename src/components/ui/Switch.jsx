@@ -59,7 +59,7 @@ const Swicth = ({
                   {prevIcon ? (
                     <Icon icon={prevIcon} />
                   ) : (
-                    <span className="text-[9px] ">on</span>
+                    <span className="text-xs ">on</span>
                   )}
                 </span>
               )}
@@ -68,7 +68,7 @@ const Swicth = ({
                   {nextIcon ? (
                     <Icon icon={nextIcon} />
                   ) : (
-                    <span className="text-[9px]">Off</span>
+                    <span className="text-xs">Off</span>
                   )}
                 </span>
               )}
@@ -95,7 +95,7 @@ const Swicth = ({
                   {prevIcon ? (
                     <Icon icon={prevIcon} />
                   ) : (
-                    <span className="text-[9px] ">on</span>
+                    <span className="text-xs ">on</span>
                   )}
                 </span>
               )}
@@ -104,7 +104,7 @@ const Swicth = ({
                   {nextIcon ? (
                     <Icon icon={nextIcon} />
                   ) : (
-                    <span className="text-[9px]">Off</span>
+                    <span className="text-xs">Off</span>
                   )}
                 </span>
               )}

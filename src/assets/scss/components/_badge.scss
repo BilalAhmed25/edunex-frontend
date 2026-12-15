@@ -1,5 +1,5 @@
 .badge {
-  @apply py-1 px-2 text-[10px] leading-[1.2] font-extrabold rounded-md tracking-wider
+  @apply py-1 px-2 text-xs leading-[1.2] font-extrabold rounded-md tracking-wider
   transition-all duration-200 inline-flex items-center justify-center;
   
   &.pill {

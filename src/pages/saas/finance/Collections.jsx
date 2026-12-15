@@ -73,15 +73,15 @@ const Collections = () => {
         {
             Header: "Voucher #",
             accessor: "VoucherNumber",
-            Cell: ({ value }) => <span className="font-black text-primary-400 text-[11px]">{value}</span>
+            Cell: ({ value }) => <span className="font-black text-primary-400 text-xs">{value}</span>
         },
         {
             Header: "Issue Date",
             accessor: "CreatedAt",
             Cell: ({ value }) => (
                 <div className="flex flex-col">
-                    <span className="font-bold text-slate-700 dark:text-slate-200 text-[11px] mb-1">{moment(value).format('DD MMM YYYY')}</span>
-                    <span className="text-[9px] text-slate-400 font-bold">{moment(value).format('hh:mm A')}</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200 text-xs mb-1">{moment(value).format('DD MMM YYYY')}</span>
+                    <span className="text-xs text-slate-400 font-bold">{moment(value).format('hh:mm A')}</span>
                 </div>
             )
         },
@@ -93,8 +93,8 @@ const Collections = () => {
                         <Icon icon="ph:user-bold" className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                        <div className="font-black text-[11px] text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-[9px] text-slate-400 font-bold tracking-widest leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
+                        <div className="font-black text-xs text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
+                        <div className="text-xs text-slate-400 font-bold tracking-widest leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
                     </div>
                 </div>
             )
@@ -159,7 +159,7 @@ const Collections = () => {
             >
                 <Button
                     text={ledgerLoading ? "Please wait..." : "Collection Ledger"}
-                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-[10px] h-10 shadow-lg shadow-primary-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-xs h-10 shadow-lg shadow-primary-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
                     icon={ledgerLoading ? "ph:spinner-gap-bold animate-spin" : "ph:file-text-bold"}
                     onClick={fetchLedger}
                     disabled={ledgerLoading}
@@ -168,7 +168,7 @@ const Collections = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-3 rounded-xl">
                 <div className="flex gap-3 items-center">
-                    <span className="text-[10px] font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-3 h-5 flex items-center">Filter Range</span>
+                    <span className="text-xs font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-3 h-5 flex items-center">Filter Range</span>
                     <div className="flex items-center gap-2">
                         <Textinput
                             type="date"
@@ -176,7 +176,7 @@ const Collections = () => {
                             value={dateRange.start}
                             onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
                             className=""
-                            inputClass="h-7 text-[11px] border-1 bg-transparent font-bold !no-border p-0 w-[95px]"
+                            inputClass="h-7 text-xs border-1 bg-transparent font-bold !no-border p-0 w-[95px]"
                         />
                         <Icon icon="ph:arrow-right-bold" className="text-slate-300 w-2.5 h-2.5" />
                         <Textinput
@@ -185,12 +185,12 @@ const Collections = () => {
                             value={dateRange.end}
                             onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
                             className=""
-                            inputClass="h-7 text-[11px] border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
+                            inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
                         />
                     </div>
                     <Button
                         text="Refresh"
-                        className="btn-light h-9 px-4 rounded-lg font-bold text-[10px] flex items-center gap-2 border-dashed"
+                        className="btn-light h-9 px-4 rounded-lg font-bold text-xs flex items-center gap-2 border-dashed"
                         onClick={fetchVouchers}
                         icon="ph:arrows-clockwise-bold"
                     />
@@ -198,7 +198,7 @@ const Collections = () => {
 
                 <div className="flex items-center gap-6 pr-2">
                     <div className="flex flex-col text-right">
-                        <span className="text-[10px] font-black text-slate-400 tracking-[0.1em]">Total Collection Logged</span>
+                        <span className="text-xs font-black text-slate-400 tracking-[0.1em]">Total Collection Logged</span>
                         <span className="text-lg font-black text-muted-800 dark:text-slate-200">Rs. {vouchers.reduce((acc, curr) => acc + (curr.Status === 'Paid' ? parseFloat(curr.PayableAmount) : 0), 0).toLocaleString()}</span>
                     </div>
                 </div>
@@ -212,7 +212,7 @@ const Collections = () => {
                         <DataTable
                             columns={columns}
                             data={vouchers}
-                            className="text-[13px]"
+                            className="text-sm"
                         />
                     )}
                 </Card>
@@ -230,18 +230,18 @@ const Collections = () => {
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
                                 <h4 className="text-xl font-black text-slate-900 leading-none mb-1">Financial Audit Ledger</h4>
-                                <p className="text-[10px] text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-[10px] text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
-                                <p className="text-[11px] font-black text-slate-700">{moment().format('DD MMM YYYY [@] hh:mm A')}</p>
+                                <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
+                                <p className="text-xs font-black text-slate-700">{moment().format('DD MMM YYYY [@] hh:mm A')}</p>
                             </div>
                         </div>
 
                         <div className="overflow-visible">
-                            <table className="w-full text-left text-[11px] border-collapse border border-slate-300">
+                            <table className="w-full text-left text-xs border-collapse border border-slate-300">
                                 <thead className="bg-slate-50 border-b border-slate-300">
-                                    <tr className="text-slate-700 font-black tracking-wider text-[9px]">
+                                    <tr className="text-slate-700 font-black tracking-wider text-xs">
                                         <th className="px-3 py-2 border border-slate-300">Date</th>
                                         <th className="px-3 py-2 border border-slate-300">Voucher #</th>
                                         <th className="px-3 py-2 border border-slate-300">Student Info</th>
@@ -282,13 +282,13 @@ const Collections = () => {
                                                             </td>
                                                             <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 align-top">
                                                                 <div className="font-bold text-slate-800 leading-none mb-1">{item.FirstName} {item.LastName}</div>
-                                                                <div className="text-[9px] text-slate-500 font-bold tracking-tight">REG: {item.AdmissionNumber}</div>
+                                                                <div className="text-xs text-slate-500 font-bold tracking-tight">REG: {item.AdmissionNumber}</div>
                                                             </td>
                                                         </>
                                                     )}
                                                     <td className="px-3 py-2 border border-slate-300 text-slate-700">
                                                         <div className="flex items-center gap-2">
-                                                            {item.FeeType} <span className="text-[9px] font-bold text-slate-400 capitalize">({item.Month})</span>
+                                                            {item.FeeType} <span className="text-xs font-bold text-slate-400 capitalize">({item.Month})</span>
                                                         </div>
                                                     </td>
                                                     <td className="px-3 py-2 border border-slate-300 text-right font-bold text-slate-600">
@@ -297,12 +297,12 @@ const Collections = () => {
                                                     {isFirst && (
                                                         <>
                                                             <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 text-right align-top">
-                                                                <span className="text-[12px] font-black text-slate-900 leading-none">
+                                                                <span className="text-xs font-black text-slate-900 leading-none">
                                                                     Rs. {voucherTotal.toLocaleString()}
                                                                 </span>
                                                             </td>
                                                             <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 text-center align-top">
-                                                                <span className={`text-[9px] font-black px-2 py-0.5 rounded border ${item.Status === 'Paid' ? 'border-success-200 text-success-600 bg-success-50' : 'border-warning-200 text-warning-600 bg-warning-50'}`}>
+                                                                <span className={`text-xs font-black px-2 py-0.5 rounded border ${item.Status === 'Paid' ? 'border-success-200 text-success-600 bg-success-50' : 'border-warning-200 text-warning-600 bg-warning-50'}`}>
                                                                     {item.Status}
                                                                 </span>
                                                             </td>
@@ -316,7 +316,7 @@ const Collections = () => {
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-slate-100 font-black">
-                                        <td colSpan={5} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-[9px]">Grand Total (Net Collection)</td>
+                                        <td colSpan={5} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Grand Total (Net Collection)</td>
                                         <td colSpan={2} className="px-3 py-2 border border-slate-300 text-right text-lg text-primary-600">
                                             Rs. {ledgerData.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
                                         </td>
@@ -326,7 +326,7 @@ const Collections = () => {
                         </div>
 
                         {/* Audit Footer */}
-                        <div className="mt-12 flex justify-between items-center text-[9px] text-slate-400 font-bold tracking-widest border-t border-dashed border-slate-300 pt-6">
+                        <div className="mt-12 flex justify-between items-center text-xs text-slate-400 font-bold tracking-widest border-t border-dashed border-slate-300 pt-6">
                             <div>System Audit ID: {moment().format('X')}</div>
                             <div>Verification Required For Valid Audit</div>
                         </div>

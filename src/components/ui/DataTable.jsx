@@ -20,7 +20,7 @@ const GlobalFilter = ({ filter, setFilter }) => {
                 value={value || ""}
                 onChange={onChange}
                 placeholder="Search..."
-                className="block w-full rounded-xl border border-slate-200 dark:border-[#2f3336] py-2.5 ps-10 pe-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-white dark:bg-[#111111] transition-all text-[13px] outline-none"
+                className="block w-full rounded-xl border border-slate-200 dark:border-[#2f3336] py-2.5 ps-10 pe-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-white dark:bg-[#111111] transition-all text-sm outline-none"
             />
         </div>
     );
@@ -107,7 +107,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                                     {headerGroup.headers.map((column) => {
                                         const { key: colKey, ...getHeaderProps } = column.getHeaderProps({
                                             style: { ...column.getHeaderProps().style, flexGrow: 1 },
-                                            className: "px-6 py-3 text-left text-[11px] font-extrabold text-slate-700 dark:text-slate-300 tracking-wider select-none group relative flex items-center overflow-visible"
+                                            className: "px-6 py-3 text-left text-xs font-extrabold text-slate-700 dark:text-slate-300 tracking-wider select-none group relative flex items-center overflow-visible"
                                         });
                                         return (
                                             <div key={colKey} {...getHeaderProps}>
@@ -146,7 +146,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                                     {row.cells.map((cell) => {
                                         const { key: cellKey, ...restCellProps } = cell.getCellProps({ style: { ...cell.getCellProps().style, flexGrow: 1 } });
                                         return (
-                                            <div key={cellKey} {...restCellProps} className="px-6 py-3 text-[13px] text-slate-600 dark:text-slate-300 align-middle flex items-center">
+                                            <div key={cellKey} {...restCellProps} className="px-6 py-3 text-sm text-slate-600 dark:text-slate-300 align-middle flex items-center">
                                                 {cell.render("Cell")}
                                             </div>
                                         );
@@ -172,7 +172,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                 <div className="px-6 pt-5 pb-4 bg-white dark:bg-[#16181c] border-t border-slate-100 dark:border-[#2f3336] space-y-4 lg:space-y-0 lg:flex lg:items-center lg:justify-between">
                     {/* Left: Row Count Dropdown */}
                     <div className="flex items-center gap-3">
-                        <p className="text-[13px] text-slate-500 dark:text-slate-400 font-medium">
+                        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
                             Total <span className="text-slate-800 dark:text-slate-200">{data.length}</span> entries
                         </p>
                     </div>
@@ -182,9 +182,9 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                         {/* Page Numbers Info */}
                         <div className="flex items-center gap-2 px-3 py-2.5 bg-slate-50 dark:bg-[#111111] rounded-lg">
                             <span className="text-xs font-bold text-slate-400">Page</span>
-                            <span className="text-[13px] font-bold text-primary-600 dark:text-primary-400">{pageIndex + 1}</span>
+                            <span className="text-sm font-bold text-primary-600 dark:text-primary-400">{pageIndex + 1}</span>
                             <span className="text-xs text-slate-300">of</span>
-                            <span className="text-[13px] font-bold text-slate-500">{pageOptions.length}</span>
+                            <span className="text-sm font-bold text-slate-500">{pageOptions.length}</span>
                         </div>
 
                         {/* Navigation Buttons */}

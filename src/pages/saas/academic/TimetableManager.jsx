@@ -191,11 +191,11 @@ const TimetableManager = () => {
                             <thead>
                                 <tr className="bg-slate-100 dark:bg-slate-800/80">
                                     <th className="p-4 text-left border-b dark:border-slate-700 min-w-[150px]">
-                                        <div className="text-[10px] font-black text-slate-400 tracking-wider">Timespace</div>
+                                        <div className="text-xs font-black text-slate-400 tracking-wider">Timespace</div>
                                     </th>
                                     {days.map(day => (
                                         <th key={day.value} className="p-4 text-left border-b border-l dark:border-slate-700 dark:border-l-slate-700 min-w-[180px]">
-                                            <div className="text-[12px] font-black text-slate-700 dark:text-slate-200 tracking-widest">{day.label}</div>
+                                            <div className="text-xs font-black text-slate-700 dark:text-slate-200 tracking-widest">{day.label}</div>
                                         </th>
                                     ))}
                                 </tr>
@@ -205,8 +205,8 @@ const TimetableManager = () => {
                                     <tr key={slot.ID} className={slot.IsBreak ? "bg-amber-50/30 dark:bg-amber-900/10" : ""}>
                                         <td className="p-4 border-b dark:border-slate-800">
                                             <div className="flex flex-col">
-                                                <span className="text-[12px] font-black text-slate-800 dark:text-slate-200">{slot.SlotName}</span>
-                                                <span className="text-[10px] font-bold text-slate-400 tracking-tight font-mono">
+                                                <span className="text-xs font-black text-slate-800 dark:text-slate-200">{slot.SlotName}</span>
+                                                <span className="text-xs font-bold text-slate-400 tracking-tight font-mono">
                                                     {slot.StartTime.substring(0, 5)} - {slot.EndTime.substring(0, 5)}
                                                 </span>
                                             </div>
@@ -219,15 +219,15 @@ const TimetableManager = () => {
                                                     className="p-3 border-b border-l dark:border-slate-800 dark:border-l-slate-800 relative group"
                                                 >
                                                     {slot.IsBreak ? (
-                                                        <div className="h-full flex items-center justify-center opacity-30 text-[10px] font-black tracking-widest italic">
+                                                        <div className="h-full flex items-center justify-center opacity-30 text-xs font-black tracking-widest italic">
                                                             <Icon icon="ph:coffee-bold" className="mr-1" /> Break
                                                         </div>
                                                     ) : entry ? (
                                                         <div className="bg-white dark:bg-slate-700/50 p-2.5 rounded-lg border dark:border-slate-600 shadow-sm relative overflow-hidden">
-                                                            <div className="text-[11px] font-black text-slate-800 dark:text-slate-100 truncate mb-1">
+                                                            <div className="text-xs font-black text-slate-800 dark:text-slate-100 truncate mb-1">
                                                                 {entry.SubjectName}
                                                             </div>
-                                                            <div className="text-[9px] font-bold text-slate-500 flex items-center gap-1">
+                                                            <div className="text-xs font-bold text-slate-500 flex items-center gap-1">
                                                                 <Icon icon="ph:user-bold" className="w-2.5 h-2.5 text-primary-500" />
                                                                 {entry.StaffName.split(' ')[0]}
                                                             </div>
@@ -265,7 +265,7 @@ const TimetableManager = () => {
             >
                 <form onSubmit={onSubmit} className="space-y-4 py-2">
                     <div className="bg-primary-50 dark:bg-primary-900/20 p-3 rounded-lg border dark:border-primary-800 mb-2">
-                        <div className="text-[10px] font-black text-primary-600 mb-1">Session Target</div>
+                        <div className="text-xs font-black text-primary-600 mb-1">Session Target</div>
                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                             {filters.classID?.label} {filters.sectionID ? `(${filters.sectionID.label})` : ""}
                         </div>
@@ -281,7 +281,7 @@ const TimetableManager = () => {
                     />
 
                     {assignments.length === 0 && (
-                        <div className="text-[10px] text-danger-500 bg-danger-50 dark:bg-danger-900/10 p-2 rounded border border-danger-100 italic">
+                        <div className="text-xs text-danger-500 bg-danger-50 dark:bg-danger-900/10 p-2 rounded border border-danger-100 italic">
                             No teachers assigned to this class yet. Go to "Teacher Assignments" to link them first.
                         </div>
                     )}

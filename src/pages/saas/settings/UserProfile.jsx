@@ -191,7 +191,7 @@ const UserProfile = () => {
                                 </div>
                             </div>
                             <h3 className="text-xl font-semibold text-slate-800 dark:text-white">{displayName}</h3>
-                            <p className="text-[10px] text-slate-500 font-semibold tracking-widest mt-1 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">{displayRole}</p>
+                            <p className="text-xs text-slate-500 font-semibold tracking-widest mt-1 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">{displayRole}</p>
 
                             <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 italic max-w-[270px]">
                                 {profileData?.Bio || "No bio added yet. Tell us a bit about yourself!"}
@@ -203,7 +203,7 @@ const UserProfile = () => {
                                         <Icon icon="ph:envelope-bold" className="text-lg" />
                                     </span>
                                     <div className="text-left overflow-hidden">
-                                        <p className="text-[10px] text-slate-400 font-semibold">Email Address</p>
+                                        <p className="text-xs text-slate-400 font-semibold">Email Address</p>
                                         <p className="text-sm text-slate-700 dark:text-slate-300 truncate font-semibold">{profileData?.Email}</p>
                                     </div>
                                 </div>
@@ -212,7 +212,7 @@ const UserProfile = () => {
                                         <Icon icon="ph:phone-bold" className="text-lg" />
                                     </span>
                                     <div className="text-left">
-                                        <p className="text-[10px] text-slate-400 font-semibold">Contact Number</p>
+                                        <p className="text-xs text-slate-400 font-semibold">Contact Number</p>
                                         <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold">{profileData?.Phone || "Not Set"}</p>
                                     </div>
                                 </div>
@@ -230,7 +230,7 @@ const UserProfile = () => {
                             </div>
                             <div className="text-left">
                                 <h4 className="font-semibold text-slate-800 dark:text-white text-sm">Update Password</h4>
-                                <p className="text-[10px] text-slate-500">Secure your account</p>
+                                <p className="text-xs text-slate-500">Secure your account</p>
                             </div>
                         </button>
                     </Card>
@@ -242,7 +242,7 @@ const UserProfile = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {/* Academic & Experience Column */}
                             <div className="space-y-6">
-                                <h4 className="text-[10px] font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Academic & Experience</h4>
+                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Academic & Experience</h4>
                                 <div className="flex items-start space-x-4">
                                     <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:student-bold" className="text-lg" /></div>
                                     <div>
@@ -261,7 +261,7 @@ const UserProfile = () => {
 
                             {/* Personal Details Column */}
                             <div className="space-y-6">
-                                <h4 className="text-[10px] font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Personal Identity</h4>
+                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Personal Identity</h4>
                                 <div className="flex items-start space-x-4">
                                     <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:gender-intersex-bold" className="text-lg" /></div>
                                     <div>
@@ -282,7 +282,7 @@ const UserProfile = () => {
 
                             {/* Location & Contact Column */}
                             <div className="md:col-span-2 space-y-6">
-                                <h4 className="text-[10px] font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Contact & Location</h4>
+                                <h4 className="text-xs font-semibold text-slate-400 tracking-widest border-b dark:border-slate-700 pb-2">Contact & Location</h4>
                                 <div className="flex items-start space-x-4">
                                     <div className="h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center flex-none"><Icon icon="ph:map-pin-bold" className="text-lg" /></div>
                                     <div>
@@ -328,11 +328,11 @@ const UserProfile = () => {
                                 <input type="file" accept="image/*" onChange={handlePhotoChange} className="absolute inset-0 opacity-0 cursor-pointer z-10" disabled={isSubmitting} />
                                 <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center ">
                                     <Icon icon="ph:camera-plus-bold" className="text-white text-3xl" />
-                                    <span className="text-[10px] text-white font-semibold mt-1">Upload New</span>
+                                    <span className="text-xs text-white font-semibold mt-1">Upload New</span>
                                 </div>
                             </div>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-2 font-semibold tracking-widest text-center">Click image to upload profile picture</p>
+                        <p className="text-xs text-slate-400 mt-2 font-semibold tracking-widest text-center">Click image to upload profile picture</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -169,14 +169,14 @@ const Payroll = () => {
             Cell: ({ row }) => (
                 <div className="flex flex-col">
                     <span className="font-semibold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</span>
-                    <span className="text-[11px] text-primary-500">{row.original.Role}</span>
+                    <span className="text-xs text-primary-500">{row.original.Role}</span>
                 </div>
             )
         },
         {
             Header: "Base Pay",
             accessor: "BasicSalary",
-            Cell: ({ value }) => <span className="font-bold text-[12px]">Rs. {value.toLocaleString()}</span>
+            Cell: ({ value }) => <span className="font-bold text-xs">Rs. {value.toLocaleString()}</span>
         },
         {
             Header: "Attendance Summary",
@@ -188,8 +188,8 @@ const Payroll = () => {
                 return (
                     <div className="flex flex-col min-w-[120px] py-1">
                         <div className="flex justify-between items-end mb-1">
-                            <span className="text-[14px] font-black text-slate-800 dark:text-slate-100">{effective} <small className="text-[9px] font-bold text-slate-400 not-italic">Days</small></span>
-                            <span className={`text-[10px] font-black ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
+                            <span className="text-sm font-black text-slate-800 dark:text-slate-100">{effective} <small className="text-xs font-bold text-slate-400 not-italic">Days</small></span>
+                            <span className={`text-xs font-black ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
                         </div>
                         {/* Progress Bar */}
                         <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2">
@@ -200,10 +200,10 @@ const Payroll = () => {
                         </div>
                         {/* Breakdown Tags */}
                         <div className="flex flex-wrap gap-1">
-                            <span className="px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-500/10 text-success-600 text-[9px] font-black tracking-tighter">P: {value.Present}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-600 text-[9px] font-black tracking-tighter">L: {value.Late}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/10 text-primary-600 text-[9px] font-black tracking-tighter">H: {value.HalfDay}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-[9px] font-black tracking-tighter">A: {value.Absent}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-500/10 text-success-600 text-xs font-black tracking-tighter">P: {value.Present}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-600 text-xs font-black tracking-tighter">L: {value.Late}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/10 text-primary-600 text-xs font-black tracking-tighter">H: {value.HalfDay}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-xs font-black tracking-tighter">A: {value.Absent}</span>
                         </div>
                     </div>
                 );
@@ -220,7 +220,7 @@ const Payroll = () => {
                 <input
                     type="number"
                     disabled={row.original.Status === 'Paid'}
-                    className="w-20 bg-slate-50 dark:bg-slate-900 border-0 rounded text-[11px] font-bold p-1 px-2 text-success-600 h-8 disabled:opacity-50"
+                    className="w-20 bg-slate-50 dark:bg-slate-900 border-0 rounded text-xs font-bold p-1 px-2 text-success-600 h-8 disabled:opacity-50"
                     value={row.original.Bonus}
                     onChange={(e) => handleAdjustmentChange(row.original.ID, "Bonus", e.target.value)}
                 />
@@ -232,7 +232,7 @@ const Payroll = () => {
                 <input
                     type="number"
                     disabled={row.original.Status === 'Paid'}
-                    className="w-20 bg-slate-50 dark:bg-slate-900 border-0 rounded text-[11px] font-bold p-1 px-2 text-rose-600 h-8 disabled:opacity-50"
+                    className="w-20 bg-slate-50 dark:bg-slate-900 border-0 rounded text-xs font-bold p-1 px-2 text-rose-600 h-8 disabled:opacity-50"
                     value={row.original.Deductions}
                     onChange={(e) => handleAdjustmentChange(row.original.ID, "Deductions", e.target.value)}
                 />
@@ -242,14 +242,14 @@ const Payroll = () => {
             Header: "Net Payable",
             Cell: ({ row }) => {
                 const net = row.original.Status === 'Paid' ? row.original.SavedNetSalary : (row.original.AttendanceSalary + row.original.Bonus - row.original.Deductions);
-                return <span className="font-black text-primary-600 text-[14px]">Rs. {parseFloat(net).toLocaleString()}</span>;
+                return <span className="font-black text-primary-600 text-sm">Rs. {parseFloat(net).toLocaleString()}</span>;
             }
         },
         {
             Header: "Status",
             accessor: "Status",
             Cell: ({ value }) => (
-                <div className={`px-3 py-1 rounded-full w-fit text-[9px] font-black tracking-widest ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
+                <div className={`px-3 py-1 rounded-full w-fit text-xs font-black tracking-widest ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
                     {value}
                 </div>
             )
@@ -262,7 +262,7 @@ const Payroll = () => {
                         <button
                             onClick={() => handleDisburse(row.original.ID)}
                             disabled={payingId !== null || actionLoading}
-                            className="h-8 px-4 rounded-lg bg-primary-600 text-white text-[10px] font-bold hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
+                            className="h-8 px-4 rounded-lg bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
                         >
                             {payingId === row.original.ID ? (
                                 <><Icon icon="ph:circle-notch-bold" className="animate-spin w-3 h-3" /> Processing...</>
@@ -271,7 +271,7 @@ const Payroll = () => {
                     ) : (
                         <button
                             onClick={() => openReceipt(row.original)}
-                            className="h-8 px-4 rounded-lg bg-slate-900 text-white text-[10px] font-bold flex items-center gap-2"
+                            className="h-8 px-4 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-2"
                         >
                             <Icon icon="ph:file-pdf-bold" className="w-4 h-4" /> Receipt
                         </button>
@@ -299,14 +299,14 @@ const Payroll = () => {
                     <Button
                         text={actionLoading ? "Please wait..." : "Save Changes"}
                         disabled={actionLoading}
-                        className="btn-light px-6 rounded-lg font-bold tracking-wider text-[10px] h-10 border-dashed"
+                        className="btn-light px-6 rounded-lg font-bold tracking-wider text-xs h-10 border-dashed"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
                         onClick={handleSavePayroll}
                     />
                     <Button
                         text={actionLoading ? "Processing..." : "Bulk Disbursement"}
                         disabled={actionLoading}
-                        className="btn-primary px-8 rounded-lg font-bold tracking-wider text-[10px] h-10 shadow-xl shadow-primary-500/20"
+                        className="btn-primary px-8 rounded-lg font-bold tracking-wider text-xs h-10 shadow-xl shadow-primary-500/20"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
                         onClick={handleBulkDisburse}
                     />
@@ -317,18 +317,18 @@ const Payroll = () => {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-4 rounded-xl">
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-black text-slate-400 tracking-widest border-r pr-4 h-5 flex items-center">Payroll Period</span>
+                        <span className="text-xs font-black text-slate-400 tracking-widest border-r pr-4 h-5 flex items-center">Payroll Period</span>
                         <input
                             type="month"
                             value={selectedPeriod}
                             onChange={(e) => setSelectedPeriod(e.target.value)}
-                            className="h-9 bg-slate-50 dark:bg-slate-900 border-0 rounded-lg text-[13px] text-slate-700 dark:text-slate-200 outline-none px-4 focus:ring-2 ring-primary-500/20 transition-all"
+                            className="h-9 bg-slate-50 dark:bg-slate-900 border-0 rounded-lg text-sm text-slate-700 dark:text-slate-200 outline-none px-4 focus:ring-2 ring-primary-500/20 transition-all"
                         />
                     </div>
                 </div>
                 <div className="flex items-center gap-10 pr-2">
                     <div className="flex flex-col text-right">
-                        <span className="text-[10px] font-black text-slate-400 tracking-widest">Total Monthly Outlay</span>
+                        <span className="text-xs font-black text-slate-400 tracking-widest">Total Monthly Outlay</span>
                         <span className="text-xl font-black text-primary-600">
                             Rs. {totalOutlay.toLocaleString()}
                         </span>
@@ -344,7 +344,7 @@ const Payroll = () => {
                     <DataTable
                         columns={columns}
                         data={staffList}
-                        className="text-[13px]"
+                        className="text-sm"
                     />
                 )}
             </Card>

@@ -15,7 +15,7 @@ const Multilevel = ({ activeMultiMenu, j, subItem }) => {
                       isActive
                         ? " text-primary dark:text-white "
                         : "text-gray-600 dark:text-gray-300"
-                    } text-[13px] flex space-x-3 items-center transition-all duration-150`}
+                    } text-sm flex space-x-3 items-center transition-all duration-150`}
                   >
                     <span
                       className={`${

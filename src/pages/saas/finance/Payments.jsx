@@ -93,8 +93,8 @@ const Payments = () => {
             accessor: "ExpenseDate",
             Cell: ({ value }) => (
                 <div className="flex flex-col">
-                    <span className="font-bold text-slate-700 dark:text-slate-200 text-[11px]">{moment(value).format('DD MMM YYYY')}</span>
-                    <span className="text-[9px] text-slate-400 font-bold mt-1">Log: {moment(value).fromNow()}</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200 text-xs">{moment(value).format('DD MMM YYYY')}</span>
+                    <span className="text-xs text-slate-400 font-bold mt-1">Log: {moment(value).fromNow()}</span>
                 </div>
             )
         },
@@ -106,14 +106,14 @@ const Payments = () => {
                     <div className="h-6 w-6 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
                         <Icon icon="ph:tag-bold" className="w-3 h-3" />
                     </div>
-                    <span className="font-black text-[11px] text-slate-800 dark:text-slate-100">{value}</span>
+                    <span className="font-black text-xs text-slate-800 dark:text-slate-100">{value}</span>
                 </div>
             )
         },
         {
             Header: "Item Description",
             accessor: "Description",
-            Cell: ({ value }) => <span className="text-[12px] text-slate-500 italic max-w-[300px] truncate block">{value || "No description provided"}</span>
+            Cell: ({ value }) => <span className="text-xs text-slate-500 italic max-w-[300px] truncate block">{value || "No description provided"}</span>
         },
         {
             Header: "Authorized By",
@@ -121,10 +121,10 @@ const Payments = () => {
                 const name = row.original.FirstName ? `${row.original.FirstName} ${row.original.LastName}` : "System Admin";
                 return (
                     <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 text-[10px] font-black">
+                        <div className="h-6 w-6 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 text-xs font-black">
                             {name.charAt(0)}
                         </div>
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">{name}</span>
+                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{name}</span>
                     </div>
                 );
             }
@@ -132,7 +132,7 @@ const Payments = () => {
         {
             Header: "Financial Outflow",
             accessor: "Amount",
-            Cell: ({ value }) => <span className="font-black text-rose-500 text-[13px]">Rs. {parseFloat(value).toLocaleString()}</span>
+            Cell: ({ value }) => <span className="font-black text-rose-500 text-sm">Rs. {parseFloat(value).toLocaleString()}</span>
         },
         {
             Header: "Actions",
@@ -157,13 +157,13 @@ const Payments = () => {
                 <div className="flex gap-3">
                     <Button
                         text="Expense Audit Report"
-                        className="btn-light px-4 rounded-lg font-bold tracking-wider text-[10px] h-10 border-dashed"
+                        className="btn-light px-4 rounded-lg font-bold tracking-wider text-xs h-10 border-dashed"
                         icon="ph:file-pdf-bold"
                         onClick={() => setIsReportOpen(true)}
                     />
                     <Button
                         text="Record New Expense"
-                        className="btn-primary px-4 rounded-lg font-bold tracking-wider text-[10px] h-10 shadow-lg shadow-primary-500/10"
+                        className="btn-primary px-4 rounded-lg font-bold tracking-wider text-xs h-10 shadow-lg shadow-primary-500/10"
                         icon="ph:plus-circle-bold"
                         onClick={() => setIsModalOpen(true)}
                     />
@@ -173,14 +173,14 @@ const Payments = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-3 rounded-xl">
                 <div className="flex gap-3 items-center">
                     <div className="flex items-center px-3 rounded-lg gap-3">
-                        <span className="text-[10px] font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-3 h-5 flex items-center">Audit Period</span>
+                        <span className="text-xs font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-3 h-5 flex items-center">Audit Period</span>
                         <div className="flex items-center gap-2">
                             <Textinput
                                 type="date"
                                 value={dateRange.start}
                                 onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
                                 className=""
-                                inputClass="h-7 text-[11px] border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
+                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
                                 label="Start Date"
                             />
                             <Icon icon="ph:arrow-right-bold" className="text-slate-300 w-2.5 h-2.5" />
@@ -189,7 +189,7 @@ const Payments = () => {
                                 value={dateRange.end}
                                 onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
                                 className=""
-                                inputClass="h-7 text-[11px] border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
+                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
                                 label="End Date"
                             />
                         </div>
@@ -198,7 +198,7 @@ const Payments = () => {
 
                 <div className="flex items-center gap-6 pr-2">
                     <div className="flex flex-col text-right">
-                        <span className="text-[10px] font-black text-slate-400 tracking-[0.1em]">Verified Total Outflow</span>
+                        <span className="text-xs font-black text-slate-400 tracking-[0.1em]">Verified Total Outflow</span>
                         <span className="text-lg font-black text-rose-500">Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}</span>
                     </div>
                 </div>
@@ -211,7 +211,7 @@ const Payments = () => {
                     <DataTable
                         columns={columns}
                         data={expenses}
-                        className="text-[13px]"
+                        className="text-sm"
                     />
                 )}
             </Card>
@@ -261,13 +261,13 @@ const Payments = () => {
                     <div className="pt-4 flex gap-3">
                         <Button
                             text="Discard"
-                            className="btn-light flex-1 py-3 font-bold text-[11px] rounded-xl"
+                            className="btn-light flex-1 py-3 font-bold text-xs rounded-xl"
                             onClick={() => setIsModalOpen(false)}
                         />
                         <Button
                             text="Authorize Log"
                             type="submit"
-                            className="btn-primary flex-1 py-3 font-bold text-[11px] rounded-xl shadow-lg shadow-primary-500/10"
+                            className="btn-primary flex-1 py-3 font-bold text-xs rounded-xl shadow-lg shadow-primary-500/10"
                         />
                     </div>
                 </form>
@@ -285,18 +285,18 @@ const Payments = () => {
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
                                 <h4 className="text-xl font-black text-slate-900 leading-none mb-1">Operational Expenditure Ledger</h4>
-                                <p className="text-[10px] text-slate-500 font-bold tracking-widest">Audit Period: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <p className="text-xs text-slate-500 font-bold tracking-widest">Audit Period: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-[10px] text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
-                                <p className="text-[11px] font-black text-slate-700">{moment().format('DD MMM YYYY [@] hh:mm A')}</p>
+                                <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
+                                <p className="text-xs font-black text-slate-700">{moment().format('DD MMM YYYY [@] hh:mm A')}</p>
                             </div>
                         </div>
 
                         <div className="overflow-visible">
-                            <table className="w-full text-left text-[11px] border-collapse border border-slate-300 text-slate-800">
+                            <table className="w-full text-left text-xs border-collapse border border-slate-300 text-slate-800">
                                 <thead className="bg-slate-50 border-b border-slate-300">
-                                    <tr className="text-slate-700 font-black tracking-wider text-[9px]">
+                                    <tr className="text-slate-700 font-black tracking-wider text-xs">
                                         <th className="px-3 py-2 border border-slate-300">Date</th>
                                         <th className="px-3 py-2 border border-slate-300">Classification</th>
                                         <th className="px-3 py-2 border border-slate-300">Description / Memo</th>
@@ -308,7 +308,7 @@ const Payments = () => {
                                     {expenses.map((item, id) => (
                                         <tr key={id} className="border-b border-slate-200">
                                             <td className="px-3 py-2 border border-slate-300 whitespace-nowrap">{moment(item.ExpenseDate).format('DD MMM YYYY')}</td>
-                                            <td className="px-3 py-2 border border-slate-300 font-bold text-[10px]">{item.Category}</td>
+                                            <td className="px-3 py-2 border border-slate-300 font-bold text-xs">{item.Category}</td>
                                             <td className="px-3 py-2 border border-slate-300 italic text-slate-600 line-clamp-2">{item.Description || "—"}</td>
                                             <td className="px-3 py-2 border border-slate-300">{item.FirstName ? `${item.FirstName} ${item.LastName}` : "System Admin"}</td>
                                             <td className="px-3 py-2 border border-slate-300 text-right font-black text-slate-900 tracking-tighter">
@@ -319,7 +319,7 @@ const Payments = () => {
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-slate-100 font-black">
-                                        <td colSpan={4} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-[9px]">Total Operational Outflow</td>
+                                        <td colSpan={4} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Total Operational Outflow</td>
                                         <td className="px-3 py-2 border border-slate-300 text-right text-lg text-rose-600 italic">
                                             Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
                                         </td>
@@ -329,7 +329,7 @@ const Payments = () => {
                         </div>
 
                         {/* Audit Footer */}
-                        <div className="mt-12 flex justify-between items-center text-[9px] text-slate-400 font-bold tracking-widest border-t border-dashed border-slate-300 pt-6">
+                        <div className="mt-12 flex justify-between items-center text-xs text-slate-400 font-bold tracking-widest border-t border-dashed border-slate-300 pt-6">
                             <div>System Voucher Audit: {moment().format('X')}</div>
                             <div>Institutional Expenditure Verification Log</div>
                         </div>

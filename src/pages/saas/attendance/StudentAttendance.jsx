@@ -303,7 +303,7 @@ const StudentAttendance = () => {
                                         <Icon icon="ph:users-bold" className="text-xl" />
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-slate-400 font-bold">Total</div>
+                                        <div className="text-xs text-slate-400 font-bold">Total</div>
                                         <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.length}</div>
                                     </div>
                                 </div>
@@ -312,7 +312,7 @@ const StudentAttendance = () => {
                                         <Icon icon="ph:user-circle-check-bold" className="text-xl" />
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-slate-400 font-bold">Present</div>
+                                        <div className="text-xs text-slate-400 font-bold">Present</div>
                                         <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Present').length}</div>
                                     </div>
                                 </div>
@@ -321,7 +321,7 @@ const StudentAttendance = () => {
                                         <Icon icon="ph:user-circle-minus-bold" className="text-xl" />
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-slate-400 font-bold">Absent</div>
+                                        <div className="text-xs text-slate-400 font-bold">Absent</div>
                                         <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Absent').length}</div>
                                     </div>
                                 </div>
@@ -330,7 +330,7 @@ const StudentAttendance = () => {
                                         <Icon icon="ph:user-gear-bold" className="text-xl" />
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-slate-400 font-bold">Late / Leave</div>
+                                        <div className="text-xs text-slate-400 font-bold">Late / Leave</div>
                                         <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}</div>
                                     </div>
                                 </div>
@@ -338,7 +338,7 @@ const StudentAttendance = () => {
                             <div className="flex items-center justify-between px-2">
                                 <div>
                                     <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Student Attendance Ledger</h2>
-                                    <p className="text-[12px] text-slate-400 font-semibold flex items-center gap-1.5">
+                                    <p className="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
                                         <Icon icon="ph:calendar-bold" className="text-lg" />
                                         {formatDate(filters.date)}
                                     </p>
@@ -391,12 +391,12 @@ const StudentAttendance = () => {
                                                         }}
                                                     />
                                                 </th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800">Student Info</th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800 text-center">Roll #</th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800 text-center">Admission #</th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800 text-center">Status</th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800">Remarks</th>
-                                                <th className="p-4 text-[11px] font-black text-slate-400 border-b dark:border-slate-800 text-center">History</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800">Student Info</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Roll #</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Admission #</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Status</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800">Remarks</th>
+                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">History</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -430,7 +430,7 @@ const StudentAttendance = () => {
                                                                 <button
                                                                     key={opt.value}
                                                                     onClick={() => handleStatusChange(a.studentID, opt.value)}
-                                                                    className={`flex-1 py-1 text-[9px] font-black transition-all rounded ${a.status === opt.value ? opt.className : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+                                                                    className={`flex-1 py-1 text-xs font-black transition-all rounded ${a.status === opt.value ? opt.className : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
                                                                 >
                                                                     {opt.label}
                                                                 </button>
@@ -441,7 +441,7 @@ const StudentAttendance = () => {
                                                         <input
                                                             type="text"
                                                             placeholder="Add remarks..."
-                                                            className="w-full bg-transparent border-none text-[10px] text-slate-500 focus:outline-none focus:ring-0 placeholder:text-slate-400 placeholder"
+                                                            className="w-full bg-transparent border-none text-xs text-slate-500 focus:outline-none focus:ring-0 placeholder:text-slate-400 placeholder"
                                                             value={a.remarks}
                                                             onChange={(e) => setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
                                                         />
@@ -491,7 +491,7 @@ const StudentAttendance = () => {
                                         </div>
                                         <div>
                                             <div className="text-sm font-black text-slate-800 dark:text-slate-100">{formatDate(log.Date)}</div>
-                                            <div className="text-[9px] text-slate-400 font-bold">{log.Remarks || "No Remarks"}</div>
+                                            <div className="text-xs text-slate-400 font-bold">{log.Remarks || "No Remarks"}</div>
                                         </div>
                                     </div>
                                     <Badge
@@ -559,7 +559,7 @@ const StudentAttendance = () => {
                     {loadingRegister ? (
                         <div className="py-20 text-center">
                             <Icon icon="ph:spinner-gap-bold" className="text-4xl text-primary-500 animate-spin mx-auto mb-4" />
-                            <p className="text-slate-400 font-bold text-[10px] tracking-widest">Processing Register Data...</p>
+                            <p className="text-slate-400 font-bold text-xs tracking-widest">Processing Register Data...</p>
                         </div>
                     ) : registerData.length === 0 ? (
                         <div className="py-20 text-center opacity-40">
@@ -569,7 +569,7 @@ const StudentAttendance = () => {
                     ) : (
                         <div className="overflow-x-auto border dark:border-slate-800 rounded-2xl">
                             <table className="w-full text-left border-collapse min-w-max text-xs">
-                                <thead className="bg-slate-100 dark:bg-slate-900 text-[10px] font-black text-slate-500">
+                                <thead className="bg-slate-100 dark:bg-slate-900 text-xs font-black text-slate-500">
                                     <tr>
                                         <th className="p-4 border-b dark:border-slate-800 sticky left-0 bg-slate-100 dark:bg-slate-900 z-10 w-48 font-black">Student</th>
                                         {[...new Set(registerData.map(d => d.Date.split("T")[0]))].sort().map(d => (
@@ -587,7 +587,7 @@ const StudentAttendance = () => {
                                         <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                             <td className="p-4 border-b dark:border-slate-800 sticky left-0 bg-white dark:bg-[#111111] z-10 border-r dark:border-r-slate-800 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
                                                 <div className="font-bold text-slate-700 dark:text-slate-200">{student.name}</div>
-                                                <div className="text-[9px] text-slate-400 font-bold">Roll: {student.roll}</div>
+                                                <div className="text-xs text-slate-400 font-bold">Roll: {student.roll}</div>
                                             </td>
                                             {[...new Set(registerData.map(d => d.Date.split("T")[0]))].sort().map(d => {
                                                 const status = student.attendance[d];

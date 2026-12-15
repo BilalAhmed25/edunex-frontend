@@ -145,7 +145,7 @@ const RolesManagement = () => {
         return (
             <div key={item.id} className="mb-4">
                 {isHeader ? (
-                    <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded px-4 text-[11px] font-black text-slate-400 tracking-widest mb-3">
+                    <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded px-4 text-xs font-black text-slate-400 tracking-widest mb-3">
                         {item.title}
                     </div>
                 ) : (
@@ -157,10 +157,10 @@ const RolesManagement = () => {
                                     className={`h-5 w-5 rounded flex items-center justify-center transition-all border ${isSelected ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 dark:border-slate-600'} ${["1", "1.1"].includes(idStr) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     disabled={["1", "1.1"].includes(idStr)}
                                 >
-                                    {isSelected && <Icon icon="ph:check-bold" className="text-[10px]" />}
+                                    {isSelected && <Icon icon="ph:check-bold" className="text-xs" />}
                                 </button>
-                                <span className={`text-[12px] font-bold ${isSelected ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500'}`}>
-                                    {item.title} {["1", "1.1"].includes(idStr) && <span className="text-[9px] text-primary-500 ml-1 font-bold italic">(Required)</span>}
+                                <span className={`text-xs font-bold ${isSelected ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500'}`}>
+                                    {item.title} {["1", "1.1"].includes(idStr) && <span className="text-xs text-primary-500 ml-1 font-bold italic">(Required)</span>}
                                 </span>
                             </div>
                         </div>
@@ -176,10 +176,10 @@ const RolesManagement = () => {
                                             className={`flex items-center gap-3 p-2.5 px-3 rounded-xl border transition-all cursor-pointer hover:shadow-sm ${isChildSelected ? 'bg-primary-50 border-primary-200 dark:bg-primary-500/10 dark:border-primary-500/30' : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800'}`}
                                         >
                                             <div className={`h-4 w-4 rounded flex items-center justify-center transition-all border ${isChildSelected ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'} ${["1", "1.1"].includes(String(child.id)) ? 'opacity-50' : ''}`}>
-                                                {isChildSelected && <Icon icon="ph:check-bold" className="text-[8px]" />}
+                                                {isChildSelected && <Icon icon="ph:check-bold" className="text-xs" />}
                                             </div>
-                                            <span className={`text-[12px] font-medium leading-none ${isChildSelected ? 'text-primary-700 dark:text-primary-400 font-bold' : 'text-slate-500'}`}>
-                                                {child.childtitle} {["1", "1.1"].includes(String(child.id)) && <span className="text-[8px] text-primary-500 font-bold italic opacity-70">(Required)</span>}
+                                            <span className={`text-xs font-medium leading-none ${isChildSelected ? 'text-primary-700 dark:text-primary-400 font-bold' : 'text-slate-500'}`}>
+                                                {child.childtitle} {["1", "1.1"].includes(String(child.id)) && <span className="text-xs text-primary-500 font-bold italic opacity-70">(Required)</span>}
                                             </span>
                                         </div>
                                     );
@@ -210,9 +210,9 @@ const RolesManagement = () => {
             <div className="grid grid-cols-1 gap-6">
                 <Card title="Institutional Roles List" className="border dark:border-[#2f3336]">
                     <div className="overflow-x-auto -mx-6">
-                        <table className="w-full text-left text-[12px] border-separate border-spacing-y-2 px-6">
+                        <table className="w-full text-left text-xs border-separate border-spacing-y-2 px-6">
                             <thead>
-                                <tr className="text-slate-400 font-bold tracking-widest text-[10px]">
+                                <tr className="text-slate-400 font-bold tracking-widest text-xs">
                                     <th className="px-4 py-2">Role ID</th>
                                     <th className="px-4 py-2">Role Name</th>
                                     <th className="px-4 py-2">Account Type</th>
@@ -283,11 +283,11 @@ const RolesManagement = () => {
 
                     <div>
                         <div className="flex items-center justify-between mb-4 pb-2 border-b dark:border-slate-700">
-                            <h5 className="text-[11px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2">
+                            <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2">
                                 <Icon icon="ph:list-checks-bold" className="text-primary-500" />
                                 Granular Permissions Matrix
                             </h5>
-                            <div className="text-[10px] bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full font-bold text-slate-500">
+                            <div className="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full font-bold text-slate-500">
                                 {formData.access.length} Selection(s)
                             </div>
                         </div>

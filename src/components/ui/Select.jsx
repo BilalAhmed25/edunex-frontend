@@ -95,7 +95,7 @@ const Select = ({
         <div className="group relative">
             <div className={`relative min-h-[58px] border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-[#111111] text-slate-700 dark:text-slate-100`}>
                 {label && (
-                    <label className={`absolute top-2 z-10 text-[10px] text-slate-500 dark:text-slate-600 transition-all duration-200 pointer-events-none ${icon ? 'left-11' : 'left-3'}`}>
+                    <label className={`absolute top-2 z-10 text-xs text-slate-500 dark:text-slate-600 transition-all duration-200 pointer-events-none ${icon ? 'left-11' : 'left-3'}`}>
                         {label}
                     </label>
                 )}
@@ -118,10 +118,10 @@ const Select = ({
                     {...rest}
                 />
             </div>
-            {error && <div className="text-danger-500 text-[11px] mt-1.5 font-bold flex items-center gap-1 pl-1">
+            {error && <div className="text-danger-500 text-xs mt-1.5 font-bold flex items-center gap-1 pl-1">
                 <Icon icon="ph:info-fill" className="w-3.5 h-3.5" /> {error}
             </div>}
-            {description && <div className="text-slate-400 text-[10px] mt-1.5  font-medium italic opacity-80 pl-1">{description}</div>}
+            {description && <div className="text-slate-400 text-xs mt-1.5  font-medium italic opacity-80 pl-1">{description}</div>}
         </div>
     );
 };

@@ -206,7 +206,7 @@ const Students = () => {
                         <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-bold">
+                        <div className="text-xs text-slate-400 font-bold">
                             GR NO: {row.original.AdmissionNumber || "N/A"}
                         </div>
                     </div>
@@ -218,10 +218,10 @@ const Students = () => {
             accessor: "ClassName",
             Cell: ({ row }) => (
                 <div>
-                    <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {row.original.ClassName}
                     </div>
-                    <div className="text-[11px] text-primary-500 font-bold">
+                    <div className="text-xs text-primary-500 font-bold">
                         Section: {row.original.SectionName || "None"}
                     </div>
                 </div>
@@ -232,10 +232,10 @@ const Students = () => {
             accessor: "ParentName",
             Cell: ({ row }) => (
                 <div>
-                    <div className="text-[12px] font-medium text-slate-700 dark:text-slate-300">
+                    <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
                         {row.original.ParentName || "No Info"}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-xs text-slate-400">
                         {row.original.ParentPhone || "---"}
                     </div>
                 </div>
@@ -246,17 +246,17 @@ const Students = () => {
             accessor: "ConcessionValue",
             Cell: ({ value, row }) => (
                 <div onClick={() => { setSelectedStudent(row.original); setConcessionData({ amount: value || "", notes: "" }); setIsConcessionOpen(true); }} className="cursor-pointer group">
-                    <div className="text-[13px] font-bold text-success-500 ">
+                    <div className="text-sm font-bold text-success-500 ">
                         PKR {value?.toLocaleString() || "0"}
                     </div>
-                    <div className="text-[10px] text-slate-400 group-hover:underline">Update Concession</div>
+                    <div className="text-xs text-slate-400 group-hover:underline">Update Concession</div>
                 </div>
             )
         },
         {
             Header: "History",
             Cell: ({ row }) => (
-                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-500 hover:text-primary-700 flex items-center gap-1 text-[11px] font-bold transition-all hover:scale-105 active:scale-95">
+                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-500 hover:text-primary-700 flex items-center gap-1 text-xs font-bold transition-all hover:scale-105 active:scale-95">
                     <Icon icon="ph:clock-counter-clockwise-bold" className="w-4 h-4" /> Academic
                 </button>
             )
@@ -381,7 +381,7 @@ const Students = () => {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Personal Journey</h4>
-                                    <p className="text-[10px] text-slate-400 font-medium">Official identity and demographic information of the student.</p>
+                                    <p className="text-xs text-slate-400 font-medium">Official identity and demographic information of the student.</p>
                                 </div>
                             </div>
                             <div className="flex flex-col md:flex-row gap-6">
@@ -392,7 +392,7 @@ const Students = () => {
                                             {formData.photo ? (
                                                 <img src={formData.photo} alt="Preview" className="h-full w-full object-cover" />
                                             ) : (
-                                                <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-[8px] text-center px-2 font-bold">
+                                                <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-xs text-center px-2 font-bold">
                                                     <Icon icon="ph:user-circle-plus-duotone" className="w-10 h-10 mb-1 opacity-50" />
                                                     Upload Photo
                                                 </div>
@@ -422,7 +422,7 @@ const Students = () => {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Academic Mapping</h4>
-                                    <p className="text-[10px] text-slate-400 font-medium">Assignment to current academic session and class structure.</p>
+                                    <p className="text-xs text-slate-400 font-medium">Assignment to current academic session and class structure.</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3 pt-2">
@@ -466,7 +466,7 @@ const Students = () => {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Guardian & Governance</h4>
-                                    <p className="text-[10px] text-slate-400 font-medium">Primary contact for emergency and regular communications.</p>
+                                    <p className="text-xs text-slate-400 font-medium">Primary contact for emergency and regular communications.</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3">
@@ -481,12 +481,12 @@ const Students = () => {
                     </div>
 
                     <div className="pt-8 border-t dark:border-slate-700 flex justify-end items-center space-x-4">
-                        <span className="text-[10px] text-slate-400 font-medium hidden md:block">* All data is encrypted and strictly used for academic administration.</span>
-                        <Button type="button" text="Cancel" className="btn-light px-8 text-[11px]" onClick={() => setIsOpen(false)} />
+                        <span className="text-xs text-slate-400 font-medium hidden md:block">* All data is encrypted and strictly used for academic administration.</span>
+                        <Button type="button" text="Cancel" className="btn-light px-8 text-xs" onClick={() => setIsOpen(false)} />
                         <Button
                             type="submit"
                             text={submitting ? "Please wait..." : (isEditMode ? "Propagate Changes" : "Confirm Enrollment")}
-                            className="bg-primary-500 hover:bg-primary-600 text-white px-12 text-[12px] transition-all active:scale-95"
+                            className="bg-primary-500 hover:bg-primary-600 text-white px-12 text-xs transition-all active:scale-95"
                             disabled={submitting}
                         />
                     </div>
@@ -498,17 +498,17 @@ const Students = () => {
                 <div className="space-y-4 py-2">
                     <div className="bg-primary-50 dark:bg-primary-900/10 p-4 rounded-xl border border-primary-100 dark:border-primary-800/30 flex items-center justify-between">
                         <div>
-                            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400">Admitted Date</div>
+                            <div className="text-xs font-bold text-primary-600 dark:text-primary-400">Admitted Date</div>
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatDate(selectedStudent?.AdmissionDate)}</div>
                         </div>
                         <div className="text-right">
-                            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400">Status</div>
+                            <div className="text-xs font-bold text-primary-600 dark:text-primary-400">Status</div>
                             <Badge label="Active Student" className="badge-soft-success" />
                         </div>
                     </div>
 
                     <div className="border-t dark:border-slate-700 pt-4">
-                        <h5 className="text-[11px] font-bold text-slate-400 mb-3 tracking-widest pl-1">Promotion & Batch Log</h5>
+                        <h5 className="text-xs font-bold text-slate-400 mb-3 tracking-widest pl-1">Promotion & Batch Log</h5>
                         <div className="space-y-3">
                             {(selectedStudent?.AcademicHistory ? (typeof selectedStudent.AcademicHistory === 'string' ? JSON.parse(selectedStudent.AcademicHistory) : selectedStudent.AcademicHistory) : []).map((h, i) => (
                                 <div key={i} className="flex items-start space-x-3 p-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800/40 relative">
@@ -518,10 +518,10 @@ const Students = () => {
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex justify-between">
-                                            <span className="text-[12px] font-bold text-slate-800 dark:text-slate-100">{h.Action} to {h.ClassName || 'New Class'}</span>
-                                            <span className="text-[10px] text-slate-400 font-bold">{formatDate(h.Date)}</span>
+                                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{h.Action} to {h.ClassName || 'New Class'}</span>
+                                            <span className="text-xs text-slate-400 font-bold">{formatDate(h.Date)}</span>
                                         </div>
-                                        <div className="text-[11px] text-slate-500 mt-0.5">{h.Notes}</div>
+                                        <div className="text-xs text-slate-500 mt-0.5">{h.Notes}</div>
                                     </div>
                                 </div>
                             ))}
@@ -540,7 +540,7 @@ const Students = () => {
                     </form>
 
                     <div className="pt-2">
-                        <h5 className="text-[11px] font-bold text-slate-400 mb-3 tracking-widest pl-1">Concession History</h5>
+                        <h5 className="text-xs font-bold text-slate-400 mb-3 tracking-widest pl-1">Concession History</h5>
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
                             {(selectedStudent?.ConcessionHistory ? (typeof selectedStudent.ConcessionHistory === 'string' ? JSON.parse(selectedStudent.ConcessionHistory) : selectedStudent.ConcessionHistory) : []).map((h, i) => (
                                 <div key={i} className="flex justify-between items-center p-3 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800/20 text-xs ">

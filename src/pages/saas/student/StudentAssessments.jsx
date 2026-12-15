@@ -41,7 +41,7 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
             <div className="space-y-5">
                 <div className="flex items-start gap-3 p-3 bg-danger-50 dark:bg-danger-900/10 rounded-xl border border-danger-100 dark:border-danger-800/30">
                     <Icon icon="ph:shield-warning-bold" className="w-5 h-5 text-danger-500 flex-shrink-0 mt-0.5" />
-                    <div className="text-[13px] text-danger-700 dark:text-danger-400 leading-relaxed">
+                    <div className="text-sm text-danger-700 dark:text-danger-400 leading-relaxed">
                         <strong className="block mb-0.5">Proctored Exam</strong>
                         This assessment requires your camera to be active. Your camera feed will be verified before you can proceed.
                     </div>
@@ -51,15 +51,15 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
                     {isLoading && (
                         <div className="flex flex-col items-center gap-2 text-slate-400">
                             <div className="w-8 h-8 border-2 border-slate-600 border-t-primary-500 rounded-full animate-spin" />
-                            <span className="text-[12px]">Requesting camera access…</span>
+                            <span className="text-xs">Requesting camera access…</span>
                         </div>
                     )}
                     {error && !isLoading && (
                         <div className="flex flex-col items-center gap-3 px-6 text-center">
                             <Icon icon="ph:camera-slash-bold" className="w-10 h-10 text-danger-400" />
-                            <p className="text-[12px] text-slate-400 leading-relaxed">{error}</p>
+                            <p className="text-xs text-slate-400 leading-relaxed">{error}</p>
                             <button onClick={requestCamera}
-                                className="text-[12px] text-primary-400 hover:text-primary-300 font-semibold underline">
+                                className="text-xs text-primary-400 hover:text-primary-300 font-semibold underline">
                                 Try again
                             </button>
                         </div>
@@ -68,7 +68,7 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
                         <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover rounded-xl" />
                     )}
                     {hasPermission && (
-                        <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-success-500 text-white text-[10px] font-bold px-2 py-1 rounded-full">
+                        <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-success-500 text-white text-xs font-bold px-2 py-1 rounded-full">
                             <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
                             LIVE
                         </div>
@@ -76,11 +76,11 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
                 </div>
 
                 <div className="pt-2 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                    <Button text="Cancel" className="btn-light px-6 font-bold text-[11px] tracking-wider h-[42px] rounded-xl" onClick={handleCancel} />
+                    <Button text="Cancel" className="btn-light px-6 font-bold text-xs tracking-wider h-[42px] rounded-xl" onClick={handleCancel} />
                     <Button
                         text={hasPermission ? "Camera OK – Start Exam" : "Waiting for camera…"}
                         disabled={!hasPermission}
-                        className="btn-primary px-8 font-bold text-[11px] tracking-wider h-[42px] rounded-xl flex items-center gap-2"
+                        className="btn-primary px-8 font-bold text-xs tracking-wider h-[42px] rounded-xl flex items-center gap-2"
                         onClick={handleConfirm}
                     />
                 </div>
@@ -136,8 +136,8 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                 <div>
                     <h1 className="font-bold text-white text-lg">{assessment.Title}</h1>
                     <div className="flex items-center gap-2 mt-0.5">
-                        <Badge label={assessment.SubjectName} className="badge-soft-primary text-[10px] px-2" />
-                        <span className="text-[11px] text-slate-400">{answered} / {questions.length} answered</span>
+                        <Badge label={assessment.SubjectName} className="badge-soft-primary text-xs px-2" />
+                        <span className="text-xs text-slate-400">{answered} / {questions.length} answered</span>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -151,7 +151,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                         text={submitting ? "Submitting..." : "Submit Exam"}
                         disabled={submitting}
                         onClick={() => handleSubmit(false)}
-                        className="btn-primary px-8 font-bold text-[12px] tracking-wider h-[44px] rounded-xl"
+                        className="btn-primary px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl"
                     />
                 </div>
             </div>
@@ -159,20 +159,20 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
             <div className="flex flex-1 overflow-hidden">
                 {/* Question Navigator (sidebar) */}
                 <div className="w-64 border-r border-slate-800 bg-slate-900 p-4 overflow-y-auto flex-shrink-0">
-                    <div className="text-[11px] font-bold text-slate-500 tracking-wider mb-3">Questions</div>
+                    <div className="text-xs font-bold text-slate-500 tracking-wider mb-3">Questions</div>
                     <div className="grid grid-cols-5 gap-1.5">
                         {questions.map((_, qi) => {
                             const isAns = isText ? !!textAnswers[qi]?.trim() : answers[qi] !== undefined;
                             const isCur = qi === current;
                             return (
                                 <button key={qi} onClick={() => setCurrent(qi)}
-                                    className={`w-full aspect-square rounded-lg text-[12px] font-bold transition-all ${isCur ? "bg-primary-500 text-white scale-105 shadow-lg shadow-primary-500/30" : isAns ? "bg-success-500/20 text-success-400 border border-success-500/30" : "bg-slate-800 text-slate-400 hover:bg-slate-700"}`}>
+                                    className={`w-full aspect-square rounded-lg text-xs font-bold transition-all ${isCur ? "bg-primary-500 text-white scale-105 shadow-lg shadow-primary-500/30" : isAns ? "bg-success-500/20 text-success-400 border border-success-500/30" : "bg-slate-800 text-slate-400 hover:bg-slate-700"}`}>
                                     {qi + 1}
                                 </button>
                             );
                         })}
                     </div>
-                    <div className="mt-4 space-y-2 text-[11px]">
+                    <div className="mt-4 space-y-2 text-xs">
                         <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-success-500/20 border border-success-500/30" /><span className="text-slate-400">Answered</span></div>
                         <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-slate-800" /><span className="text-slate-400">Not answered</span></div>
                     </div>
@@ -185,8 +185,8 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                     ) : (
                         <div className="max-w-2xl mx-auto space-y-6">
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-lg bg-primary-500/20 text-primary-400 text-[13px] font-bold flex items-center justify-center">Q{current + 1}</div>
-                                <span className="text-[12px] text-slate-500">{questions[current].marks} mark{questions[current].marks !== "1" ? "s" : ""}</span>
+                                <div className="w-8 h-8 rounded-lg bg-primary-500/20 text-primary-400 text-sm font-bold flex items-center justify-center">Q{current + 1}</div>
+                                <span className="text-xs text-slate-500">{questions[current].marks} mark{questions[current].marks !== "1" ? "s" : ""}</span>
                             </div>
                             <p className="text-white text-lg font-medium leading-relaxed">{questions[current].text}</p>
 
@@ -196,7 +196,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                                     onChange={e => setTextAnswers(p => ({ ...p, [current]: e.target.value }))}
                                     placeholder="Write your answer here..."
                                     rows={6}
-                                    className="w-full rounded-xl bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-600 px-4 py-3 text-[14px] outline-none focus:border-primary-500 transition-colors resize-none"
+                                    className="w-full rounded-xl bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-600 px-4 py-3 text-sm outline-none focus:border-primary-500 transition-colors resize-none"
                                 />
                             ) : (
                                 <div className="space-y-3">
@@ -204,10 +204,10 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                                         <button key={oi} type="button"
                                             onClick={() => setAnswers(p => ({ ...p, [current]: String(oi) }))}
                                             className={`w-full flex items-center gap-4 px-5 py-4 rounded-xl border text-left transition-all ${answers[current] === String(oi) ? "border-primary-500 bg-primary-500/10 text-white" : "border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-500 hover:bg-slate-800"}`}>
-                                            <div className={`w-7 h-7 rounded-lg border-2 flex-shrink-0 flex items-center justify-center font-bold text-[12px] transition-all ${answers[current] === String(oi) ? "border-primary-500 bg-primary-500 text-white" : "border-slate-600 text-slate-500"}`}>
+                                            <div className={`w-7 h-7 rounded-lg border-2 flex-shrink-0 flex items-center justify-center font-bold text-xs transition-all ${answers[current] === String(oi) ? "border-primary-500 bg-primary-500 text-white" : "border-slate-600 text-slate-500"}`}>
                                                 {String.fromCharCode(65 + oi)}
                                             </div>
-                                            <span className="text-[14px]">{opt}</span>
+                                            <span className="text-sm">{opt}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -216,17 +216,17 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                             {/* Prev / Next */}
                             <div className="flex items-center justify-between pt-4">
                                 <button onClick={() => setCurrent(c => Math.max(0, c - 1))} disabled={current === 0}
-                                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
                                     <Icon icon="ph:arrow-left-bold" className="w-4 h-4" /> Previous
                                 </button>
                                 {current < questions.length - 1 ? (
                                     <button onClick={() => setCurrent(c => Math.min(questions.length - 1, c + 1))}
-                                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold bg-primary-500 hover:bg-primary-600 text-white transition-all">
+                                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-primary-500 hover:bg-primary-600 text-white transition-all">
                                         Next <Icon icon="ph:arrow-right-bold" className="w-4 h-4" />
                                     </button>
                                 ) : (
                                     <button onClick={() => handleSubmit(false)} disabled={submitting}
-                                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold bg-success-500 hover:bg-success-600 text-white transition-all disabled:opacity-50">
+                                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-success-500 hover:bg-success-600 text-white transition-all disabled:opacity-50">
                                         <Icon icon="ph:check-circle-bold" className="w-4 h-4" /> Finish & Submit
                                     </button>
                                 )}
@@ -356,7 +356,7 @@ const StudentAssessments = () => {
                     <div>
                         <div className="font-bold text-success-700 dark:text-success-400">Exam submitted successfully!</div>
                         {submitResult.autoScore != null && (
-                            <div className="text-[13px] text-success-600 dark:text-success-500 mt-0.5">
+                            <div className="text-sm text-success-600 dark:text-success-500 mt-0.5">
                                 Auto-score: <strong>{submitResult.autoScore}</strong> marks (pending teacher review)
                             </div>
                         )}
@@ -392,40 +392,40 @@ const StudentAssessments = () => {
                                         <div>
                                             <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">{a.Title}</h3>
                                             <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                                <Badge label={a.SubjectName} className="badge-soft-primary text-[10px] font-semibold px-2" />
-                                                <Badge label={a.AssessmentType} className={`text-[10px] px-2 ${a.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
-                                                <span className="text-[11px] text-slate-400">by {a.TeacherName}</span>
+                                                <Badge label={a.SubjectName} className="badge-soft-primary text-xs font-semibold px-2" />
+                                                <Badge label={a.AssessmentType} className={`text-xs px-2 ${a.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
+                                                <span className="text-xs text-slate-400">by {a.TeacherName}</span>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            {sub && <Badge label="Submitted" className="badge-soft-success text-[11px] font-semibold px-2.5" />}
-                                            <Badge label={status.label} className={`text-[11px] font-semibold px-2.5 ${status.color}`} />
+                                            {sub && <Badge label="Submitted" className="badge-soft-success text-xs font-semibold px-2.5" />}
+                                            <Badge label={status.label} className={`text-xs font-semibold px-2.5 ${status.color}`} />
                                         </div>
                                     </div>
-                                    {a.Description && <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-2 line-clamp-1">{a.Description}</p>}
+                                    {a.Description && <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 line-clamp-1">{a.Description}</p>}
                                     <div className="flex items-center gap-4 mt-3 flex-wrap">
-                                        <span className="flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400">
+                                        <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                             <Icon icon="ph:star-bold" className="w-3.5 h-3.5 text-warning-400" /> {a.TotalMarks} marks
                                         </span>
                                         {a.TimeLimitMinutes && (
-                                            <span className="flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400">
+                                            <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                                 <Icon icon="ph:timer-bold" className="w-3.5 h-3.5 text-primary-400" /> {a.TimeLimitMinutes} min
                                             </span>
                                         )}
                                         {a.CameraRestriction ? (
-                                            <span className="flex items-center gap-1.5 text-[12px] text-danger-500 font-semibold">
+                                            <span className="flex items-center gap-1.5 text-xs text-danger-500 font-semibold">
                                                 <Icon icon="ph:camera-bold" className="w-3.5 h-3.5" /> Camera required
                                             </span>
                                         ) : null}
                                     </div>
                                     <div className="flex items-center gap-4 mt-3 flex-wrap">
                                         {status.label === "Upcoming" && a.StartDateTime && (
-                                            <span className="flex items-center gap-1.5 text-[12px] text-warning-600 dark:text-warning-400 font-bold">
+                                            <span className="flex items-center gap-1.5 text-xs text-warning-600 dark:text-warning-400 font-bold">
                                                 <Icon icon="ph:calendar-check-bold" className="w-3.5 h-3.5" /> Starts {formatDateTime(a.StartDateTime).display}
                                             </span>
                                         )}
                                         {a.EndDateTime && (
-                                            <span className="flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400">
+                                            <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                                 <Icon icon="ph:clock-bold" className="w-3.5 h-3.5" /> Closes {formatDateTime(a.EndDateTime).display}
                                             </span>
                                         )}
@@ -433,7 +433,7 @@ const StudentAssessments = () => {
                                 </div>
                                 {!sub && isActive && (
                                     <button onClick={() => handleStart(a)}
-                                        className="flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold bg-primary-500 hover:bg-primary-600 text-white shadow-sm shadow-primary-200 dark:shadow-primary-900/30 transition-all">
+                                        className="flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-primary-500 hover:bg-primary-600 text-white shadow-sm shadow-primary-200 dark:shadow-primary-900/30 transition-all">
                                         {a.CameraRestriction && <Icon icon="ph:camera-bold" className="w-4 h-4" />}
                                         Start Exam
                                     </button>
@@ -441,10 +441,10 @@ const StudentAssessments = () => {
                                 {sub && (
                                     <div className="flex-shrink-0 text-center">
                                         {sub.MarksPublished
-                                            ? <div className="px-4 py-2 rounded-xl bg-success-50 dark:bg-success-900/10 text-success-600 dark:text-success-400 text-[13px] font-bold">
+                                            ? <div className="px-4 py-2 rounded-xl bg-success-50 dark:bg-success-900/10 text-success-600 dark:text-success-400 text-sm font-bold">
                                                 Score: {sub.ManualScore ?? sub.AutoScore ?? "—"} / {a.TotalMarks}
                                             </div>
-                                            : <div className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-[12px] font-medium">Awaiting results</div>}
+                                            : <div className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">Awaiting results</div>}
                                     </div>
                                 )}
                             </div>

@@ -613,7 +613,7 @@ const InstitutesManagement = () => {
                     <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
                                     Institutes
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
@@ -634,7 +634,7 @@ const InstitutesManagement = () => {
                     <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
                                     30d Platform Traffic
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
@@ -655,7 +655,7 @@ const InstitutesManagement = () => {
                     <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
                                     Avg. Login Time / Day
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
@@ -674,7 +674,7 @@ const InstitutesManagement = () => {
                     <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                                <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
+                                <p className="text-xs font-medium tracking-wider text-slate-500 dark:text-slate-400 mb-0">
                                     Top Traffic Source
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
@@ -747,22 +747,22 @@ const InstitutesManagement = () => {
                             <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
                                 <thead className="bg-slate-50/80 dark:bg-slate-900/50">
                                     <tr>
-                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-xs font-semibold tracking-wider text-slate-500">
                                             Institute
                                         </th>
-                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-xs font-semibold tracking-wider text-slate-500">
                                             Users
                                         </th>
-                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-xs font-semibold tracking-wider text-slate-500">
                                             30d Traffic Share
                                         </th>
-                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-xs font-semibold tracking-wider text-slate-500">
                                             Avg. Login / Day
                                         </th>
-                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-xs font-semibold tracking-wider text-slate-500">
                                             Status
                                         </th>
-                                        <th className="px-3.5 py-3 text-right text-[11px] font-semibold tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-right text-xs font-semibold tracking-wider text-slate-500">
                                             Action
                                         </th>
                                     </tr>
@@ -795,7 +795,7 @@ const InstitutesManagement = () => {
                                                         )}
                                                         <div className="min-w-0">
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[11px] font-mono font-semibold text-slate-400">
+                                                                <span className="text-xs font-mono font-semibold text-slate-400">
                                                                     #{school.ID}
                                                                 </span>
                                                                 <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
@@ -813,7 +813,7 @@ const InstitutesManagement = () => {
                                                     <div className="font-semibold text-slate-800 dark:text-slate-100">
                                                         {school.StudentCount ?? 0} students
                                                     </div>
-                                                    <div className="text-[11px] text-slate-500">
+                                                    <div className="text-xs text-slate-500">
                                                         {school.StaffCount ?? 0} staff &bull; {(school.Admins || []).length} admin(s)
                                                     </div>
                                                 </td>
@@ -824,7 +824,7 @@ const InstitutesManagement = () => {
                                                             <span className="font-semibold text-slate-800 dark:text-slate-100">
                                                                 {Number(school.TrafficScore30d || 0).toLocaleString()}
                                                             </span>
-                                                            <span className="text-[11px] font-semibold text-primary-600 dark:text-primary-400">
+                                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
                                                                 {school.TrafficSharePct || 0}%
                                                             </span>
                                                         </div>
@@ -1008,50 +1008,50 @@ const InstitutesManagement = () => {
                                     {/* Selected Institute KPIs */}
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
                                         <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-[11px] font-medium text-slate-500 mb-1">Users</p>
+                                            <p className="text-xs font-medium text-slate-500 mb-1">Users</p>
                                             <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
                                                 {selectedSchool.StudentCount ?? 0}{" "}
                                                 <span className="text-xs font-normal text-slate-500">students</span>
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mb-0">
+                                            <p className="text-xs text-slate-500 mb-0">
                                                 {selectedSchool.StaffCount ?? 0} staff &bull; {selectedSchool.UserCount ?? 0} logins
                                             </p>
                                         </div>
 
                                         <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                            <p className="text-xs font-medium text-slate-500 mb-1">
                                                 Avg. Login Time / Day
                                             </p>
                                             <p className="text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
                                                 {formatMinutes(selectedSchool.AvgDailyLoginMinutes)}
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mb-0">
+                                            <p className="text-xs text-slate-500 mb-0">
                                                 {selectedSchool.TotalSessions30d ?? 0} sessions (30d)
                                             </p>
                                         </div>
 
                                         <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                            <p className="text-xs font-medium text-slate-500 mb-1">
                                                 30d Traffic Share
                                             </p>
                                             <p className="text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
                                                 {selectedSchool.TrafficSharePct || 0}%
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mb-0">
+                                            <p className="text-xs text-slate-500 mb-0">
                                                 {Number(selectedSchool.PageViews30d || 0).toLocaleString()} views &bull;{" "}
                                                 {Number(selectedSchool.TotalRequests30d || 0).toLocaleString()} hits
                                             </p>
                                         </div>
 
                                         <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                            <p className="text-[11px] font-medium text-slate-500 mb-1">
+                                            <p className="text-xs font-medium text-slate-500 mb-1">
                                                 Active Today
                                             </p>
                                             <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
                                                 {selectedSchool.ActiveUsersToday ?? 0}{" "}
                                                 <span className="text-xs font-normal text-slate-500">users</span>
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mb-0">
+                                            <p className="text-xs text-slate-500 mb-0">
                                                 {selectedSchool.LoginsToday ?? 0} logins &bull;{" "}
                                                 {selectedSchool.PageViewsToday ?? 0} views
                                             </p>
@@ -1330,10 +1330,10 @@ const InstitutesManagement = () => {
                                                             </span>
                                                             <Badge
                                                                 label={admin.Status}
-                                                                className={`capitalize text-[10px] ${getStatusBadgeClass(admin.Status)}`}
+                                                                className={`capitalize text-xs ${getStatusBadgeClass(admin.Status)}`}
                                                             />
                                                         </div>
-                                                        <p className="text-[11px] text-slate-500 mb-0">
+                                                        <p className="text-xs text-slate-500 mb-0">
                                                             Role: {admin.RoleName}
                                                         </p>
                                                     </div>
@@ -1435,7 +1435,7 @@ const InstitutesManagement = () => {
                                                             <div className="font-medium text-slate-800 dark:text-slate-200 truncate">
                                                                 {sess.Email}
                                                             </div>
-                                                            <div className="text-[11px] text-slate-500">
+                                                            <div className="text-xs text-slate-500">
                                                                 {sess.RoleName} &bull; {formatDateTime(sess.LoginAt)}
                                                             </div>
                                                         </div>

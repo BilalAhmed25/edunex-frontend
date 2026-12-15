@@ -170,7 +170,7 @@ const AcademicYears = () => {
                             onChange={handleChange}
                             className="font-medium"
                         />
-                        <p className="text-[10px] text-muted mt-1 ml-7  italic">Enabling this will set this session as the default for all active students.</p>
+                        <p className="text-xs text-muted mt-1 ml-7  italic">Enabling this will set this session as the default for all active students.</p>
                     </div>
                     <Button type="submit" className="btn-primary block w-full text-center mt-6  fw-bold" text="Save Session" />
                 </form>

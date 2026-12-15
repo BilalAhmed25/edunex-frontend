@@ -68,11 +68,10 @@ const Textinput = ({
                         {...(isMask ? { options } : {})}
                         {...(register && name ? register(name) : {})} // Minimal react-hook-form support
                         {...rest}
-                        style={{ fontSize: '14.5px' }}
                     />
 
                     {label && (
-                        <label htmlFor={inputId} className="text-slate-500 dark:text-slate-400 text-[13px] transition-all duration-200">
+                        <label htmlFor={inputId} className="text-slate-500 dark:text-slate-400 text-sm transition-all duration-200">
                             {label}
                         </label>
                     )}

@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon";
 import SkeletonTable from "@/components/skeleton/Table";
 
 const ScoreCard = ({ score, total }) => {
-    if (score == null || total == null) return <span className="text-slate-300 dark:text-slate-700 text-[13px]">—</span>;
+    if (score == null || total == null) return <span className="text-slate-300 dark:text-slate-700 text-sm">—</span>;
     const pct = Math.round((score / total) * 100);
     const grade = pct >= 80 ? { label: "A", color: "from-success-500 to-emerald-400" }
         : pct >= 65 ? { label: "B", color: "from-primary-500 to-blue-400" }
@@ -21,7 +21,7 @@ const ScoreCard = ({ score, total }) => {
             </div>
             <div>
                 <div className="font-bold text-slate-800 dark:text-slate-100 text-sm">{score} <span className="font-normal text-slate-400 text-xs">/ {total}</span></div>
-                <div className="text-[11px] text-slate-400">{pct}%</div>
+                <div className="text-xs text-slate-400">{pct}%</div>
             </div>
         </div>
     );
@@ -82,7 +82,7 @@ const StudentResults = () => {
                         </div>
                         <div>
                             <div className="text-2xl font-extrabold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-[11px] text-slate-400 font-medium tracking-wide">{s.label}</div>
+                            <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
                         </div>
                     </div>
                 ))}
@@ -96,7 +96,7 @@ const StudentResults = () => {
                     { key: "assessments", label: "Assessments" },
                 ].map(t => (
                     <button key={t.key} onClick={() => setTab(t.key)}
-                        className={`px-5 py-2 rounded-lg text-[11px] sm:text-[12px] font-bold tracking-wide transition-all flex-1 sm:flex-none whitespace-nowrap ${tab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
+                        className={`px-5 py-2 rounded-lg text-xs sm:text-xs font-bold tracking-wide transition-all flex-1 sm:flex-none whitespace-nowrap ${tab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
                         {t.label}
                     </button>
                 ))}
@@ -111,7 +111,7 @@ const StudentResults = () => {
                         <Icon icon="ph:trophy-bold" className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                     </div>
                     <div className="text-slate-500 dark:text-slate-400 font-medium">No published results yet</div>
-                    <div className="text-slate-400 text-[13px]">Your teacher will publish marks once grading is complete</div>
+                    <div className="text-slate-400 text-sm">Your teacher will publish marks once grading is complete</div>
                 </div>
             ) : (
                 <div className="card border dark:border-[#2f3336] rounded-xl overflow-hidden bg-white dark:bg-[#111111] shadow-none">
@@ -119,7 +119,7 @@ const StudentResults = () => {
                         <thead>
                             <tr className="border-b dark:border-slate-800 bg-slate-50 dark:bg-[#0d0d0d]">
                                 {["Type", "Title", "Subject", "Score", "Feedback", "Submitted On"].map(h => (
-                                    <th key={h} className="px-5 py-3 text-left text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400">{h}</th>
+                                    <th key={h} className="px-5 py-3 text-left text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400">{h}</th>
                                 ))}
                             </tr>
                         </thead>
@@ -127,14 +127,14 @@ const StudentResults = () => {
                             {combined.map((item, i) => (
                                 <tr key={i} className={`border-b dark:border-slate-800/60 ${i % 2 === 0 ? "" : "bg-slate-50/40 dark:bg-[#0d0d0d]/40"} hover:bg-primary-50/30 dark:hover:bg-primary-900/5 transition-colors`}>
                                     <td className="px-5 py-4">
-                                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold ${item.itemType === "assignment" ? "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400" : "bg-warning-50 dark:bg-warning-900/20 text-warning-600 dark:text-warning-400"}`}>
+                                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${item.itemType === "assignment" ? "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400" : "bg-warning-50 dark:bg-warning-900/20 text-warning-600 dark:text-warning-400"}`}>
                                             <Icon icon={item.itemType === "assignment" ? "ph:clipboard-text-bold" : "ph:exam-bold"} className="w-3 h-3" />
                                             {item.itemType === "assignment" ? "Assignment" : item.AssessmentType || "Assessment"}
                                         </div>
                                     </td>
                                     <td className="px-5 py-4 font-semibold text-slate-800 dark:text-slate-100 max-w-[200px] truncate">{item.Title}</td>
                                     <td className="px-5 py-4">
-                                        <Badge label={item.SubjectName} className="badge-soft-secondary text-[11px] px-2" />
+                                        <Badge label={item.SubjectName} className="badge-soft-secondary text-xs px-2" />
                                     </td>
                                     <td className="px-5 py-4">
                                         <ScoreCard score={item.Score} total={item.TotalMarks} />
@@ -143,11 +143,11 @@ const StudentResults = () => {
                                         {item.Feedback ? (
                                             <div className="flex items-start gap-1.5">
                                                 <Icon icon="ph:chat-bold" className="w-3.5 h-3.5 text-primary-400 flex-shrink-0 mt-0.5" />
-                                                <span className="text-[12px] text-slate-500 dark:text-slate-400 italic line-clamp-2">"{item.Feedback}"</span>
+                                                <span className="text-xs text-slate-500 dark:text-slate-400 italic line-clamp-2">"{item.Feedback}"</span>
                                             </div>
-                                        ) : <span className="text-slate-300 dark:text-slate-700 text-[12px]">—</span>}
+                                        ) : <span className="text-slate-300 dark:text-slate-700 text-xs">—</span>}
                                     </td>
-                                    <td className="px-5 py-4 text-[12px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                    <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                         {new Date(item.SubmittedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
                                     </td>
                                 </tr>

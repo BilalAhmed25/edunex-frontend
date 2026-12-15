@@ -125,7 +125,7 @@ const StaffAttendance = () => {
                         <div className="font-bold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-medium">
+                        <div className="text-xs text-slate-400 font-medium">
                             {row.original.EmployeeID} • {row.original.Designation || "Staff"}
                         </div>
                     </div>
@@ -144,7 +144,7 @@ const StaffAttendance = () => {
                             <button
                                 key={opt.value}
                                 onClick={() => handleStatusChange(row.original.ID, opt.value)}
-                                className={`px-4 py-1.5 rounded-lg text-[11px] font-black tracking-widest transition-all border ${currentStatus === opt.value
+                                className={`px-4 py-1.5 rounded-lg text-xs font-black tracking-widest transition-all border ${currentStatus === opt.value
                                     ? `${opt.color} border-transparent text-white shadow-lg shadow-${opt.color}/20`
                                     : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-400 hover:border-slate-300"
                                     }`}
@@ -186,7 +186,7 @@ const StaffAttendance = () => {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-[#111111] p-4 rounded-2xl border dark:border-[#2f3336] shadow-sm">
                 <div className="flex items-center gap-4 w-full md:w-auto">
                     <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 tracking-widest px-1">Select Attendance Date</label>
+                        <label className="text-xs font-bold text-slate-400 tracking-widest px-1">Select Attendance Date</label>
                         <div className="relative group">
                             <input
                                 type="date"
@@ -202,19 +202,19 @@ const StaffAttendance = () => {
                     <div className="hidden lg:flex items-center gap-4 px-6 border-x dark:border-slate-800 h-10">
                         <div className="text-center">
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{Object.values(attendanceData).filter(a => a.status === 'Present').length}</div>
-                            <div className="text-[9px] text-success-500 font-bold tracking-widest">Present</div>
+                            <div className="text-xs text-success-500 font-bold tracking-widest">Present</div>
                         </div>
                         <div className="text-center border-l dark:border-slate-800 pl-4">
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{Object.values(attendanceData).filter(a => a.status === 'Absent').length}</div>
-                            <div className="text-[9px] text-danger-500 font-bold tracking-widest">Absent</div>
+                            <div className="text-xs text-danger-500 font-bold tracking-widest">Absent</div>
                         </div>
                         <div className="text-center border-l dark:border-slate-800 pl-4">
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{Object.values(attendanceData).filter(a => a.status === 'Late').length}</div>
-                            <div className="text-[9px] text-warning-500 font-bold tracking-widest">Late</div>
+                            <div className="text-xs text-warning-500 font-bold tracking-widest">Late</div>
                         </div>
                         <div className="text-center border-l dark:border-slate-800 pl-4">
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{Object.values(attendanceData).filter(a => a.status === 'Half Day').length}</div>
-                            <div className="text-[9px] text-primary-500 font-bold tracking-widest">Half Day</div>
+                            <div className="text-xs text-primary-500 font-bold tracking-widest">Half Day</div>
                         </div>
                     </div>
 

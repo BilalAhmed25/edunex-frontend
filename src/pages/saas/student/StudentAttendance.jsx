@@ -20,7 +20,7 @@ const CircularProgress = ({ pct, size = 120, strokeWidth = 10 }) => {
             </svg>
             <div className="absolute flex flex-col items-center">
                 <span className="text-2xl font-black text-slate-800 dark:text-white leading-none">{pct}%</span>
-                <span className="text-[10px] font-bold text-slate-400 mt-0.5 tracking-tight">Present</span>
+                <span className="text-xs font-bold text-slate-400 mt-0.5 tracking-tight">Present</span>
             </div>
         </div>
     );
@@ -86,7 +86,7 @@ const StudentAttendance = () => {
         {
             Header: "Remarks",
             accessor: "Remarks",
-            Cell: ({ value }) => <span className="text-slate-400 italic text-[12px]">{value || "—"}</span>
+            Cell: ({ value }) => <span className="text-slate-400 italic text-xs">{value || "—"}</span>
         }
     ];
 
@@ -101,16 +101,16 @@ const StudentAttendance = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left: Summary Card */}
                 <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none flex flex-col items-center justify-center text-center space-y-6">
-                    <div className="text-[11px] font-bold text-slate-400 tracking-widest">Attendance Health</div>
+                    <div className="text-xs font-bold text-slate-400 tracking-widest">Attendance Health</div>
                     <CircularProgress pct={pct} />
                     <div className="grid grid-cols-2 gap-x-8 gap-y-4 w-full pt-4 border-t dark:border-slate-800">
                         <div>
                             <div className="text-xl font-black text-slate-800 dark:text-white">{data.summary.presentCount || 0}</div>
-                            <div className="text-[10px] font-bold text-slate-400">Days Present</div>
+                            <div className="text-xs font-bold text-slate-400">Days Present</div>
                         </div>
                         <div>
                             <div className="text-xl font-black text-danger-500">{data.summary.absentCount || 0}</div>
-                            <div className="text-[10px] font-bold text-slate-400">Days Absent</div>
+                            <div className="text-xs font-bold text-slate-400">Days Absent</div>
                         </div>
                     </div>
                 </div>
@@ -126,14 +126,14 @@ const StudentAttendance = () => {
                             <select
                                 value={selectedMonth}
                                 onChange={e => setSelectedMonth(Number(e.target.value))}
-                                className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-[12px] font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500"
+                                className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500"
                             >
                                 {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                             </select>
                             <select
                                 value={selectedYear}
                                 onChange={e => setSelectedYear(Number(e.target.value))}
-                                className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-[12px] font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500"
+                                className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500"
                             >
                                 {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
                             </select>
@@ -145,7 +145,7 @@ const StudentAttendance = () => {
                             <div className="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-10 gap-2">
                                 {currentMonthData.map(d => (
                                     <div key={d.day} className="flex flex-col items-center gap-1 group">
-                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-[12px] font-bold transition-all relative ${d.record
+                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all relative ${d.record
                                             ? d.record.Status === "Present"
                                                 ? "bg-success-500 text-white shadow-sm shadow-success-200 dark:shadow-none"
                                                 : "bg-danger-500 text-white shadow-sm shadow-danger-200 dark:shadow-none"
@@ -162,7 +162,7 @@ const StudentAttendance = () => {
                                 ))}
                             </div>
                         )}
-                        <div className="mt-8 flex items-center gap-6 text-[10px] font-bold tracking-widest text-slate-400">
+                        <div className="mt-8 flex items-center gap-6 text-xs font-bold tracking-widest text-slate-400">
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-success-500" /><span className="dark:text-slate-500">Present</span></div>
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-danger-500" /><span className="dark:text-slate-500">Absent</span></div>
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800" /><span className="dark:text-slate-500">No Record</span></div>

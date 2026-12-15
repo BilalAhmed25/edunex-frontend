@@ -75,7 +75,7 @@ const DashboardSettings = () => {
                         <div className="bg-primary-50 dark:bg-primary-500/10 p-4 rounded-xl border border-primary-200 dark:border-primary-500/30 mb-6">
                             <div className="flex gap-3">
                                 <Icon icon="ph:info-bold" className="text-primary-500 text-xl flex-none" />
-                                <div className="text-[13px] text-primary-700 dark:text-primary-300">
+                                <div className="text-sm text-primary-700 dark:text-primary-300">
                                     Only widgets belonging to modules you have access to will be displayed on your main dashboard.
                                 </div>
                             </div>
@@ -101,14 +101,14 @@ const DashboardSettings = () => {
                                         <div className={`mt-1 h-5 w-5 rounded flex items-center justify-center transition-all border ${
                                             isChecked ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
                                         }`}>
-                                            {isChecked && <Icon icon="ph:check-bold" className="text-[10px]" />}
+                                            {isChecked && <Icon icon="ph:check-bold" className="text-xs" />}
                                         </div>
                                         <div className="flex-1">
                                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                                                 {widget.title}
                                                 {!hasAccess && <Icon icon="ph:lock-key-bold" className="text-slate-400 text-xs" />}
                                             </div>
-                                            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                                                 {widget.description}
                                             </div>
                                         </div>

@@ -113,7 +113,7 @@ const NotificationItem = ({ item, onDismiss }) => {
             className={`pointer-events-auto flex items-center gap-3 min-w-[280px] max-w-[460px] rounded-2xl px-4 py-3 bg-white/70 dark:bg-[#14161F]/75 backdrop-blur-xl border shadow-[0_14px_40px_-10px_rgba(15,23,42,0.24)] ${style.borderClass}`}
         >
             <Icon icon={style.icon} className={`text-lg shrink-0 ${style.iconClass}`} />
-            <span className={`flex-1 text-[13.5px] font-medium leading-snug break-words ${style.textClass}`}>
+            <span className={`flex-1 text-sm font-medium leading-snug break-words ${style.textClass}`}>
                 {item.text}
             </span>
             <button

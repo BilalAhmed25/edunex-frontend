@@ -145,7 +145,7 @@ const TeacherAssignments = () => {
             Cell: ({ row }) => (
                 <div>
                     <div className="font-semibold text-slate-800 dark:text-slate-100">{row.original.Title}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">{row.original.SubjectName}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{row.original.SubjectName}</div>
                 </div>
             ),
         },
@@ -155,8 +155,8 @@ const TeacherAssignments = () => {
             width: 200,
             Cell: ({ row }) => (
                 <div className="flex items-center gap-1">
-                    <Badge label={row.original.ClassName} className="badge-soft-primary text-[11px] font-semibold px-2.5" />
-                    {row.original.SectionName && <Badge label={row.original.SectionName} className="badge-soft-secondary text-[11px] px-2" />}
+                    <Badge label={row.original.ClassName} className="badge-soft-primary text-xs font-semibold px-2.5" />
+                    {row.original.SectionName && <Badge label={row.original.SectionName} className="badge-soft-secondary text-xs px-2" />}
                 </div>
             ),
         },
@@ -167,7 +167,7 @@ const TeacherAssignments = () => {
                 const d = new Date(value);
                 const isPast = d < new Date();
                 return (
-                    <span className={`text-[12px] font-medium ${isPast ? "text-danger-500" : "text-slate-600 dark:text-slate-300"}`}>
+                    <span className={`text-xs font-medium ${isPast ? "text-danger-500" : "text-slate-600 dark:text-slate-300"}`}>
                         {d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
                     </span>
                 );
@@ -184,7 +184,7 @@ const TeacherAssignments = () => {
             Cell: ({ value }) => (
                 <Badge
                     label={`${value} submitted`}
-                    className={`text-[11px] font-semibold px-2.5 ${value > 0 ? "badge-soft-success" : "badge-soft-warning"}`}
+                    className={`text-xs font-semibold px-2.5 ${value > 0 ? "badge-soft-success" : "badge-soft-warning"}`}
                 />
             ),
         },
@@ -192,7 +192,7 @@ const TeacherAssignments = () => {
             Header: "Status",
             accessor: "Status",
             Cell: ({ value }) => (
-                <Badge label={value} className={`text-[11px] capitalize font-semibold px-2.5 ${value === "active" ? "badge-soft-success" : "badge-soft-secondary"}`} />
+                <Badge label={value} className={`text-xs capitalize font-semibold px-2.5 ${value === "active" ? "badge-soft-success" : "badge-soft-secondary"}`} />
             ),
         },
         {
@@ -200,10 +200,10 @@ const TeacherAssignments = () => {
             accessor: "FileURL",
             Cell: ({ value }) => value ? (
                 <a href={value} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px] text-primary-500 hover:text-primary-600 font-semibold">
+                    className="inline-flex items-center gap-1.5 text-xs text-primary-500 hover:text-primary-600 font-semibold">
                     <Icon icon="ph:paperclip-bold" className="w-3.5 h-3.5" /> View File
                 </a>
-            ) : <span className="text-slate-300 dark:text-slate-700 text-[11px]">—</span>,
+            ) : <span className="text-slate-300 dark:text-slate-700 text-xs">—</span>,
         },
         {
             Header: "Actions",
@@ -253,7 +253,7 @@ const TeacherAssignments = () => {
                         </div>
                         <div>
                             <div className="text-2xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-[11px] text-slate-400 font-medium tracking-wide">{s.label}</div>
+                            <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
                         </div>
                     </div>
                 ))}
@@ -327,7 +327,7 @@ const TeacherAssignments = () => {
                             ) : (
                                 <div className="flex flex-col items-center gap-1">
                                     <Icon icon="ph:upload-simple-bold" className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                                    <span className="text-[12px] text-slate-400">Click to upload or drag and drop</span>
+                                    <span className="text-xs text-slate-400">Click to upload or drag and drop</span>
                                 </div>
                             )}
                         </div>
@@ -345,8 +345,8 @@ const TeacherAssignments = () => {
                     )}
 
                     <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-[11px] tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
-                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-[11px] tracking-wider h-[44px] rounded-xl"
+                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
+                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-xs tracking-wider h-[44px] rounded-xl"
                             text={isSubmitting ? "Saving..." : (isEditMode ? "Update Assignment" : "Publish Assignment")} />
                     </div>
                 </form>

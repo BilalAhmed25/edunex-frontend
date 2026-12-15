@@ -1,6 +1,6 @@
 .btn {
-    @apply font-medium tracking-[0.02rem] py-[9px] px-5 rounded-lg capitalize transition-all duration-150 md:whitespace-nowrap whitespace-normal items-center relative;
-    font-size: 13.5px;
+    @apply font-medium text-sm tracking-[0.015rem] py-[9px] px-5 rounded-lg capitalize transition-all duration-150 md:whitespace-nowrap whitespace-normal items-center relative;
+    font-size: 0.875rem;
 
     &:hover {
         @apply opacity-100 !important;

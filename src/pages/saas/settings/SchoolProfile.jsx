@@ -116,7 +116,7 @@ const SchoolProfile = () => {
                                     />
                                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center ">
                                         <Icon icon="ph:upload-simple-bold" className="text-white text-3xl mb-1" />
-                                        <span className="text-[10px] text-white font-bold">Change Logo</span>
+                                        <span className="text-xs text-white font-bold">Change Logo</span>
                                     </div>
                                 </div>
                             </div>
@@ -137,7 +137,7 @@ const SchoolProfile = () => {
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-slate-400 font-medium">Status</span>
-                                <span className="bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tighter">Active</span>
+                                <span className="bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-xs font-bold tracking-tighter">Active</span>
                             </div>
                         </div>
                     </Card>

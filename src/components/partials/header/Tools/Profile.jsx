@@ -32,7 +32,7 @@ const ProfileLabel = ({ user }) => {
                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-[150px] truncate">
                     {displayName}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                     {user?.RoleName || "User"}
                 </div>
             </div>
@@ -181,7 +181,7 @@ const Profile = () => {
                                         {isDark ? "Light Theme" : "Dark Theme"}
                                     </span>
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-xs font-semibold text-slate-400">
                                     {isDark ? "Dark" : "Light"}
                                 </span>
                             </button>
@@ -207,7 +207,7 @@ const Profile = () => {
                                         {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                                     </span>
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-xs font-semibold text-slate-400">
                                     {isFullscreen ? "On" : "Off"}
                                 </span>
                             </button>

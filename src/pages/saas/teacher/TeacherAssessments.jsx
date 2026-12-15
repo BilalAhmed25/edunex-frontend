@@ -178,7 +178,7 @@ const TeacherAssessments = () => {
 
     const statusBadge = (s) => {
         const map = { draft: "badge-soft-secondary", active: "badge-soft-success", closed: "badge-soft-danger" };
-        return <Badge label={s} className={`text-[11px] capitalize font-semibold px-2.5 ${map[s] || "badge-soft-secondary"}`} />;
+        return <Badge label={s} className={`text-xs capitalize font-semibold px-2.5 ${map[s] || "badge-soft-secondary"}`} />;
     };
 
     const columns = useMemo(() => [
@@ -188,9 +188,9 @@ const TeacherAssessments = () => {
                 <div>
                     <div className="font-semibold text-slate-800 dark:text-slate-100">{r.Title}</div>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[11px] text-slate-400">{r.SubjectName}</span>
+                        <span className="text-xs text-slate-400">{r.SubjectName}</span>
                         <span className="text-slate-300 dark:text-slate-700">•</span>
-                        <Badge label={r.AssessmentType} className={`text-[10px] px-2 ${r.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
+                        <Badge label={r.AssessmentType} className={`text-xs px-2 ${r.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
                     </div>
                 </div>
             ),
@@ -199,15 +199,15 @@ const TeacherAssessments = () => {
             Header: "Class",
             Cell: ({ row: { original: r } }) => (
                 <div className="flex gap-1">
-                    <Badge label={r.ClassName} className="badge-soft-primary text-[11px] font-semibold px-2.5" />
-                    {r.SectionName && <Badge label={r.SectionName} className="badge-soft-secondary text-[11px] px-2" />}
+                    <Badge label={r.ClassName} className="badge-soft-primary text-xs font-semibold px-2.5" />
+                    {r.SectionName && <Badge label={r.SectionName} className="badge-soft-secondary text-xs px-2" />}
                 </div>
             ),
         },
         {
             Header: "Window",
             Cell: ({ row: { original: r } }) => (
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
                     {r.StartDateTime && <div><Icon icon="ph:play-bold" className="w-2.5 h-2.5 inline mr-1 text-success-500" />{formatDate(r.StartDateTime)}</div>}
                     {r.EndDateTime   && <div><Icon icon="ph:stop-bold"  className="w-2.5 h-2.5 inline mr-1 text-danger-500" />{formatDate(r.EndDateTime)}</div>}
                     {!r.StartDateTime && <span className="text-slate-300 dark:text-slate-700">—</span>}
@@ -219,12 +219,12 @@ const TeacherAssessments = () => {
             Cell: ({ row: { original: r } }) => (
                 <div className="flex items-center gap-2">
                     {r.TimeLimitMinutes && (
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md font-medium">
+                        <span className="inline-flex items-center gap-1 text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md font-medium">
                             <Icon icon="ph:timer-bold" className="w-3 h-3" />{r.TimeLimitMinutes}m
                         </span>
                     )}
                     {r.CameraRestriction ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-danger-50 dark:bg-danger-900/20 text-danger-600 px-2 py-0.5 rounded-md font-medium">
+                        <span className="inline-flex items-center gap-1 text-xs bg-danger-50 dark:bg-danger-900/20 text-danger-600 px-2 py-0.5 rounded-md font-medium">
                             <Icon icon="ph:camera-bold" className="w-3 h-3" />Cam ON
                         </span>
                     ) : null}
@@ -235,7 +235,7 @@ const TeacherAssessments = () => {
         {
             Header: "Submissions",
             accessor: "SubmissionCount",
-            Cell: ({ value }) => <Badge label={`${value} submitted`} className={`text-[11px] font-semibold px-2.5 ${value > 0 ? "badge-soft-success" : "badge-soft-warning"}`} />,
+            Cell: ({ value }) => <Badge label={`${value} submitted`} className={`text-xs font-semibold px-2.5 ${value > 0 ? "badge-soft-success" : "badge-soft-warning"}`} />,
         },
         { Header: "Status", accessor: "Status", Cell: ({ value }) => statusBadge(value) },
         {
@@ -282,7 +282,7 @@ const TeacherAssessments = () => {
                         </div>
                         <div>
                             <div className="text-2xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-[11px] text-slate-400 font-medium tracking-wide">{s.label}</div>
+                            <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
                         </div>
                     </div>
                 ))}
@@ -347,7 +347,7 @@ const TeacherAssessments = () => {
                             </div>
                             <div>
                                 <div className="font-semibold text-sm text-slate-700 dark:text-slate-200">Camera Restriction</div>
-                                <div className="text-[11px] text-slate-400">Students must verify camera before starting the exam</div>
+                                <div className="text-xs text-slate-400">Students must verify camera before starting the exam</div>
                             </div>
                         </div>
                     <Switch
@@ -370,7 +370,7 @@ const TeacherAssessments = () => {
                                 Questions ({questions.length})
                             </h4>
                             <button type="button" onClick={addQuestion}
-                                className="inline-flex items-center gap-1.5 text-[12px] text-primary-500 hover:text-primary-600 font-semibold bg-primary-50 dark:bg-primary-900/10 px-3 py-1.5 rounded-lg transition-colors">
+                                className="inline-flex items-center gap-1.5 text-xs text-primary-500 hover:text-primary-600 font-semibold bg-primary-50 dark:bg-primary-900/10 px-3 py-1.5 rounded-lg transition-colors">
                                 <Icon icon="ph:plus-bold" className="w-3.5 h-3.5" /> Add Question
                             </button>
                         </div>
@@ -379,7 +379,7 @@ const TeacherAssessments = () => {
                             {questions.map((q, qi) => (
                                 <div key={qi} className="border dark:border-[#2f3336] rounded-xl p-4 bg-white dark:bg-[#0d0d0d] space-y-3">
                                     <div className="flex items-start gap-3">
-                                        <span className="w-7 h-7 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-500 text-[12px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                        <span className="w-7 h-7 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-500 text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                                             {qi + 1}
                                         </span>
                                         <div className="flex-1 space-y-3">
@@ -411,7 +411,7 @@ const TeacherAssessments = () => {
                                                                 {q.correctAnswer === String(oi) && <Icon icon="ph:check-bold" className="w-2.5 h-2.5 text-white" />}
                                                             </div>
                                                             <input
-                                                                className="flex-1 text-[12px] bg-transparent outline-none text-slate-700 dark:text-slate-300"
+                                                                className="flex-1 text-xs bg-transparent outline-none text-slate-700 dark:text-slate-300"
                                                                 placeholder={`Option ${String.fromCharCode(65 + oi)}`}
                                                                 value={opt}
                                                                 onChange={(e) => { e.stopPropagation(); updateOption(qi, oi, e.target.value); }}
@@ -435,8 +435,8 @@ const TeacherAssessments = () => {
                     </div>
 
                     <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-[11px] tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
-                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-[11px] tracking-wider h-[44px] rounded-xl"
+                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
+                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-xs tracking-wider h-[44px] rounded-xl"
                             text={isSubmitting ? "Saving..." : (isEditMode ? "Update Assessment" : "Save Assessment")} />
                     </div>
                 </form>

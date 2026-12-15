@@ -172,7 +172,7 @@ const Invoices = () => {
                         options={years}
                         value={selectedYear}
                         onChange={(val) => setSelectedYear(val)}
-                        className="w-[180px]  text-[13px]"
+                        className="w-[180px]  text-sm"
                         icon="ph:calendar-bold"
                         label="Academic Session"
                     />
@@ -192,19 +192,19 @@ const Invoices = () => {
                                     value={admNo}
                                     onChange={(e) => setAdmNo(e.target.value)}
                                     className="flex-1"
-                                    inputClass="h-[38px] text-[12px] bg-slate-50 dark:bg-slate-900/50"
+                                    inputClass="h-[38px] text-xs bg-slate-50 dark:bg-slate-900/50"
                                     icon="ph:identification-card-bold"
                                 />
                                 <Button
                                     text={loading ? "..." : "Sync"}
-                                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-[10px] h-[38px]"
+                                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-xs h-[38px]"
                                     onClick={handleSearchStudent}
                                     disabled={loading}
                                     icon="ph:magnifying-glass-bold"
                                 />
                                 <Button
                                     text="Account Ledger"
-                                    className="btn-light px-4 rounded-lg font-bold tracking-wider text-[10px] h-[38px] border-dashed"
+                                    className="btn-light px-4 rounded-lg font-bold tracking-wider text-xs h-[38px] border-dashed"
                                     onClick={fetchStudentHistory}
                                     icon="ph:book-bold"
                                     disabled={!student}
@@ -222,16 +222,16 @@ const Invoices = () => {
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">{student.FirstName} {student.LastName}</h4>
-                                            <p className="text-[10px] text-slate-500 font-medium tracking-wide">{student.ClassName} • {student.AcademicYearName}</p>
+                                            <p className="text-xs text-slate-500 font-medium tracking-wide">{student.ClassName} • {student.AcademicYearName}</p>
                                         </div>
                                     </div>
                                     <div className="flex gap-6 border-l dark:border-slate-700/50 pl-5">
                                         <div className="text-center">
-                                            <div className="text-[9px] font-bold text-slate-400 tracking-widest leading-tight">Concession</div>
+                                            <div className="text-xs font-bold text-slate-400 tracking-widest leading-tight">Concession</div>
                                             <div className="font-bold text-primary-500 text-xs">Rs. {student.ConcessionValue}</div>
                                         </div>
                                         <div className="text-center pl-4 border-l dark:border-slate-700/50">
-                                            <div className="text-[9px] font-bold text-slate-400 tracking-widest leading-tight">Roll No</div>
+                                            <div className="text-xs font-bold text-slate-400 tracking-widest leading-tight">Roll No</div>
                                             <div className="font-bold text-slate-700 dark:text-slate-300 text-xs">#{student.RollNumber}</div>
                                         </div>
                                     </div>
@@ -240,7 +240,7 @@ const Invoices = () => {
                                 {/* Fee Type Selection */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-3">
-                                        <h5 className="text-[10px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
+                                        <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
                                             <Icon icon="ph:plus-circle-bold" className="text-success-500 w-4 h-4" />
                                             Available Charges
                                         </h5>
@@ -252,18 +252,18 @@ const Invoices = () => {
                                                     className="flex items-center justify-between p-3 rounded-xl border dark:border-slate-700 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all text-left bg-white dark:bg-[#111111] group"
                                                 >
                                                     <div>
-                                                        <div className="text-[12px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary-500">{fs.FeeType}</div>
-                                                        <div className="text-[9px] text-slate-400 font-medium">Class Standard</div>
+                                                        <div className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary-500">{fs.FeeType}</div>
+                                                        <div className="text-xs text-slate-400 font-medium">Class Standard</div>
                                                     </div>
                                                     <div className="font-black text-slate-800 dark:text-slate-100 text-xs text-right">Rs. {fs.Amount}</div>
                                                 </button>
                                             ))}
-                                            {classFeeStructures.length === 0 && <div className="py-8 text-center text-[10px] text-slate-400 font-medium">No structures found for this class.</div>}
+                                            {classFeeStructures.length === 0 && <div className="py-8 text-center text-xs text-slate-400 font-medium">No structures found for this class.</div>}
                                         </div>
                                     </div>
 
                                     <div className="space-y-3">
-                                        <h5 className="text-[10px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
+                                        <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
                                             <Icon icon="ph:list-checks-bold" className="text-primary-500 w-4 h-4" />
                                             Charge Assignments
                                         </h5>
@@ -271,15 +271,15 @@ const Invoices = () => {
                                             {selectedFees.length === 0 && (
                                                 <div className="py-12 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-slate-300">
                                                     <Icon icon="ph:shopping-cart-simple-duotone" className="w-10 h-10 opacity-20" />
-                                                    <p className="text-[10px]  font-medium mt-2">No charges selected</p>
+                                                    <p className="text-xs  font-medium mt-2">No charges selected</p>
                                                 </div>
                                             )}
                                             {selectedFees.map((f) => (
                                                 <div key={f.FeeType} className="bg-white dark:bg-[#111111] rounded-xl border dark:border-slate-700 p-3 shadow-sm space-y-2">
                                                     <div className="flex justify-between items-start">
                                                         <div>
-                                                            <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100 tracking-wide">{f.FeeType}</div>
-                                                            <div className="text-[9px] text-slate-400 font-bold tracking-wider">Rs. {f.Amount} / Month</div>
+                                                            <div className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-wide">{f.FeeType}</div>
+                                                            <div className="text-xs text-slate-400 font-bold tracking-wider">Rs. {f.Amount} / Month</div>
                                                         </div>
                                                         <button onClick={() => handleRemoveFeeType(f.FeeType)} className="text-slate-200 hover:text-danger-500 transition-colors">
                                                             <Icon icon="ph:minus-circle-bold" className="w-5 h-5" />
@@ -291,7 +291,7 @@ const Invoices = () => {
                                                         options={months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value))}
                                                         value={f.months}
                                                         onChange={(m) => handleMonthChange(f.FeeType, m)}
-                                                        className="text-[12px]"
+                                                        className="text-xs"
                                                         icon="ph:calendar-bold"
                                                     />
                                                 </div>
@@ -303,7 +303,7 @@ const Invoices = () => {
                         ) : (
                             <div className="py-32 flex flex-col items-center justify-center text-slate-400 opacity-60">
                                 <Icon icon="ph:user-focus-duotone" className="w-16 h-16 mb-1" />
-                                <p className="text-[14px]  text-center leading-loose">Synchronize student profile to begin voucher generation.</p>
+                                <p className="text-sm  text-center leading-loose">Synchronize student profile to begin voucher generation.</p>
                             </div>
                         )}
                     </Card>
@@ -316,19 +316,19 @@ const Invoices = () => {
                             {/* Breakdown Section */}
                             {selectedFees.length > 0 && (
                                 <div className="space-y-3 pb-4 border-b dark:border-slate-800">
-                                    <div className="text-[11px] font-bold text-slate-400 tracking-wider mb-2 flex items-center justify-between">
+                                    <div className="text-xs font-bold text-slate-400 tracking-wider mb-2 flex items-center justify-between">
                                         <span>Fee Breakdown</span>
-                                        <div className="text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500 font-bold">{selectedFees.length} Items</div>
+                                        <div className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500 font-bold">{selectedFees.length} Items</div>
                                     </div>
                                     {selectedFees.map((f) => (
                                         <div key={f.FeeType} className="flex justify-between items-start">
                                             <div className="flex-1 pr-4">
-                                                <div className="text-[13px] font-bold text-slate-700 dark:text-slate-200 leading-none mb-1">{f.FeeType}</div>
-                                                <div className="text-[11px] text-slate-400 font-medium truncate max-w-[200px]">
+                                                <div className="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none mb-1">{f.FeeType}</div>
+                                                <div className="text-xs text-slate-400 font-medium truncate max-w-[200px]">
                                                     {f.months.length > 0 ? f.months.map(m => m.label).join(', ') : 'No months selected'}
                                                 </div>
                                             </div>
-                                            <div className="text-[13px] font-bold text-slate-600 dark:text-slate-300">
+                                            <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
                                                 Rs. {(f.Amount * f.months.length).toLocaleString()}
                                             </div>
                                         </div>
@@ -338,12 +338,12 @@ const Invoices = () => {
 
                             <div className="space-y-3">
                                 <div className="flex justify-between items-center px-1">
-                                    <span className="text-slate-500 font-medium text-[13px]">Gross Total</span>
-                                    <span className="text-[15px] font-bold text-slate-800 dark:text-slate-100">Rs. {calculation.total.toLocaleString()}</span>
+                                    <span className="text-slate-500 font-medium text-sm">Gross Total</span>
+                                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">Rs. {calculation.total.toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between items-center px-1">
-                                    <span className="text-slate-500 font-medium text-[13px]">Fee Concession</span>
-                                    <span className="text-[15px] font-bold text-success-500">- Rs. {calculation.concession.toLocaleString()}</span>
+                                    <span className="text-slate-500 font-medium text-sm">Fee Concession</span>
+                                    <span className="text-sm font-bold text-success-500">- Rs. {calculation.concession.toLocaleString()}</span>
                                 </div>
 
                                 <div className="pt-4 border-t dark:border-slate-800 flex justify-between items-center px-1">
@@ -354,12 +354,12 @@ const Invoices = () => {
 
                             <Button
                                 text={loading ? "Generating..." : "Finalize & Issue Voucher"}
-                                className="btn-primary w-full mt-4 rounded-xl text-[13px]"
+                                className="btn-primary w-full mt-4 rounded-xl text-sm"
                                 disabled={loading || !student || selectedFees.length === 0}
                                 onClick={handleGenerateVoucher}
                                 icon="ph:paper-plane-tilt-bold"
                             />
-                            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-bold tracking-widest mt-4">
+                            <div className="flex items-center justify-center gap-2 text-xs text-slate-400 font-bold tracking-widest mt-4">
                                 <Icon icon="ph:lock-key-bold" className="text-success-500 w-3 h-3" />
                                 Official Transaction
                             </div>
@@ -377,9 +377,9 @@ const Invoices = () => {
             >
                 <div className="space-y-4 p-2">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-[12px] border-separate border-spacing-y-2">
+                        <table className="w-full text-left text-xs border-separate border-spacing-y-2">
                             <thead>
-                                <tr className="text-slate-400 font-bold tracking-widest text-[10px]">
+                                <tr className="text-slate-400 font-bold tracking-widest text-xs">
                                     <th className="px-4">Voucher #</th>
                                     <th className="px-4">Date</th>
                                     <th className="px-4">Session</th>
@@ -393,7 +393,7 @@ const Invoices = () => {
                                     <tr key={v.ID} className="bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                                         <td className="px-4 py-3 font-bold text-primary-500">{v.VoucherNumber}</td>
                                         <td className="px-4 py-3 font-medium text-slate-600 dark:text-slate-300">{moment(v.CreatedAt).format('DD MMM YYYY')}</td>
-                                        <td className="px-4 py-3 text-slate-500 font-bold text-[10px]">{v.AcademicYearName}</td>
+                                        <td className="px-4 py-3 text-slate-500 font-bold text-xs">{v.AcademicYearName}</td>
                                         <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100">Rs. {v.PayableAmount.toLocaleString()}</td>
                                         <td className="px-4 py-3">
                                             <Badge label={v.Status} className={v.Status === 'Paid' ? 'badge-soft-success' : 'badge-soft-warning'} />

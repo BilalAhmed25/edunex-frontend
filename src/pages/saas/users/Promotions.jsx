@@ -98,7 +98,7 @@ const Promotions = () => {
                     </div>
                     <div>
                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-[10px] text-slate-400 tracking-widest font-mono">GR NO: {row.original.AdmissionNumber}</div>
+                        <div className="text-xs text-slate-400 tracking-widest font-mono">GR NO: {row.original.AdmissionNumber}</div>
                     </div>
                 </div>
             )
@@ -111,7 +111,7 @@ const Promotions = () => {
         {
             Header: "Current Info",
             Cell: ({ row }) => (
-                <div className="text-[11px] text-slate-400">
+                <div className="text-xs text-slate-400">
                     {row.original.ClassName} - {row.original.SectionName} ({row.original.AcademicYear})
                 </div>
             )
@@ -213,7 +213,7 @@ const Promotions = () => {
                         />
                     </div>
                     <div className="mt-6 flex justify-end">
-                        <div className="text-[10px] text-slate-400 font-medium italic">Ensure the next academic year is created first.</div>
+                        <div className="text-xs text-slate-400 font-medium italic">Ensure the next academic year is created first.</div>
                     </div>
                 </Card>
             </div>

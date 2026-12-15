@@ -33,7 +33,7 @@ const ReportHeader = ({ className = "" }) => {
                 <h1 className="text-xl sm:text-2xl font-black text-slate-800 leading-tight sm:leading-none mb-1.5 sm:mb-1">
                     {school?.Name || "Institutional Name"}
                 </h1>
-                <p className="text-[10px] sm:text-[11px] text-slate-700 tracking-widest leading-relaxed max-w-sm sm:max-w-none mx-auto">
+                <p className="text-xs sm:text-xs text-slate-700 tracking-widest leading-relaxed max-w-sm sm:max-w-none mx-auto">
                     {school?.Address || "Institutional Street Address, City, Country"}
                 </p>
             </div>

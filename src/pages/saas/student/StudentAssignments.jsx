@@ -13,12 +13,12 @@ const StatusBadge = ({ dueDate, submission }) => {
     if (submission) {
         if (submission.MarksPublished && submission.Marks != null) {
             const pct = (submission.Marks / 100) * 100;
-            return <Badge label={`Graded: ${submission.Marks}`} className={`text-[11px] font-bold px-2.5 ${pct >= 80 ? "badge-soft-success" : pct >= 60 ? "badge-soft-warning" : "badge-soft-danger"}`} />;
+            return <Badge label={`Graded: ${submission.Marks}`} className={`text-xs font-bold px-2.5 ${pct >= 80 ? "badge-soft-success" : pct >= 60 ? "badge-soft-warning" : "badge-soft-danger"}`} />;
         }
-        return <Badge label="Submitted" className="badge-soft-primary text-[11px] font-semibold px-2.5" />;
+        return <Badge label="Submitted" className="badge-soft-primary text-xs font-semibold px-2.5" />;
     }
     const isPast = new Date(dueDate) < new Date();
-    return <Badge label={isPast ? "Overdue" : "Pending"} className={`text-[11px] font-semibold px-2.5 ${isPast ? "badge-soft-danger" : "badge-soft-warning"}`} />;
+    return <Badge label={isPast ? "Overdue" : "Pending"} className={`text-xs font-semibold px-2.5 ${isPast ? "badge-soft-danger" : "badge-soft-warning"}`} />;
 };
 
 const StudentAssignments = () => {
@@ -114,9 +114,9 @@ const StudentAssignments = () => {
                     { key: "submitted", label: "Submitted", count: submitted.length, color: "text-success-500" },
                 ].map(t => (
                     <button key={t.key} onClick={() => setActiveTab(t.key)}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-[12px] font-bold tracking-wide transition-all ${activeTab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
+                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold tracking-wide transition-all ${activeTab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
                         {t.label}
-                        <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${activeTab === t.key ? "bg-primary-100 dark:bg-primary-900/30 text-primary-600" : "bg-slate-200 dark:bg-slate-700 text-slate-500"}`}>
+                        <span className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center ${activeTab === t.key ? "bg-primary-100 dark:bg-primary-900/30 text-primary-600" : "bg-slate-200 dark:bg-slate-700 text-slate-500"}`}>
                             {t.count}
                         </span>
                     </button>
@@ -149,29 +149,29 @@ const StudentAssignments = () => {
                                         <div>
                                             <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">{a.Title}</h3>
                                             <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                                <Badge label={a.SubjectName} className="badge-soft-primary text-[10px] font-semibold px-2" />
-                                                <Badge label={a.ClassName} className="badge-soft-secondary text-[10px] px-2" />
-                                                <span className="text-[11px] text-slate-400">by {a.TeacherName}</span>
+                                                <Badge label={a.SubjectName} className="badge-soft-primary text-xs font-semibold px-2" />
+                                                <Badge label={a.ClassName} className="badge-soft-secondary text-xs px-2" />
+                                                <span className="text-xs text-slate-400">by {a.TeacherName}</span>
                                             </div>
                                         </div>
                                         <StatusBadge dueDate={a.DueDate} submission={sub} />
                                     </div>
-                                    {a.Description && <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">{a.Description}</p>}
+                                    {a.Description && <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">{a.Description}</p>}
                                     <div className="flex items-center gap-4 mt-3 flex-wrap">
-                                        <span className={`flex items-center gap-1.5 text-[12px] font-medium ${due.isPast && !sub ? "text-danger-500" : "text-slate-500 dark:text-slate-400"}`}>
+                                        <span className={`flex items-center gap-1.5 text-xs font-medium ${due.isPast && !sub ? "text-danger-500" : "text-slate-500 dark:text-slate-400"}`}>
                                             <Icon icon="ph:clock-bold" className="w-3.5 h-3.5" /> Due: {due.text}
                                         </span>
-                                        <span className="flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400">
+                                        <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                             <Icon icon="ph:star-bold" className="w-3.5 h-3.5 text-warning-400" /> {a.MaxMarks} marks
                                         </span>
                                         {a.FileURL && (
                                             <a href={a.FileURL} target="_blank" rel="noopener noreferrer"
-                                                className="flex items-center gap-1.5 text-[12px] text-primary-500 hover:text-primary-600 font-semibold">
+                                                className="flex items-center gap-1.5 text-xs text-primary-500 hover:text-primary-600 font-semibold">
                                                 <Icon icon="ph:paperclip-bold" className="w-3.5 h-3.5" /> Download
                                             </a>
                                         )}
                                         {sub?.Feedback && (
-                                            <div className="flex items-start gap-1.5 text-[12px] text-slate-500 dark:text-slate-400 border-l dark:border-slate-700 pl-3 ml-1">
+                                            <div className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 border-l dark:border-slate-700 pl-3 ml-1">
                                                 <Icon icon="ph:chat-bold" className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-primary-400" />
                                                 <span className="italic">"{sub.Feedback}"</span>
                                             </div>
@@ -181,11 +181,11 @@ const StudentAssignments = () => {
                                 {(!sub || (sub.Marks == null && !sub.MarksPublished)) ? (
                                     <button
                                         onClick={() => openSubmit(a)}
-                                        className={`flex-shrink-0 px-4 py-2 rounded-lg text-[12px] font-bold transition-all ${sub ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700" : "bg-primary-500 hover:bg-primary-600 text-white shadow-sm shadow-primary-200 dark:shadow-primary-900/30"}`}>
+                                        className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-bold transition-all ${sub ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700" : "bg-primary-500 hover:bg-primary-600 text-white shadow-sm shadow-primary-200 dark:shadow-primary-900/30"}`}>
                                         {sub ? "Update" : "Submit"}
                                     </button>
                                 ) : (
-                                    <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-success-50 dark:bg-success-900/10 text-success-600 dark:text-success-400 text-[12px] font-bold border border-success-100 dark:border-success-800/20">
+                                    <div className="flex-shrink-0 px-4 py-2 rounded-lg bg-success-50 dark:bg-success-900/10 text-success-600 dark:text-success-400 text-xs font-bold border border-success-100 dark:border-success-800/20">
                                         Graded
                                     </div>
                                 )}
@@ -199,7 +199,7 @@ const StudentAssignments = () => {
             <Modal title={`Submit: ${target?.Title}`} activeModal={submitModal} onClose={() => setSubmitModal(false)} className="max-w-lg">
                 {target && (
                     <div className="space-y-5">
-                        <div className="p-4 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336] space-y-1.5 text-[13px]">
+                        <div className="p-4 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336] space-y-1.5 text-sm">
                             <div className="flex justify-between"><span className="text-slate-400">Subject</span><span className="font-semibold text-slate-700 dark:text-slate-200">{target.SubjectName}</span></div>
                             <div className="flex justify-between"><span className="text-slate-400">Due</span><span className={`font-semibold ${new Date(target.DueDate) < new Date() ? "text-danger-500" : "text-slate-700 dark:text-slate-200"}`}>{new Date(target.DueDate).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></div>
                             <div className="flex justify-between"><span className="text-slate-400">Max Marks</span><span className="font-semibold text-slate-700 dark:text-slate-200">{target.MaxMarks}</span></div>
@@ -222,14 +222,14 @@ const StudentAssignments = () => {
                                 ) : (
                                     <div className="flex flex-col items-center gap-1">
                                         <Icon icon="ph:upload-simple-bold" className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                                        <span className="text-[12px] text-slate-400">Click to upload</span>
+                                        <span className="text-xs text-slate-400">Click to upload</span>
                                     </div>
                                 )}
                             </div>
                             <input ref={fileRef} type="file" className="hidden" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleFileChange} />
                         </div>
 
-                        <div className="flex items-center gap-3 text-slate-400 text-[12px]">
+                        <div className="flex items-center gap-3 text-slate-400 text-xs">
                             <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />or write a response
                             <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
                         </div>
@@ -237,8 +237,8 @@ const StudentAssignments = () => {
                         <Textarea label="Write your solution or answer here..." value={textResponse} className="w-100" onChange={e => setTextResponse(e.target.value)} row={4} />
 
                         <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 text-[11px] tracking-wider h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
-                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 text-[11px] tracking-wider h-[42px] rounded-lg" onClick={handleSubmit} />
+                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 text-xs tracking-wider h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
+                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 text-xs tracking-wider h-[42px] rounded-lg" onClick={handleSubmit} />
                         </div>
                     </div>
                 )}

@@ -81,7 +81,7 @@ const Modal = ({
                                                     <h2 className="capitalize leading-6 font-bold text-lg text-slate-800 dark:text-slate-100 ">
                                                         {title}
                                                     </h2>
-                                                    <button onClick={closeModal} className="text-[22px]">
+                                                    <button onClick={closeModal} className="text-xl">
                                                         <Icon icon="heroicons-outline:x" />
                                                     </button>
                                                 </div>
@@ -139,7 +139,7 @@ const Modal = ({
                                                 <button
                                                     type="button"
                                                     onClick={onClose}
-                                                    className="p-1.5 rounded-lg text-[20px] text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+                                                    className="p-1.5 rounded-lg text-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
                                                 >
                                                     <Icon icon="heroicons-outline:x" />
                                                 </button>

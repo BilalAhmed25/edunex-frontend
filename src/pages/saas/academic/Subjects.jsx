@@ -275,7 +275,7 @@ const Subjects = () => {
                         icon="ph:hash-bold"
                     />
                     <div className="flex items-center space-x-3 pt-1">
-                        <label className="text-[11px] font-bold tracking-widest text-slate-400 dark:text-slate-500 ">Active Status</label>
+                        <label className="text-xs font-bold tracking-widest text-slate-400 dark:text-slate-500 ">Active Status</label>
                         <input
                             type="checkbox"
                             name="isActive"
@@ -286,7 +286,7 @@ const Subjects = () => {
                     </div>
                     <Button
                         type="submit"
-                        className="btn-primary block w-full text-center mt-6 py-3 font-bold tracking-wider text-[12px] rounded-xl"
+                        className="btn-primary block w-full text-center mt-6 py-3 font-bold tracking-wider text-xs rounded-xl"
                         text={isEditMode ? "Update Subject" : "Create Subject"}
                     />
                 </form>
@@ -300,7 +300,7 @@ const Subjects = () => {
                 className="max-w-2xl"
             >
                 <div className="space-y-4">
-                    <div className="bg-primary-50 dark:bg-primary-900/10 text-primary-600 dark:text-primary-400 p-3 rounded-xl text-[12px]  flex items-start gap-3 border border-primary-100 dark:border-primary-800/30 font-medium leading-relaxed mb-3">
+                    <div className="bg-primary-50 dark:bg-primary-900/10 text-primary-600 dark:text-primary-400 p-3 rounded-xl text-xs  flex items-start gap-3 border border-primary-100 dark:border-primary-800/30 font-medium leading-relaxed mb-3">
                         <Icon icon="ph:info-bold" className="w-5 h-5 flex-shrink-0" />
                         Assigning a subject to a class registers it within that academic track, enabling section-level teacher allocations and timetable integration.
                     </div>
@@ -312,19 +312,19 @@ const Subjects = () => {
                             value={assignClasses}
                             onChange={setAssignClasses}
                             placeholder="Select classes..."
-                            className="text-[13px]"
+                            className="text-sm"
                         />
                     </div>
 
                     <div className="pt-6 border-t dark:border-slate-700 flex justify-end gap-3 mt-4">
                         <Button
                             text="Cancel"
-                            className="btn-light  px-8 font-bold text-[11px] tracking-wider"
+                            className="btn-light  px-8 font-bold text-xs tracking-wider"
                             onClick={() => setIsAssignOpen(false)}
                         />
                         <Button
                             text="Synchronize Assignments"
-                            className="btn-primary  px-10 font-bold text-[11px] tracking-wider h-[40px] rounded-xl"
+                            className="btn-primary  px-10 font-bold text-xs tracking-wider h-[40px] rounded-xl"
                             onClick={handleSaveAssignments}
                         />
                     </div>
