@@ -315,8 +315,8 @@ const Students = () => {
             Header: "Student",
             accessor: "AdmissionNumber",
             Cell: ({ row }) => (
-                <div className="flex items-center space-x-3">
-                    <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-700 overflow-hidden border dark:border-slate-600">
+                <div className="flex items-center space-x-3 min-w-[260px]">
+                    <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-700 overflow-hidden border dark:border-slate-600 shrink-0">
                         {row.original.Photo ? (
                             <img src={row.original.Photo} alt="Profile" className="h-full w-full object-cover" />
                         ) : (
@@ -325,11 +325,11 @@ const Students = () => {
                             </div>
                         )}
                     </div>
-                    <div>
-                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             GR No: {row.original.AdmissionNumber || "N/A"}
                         </div>
                     </div>

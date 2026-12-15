@@ -123,7 +123,17 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                 </div>
 
                 {/* ── BODY: Modern Clean Editorial Print Layout ── */}
-                <div className="px-8 py-6 space-y-7">
+                <div className="px-8 py-6 space-y-6">
+                    {/* Document Heading & Issued Date */}
+                    <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200">
+                        <h2 className="text-lg font-bold text-slate-900 mb-0">
+                            Enrollment Receipt
+                        </h2>
+                        <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                            Issued: {issuedOn}
+                        </span>
+                    </div>
+
                     {/* Student Identity Band */}
                     <div className="flex items-center gap-6 pb-6 border-b border-slate-200">
                         <img
@@ -136,12 +146,9 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                         <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-4">
                                 <div className="min-w-0">
-                                    <p className="text-xs font-medium text-slate-400 mb-1">
-                                        Student Enrollment Receipt
-                                    </p>
-                                    <h2 className="text-2xl font-bold text-slate-900 leading-tight mb-0 truncate">
+                                    <h3 className="text-2xl font-bold text-slate-900 leading-tight mb-0 truncate">
                                         {fullName}
-                                    </h2>
+                                    </h3>
                                 </div>
                                 <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 whitespace-nowrap shrink-0">
                                     {enrollmentMode}
@@ -280,9 +287,8 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                     </div>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                    <span>{schoolName}</span>
-                    <span>Issued {issuedOn}</span>
+                <div className="mt-6 pt-3 border-t border-slate-100 text-xs text-slate-400">
+                    Note: This receipt is issued without any overwriting or cutting.
                 </div>
             </div>
         </div>
