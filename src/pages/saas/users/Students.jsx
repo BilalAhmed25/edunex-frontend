@@ -301,8 +301,13 @@ const Students = () => {
                     <button
                         onClick={async () => {
                             if (window.confirm("Delete student?")) {
-                                await del(`/users/students/${row.original.ID}`);
-                                fetchData();
+                                try {
+                                    await del(`/users/students/${row.original.ID}`);
+                                    toast.success("Student deleted successfully");
+                                    fetchData();
+                                } catch (err) {
+                                    toast.error(err.response?.data || "Failed to delete student");
+                                }
                             }
                         }}
                         className="text-slate-400 hover:text-danger-500 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"

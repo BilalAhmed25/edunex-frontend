@@ -18,11 +18,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import useDarkmode from "@/hooks/useDarkMode";
 import { getModuleIdByPath, checkAccess } from "@/configs/navigation";
 import { post } from "@/lib/apiClient";
+import { HeaderProvider } from "@/context/HeaderContext";
 
 const Layout = () => {
     const [isDark] = useDarkmode();
     const { width, breakpoints } = useWidth();
-    const [collapsed] = useSidebar();
+    const [collapsed, setMenuCollapsed] = useSidebar();
     const navigate = useNavigate();
     const location = useLocation();
     const { isAuth, user } = useSelector((state) => state.auth);
@@ -60,6 +61,15 @@ const Layout = () => {
         }
     }, [location.pathname, isAuth, user?.SchoolID, user?.RoleName]);
 
+    // Automatically decide sidebar collapse state based on screen width
+    useEffect(() => {
+        if (width >= 1400) {
+            setMenuCollapsed(false);
+        } else if (width >= breakpoints.xl) {
+            setMenuCollapsed(true);
+        }
+    }, [width, breakpoints.xl, setMenuCollapsed]);
+
     // Guard: render nothing before redirect fires (prevents dashboard flash)
     if (!isAuth || !user) return null;
 
@@ -74,8 +84,8 @@ const Layout = () => {
     };
 
     return (
-        <>
-            <Header className={width > breakpoints.xl ? switchHeaderClass() : ""} />
+        <HeaderProvider>
+            <Header />
             {menuType === "vertical" && width > breakpoints.xl && !menuHidden && (
                 <Sidebar />
             )}
@@ -96,7 +106,7 @@ const Layout = () => {
                 ></div>
             )}
 
-            <div className={`content-wrapper transition-all duration-150 ${width > 1280 ? switchHeaderClass() : ""}`}>
+            <div className={`content-wrapper pt-[68px] transition-all duration-150 ${width > 1280 ? switchHeaderClass() : ""}`}>
                 {/* md:min-h-screen will h-full*/}
                 <div className="page-content   page-min-height  ">
                     <div className={contentWidth === "boxed" ? "container mx-auto" : "container-fluid"}>
@@ -131,7 +141,7 @@ const Layout = () => {
             </div>
 
             <Footer className={width > breakpoints.xl ? switchHeaderClass() : ""} />
-        </>
+        </HeaderProvider>
     );
 };
 

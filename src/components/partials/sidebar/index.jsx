@@ -1,5 +1,4 @@
 import React, { useRef, useEffect, useState } from "react";
-import SidebarLogo from "./Logo";
 import Navmenu from "./Navmenu";
 import { getNavigationByAccess } from "@/configs/navigation";
 import { useSelector } from "react-redux";
@@ -52,14 +51,13 @@ const Sidebar = () => {
                     setMenuHover(false);
                 }}
             >
-                <SidebarLogo menuHover={menuHover} />
                 <div
-                    className={`h-[60px]  absolute top-[80px] z-[1] w-full transition-all duration-200 pointer-events-none ${scroll ? " opacity-100" : " opacity-0"
+                    className={`h-[40px] absolute top-0 z-[1] w-full transition-all duration-200 pointer-events-none ${scroll ? " opacity-100" : " opacity-0"
                         }`}
                 ></div>
 
                 <SimpleBar
-                    className="sidebar-menu  h-[calc(100%-80px)]"
+                    className="sidebar-menu h-full pt-3"
                     scrollableNodeProps={{ ref: scrollableNodeRef }}
                 >
                     <Navmenu menus={menuItems} />
