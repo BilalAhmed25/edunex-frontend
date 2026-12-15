@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { get, put } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
@@ -94,7 +94,7 @@ const Collections = () => {
                     </div>
                     <div>
                         <div className="font-black text-xs text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-xs text-slate-400 font-bold tracking-widest leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
+                        <div className="text-xs text-slate-400 font-bold tracking-widest leading-none">{row.original.AdmissionNumber} â€¢ {row.original.ClassName}</div>
                     </div>
                 </div>
             )
@@ -204,7 +204,7 @@ const Collections = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-4">
                 <Card className="border dark:border-[#2f3336]" bodyClass="p-0">
                     {loading ? (
                         <SkeletonTable count={10} />
@@ -230,7 +230,7 @@ const Collections = () => {
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
                                 <h4 className="text-xl font-black text-slate-900 leading-none mb-1">Financial Audit Ledger</h4>
-                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} â€” {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
                                 <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>

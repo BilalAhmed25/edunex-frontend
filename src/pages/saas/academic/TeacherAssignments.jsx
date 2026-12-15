@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get, post, del } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -144,7 +144,7 @@ const TeacherAssignments = () => {
                 description="Link specialized educators to subjects and specific classes/sections."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-1">
                     <Card title="New Assignment" className="border dark:border-[#2f3336]">
                         <form onSubmit={onSubmit} className="space-y-4">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get, post } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -151,7 +151,7 @@ const Promotions = () => {
                 description="Batch promote students to the next academic session and class."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Source Selection */}
                 <Card title="Source (Current Location)" className="border-t-4 border-slate-300">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

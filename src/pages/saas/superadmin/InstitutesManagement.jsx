@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -41,9 +41,9 @@ const formatMinutes = (mins) => {
 };
 
 const formatDateTime = (val) => {
-    if (!val) return "—";
+    if (!val) return "â€”";
     const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return "—";
+    if (Number.isNaN(d.getTime())) return "â€”";
     return d.toLocaleString("en-US", {
         month: "short",
         day: "numeric",
@@ -273,7 +273,7 @@ const InstitutesManagement = () => {
         navigate("/superadmin/login", { replace: true });
     };
 
-    // ── Onboard New Institute ───────────────────────────────────────────────
+    // â”€â”€ Onboard New Institute â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const handleOnboardSubmit = async (e) => {
         e.preventDefault();
         if (!onboardForm.name || !onboardForm.adminEmail || !onboardForm.adminPassword) {
@@ -295,7 +295,7 @@ const InstitutesManagement = () => {
         }
     };
 
-    // ── Edit Selected Institute ─────────────────────────────────────────────
+    // â”€â”€ Edit Selected Institute â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const openEditModal = (school) => {
         setEditForm({
             name: school.Name || "",
@@ -405,7 +405,7 @@ const InstitutesManagement = () => {
         }
     };
 
-    // ── Inline Admin Actions ────────────────────────────────────────────────
+    // â”€â”€ Inline Admin Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const handleResetAdminPassword = async (e) => {
         e.preventDefault();
         if (!resetTargetAdmin) return;
@@ -501,7 +501,7 @@ const InstitutesManagement = () => {
         }
     };
 
-    // ── Quick Reset Password Modal (Any Institute) ──────────────────────────
+    // â”€â”€ Quick Reset Password Modal (Any Institute) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const openQuickResetModal = () => {
         const target = selectedSchool || schools[0];
         setQuickResetSchoolId(target ? String(target.ID) : "");
@@ -543,7 +543,7 @@ const InstitutesManagement = () => {
 
     return (
         <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0D14] text-slate-900 dark:text-slate-100">
-            {/* ── Standalone Top Bar (No Sidebar) ──────────────────────────── */}
+            {/* â”€â”€ Standalone Top Bar (No Sidebar) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <header className="sticky top-0 z-30 bg-gradient-to-r from-[#1A0A4A] via-[#3B158A] to-[#5B21B6] text-white shadow-md">
                 <div className="w-full px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
@@ -606,7 +606,7 @@ const InstitutesManagement = () => {
                 </div>
             </header>
 
-            {/* ── Main Content Container ───────────────────────────────────── */}
+            {/* â”€â”€ Main Content Container â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <main className="w-full px-5 sm:px-8 py-5 space-y-5">
                 {/* Platform Summary Strip */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -679,7 +679,7 @@ const InstitutesManagement = () => {
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
                                     <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate leading-tight mb-0">
-                                        {platformStats.topTrafficSchool?.Name || "—"}
+                                        {platformStats.topTrafficSchool?.Name || "â€”"}
                                     </h3>
                                     <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
                                         {platformStats.topTrafficSchool
@@ -695,7 +695,7 @@ const InstitutesManagement = () => {
                     </div>
                 </div>
 
-                {/* ── Institutes Directory List (Full Width) ───────────────── */}
+                {/* â”€â”€ Institutes Directory List (Full Width) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                 <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 overflow-hidden">
                     <div className="pb-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -873,7 +873,7 @@ const InstitutesManagement = () => {
                 </div>
             </main>
 
-            {/* ── Almost-Full-Screen Institute Details Popup (Shared Modal) ── */}
+            {/* â”€â”€ Almost-Full-Screen Institute Details Popup (Shared Modal) â”€â”€ */}
             <Modal
                 activeModal={detailsOpen}
                 onClose={() => setDetailsOpen(false)}
@@ -1379,7 +1379,7 @@ const InstitutesManagement = () => {
                                 </div>
 
                                 {/* Bottom Row: Traffic Share Leaderboard + Recent Sessions */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {/* Traffic Leaderboard (for Google Ads planning) */}
                                     <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
                                         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
@@ -1452,7 +1452,7 @@ const InstitutesManagement = () => {
                 )}
             </Modal>
 
-            {/* ── Modal 1: Onboard New Institute ───────────────────────────── */}
+            {/* â”€â”€ Modal 1: Onboard New Institute â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={onboardOpen}
                 onClose={() => setOnboardOpen(false)}
@@ -1589,7 +1589,7 @@ const InstitutesManagement = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 2: Edit Institute ──────────────────────────────────── */}
+            {/* â”€â”€ Modal 2: Edit Institute â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={editOpen}
                 onClose={() => setEditOpen(false)}
@@ -1669,7 +1669,7 @@ const InstitutesManagement = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 3: Quick Reset Admin Password (Any Institute) ──────── */}
+            {/* â”€â”€ Modal 3: Quick Reset Admin Password (Any Institute) â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={quickResetOpen}
                 onClose={() => setQuickResetOpen(false)}
@@ -1680,14 +1680,14 @@ const InstitutesManagement = () => {
                     {(() => {
                         const schoolOptions = schools.map((s) => ({
                             value: String(s.ID),
-                            label: `#${s.ID} — ${s.Name}`,
+                            label: `#${s.ID} â€” ${s.Name}`,
                         }));
                         const selectedSchoolOption =
                             schoolOptions.find((o) => o.value === String(quickResetSchoolId)) || null;
 
                         const adminOptions = (quickResetSchoolObj?.Admins || []).map((adm) => ({
                             value: String(adm.ID),
-                            label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
+                            label: `#${adm.ID} â€” ${adm.Email} (${adm.RoleName})`,
                         }));
                         const selectedAdminOption =
                             adminOptions.find((o) => o.value === String(quickResetAdminId)) || null;
@@ -1783,7 +1783,7 @@ const InstitutesManagement = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 4: Permanent Delete Institute Confirmation ─────────── */}
+            {/* â”€â”€ Modal 4: Permanent Delete Institute Confirmation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={deleteModalOpen}
                 onClose={() => !deletingSchool && setDeleteModalOpen(false)}
@@ -1854,7 +1854,7 @@ const InstitutesManagement = () => {
                 )}
             </Modal>
 
-            {/* ── Modal 5: Delete Admin Account & Record Migration ─────────── */}
+            {/* â”€â”€ Modal 5: Delete Admin Account & Record Migration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={deleteAdminModalOpen}
                 onClose={() => !deletingAdmin && setDeleteAdminModalOpen(false)}
@@ -1902,11 +1902,11 @@ const InstitutesManagement = () => {
                                         const migrationOptions = [
                                             ...adminRefs.eligibleAdmins.map((adm) => ({
                                                 value: String(adm.ID),
-                                                label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
+                                                label: `#${adm.ID} â€” ${adm.Email} (${adm.RoleName})`,
                                             })),
                                             {
                                                 value: "",
-                                                label: "Do not migrate — permanently delete associated records",
+                                                label: "Do not migrate â€” permanently delete associated records",
                                             },
                                         ];
                                         const selectedMigrationOption =

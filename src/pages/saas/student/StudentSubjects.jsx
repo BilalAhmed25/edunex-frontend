@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import PageHeader from "@/components/ui/PageHeader";
@@ -62,7 +62,7 @@ const StudentSubjects = () => {
             {loading ? (
                 <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={5} /></div>
             ) : tab === "subjects" ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {subjects.length === 0 ? (
                         <div className="col-span-full py-20 flex flex-col items-center opacity-40">
                             <Icon icon="ph:books-light" className="text-7xl mb-4" />
@@ -132,7 +132,7 @@ const StudentSubjects = () => {
                                     <div className="text-base font-black text-slate-800 dark:text-white">{item.StartTime?.substring(0, 5)}</div>
                                     <div className="mx-2 md:mx-0 md:my-1 text-slate-300 dark:text-slate-700">
                                         <Icon icon="ph:arrow-down-bold" className="hidden md:block" />
-                                        <span className="md:hidden">—</span>
+                                        <span className="md:hidden">â€”</span>
                                     </div>
                                     <div className="text-sm font-bold text-slate-400">{item.EndTime?.substring(0, 5)}</div>
                                 </div>

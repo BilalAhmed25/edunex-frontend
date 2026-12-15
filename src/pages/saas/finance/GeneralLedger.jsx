@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { get } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
@@ -101,7 +101,7 @@ const GeneralLedger = () => {
             </PageHeader>
 
             {/* Metrics Dashboard */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Card className="border dark:border-[#2f3336]" bodyClass="p-4">
                     <div className="flex items-center gap-4">
                         <div className="h-12 w-12 rounded-2xl bg-green-50 dark:bg-green-500/20 flex items-center justify-center text-success-600 dark:text-success-400">
@@ -193,7 +193,7 @@ const GeneralLedger = () => {
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
                                 <h4 className="text-xl font-black text-slate-900 leading-none mb-1">General Ledger Audit Statement</h4>
-                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} â€” {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
                                 <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
@@ -238,10 +238,10 @@ const GeneralLedger = () => {
                                             </td>
                                             <td className="px-3 py-2 border border-slate-300 text-slate-600 text-xs italic">{item.Description}</td>
                                             <td className="px-3 py-2 border border-slate-300 text-right font-black text-rose-600">
-                                                {item.Type === 'Expense' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "—"}
+                                                {item.Type === 'Expense' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "â€”"}
                                             </td>
                                             <td className="px-3 py-2 border border-slate-300 text-right font-black text-success-600">
-                                                {item.Type === 'Income' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "—"}
+                                                {item.Type === 'Income' ? `Rs. ${parseFloat(item.Amount).toLocaleString()}` : "â€”"}
                                             </td>
                                         </tr>
                                     ))}

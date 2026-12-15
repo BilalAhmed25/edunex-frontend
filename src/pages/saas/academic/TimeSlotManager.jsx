@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get, post, del } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -139,7 +139,7 @@ const TimeSlotManager = () => {
                 description="Define the standard academic schedule for your institution (e.g., Period 1, Lunch Break, Period 2)."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-1">
                     <Card title="Define New Period" className="border dark:border-[#2f3336]">
                         <form onSubmit={onSubmit} className="space-y-4">

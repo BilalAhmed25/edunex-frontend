@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
@@ -93,7 +93,7 @@ const TeacherClasses = () => {
                     <p className="text-sm font-medium max-w-xs mx-auto mt-2">There are no classes scheduled for the selected day or faculty member.</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredSchedule.map((item, idx) => (
                         <div key={idx} className="group relative card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-2xl hover:shadow-primary-500/10 transition-all duration-300">
                             {/* Time Badge */}

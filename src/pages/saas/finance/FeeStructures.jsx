@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get, post, put, del } from "@/lib/apiClient";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -302,7 +302,7 @@ const FeeStructures = () => {
                         Fee structures define the standard amounts formatted in <b>Rs.</b> per class for a specific academic year.
                     </div>
 
-                    <div className="grid grid-cols-2 gap-5 text-left">
+                    <div className="grid grid-cols-2 gap-4 text-left">
                         <Select
                             name="academicYearID"
                             label="Academic Year"

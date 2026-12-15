@@ -1,54 +1,70 @@
 import React from "react";
 
 const Grid = ({ items, count = 6 }) => {
-    // set items length by count
     items = items || Array.from({ length: count });
     return (
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
-            {items.map((item, i) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {items.map((_, i) => (
                 <div
-                    className="rounded-lg bg-white dark:bg-gray-700 h-full p-6 shadow-base"
                     key={i}
+                    className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col animate-pulse"
                 >
-                    <div className="animate-pulse">
-                        <header className="flex justify-between items-center space-x-6">
-                            <div className="flex-1 flex items-center space-x-4">
-                                <div className="flex-none flex space-x-2 items-center">
-                                    <div className="h-10 w-10 rounded bg-[#C4C4C4] dark:bg-gray-500"></div>
+                    {/* Gradient Banner Skeleton */}
+                    <div className="bg-slate-100/90 dark:bg-slate-800/70 px-4 pt-4 pb-5">
+                        <div className="flex items-start justify-between gap-2">
+                            <div className="h-5 w-24 rounded-full bg-slate-200 dark:bg-slate-700" />
+                            <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-700" />
+                        </div>
+                        <div className="h-6 w-2/3 rounded-md bg-slate-200 dark:bg-slate-700 mt-3" />
+                    </div>
+
+                    {/* Card Body Skeleton */}
+                    <div className="p-4 flex-1 space-y-3.5">
+                        {/* 2-Column Metadata Row */}
+                        <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800">
+                            <div className="pr-3 flex items-start gap-2.5">
+                                <div className="h-5 w-5 rounded bg-slate-200 dark:bg-slate-700 shrink-0 mt-0.5" />
+                                <div className="space-y-1.5 flex-1">
+                                    <div className="h-3 w-20 rounded bg-slate-200 dark:bg-slate-700" />
+                                    <div className="h-3 w-24 rounded bg-slate-100 dark:bg-slate-800" />
                                 </div>
-                                <div className="flex-1 bg-[#C4C4C4] dark:bg-gray-500 h-2 rounded-full"></div>
                             </div>
-                            <div className="flex-none">
-                                <div className="h-6 w-6 rounded-full bg-[#C4C4C4] dark:bg-gray-500"></div>
-                            </div>
-                        </header>
-                        <div className="py-6 space-y-2">
-                            <div className="h.15 bg-[#C4C4C4] dark:bg-gray-500"></div>
-                            <div className="h.15 bg-[#C4C4C4] dark:bg-gray-500"></div>
-                            <div className="h.15 bg-[#C4C4C4] dark:bg-gray-500"></div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-5">
-                            <div className="space-y-2">
-                                <span className="h-[4px] bg-[#C4C4C4] dark:bg-gray-500 block"></span>
-                                <span className="h-[4px] bg-[#C4C4C4] dark:bg-gray-500 block"></span>
-                            </div>
-
-                            <div className="space-y-2">
-                                <span className="h-[4px] bg-[#C4C4C4] dark:bg-gray-500 block"></span>
-                                <span className="h-[4px] bg-[#C4C4C4] dark:bg-gray-500 block"></span>
+                            <div className="pl-3 flex items-start gap-2.5">
+                                <div className="h-5 w-5 rounded bg-slate-200 dark:bg-slate-700 shrink-0 mt-0.5" />
+                                <div className="space-y-1.5 flex-1">
+                                    <div className="h-3 w-16 rounded bg-slate-200 dark:bg-slate-700" />
+                                    <div className="h-3 w-10 rounded bg-slate-100 dark:bg-slate-800" />
+                                </div>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-5 mt-6">
-                            <div className="flex -space-x-1">
-                                <div className="h-6 w-6 bg-[#C4C4C4] dark:bg-gray-500 rounded-full"></div>
-                                <div className="h-6 w-6 bg-[#C4C4C4] dark:bg-gray-500 rounded-full"></div>
-                                <div className="h-6 w-6 bg-[#C4C4C4] dark:bg-gray-500 rounded-full"></div>
-                            </div>
-                            <div>
-                                <span className="h-[18px] bg-[#C4C4C4] dark:bg-gray-500 w-[130px] inline-block rounded-full"></span>
-                            </div>
+                        {/* Chips Row */}
+                        <div className="flex items-center gap-1.5">
+                            <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+                            <div className="h-5 w-20 rounded-full bg-slate-100 dark:bg-slate-800" />
+                            <div className="h-5 w-14 rounded-full bg-slate-100 dark:bg-slate-800" />
                         </div>
+
+                        {/* Subjects / Badges Row */}
+                        <div className="pt-1 flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-2.5 flex-1">
+                                <div className="h-5 w-5 rounded bg-slate-200 dark:bg-slate-700 shrink-0 mt-0.5" />
+                                <div className="space-y-1.5 flex-1">
+                                    <div className="h-3 w-16 rounded bg-slate-200 dark:bg-slate-700" />
+                                    <div className="flex gap-1.5">
+                                        <div className="h-4 w-16 rounded bg-slate-100 dark:bg-slate-800" />
+                                        <div className="h-4 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="h-3.5 w-20 rounded bg-slate-200 dark:bg-slate-700 mt-0.5" />
+                        </div>
+                    </div>
+
+                    {/* Footer Skeleton */}
+                    <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex items-center justify-between gap-2">
+                        <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
+                        <div className="h-7 w-28 rounded-lg bg-slate-200 dark:bg-slate-700" />
                     </div>
                 </div>
             ))}

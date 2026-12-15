@@ -1,7 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import Icon from "@/components/ui/Icon";
-import Button from "@/components/ui/Button";
 import Profile from "./Tools/Profile";
 import useWidth from "@/hooks/useWidth";
 import useSidebar from "@/hooks/useSidebar";
@@ -42,7 +41,7 @@ const Header = () => {
                             ? collapsed
                                 ? "w-[72px] justify-center px-2"
                                 : "w-[280px] px-6"
-                            : "px-4 sm:px-6 border-r-0 md:border-r"
+                            : "px-3 sm:px-6 border-r-0 md:border-r"
                     }`}
                 >
                     <Link to="/dashboard" className="flex items-center shrink-0">
@@ -59,7 +58,7 @@ const Header = () => {
                 </div>
 
                 {/* Main Header Content Area (aligned with content-wrapper) */}
-                <div className="flex-1 h-full px-4 sm:px-6 flex items-center justify-between gap-4 min-w-0">
+                <div className="flex-1 h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
                     {/* Current Page Title & Icon (lifted from PageHeader) */}
                     <div className="hidden md:flex items-center gap-3 min-w-0">
                         <div className="h-9 w-9 flex-none flex items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white shadow-sm shadow-primary-500/25">
@@ -72,35 +71,20 @@ const Header = () => {
                         </div>
                     </div>
 
-                    {/* Right: Page Filters/Children + Page Action Button + Profile Dropdown + Mobile Drawer Trigger */}
-                    <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 ml-auto">
-                    {headerConfig?.children && (
-                        <div className="hidden lg:flex items-center gap-2.5">
-                            {headerConfig.children}
-                        </div>
-                    )}
+                    {/* Right: Profile Dropdown + Mobile Drawer Trigger */}
+                    <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 ml-auto">
+                        <Profile />
 
-                    {headerConfig?.buttonText && (
-                        <Button
-                            text={headerConfig.buttonText}
-                            icon={headerConfig.buttonIcon || "heroicons-outline:plus"}
-                            className="btn-primary px-4 py-2 rounded-lg text-xs"
-                            onClick={headerConfig.onButtonClick}
-                        />
-                    )}
-
-                    <Profile />
-
-                    {width < breakpoints.xl && (
-                        <button
-                            type="button"
-                            onClick={() => setMobileMenu(!mobileMenu)}
-                            title="Menu"
-                            className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors shrink-0"
-                        >
-                            <Icon icon="ph:list-bold" className="text-xl" />
-                        </button>
-                    )}
+                        {width < breakpoints.xl && (
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenu(!mobileMenu)}
+                                title="Menu"
+                                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors shrink-0"
+                            >
+                                <Icon icon="ph:list-bold" className="text-xl" />
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

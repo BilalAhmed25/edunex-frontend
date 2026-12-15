@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import PageHeader from "@/components/ui/PageHeader";
@@ -86,7 +86,7 @@ const StudentAttendance = () => {
         {
             Header: "Remarks",
             accessor: "Remarks",
-            Cell: ({ value }) => <span className="text-slate-400 italic text-xs">{value || "—"}</span>
+            Cell: ({ value }) => <span className="text-slate-400 italic text-xs">{value || "â€”"}</span>
         }
     ];
 
@@ -98,7 +98,7 @@ const StudentAttendance = () => {
                 description="Monitor your institutional presence and monthly attendance metrics."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Left: Summary Card */}
                 <div className="card p-6 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none flex flex-col items-center justify-center text-center space-y-6">
                     <div className="text-xs font-bold text-slate-400 tracking-widest">Attendance Health</div>

@@ -89,7 +89,7 @@ const TYPE_STYLES = {
     },
 };
 
-const NotificationItem = ({ item, onDismiss }) => {
+const NotificationItem = React.forwardRef(({ item, onDismiss }, ref) => {
     const [paused, setPaused] = useState(false);
 
     useEffect(() => {
@@ -102,6 +102,7 @@ const NotificationItem = ({ item, onDismiss }) => {
 
     return (
         <motion.div
+            ref={ref}
             layout
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -126,7 +127,8 @@ const NotificationItem = ({ item, onDismiss }) => {
             </button>
         </motion.div>
     );
-};
+});
+NotificationItem.displayName = "NotificationItem";
 
 export const NotificationCenter = () => {
     const [items, setItems] = useState(notifications);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { get, post, put, del } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -207,7 +207,7 @@ const RolesManagement = () => {
                 />
             </PageHeader>
 
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-4">
                 <Card title="Institutional Roles List" className="border dark:border-[#2f3336]">
                     <div className="overflow-x-auto -mx-6">
                         <table className="w-full text-left text-xs border-separate border-spacing-y-2 px-6">

@@ -7,7 +7,48 @@ import Textinput from "@/components/ui/Textinput";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
+import Dropdown from "@/components/ui/Dropdown";
+import { Menu } from "@headlessui/react";
+import GridSkeleton from "@/components/skeleton/Grid";
 import { toast } from "react-toastify";
+
+const COURSE_CARD_THEMES = [
+    {
+        banner: "from-violet-100 via-purple-100/80 to-indigo-500/85 dark:from-violet-950/80 dark:via-purple-900/60 dark:to-indigo-600/50",
+        pill: "bg-violet-200/80 text-violet-800 dark:bg-violet-500/25 dark:text-violet-200",
+        icon: "ph:certificate-duotone",
+        iconColor: "text-indigo-700/25 dark:text-indigo-200/20",
+        chip: "bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30",
+    },
+    {
+        banner: "from-emerald-100 via-teal-100/80 to-teal-500/85 dark:from-emerald-950/80 dark:via-teal-900/60 dark:to-teal-600/50",
+        pill: "bg-emerald-200/80 text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200",
+        icon: "ph:rocket-launch-duotone",
+        iconColor: "text-teal-700/25 dark:text-teal-200/20",
+        chip: "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+    },
+    {
+        banner: "from-sky-100 via-blue-100/80 to-blue-500/85 dark:from-sky-950/80 dark:via-blue-900/60 dark:to-blue-600/50",
+        pill: "bg-sky-200/80 text-sky-800 dark:bg-sky-500/25 dark:text-sky-200",
+        icon: "ph:code-duotone",
+        iconColor: "text-blue-700/25 dark:text-blue-200/20",
+        chip: "bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+    },
+    {
+        banner: "from-rose-100 via-pink-100/80 to-rose-500/80 dark:from-rose-950/80 dark:via-pink-900/60 dark:to-rose-600/50",
+        pill: "bg-pink-200/80 text-pink-800 dark:bg-pink-500/25 dark:text-pink-200",
+        icon: "ph:paint-brush-duotone",
+        iconColor: "text-rose-700/25 dark:text-rose-200/20",
+        chip: "bg-pink-50 text-pink-700 border-pink-200/80 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30",
+    },
+    {
+        banner: "from-cyan-100 via-teal-100/75 to-cyan-500/85 dark:from-cyan-950/80 dark:via-teal-900/60 dark:to-cyan-600/50",
+        pill: "bg-cyan-200/80 text-cyan-800 dark:bg-cyan-500/25 dark:text-cyan-200",
+        icon: "ph:medal-duotone",
+        iconColor: "text-cyan-700/25 dark:text-cyan-200/20",
+        chip: "bg-cyan-50 text-cyan-700 border-cyan-200/80 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30",
+    },
+];
 
 const COURSE_CATEGORIES = [
     "Extra-Curricular",
@@ -197,7 +238,7 @@ const ExtraCourses = () => {
         );
     }, [courses, searchQuery]);
 
-    // ── Course CRUD ─────────────────────────────────────────────────────────
+    // â”€â”€ Course CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const openCreateCourse = () => {
         setEditingCourse(null);
         setCourseForm(emptyCourseForm);
@@ -262,7 +303,7 @@ const ExtraCourses = () => {
         setManageOpen(true);
     };
 
-    // ── Batch CRUD ──────────────────────────────────────────────────────────
+    // â”€â”€ Batch CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const handleSaveBatch = async (e) => {
         e.preventDefault();
         if (!activeCourse || !batchForm.batchName.trim()) {
@@ -299,7 +340,7 @@ const ExtraCourses = () => {
         }
     };
 
-    // ── Badge CRUD ──────────────────────────────────────────────────────────
+    // â”€â”€ Badge CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const handleCreateBadge = async (e) => {
         e.preventDefault();
         if (!activeCourse || !badgeForm.name.trim()) return toast.warning("Badge name is required");
@@ -327,7 +368,7 @@ const ExtraCourses = () => {
         }
     };
 
-    // ── Enrollments ─────────────────────────────────────────────────────────
+    // â”€â”€ Enrollments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const handleEnroll = async (e) => {
         e.preventDefault();
         if (!activeCourse) return;
@@ -427,13 +468,10 @@ const ExtraCourses = () => {
     );
 
     return (
-        <div className="space-y-5 pb-10">
+        <div className="space-y-4 pb-10">
             <PageHeader
                 icon="ph:certificate-duotone"
                 title="Extra Courses"
-                buttonText="Announce Course"
-                buttonIcon="ph:plus-bold"
-                onButtonClick={openCreateCourse}
             />
 
             {/* KPI Summary Cards */}
@@ -503,120 +541,308 @@ const ExtraCourses = () => {
                 </div>
             </div>
 
-            {/* Courses Directory */}
-            <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                <div className="pb-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white mb-0">
-                        Extra-Curricular Courses
-                    </h2>
-                    <div className="relative sm:w-72">
-                        <Icon
-                            icon="ph:magnifying-glass"
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"
-                        />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search course, code, or category..."
-                            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500"
-                        />
-                    </div>
+            {/* Single-Row Search & Announce Course Toolbar */}
+            <div className="flex items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md">
+                    <Icon
+                        icon="ph:magnifying-glass"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"
+                    />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search course, code, or category..."
+                        className="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition-colors"
+                    />
                 </div>
 
-                {loading ? (
-                    <div className="py-16 text-center text-sm text-slate-500">Loading courses...</div>
-                ) : filteredCourses.length === 0 ? (
-                    <div className="py-16 text-center space-y-3">
-                        <p className="text-sm text-slate-500 mb-0">No extra-curricular courses announced yet.</p>
-                        <Button
-                            text="Announce First Course"
-                            icon="ph:plus-bold"
-                            className="btn-primary"
-                            onClick={openCreateCourse}
-                        />
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
-                            <thead className="bg-slate-50/80 dark:bg-slate-900/50">
-                                <tr>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Course</th>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Duration &amp; Fee</th>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Batches</th>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Badges</th>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Enrolled</th>
-                                    <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">Status</th>
-                                    <th className="px-3.5 py-3 text-right text-xs font-semibold text-slate-500">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {filteredCourses.map((course) => (
-                                    <tr key={course.ID} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/35">
-                                        <td className="px-3.5 py-3.5">
-                                            <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                {course.Title}
+                <Button
+                    text="Announce Course"
+                    icon="ph:plus-bold"
+                    className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap shrink-0"
+                    onClick={openCreateCourse}
+                />
+            </div>
+
+            {/* Courses Card Grid */}
+            {loading ? (
+                <GridSkeleton count={6} />
+            ) : filteredCourses.length === 0 ? (
+                <div className="text-center bg-white dark:bg-[#14161F] p-14 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                    <Icon icon="ph:certificate-duotone" className="mx-auto text-5xl text-slate-300 dark:text-slate-600 mb-3" />
+                    <p className="text-base font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                        {courses.length === 0 ? "No Extra-Curricular Courses Yet" : "No Matching Courses"}
+                    </p>
+                    <p className="text-xs text-slate-400 mb-0">
+                        {courses.length === 0
+                            ? "Announce your first extra-curricular course to create batches and badges."
+                            : "Try adjusting your search query."}
+                    </p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredCourses.map((course, idx) => {
+                        const theme = COURSE_CARD_THEMES[idx % COURSE_CARD_THEMES.length];
+                        const batches = Array.isArray(course.Batches) ? course.Batches : [];
+                        const badges = Array.isArray(course.Badges) ? course.Badges : [];
+                        const enrolledCount = Number(course.EnrolledCount ?? 0);
+                        const feeLabel =
+                            Number(course.Fee || 0) > 0
+                                ? `PKR ${Number(course.Fee).toLocaleString()}`
+                                : "Free";
+
+                        return (
+                            <div
+                                key={course.ID}
+                                className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col"
+                            >
+                                {/* Gradient Top Banner */}
+                                <div className={`relative bg-gradient-to-r ${theme.banner} px-4 pt-4 pb-5 rounded-t-2xl`}>
+                                    <div className="pointer-events-none select-none absolute inset-0 overflow-hidden rounded-t-2xl">
+                                        <Icon
+                                            icon={theme.icon}
+                                            className={`absolute -right-2 -bottom-3 text-[88px] ${theme.iconColor}`}
+                                        />
+                                    </div>
+
+                                    <div className="relative z-30 flex items-start justify-between gap-2">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${theme.pill}`}>
+                                            {course.Category || "Extra-Curricular"}
+                                        </span>
+
+                                        <Dropdown
+                                            label={
+                                                <span className="h-7 w-7 rounded-full bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm transition-colors">
+                                                    <Icon icon="ph:dots-three-bold" className="text-base" />
+                                                </span>
+                                            }
+                                            classMenuItems="w-[185px] top-[34px] z-50 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F]"
+                                        >
+                                            <div className="p-1 space-y-0.5">
+                                                <Menu.Item>
+                                                    {({ active }) => (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditCourse(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
+                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                            }`}
+                                                        >
+                                                            <Icon icon="ph:pencil-simple-bold" className="text-sm" />
+                                                            Edit Course
+                                                        </button>
+                                                    )}
+                                                </Menu.Item>
+                                                <Menu.Item>
+                                                    {({ active }) => (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openManageCourse(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
+                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                            }`}
+                                                        >
+                                                            <Icon icon="ph:stack-bold" className="text-sm" />
+                                                            Manage Batches
+                                                        </button>
+                                                    )}
+                                                </Menu.Item>
+                                                <Menu.Item>
+                                                    {({ active }) => (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                openManageCourse(course);
+                                                                setActiveTab("students");
+                                                            }}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
+                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                            }`}
+                                                        >
+                                                            <Icon icon="ph:student-bold" className="text-sm" />
+                                                            Enrolled Students
+                                                        </button>
+                                                    )}
+                                                </Menu.Item>
+                                                <Menu.Item>
+                                                    {({ active }) => (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                openManageCourse(course);
+                                                                setActiveTab("badges");
+                                                            }}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left ${
+                                                                active ? "bg-slate-100 dark:bg-slate-800 text-primary-600" : "text-slate-700 dark:text-slate-200"
+                                                            }`}
+                                                        >
+                                                            <Icon icon="ph:medal-bold" className="text-sm" />
+                                                            Manage Badges
+                                                        </button>
+                                                    )}
+                                                </Menu.Item>
+                                                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                                                <Menu.Item>
+                                                    {({ active }) => (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteCourse(course)}
+                                                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-left text-danger-600 dark:text-danger-400 ${
+                                                                active ? "bg-danger-50 dark:bg-danger-500/10" : ""
+                                                            }`}
+                                                        >
+                                                            <Icon icon="ph:trash-bold" className="text-sm" />
+                                                            Delete Course
+                                                        </button>
+                                                    )}
+                                                </Menu.Item>
                                             </div>
-                                            <div className="text-xs text-slate-500">
-                                                {course.Category}
-                                                {course.Code ? ` • ${course.Code}` : ""}
+                                        </Dropdown>
+                                    </div>
+
+                                    <h3 className="relative z-10 mt-3 pr-10 text-lg font-bold text-slate-900 dark:text-white leading-snug mb-0">
+                                        {course.Title}
+                                    </h3>
+                                </div>
+
+                                {/* Card Body */}
+                                <div className="p-4 flex-1 flex flex-col space-y-3.5">
+                                    {/* Duration/Fee & Batches Count Split Row */}
+                                    <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800">
+                                        <div className="pr-3 flex items-start gap-2.5 min-w-0">
+                                            <Icon icon="ph:clock-duotone" className="text-lg text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
+                                            <div className="min-w-0">
+                                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                                    Duration &amp; Fee
+                                                </div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                                    {course.Duration || "Flexible"} &middot; {feeLabel}
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td className="px-3.5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                                            <div>{course.Duration || "Flexible"}</div>
-                                            <div className="font-semibold text-slate-800 dark:text-slate-100">
-                                                {Number(course.Fee || 0) > 0 ? Number(course.Fee).toLocaleString() : "Free"}
+                                        </div>
+
+                                        <div className="pl-3 flex items-start gap-2.5">
+                                            <Icon icon="ph:stack-duotone" className="text-lg text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
+                                            <div>
+                                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                                    Batches
+                                                </div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                                    {batches.length}
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td className="px-3.5 py-3.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                            {course.BatchCount ?? 0}
-                                        </td>
-                                        <td className="px-3.5 py-3.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                            {course.BadgeCount ?? 0}
-                                        </td>
-                                        <td className="px-3.5 py-3.5 text-sm font-semibold text-primary-600 dark:text-primary-400">
-                                            {course.EnrolledCount ?? 0}
-                                        </td>
-                                        <td className="px-3.5 py-3.5">
-                                            <Badge label={course.Status} className={statusBadgeStyle(course.Status)} />
-                                        </td>
-                                        <td className="px-3.5 py-3.5 text-right">
-                                            <div className="flex items-center justify-end gap-2">
+                                        </div>
+                                    </div>
+
+                                    {/* Batches Chips / Empty Row */}
+                                    <div className="min-h-[28px] flex items-center justify-between gap-2 flex-wrap">
+                                        {batches.length > 0 ? (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {batches.slice(0, 5).map((b) => (
+                                                    <button
+                                                        key={b.ID}
+                                                        type="button"
+                                                        onClick={() => openManageCourse(course)}
+                                                        className={`px-2.5 py-0.5 rounded-full border text-xs font-medium transition-opacity hover:opacity-80 ${theme.chip}`}
+                                                    >
+                                                        {b.BatchName}
+                                                    </button>
+                                                ))}
+                                                {batches.length > 5 && (
+                                                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">
+                                                        +{batches.length - 5}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                                                    <Icon icon="ph:folders" className="text-sm" />
+                                                    No batches added
+                                                </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => openManageCourse(course)}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-700 text-white transition-colors"
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline shrink-0"
                                                 >
-                                                    <Icon icon="ph:sliders-horizontal-bold" />
-                                                    Manage
+                                                    <Icon icon="ph:plus-bold" className="text-xs" />
+                                                    Add Batch
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEditCourse(course)}
-                                                    className="p-2 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                    title="Edit Course"
-                                                >
-                                                    <Icon icon="ph:pencil-simple-bold" className="text-base" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDeleteCourse(course)}
-                                                    className="p-2 rounded-lg text-slate-500 hover:text-danger-600 hover:bg-danger-500/10"
-                                                    title="Delete Course"
-                                                >
-                                                    <Icon icon="ph:trash-bold" className="text-base" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </div>
+                                            </>
+                                        )}
+                                    </div>
 
-            {/* ── Modal 1: Announce / Edit Course ──────────────────────────── */}
+                                    {/* Badges Row */}
+                                    <div className="pt-1 flex items-start justify-between gap-2">
+                                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                                            <Icon icon="ph:medal-duotone" className="text-lg text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
+                                            <div className="min-w-0 flex-1">
+                                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                                    Badges
+                                                </div>
+                                                {badges.length > 0 ? (
+                                                    <div className="flex flex-wrap gap-1 mt-1">
+                                                        {badges.slice(0, 4).map((bg) => (
+                                                            <span
+                                                                key={bg.ID}
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium"
+                                                            >
+                                                                <Icon icon={bg.Icon || "ph:medal-fill"} className="text-xs text-primary-500" />
+                                                                {bg.Name}
+                                                            </span>
+                                                        ))}
+                                                        {badges.length > 4 && (
+                                                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-medium">
+                                                                +{badges.length - 4} more
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-xs text-slate-400 mt-0.5">
+                                                        No badges assigned
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                openManageCourse(course);
+                                                setActiveTab("badges");
+                                            }}
+                                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline shrink-0 mt-0.5"
+                                        >
+                                            <Icon icon="ph:plus-bold" className="text-xs" />
+                                            Add Badge
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Card Footer */}
+                                <div className="px-4 py-3 rounded-b-2xl border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        <Icon icon="ph:users-three" className="text-sm" />
+                                        {batches.length} {batches.length === 1 ? "Batch" : "Batches"} &middot; {enrolledCount} {enrolledCount === 1 ? "Student" : "Students"}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => openManageCourse(course)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                    >
+                                        <span>Manage Course</span>
+                                        <Icon icon="ph:arrow-right-bold" className="text-xs" />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            {/* â”€â”€ Modal 1: Announce / Edit Course â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={courseModalOpen}
                 onClose={() => setCourseModalOpen(false)}
@@ -699,11 +925,11 @@ const ExtraCourses = () => {
                 </form>
             </Modal>
 
-            {/* ── Modal 2: Almost-Full-Screen Manage Course Popup ──────────── */}
+            {/* â”€â”€ Modal 2: Almost-Full-Screen Manage Course Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <Modal
                 activeModal={manageOpen}
                 onClose={() => setManageOpen(false)}
-                title={activeCourse ? `${activeCourse.Title} — Course Management` : "Manage Course"}
+                title={activeCourse ? `${activeCourse.Title} â€” Course Management` : "Manage Course"}
                 fullScreen
             >
                 {activeCourse && (
@@ -719,8 +945,8 @@ const ExtraCourses = () => {
                                 </div>
                                 <p className="text-xs text-slate-500 mt-1 mb-0">
                                     {activeCourse.Category}
-                                    {activeCourse.Duration ? ` • ${activeCourse.Duration}` : ""}
-                                    {Number(activeCourse.Fee || 0) > 0 ? ` • Fee: ${Number(activeCourse.Fee).toLocaleString()}` : " • Free"}
+                                    {activeCourse.Duration ? ` â€¢ ${activeCourse.Duration}` : ""}
+                                    {Number(activeCourse.Fee || 0) > 0 ? ` â€¢ Fee: ${Number(activeCourse.Fee).toLocaleString()}` : " â€¢ Free"}
                                 </p>
                             </div>
 
@@ -747,9 +973,9 @@ const ExtraCourses = () => {
                             </div>
                         </div>
 
-                        {/* ── TAB 1: BATCHES ─────────────────────────────────── */}
+                        {/* â”€â”€ TAB 1: BATCHES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                         {activeTab === "batches" && (
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                 <form
                                     onSubmit={handleSaveBatch}
                                     className="lg:col-span-5 rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 h-fit"
@@ -778,7 +1004,7 @@ const ExtraCourses = () => {
                                     />
                                     <Textinput
                                         name="batch-schedule"
-                                        label="Schedule (e.g. Mon–Wed, 4:00 PM)"
+                                        label="Schedule (e.g. Monâ€“Wed, 4:00 PM)"
                                         icon="ph:clock-duotone"
                                         value={batchForm.schedule}
                                         onChange={(e) => setBatchForm({ ...batchForm, schedule: e.target.value })}
@@ -907,7 +1133,7 @@ const ExtraCourses = () => {
                             </div>
                         )}
 
-                        {/* ── TAB 2: ENROLLED STUDENTS ───────────────────────── */}
+                        {/* â”€â”€ TAB 2: ENROLLED STUDENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                         {activeTab === "enrollments" && (
                             <div className="space-y-5">
                                 {/* Enroll Form Bar */}
@@ -1195,9 +1421,9 @@ const ExtraCourses = () => {
                             </div>
                         )}
 
-                        {/* ── TAB 3: BADGES ──────────────────────────────────── */}
+                        {/* â”€â”€ TAB 3: BADGES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                         {activeTab === "badges" && (
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                 <form
                                     onSubmit={handleCreateBadge}
                                     className="lg:col-span-5 rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 h-fit"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { get, post } from "@/lib/apiClient";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -213,7 +213,7 @@ const StudentAttendance = () => {
                 description="Monitor daily presence, mark status for entire classes, and review historical attendance trends."
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {/* Filtration Controls */}
                 <div className="lg:col-span-1 space-y-4">
                     <Card title="Attendance Settings" className="border-t-4 border-primary-500 shadow-sm rounded-xl">
