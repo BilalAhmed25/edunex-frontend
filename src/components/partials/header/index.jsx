@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 import Profile from "./Tools/Profile";
 import useWidth from "@/hooks/useWidth";
+import useSidebar from "@/hooks/useSidebar";
 import useMobileMenu from "@/hooks/useMobileMenu";
 import useDarkMode from "@/hooks/useDarkMode";
 import { usePageHeader } from "@/context/HeaderContext";
@@ -12,6 +13,7 @@ import BrandLogoLight from "@/assets/images/logo/logo-light.png";
 
 const Header = () => {
     const { width, breakpoints } = useWidth();
+    const [collapsed] = useSidebar();
     const [mobileMenu, setMobileMenu] = useMobileMenu();
     const [isDark] = useDarkMode();
     const { headerConfig } = usePageHeader();
@@ -32,21 +34,32 @@ const Header = () => {
 
     return (
         <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-white/75 dark:bg-[#111111]/75 backdrop-blur-xl border-b border-slate-200/75 dark:border-[#2f3336]/80 shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)] transition-all duration-200">
-            <div className="h-full w-full px-4 sm:px-6 flex items-center justify-between gap-4">
-                {/* Left: Brand Logo + Active Page Header */}
-                <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                    {/* Brand Logo */}
+            <div className="h-full w-full flex items-center justify-between">
+                {/* Brand Logo Segment — exact same width & right border as Sidebar on xl+ */}
+                <div
+                    className={`h-full flex items-center shrink-0 transition-all duration-200 border-r border-slate-200/75 dark:border-[#2f3336]/80 ${
+                        width >= breakpoints.xl
+                            ? collapsed
+                                ? "w-[72px] justify-center px-2"
+                                : "w-[280px] px-6"
+                            : "px-4 sm:px-6 border-r-0 md:border-r"
+                    }`}
+                >
                     <Link to="/dashboard" className="flex items-center shrink-0">
                         <img
                             src={isDark ? BrandLogoLight : BrandLogo}
                             alt="Edunex"
-                            className="h-11 sm:h-12 w-auto object-contain"
+                            className={
+                                width >= breakpoints.xl && collapsed
+                                    ? "h-9 w-9 object-cover object-left"
+                                    : "h-11 sm:h-12 w-auto object-contain"
+                            }
                         />
                     </Link>
+                </div>
 
-                    {/* Divider */}
-                    <span className="hidden md:inline-block h-7 w-px bg-slate-200 dark:bg-slate-800 shrink-0" />
-
+                {/* Main Header Content Area (aligned with content-wrapper) */}
+                <div className="flex-1 h-full px-4 sm:px-6 flex items-center justify-between gap-4 min-w-0">
                     {/* Current Page Title & Icon (lifted from PageHeader) */}
                     <div className="hidden md:flex items-center gap-3 min-w-0">
                         <div className="h-9 w-9 flex-none flex items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white shadow-sm shadow-primary-500/25">
@@ -58,10 +71,9 @@ const Header = () => {
                             </h1>
                         </div>
                     </div>
-                </div>
 
-                {/* Right: Page Filters/Children + Page Action Button + Profile Dropdown + Mobile Drawer Trigger */}
-                <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                    {/* Right: Page Filters/Children + Page Action Button + Profile Dropdown + Mobile Drawer Trigger */}
+                    <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 ml-auto">
                     {headerConfig?.children && (
                         <div className="hidden lg:flex items-center gap-2.5">
                             {headerConfig.children}
@@ -89,6 +101,7 @@ const Header = () => {
                             <Icon icon="ph:list-bold" className="text-xl" />
                         </button>
                     )}
+                    </div>
                 </div>
             </div>
         </header>

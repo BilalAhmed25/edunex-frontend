@@ -1,12 +1,7 @@
 export const masterNavigation = [
   {
-    isHeadr: true,
     title: "Dashboard",
-    id: 1,
-  },
-  {
-    title: "Analytics",
-    icon: "ph:chart-line",
+    icon: "ph:squares-four",
     link: "dashboard",
     id: 1.1,
   },
