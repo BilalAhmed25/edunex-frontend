@@ -45,7 +45,7 @@ const Layout = () => {
         if (isAuth && user && location.pathname !== "/404") {
             const moduleId = getModuleIdByPath(location.pathname);
             // If the module requires access and the user doesn't have it, redirect to dashboard
-            if (moduleId && !checkAccess(moduleId, user.Access)) {
+            if (moduleId && !checkAccess(moduleId, user.Access, user)) {
                 toast.error("Unauthorized Access: You do not have permission for this module.");
                 navigate("/dashboard");
             }

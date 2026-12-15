@@ -55,6 +55,9 @@ const StudentAttend = lazy(() => import("./pages/saas/student/StudentAttendance"
 const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"));
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
 
+// ── Master Admin ───────────────────────────────────────────────────────────
+const InstitutesManagement = lazy(() => import("./pages/saas/superadmin/InstitutesManagement"));
+
 // ── Layouts ────────────────────────────────────────────────────────────────
 import Layout from "./layout/Layout";
 import Loading from "@/components/Loading";
@@ -126,6 +129,9 @@ function App() {
           <Route path="student/attendance" element={<StudentAttend />} />
           <Route path="student/results" element={<StudentResults />} />
           <Route path="student/timetable" element={<StudentTimetable />} />
+
+          {/* Master Admin */}
+          <Route path="superadmin/institutes" element={<InstitutesManagement />} />
 
           {/* Catch-all → 404 */}
           <Route path="*" element={<Navigate to="/404" replace />} />

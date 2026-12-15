@@ -1,7 +1,6 @@
 import React from "react";
 import useDarkMode from "@/hooks/useDarkMode";
-import LogoWhite from "@/assets/images/logo/Edunex-Logo.png";
-import Logo from "@/assets/images/logo/Edunex-Logo.png";
+import BrandLogo from "@/assets/images/logo/logo.jpeg";
 import { useSelector } from "react-redux";
 const Loading = () => {
   const [isDark] = useDarkMode();
@@ -9,8 +8,8 @@ const Loading = () => {
   return (
     <div className="flex flex-col items-center justify-center app_height">
       {!isAuth && (
-        <div className="mb-3">
-          <img src={isDark ? LogoWhite : Logo} alt="Logo" />
+        <div className={`mb-3 rounded-xl overflow-hidden ${isDark ? "bg-white p-2" : ""}`}>
+          <img src={BrandLogo} alt="Edunex" className="h-14 w-auto object-contain" />
         </div>
       )}
       <svg

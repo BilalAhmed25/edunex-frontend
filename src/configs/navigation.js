@@ -221,29 +221,51 @@ export const masterNavigation = [
       },
     ],
   },
+  {
+    isHeadr: true,
+    title: "Master Admin",
+    id: 5,
+    superAdminOnly: true,
+  },
+  {
+    title: "Institutes & Onboarding",
+    icon: "ph:buildings",
+    link: "superadmin/institutes",
+    id: "5.1",
+    superAdminOnly: true,
+  },
 ];
 
-export const getNavigationByAccess = (access) => {
-  if (!access || !Array.isArray(access)) return [];
+export const isSuperAdminUser = (user) =>
+  Boolean(user && (user.RoleName === "SuperAdmin" || Number(user.RoleID) === 1));
+
+export const getNavigationByAccess = (access, user = null) => {
+  const isSuper = isSuperAdminUser(user);
+  const accessList = Array.isArray(access) ? access.map(String) : [];
+  if (!isSuper && accessList.length === 0) return [];
 
   const filterMenu = (menu) => {
-    return menu
-      .filter((item) => {
-        // If the item has an ID, check if it's in the access list
-        if (item.id && access.includes(String(item.id))) {
-          return true;
+    return menu.reduce((acc, item) => {
+      if (item.superAdminOnly) {
+        if (isSuper) {
+          acc.push({ ...item });
         }
-        // If it's a parent with children, check if any child is accessible.
-        if (item.child) {
-          const filteredChildren = filterMenu(item.child);
-          if (filteredChildren.length > 0) {
-            item.child = filteredChildren;
-            return true;
-          }
+        return acc;
+      }
+
+      if (item.child) {
+        const filteredChildren = filterMenu(item.child);
+        if (filteredChildren.length > 0) {
+          acc.push({ ...item, child: filteredChildren });
         }
-        return false;
-      })
-      .map((item) => ({ ...item })); // Return a copy to avoid mutating the master list
+        return acc;
+      }
+
+      if (item.id && accessList.includes(String(item.id))) {
+        acc.push({ ...item });
+      }
+      return acc;
+    }, []);
   };
 
   return filterMenu(masterNavigation);
@@ -252,9 +274,24 @@ export const getNavigationByAccess = (access) => {
 /**
  * Helper to check if a specific moduleId is present in the user's access list.
  */
-export const checkAccess = (moduleId, accessList) => {
+export const checkAccess = (moduleId, accessList, user = null) => {
+  const idStr = String(moduleId);
+  const findItem = (menu) => {
+    for (const item of menu) {
+      if (String(item.id) === idStr) return item;
+      if (item.child) {
+        const found = findItem(item.child);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  const target = findItem(masterNavigation);
+  if (target?.superAdminOnly) {
+    return isSuperAdminUser(user);
+  }
   if (!accessList || !Array.isArray(accessList)) return false;
-  return accessList.includes(String(moduleId));
+  return accessList.map(String).includes(idStr);
 };
 
 /**

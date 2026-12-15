@@ -6,7 +6,7 @@ import Textinput from "@/components/ui/Textinput";
 import { get, put } from "@/lib/apiClient";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
-import SchoolPlaceholder from "@/assets/images/logo/logo.png"; // Fallback logo
+import SchoolPlaceholder from "@/assets/images/logo/logo.jpeg"; // Fallback logo
 import PageHeader from "@/components/ui/PageHeader";
 
 const SchoolProfile = () => {

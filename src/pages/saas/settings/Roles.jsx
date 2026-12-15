@@ -293,7 +293,9 @@ const RolesManagement = () => {
                         </div>
 
                         <div className="max-h-[500px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
-                            {masterNavigation.map(item => renderPermissionSection(item))}
+                            {masterNavigation
+                                .filter((item) => !item.superAdminOnly)
+                                .map(item => renderPermissionSection(item))}
                         </div>
                     </div>
 

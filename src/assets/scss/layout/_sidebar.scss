@@ -129,7 +129,7 @@
     top: 0;
     height: 0;
     width: 4px;
-    background-color: #4F46E5;
+    background-color: #7C3AED;
     transition: height 0.2s;
   }
 
@@ -142,18 +142,18 @@
 
 .item-has-children {
   .parent_active {
-    background-color: rgba(79, 70, 229, 0.08);
-    @apply dark:bg-[#4F46E5]/[0.08];
+    background-color: rgba(124, 58, 237, 0.08);
+    @apply dark:bg-[#7C3AED]/[0.12];
 
     .icon-box,
     .menu-icon,
     .text-box {
-      color: #4F46E5;
+      color: #7C3AED;
       @apply dark:text-[#eff3f4];
     }
 
     .menu-arrow {
-      color: #4F46E5;
+      color: #7C3AED;
       @apply dark:text-[#eff3f4];
     }
   }
@@ -161,8 +161,8 @@
 
 .menu-item-active {
   .menu-link {
-    background-color: rgba(79, 70, 229, 0.1);
-    @apply dark:bg-[#4F46E5]/[0.15];
+    background-color: rgba(124, 58, 237, 0.1);
+    @apply dark:bg-[#7C3AED]/[0.18];
 
     &::after {
       height: 100%;
@@ -171,7 +171,7 @@
     .icon-box,
     .menu-icon,
     .text-box {
-      color: #4F46E5;
+      color: #7C3AED;
       @apply dark:text-[#eff3f4];
     }
   }

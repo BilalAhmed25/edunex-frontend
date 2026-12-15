@@ -2,8 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import LoginForm from "./common/login-form";
 import useDarkMode from "@/hooks/useDarkMode";
-// import Logo from "@/assets/images/logo/Edunex-Square-Logo.png";
-import Logo from "@/assets/images/logo/Edunex-Logo.png";
+import Logo from "@/assets/images/logo/logo.jpeg";
 import VectorsImage from "@/assets/images/vectors-image/vectors-1.svg";
 // import VectorsImage from "@/assets/images/vectors-image/login.jpg";
 

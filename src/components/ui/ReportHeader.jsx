@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { get } from "@/lib/apiClient";
-import SchoolPlaceholder from "@/assets/images/logo/logo.png";
+import SchoolPlaceholder from "@/assets/images/logo/logo.jpeg";
 
 const ReportHeader = ({ className = "" }) => {
     const [school, setSchool] = useState(null);

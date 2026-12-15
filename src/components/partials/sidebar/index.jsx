@@ -15,7 +15,7 @@ const Sidebar = () => {
     // Get user from auth slice
     const { user } = useSelector((state) => state.auth);
     // Get navigation array based on access, fallback to empty array if no access defined
-    const menuItems = getNavigationByAccess(user?.Access || []);
+    const menuItems = getNavigationByAccess(user?.Access || [], user);
 
     useEffect(() => {
         const handleScroll = () => {

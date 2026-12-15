@@ -102,7 +102,7 @@ const Submenu = ({ activeSubmenu, item, i }) => {
             </ul>
             <style>
                 {`.active-child {
-                    color: #4F46E5;
+                    color: #7C3AED;
                 }`}
             </style>
         </Collapse>

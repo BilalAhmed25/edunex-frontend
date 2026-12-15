@@ -19,8 +19,8 @@ const Select = ({
             ...base,
             minHeight: '58px',
             borderRadius: '12px', // Slightly more rounded for premium feel
-            border: state.isFocused ? '1px solid #4F46E5 !important' : '1px solid #e2e8f0 !important',
-            boxShadow: state.isFocused ? '0 0 0 1px #4F46E5 shadow-sm' : 'none',
+            border: state.isFocused ? '1px solid #7C3AED !important' : '1px solid #e2e8f0 !important',
+            boxShadow: state.isFocused ? '0 0 0 1px #7C3AED' : 'none',
             backgroundColor: 'transparent',
             transition: 'all 0.2s ease',
             '&:hover': {
@@ -58,7 +58,7 @@ const Select = ({
         }),
         option: (base, state) => ({
             ...base,
-            backgroundColor: state.isSelected ? '#4F46E5' : state.isFocused ? '#f8fafc' : 'transparent',
+            backgroundColor: state.isSelected ? '#7C3AED' : state.isFocused ? '#f8fafc' : 'transparent',
             color: state.isSelected ? '#ffffff' : '#334155',
             fontSize: '13px',
             fontWeight: state.isSelected ? '600' : '500',

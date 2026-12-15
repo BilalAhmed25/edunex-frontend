@@ -10,8 +10,7 @@ import useMobileMenu from "@/hooks/useMobileMenu";
 import Icon from "@/components/ui/Icon";
 
 // import images
-import MobileLogo from "@/assets/images/logo/Edunex-Square-Logo.png";
-import MobileLogoWhite from "@/assets/images/logo/Edunex-Square-Logo.png";
+import BrandLogo from "@/assets/images/logo/logo.jpeg";
 
 const MobileMenu = ({ className = "custom-class" }) => {
   const scrollableNodeRef = useRef();
@@ -20,7 +19,7 @@ const MobileMenu = ({ className = "custom-class" }) => {
   // Get user from auth slice
   const { user } = useSelector((state) => state.auth);
   // Get navigation array based on access, fallback to empty array if no access defined
-  const menuItems = getNavigationByAccess(user?.Access || []);
+  const menuItems = getNavigationByAccess(user?.Access || [], user);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -49,19 +48,11 @@ const MobileMenu = ({ className = "custom-class" }) => {
       <div
         className={`${className} fixed top-0 bg-white dark:bg-[#111111] border-r dark:border-[#2f3336] shadow-lg h-full w-[280px] z-[9999] transition-all duration-300 ease-in-out`}
       >
-        <div className="logo-segment flex justify-between items-center bg-white dark:bg-gray-800 z-[9] py-2 px-4 mb-2">
+        <div className="logo-segment flex justify-between items-center bg-white dark:bg-[#111111] z-[9] py-3 px-4 mb-2">
           <Link to="/dashboard">
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
-              <div className="logo-icon h-[50px]">
-                {!isDark && !isSemiDark ? (
-                  <img src={MobileLogo} alt="" className="h-full" />
-                ) : (
-                  <img src={MobileLogoWhite} alt="" className="h-full" />
-                )}
-              </div>
-              <div>
-                <h1 className="text-[22px] font-medium" style={{ marginTop: '-4px', marginBottom: '-6px' }}>edunex</h1>
-                <p className="text-[10px] text-gray-400 font-medium -mt-1 leading-none block">Your digital partner</p>
+              <div className={`logo-icon rounded-lg overflow-hidden ${isDark || isSemiDark ? "bg-white px-1.5 py-1" : ""}`}>
+                <img src={BrandLogo} alt="Edunex" className="h-[38px] w-auto object-contain" />
               </div>
             </div>
           </Link>
