@@ -32,7 +32,7 @@ const Header = () => {
     const pageIcon = headerConfig?.icon || "ph:squares-four-duotone";
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-white/75 dark:bg-[#111111]/75 backdrop-blur-xl border-b border-slate-200/75 dark:border-[#2f3336]/80 shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)] transition-all duration-200">
+        <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-white/75 dark:bg-[#111111]/75 backdrop-blur-xl transition-all duration-200">
             <div className="h-full w-full flex items-center justify-between">
                 {/* Brand Logo Segment — exact same width & right border as Sidebar on xl+ */}
                 <div
@@ -58,7 +58,7 @@ const Header = () => {
                 </div>
 
                 {/* Main Header Content Area (aligned with content-wrapper) */}
-                <div className="flex-1 h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+                <div className="flex-1 h-full px-3 sm:px-6 border-b border-slate-200/75 dark:border-[#2f3336]/80 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
                     {/* Current Page Title & Icon (lifted from PageHeader) */}
                     <div className="hidden md:flex items-center gap-3 min-w-0">
                         <div className="h-9 w-9 flex-none flex items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 text-white shadow-sm shadow-primary-500/25">

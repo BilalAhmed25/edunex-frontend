@@ -129,7 +129,7 @@
     top: 0;
     height: 0;
     width: 4px;
-    background-color: #7C3AED;
+    background: linear-gradient(180deg, #7C3AED 0%, #06B6D4 100%);
     transition: height 0.2s;
   }
 
@@ -142,8 +142,11 @@
 
 .item-has-children {
   .parent_active {
-    background-color: rgba(124, 58, 237, 0.08);
-    @apply dark:bg-[#7C3AED]/[0.12];
+    @apply bg-gradient-to-r from-primary-500/10 to-secondary-500/10 dark:from-primary-500/20 dark:to-secondary-500/20;
+
+    &::after {
+      height: 100%;
+    }
 
     .icon-box,
     .menu-icon,
@@ -161,8 +164,7 @@
 
 .menu-item-active {
   .menu-link {
-    background-color: rgba(124, 58, 237, 0.1);
-    @apply dark:bg-[#7C3AED]/[0.18];
+    @apply bg-gradient-to-r from-primary-500/[0.12] to-secondary-500/[0.12] dark:from-primary-500/20 dark:to-secondary-500/20;
 
     &::after {
       height: 100%;
