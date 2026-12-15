@@ -47,6 +47,10 @@ const Select = ({
             // paddingLeft: icon ? '32px' : '0px'
             marginLeft: '0px'
         }),
+        menuPortal: (base) => ({
+            ...base,
+            zIndex: 999999
+        }),
         menu: (base) => ({
             ...base,
             backgroundColor: 'var(--select-menu-bg, #ffffff)',

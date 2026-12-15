@@ -5,7 +5,6 @@ import "simplebar-react/dist/simplebar.min.css";
 import "flatpickr/dist/themes/light.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../src/assets/scss/app.scss";
-import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "./store";

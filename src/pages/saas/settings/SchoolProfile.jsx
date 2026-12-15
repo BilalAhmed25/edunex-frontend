@@ -121,7 +121,6 @@ const SchoolProfile = () => {
                                 </div>
                             </div>
                             <h3 className="text-lg font-bold text-slate-800 dark:text-white uppercase tracking-wider">{schoolData?.Name}</h3>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full">{schoolData?.Subdomain}.edunex.edu</p>
                         </div>
                     </Card>
 

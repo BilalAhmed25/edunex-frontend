@@ -63,12 +63,12 @@ const InstitutesManagement = lazy(() => import("./pages/saas/superadmin/Institut
 import Layout from "./layout/Layout";
 import Loading from "@/components/Loading";
 import AuthLayout from "./layout/AuthLayout";
-import { ToastContainer } from "react-toastify";
+import NotificationCenter from "@/components/ui/NotificationCenter";
 
 function App() {
   return (
     <main className="App relative">
-      <ToastContainer />
+      <NotificationCenter />
       <Routes>
 
         {/* ── Auth (redirect away if already logged in) ── */}

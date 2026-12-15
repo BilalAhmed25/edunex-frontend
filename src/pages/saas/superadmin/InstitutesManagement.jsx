@@ -16,6 +16,9 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Icon from "@/components/ui/Icon";
 import Badge from "@/components/ui/Badge";
+import Select from "@/components/ui/Select";
+import Textinput from "@/components/ui/Textinput";
+import Checkbox from "@/components/ui/Checkbox";
 import { toast } from "react-toastify";
 import LogoLight from "@/assets/images/logo/logo-light.png";
 
@@ -63,7 +66,6 @@ const getStatusBadgeClass = (status) => {
 
 const emptyOnboardForm = {
     name: "",
-    subdomain: "",
     email: "",
     phone: "",
     address: "",
@@ -124,6 +126,14 @@ const InstitutesManagement = () => {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [deletingSchool, setDeletingSchool] = useState(false);
+
+    // Delete Admin Account & Record Migration Modal
+    const [deleteAdminModalOpen, setDeleteAdminModalOpen] = useState(false);
+    const [deleteTargetAdmin, setDeleteTargetAdmin] = useState(null);
+    const [adminRefsLoading, setAdminRefsLoading] = useState(false);
+    const [adminRefs, setAdminRefs] = useState({ totalRecords: 0, tables: [], eligibleAdmins: [] });
+    const [migrateToUserId, setMigrateToUserId] = useState("");
+    const [deletingAdmin, setDeletingAdmin] = useState(false);
 
     // Quick Reset Password Modal (any institute)
     const [quickResetOpen, setQuickResetOpen] = useState(false);
@@ -234,7 +244,6 @@ const InstitutesManagement = () => {
             return (
                 String(s.ID).includes(q) ||
                 (s.Name || "").toLowerCase().includes(q) ||
-                (s.Subdomain || "").toLowerCase().includes(q) ||
                 (s.Email || "").toLowerCase().includes(q) ||
                 adminMatch
             );
@@ -267,8 +276,8 @@ const InstitutesManagement = () => {
     // ── Onboard New Institute ───────────────────────────────────────────────
     const handleOnboardSubmit = async (e) => {
         e.preventDefault();
-        if (!onboardForm.name || !onboardForm.subdomain || !onboardForm.adminEmail || !onboardForm.adminPassword) {
-            toast.warning("Please fill in institute name, subdomain, and admin credentials.");
+        if (!onboardForm.name || !onboardForm.adminEmail || !onboardForm.adminPassword) {
+            toast.warning("Please fill in institute name and admin credentials.");
             return;
         }
         try {
@@ -290,7 +299,6 @@ const InstitutesManagement = () => {
     const openEditModal = (school) => {
         setEditForm({
             name: school.Name || "",
-            subdomain: school.Subdomain || "",
             email: school.Email || "",
             phone: school.Phone || "",
             address: school.Address || "",
@@ -324,7 +332,6 @@ const InstitutesManagement = () => {
         try {
             await put(`/superadmin/schools/${school.ID}`, {
                 name: school.Name,
-                subdomain: school.Subdomain,
                 email: school.Email,
                 phone: school.Phone,
                 address: school.Address,
@@ -350,7 +357,7 @@ const InstitutesManagement = () => {
             const match = disposition.match(/filename="?([^"]+)"?/i);
             const filename =
                 match?.[1] ||
-                `edunex_${school.Subdomain || school.ID}_export_${new Date().toISOString().split("T")[0]}.zip`;
+                `edunex_institute_${school.ID}_export_${new Date().toISOString().split("T")[0]}.zip`;
 
             const url = window.URL.createObjectURL(new Blob([res.data], { type: "application/zip" }));
             const link = document.createElement("a");
@@ -371,7 +378,7 @@ const InstitutesManagement = () => {
     const handleDeleteInstitute = async (e) => {
         e.preventDefault();
         if (!selectedSchool) return;
-        const expected = (selectedSchool.Subdomain || selectedSchool.Name || "").trim().toLowerCase();
+        const expected = (selectedSchool.Name || "").trim().toLowerCase();
         if (deleteConfirmText.trim().toLowerCase() !== expected) {
             toast.warning(`Please type "${expected}" to confirm permanent deletion.`);
             return;
@@ -434,6 +441,46 @@ const InstitutesManagement = () => {
             fetchSchools();
         } catch (err) {
             toast.error(err.response?.data || "Failed to update admin status");
+        }
+    };
+
+    const openDeleteAdminModal = async (admin) => {
+        setDeleteTargetAdmin(admin);
+        setAdminRefs({ totalRecords: 0, tables: [], eligibleAdmins: [] });
+        setMigrateToUserId("");
+        setDeleteAdminModalOpen(true);
+
+        try {
+            setAdminRefsLoading(true);
+            const res = await get(`/superadmin/admins/${admin.ID}/references`);
+            const data = res.data || { totalRecords: 0, tables: [], eligibleAdmins: [] };
+            setAdminRefs(data);
+            if (data.totalRecords > 0 && data.eligibleAdmins?.length > 0) {
+                setMigrateToUserId(String(data.eligibleAdmins[0].ID));
+            }
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to check associated records");
+        } finally {
+            setAdminRefsLoading(false);
+        }
+    };
+
+    const handleConfirmDeleteAdmin = async (e) => {
+        e.preventDefault();
+        if (!deleteTargetAdmin) return;
+        try {
+            setDeletingAdmin(true);
+            const res = await del(`/superadmin/admins/${deleteTargetAdmin.ID}`, {
+                data: { migrateToUserId: migrateToUserId ? Number(migrateToUserId) : null },
+            });
+            toast.success(res.data?.message || `Admin ${deleteTargetAdmin.Email} deleted`);
+            setDeleteAdminModalOpen(false);
+            setDeleteTargetAdmin(null);
+            fetchSchools();
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to delete admin account");
+        } finally {
+            setDeletingAdmin(false);
         }
     };
 
@@ -649,8 +696,8 @@ const InstitutesManagement = () => {
                 </div>
 
                 {/* ── Institutes Directory List (Full Width) ───────────────── */}
-                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-                    <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 overflow-hidden">
+                    <div className="pb-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                             <h2 className="text-base font-bold text-slate-900 dark:text-white mb-0">
                                 Institutes
@@ -700,22 +747,22 @@ const InstitutesManagement = () => {
                             <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
                                 <thead className="bg-slate-50/80 dark:bg-slate-900/50">
                                     <tr>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             Institute
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             Users
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             30d Traffic Share
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             Avg. Login / Day
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             Status
                                         </th>
-                                        <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-3.5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                             Action
                                         </th>
                                     </tr>
@@ -733,7 +780,7 @@ const InstitutesManagement = () => {
                                                 key={school.ID}
                                                 className="hover:bg-slate-50/80 dark:hover:bg-slate-800/35 transition-colors"
                                             >
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3.5 py-3.5">
                                                     <div className="flex items-center gap-3.5">
                                                         {school.LogoUrl ? (
                                                             <img
@@ -756,14 +803,13 @@ const InstitutesManagement = () => {
                                                                 </span>
                                                             </div>
                                                             <div className="text-xs text-slate-500 truncate">
-                                                                {school.Subdomain}
-                                                                {school.Email ? ` • ${school.Email}` : ""}
+                                                                {school.Email || school.Phone || "No contact info"}
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </td>
 
-                                                <td className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                                                <td className="px-3.5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
                                                     <div className="font-semibold text-slate-800 dark:text-slate-100">
                                                         {school.StudentCount ?? 0} students
                                                     </div>
@@ -772,7 +818,7 @@ const InstitutesManagement = () => {
                                                     </div>
                                                 </td>
 
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3.5 py-3.5">
                                                     <div className="w-44 space-y-1">
                                                         <div className="flex items-center justify-between text-xs">
                                                             <span className="font-semibold text-slate-800 dark:text-slate-100">
@@ -793,21 +839,21 @@ const InstitutesManagement = () => {
                                                     </div>
                                                 </td>
 
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3.5 py-3.5">
                                                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                                                         <Icon icon="ph:clock" className="text-primary-500" />
                                                         {formatMinutes(school.AvgDailyLoginMinutes)}
                                                     </span>
                                                 </td>
 
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3.5 py-3.5">
                                                     <Badge
                                                         label={school.Status || "active"}
                                                         className={`capitalize ${getStatusBadgeClass(school.Status || "active")}`}
                                                     />
                                                 </td>
 
-                                                <td className="px-5 py-3.5 text-right">
+                                                <td className="px-3.5 py-3.5 text-right">
                                                     <button
                                                         type="button"
                                                         onClick={() => openDetailsModal(school)}
@@ -842,20 +888,22 @@ const InstitutesManagement = () => {
                     <div className="space-y-6">
                         {/* Institute Header Card */}
                         <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-6">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div className="flex items-center gap-4">
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                                <div className="flex items-stretch gap-5">
                                     {selectedSchool.LogoUrl ? (
-                                        <img
-                                            src={selectedSchool.LogoUrl}
-                                            alt={selectedSchool.Name}
-                                            className="h-14 w-14 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1.5 shrink-0"
-                                        />
+                                        <div className="flex items-center shrink-0">
+                                            <img
+                                                src={selectedSchool.LogoUrl}
+                                                alt={selectedSchool.Name}
+                                                className="h-full max-h-[130px] w-auto object-contain"
+                                            />
+                                        </div>
                                     ) : (
-                                        <div className="h-14 w-14 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-primary-300 font-bold text-lg flex items-center justify-center shrink-0">
+                                        <div className="w-20 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-primary-300 font-bold text-xl flex items-center justify-center shrink-0">
                                             {(selectedSchool.Name || "IN").slice(0, 2).toUpperCase()}
                                         </div>
                                     )}
-                                    <div>
+                                    <div className="flex flex-col justify-center">
                                         <div className="flex items-center gap-2.5 flex-wrap">
                                             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                                                 ID #{selectedSchool.ID}
@@ -868,12 +916,33 @@ const InstitutesManagement = () => {
                                                 className={`capitalize ${getStatusBadgeClass(selectedSchool.Status || "active")}`}
                                             />
                                         </div>
-                                        <p className="text-xs text-slate-500 mt-1.5 mb-0">
-                                            Subdomain: <strong>{selectedSchool.Subdomain}</strong>
-                                            {selectedSchool.Email ? ` • ${selectedSchool.Email}` : ""}
-                                            {selectedSchool.Phone ? ` • ${selectedSchool.Phone}` : ""}
-                                            {selectedSchool.Address ? ` • ${selectedSchool.Address}` : ""}
-                                        </p>
+
+                                        <div className="mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                            {selectedSchool.Email && (
+                                                <div className="flex items-center gap-2">
+                                                    <Icon icon="ph:envelope-simple-duotone" className="text-sm text-primary-500 shrink-0" />
+                                                    <span>{selectedSchool.Email}</span>
+                                                </div>
+                                            )}
+                                            {selectedSchool.Phone && (
+                                                <div className="flex items-center gap-2">
+                                                    <Icon icon="ph:phone-duotone" className="text-sm text-primary-500 shrink-0" />
+                                                    <span>{selectedSchool.Phone}</span>
+                                                </div>
+                                            )}
+                                            {selectedSchool.Address && (
+                                                <div className="flex items-center gap-2">
+                                                    <Icon icon="ph:map-pin-duotone" className="text-sm text-primary-500 shrink-0" />
+                                                    <span>{selectedSchool.Address}</span>
+                                                </div>
+                                            )}
+                                            {selectedSchool.Notes && (
+                                                <div className="flex items-center gap-2">
+                                                    <Icon icon="ph:note-duotone" className="text-sm text-primary-500 shrink-0" />
+                                                    <span>{selectedSchool.Notes}</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
 
@@ -937,7 +1006,7 @@ const InstitutesManagement = () => {
                                     </div>
 
                                     {/* Selected Institute KPIs */}
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
                                         <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
                                             <p className="text-[11px] font-medium text-slate-500 mb-1">Users</p>
                                             <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
@@ -1095,10 +1164,10 @@ const InstitutesManagement = () => {
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                                                Institute Admin Accounts ({(selectedSchool.Admins || []).length})
+                                                Institute Admin Accounts
                                             </h3>
                                             <p className="text-xs text-slate-500 mb-0">
-                                                Reset passwords, add new admins, or toggle access
+                                                Reset passwords, add new admins, or manage access
                                             </p>
                                         </div>
                                         <Button
@@ -1293,6 +1362,15 @@ const InstitutesManagement = () => {
                                                         >
                                                             {admin.Status === "active" ? "Deactivate" : "Activate"}
                                                         </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openDeleteAdminModal(admin)}
+                                                            title="Delete Admin Account"
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
+                                                        >
+                                                            <Icon icon="ph:trash-bold" />
+                                                            Delete
+                                                        </button>
                                                     </div>
                                                 </div>
                                             ))
@@ -1379,138 +1457,124 @@ const InstitutesManagement = () => {
                 activeModal={onboardOpen}
                 onClose={() => setOnboardOpen(false)}
                 title="Onboard New Institute"
-                className="max-w-xl"
-                scrollContent
+                className="max-w-3xl"
             >
-                <form onSubmit={handleOnboardSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label className="form-label">Institute Name *</label>
-                            <input
-                                type="text"
-                                required
-                                value={onboardForm.name}
-                                onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
-                                placeholder="e.g. City Public School"
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Subdomain / Code *</label>
-                            <input
-                                type="text"
-                                required
-                                value={onboardForm.subdomain}
-                                onChange={(e) =>
-                                    setOnboardForm({
-                                        ...onboardForm,
-                                        subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                                    })
-                                }
-                                placeholder="e.g. citypublic"
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Contact Email</label>
-                            <input
+                <form onSubmit={handleOnboardSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto px-1">
+                    <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5">
+                            Institute Details
+                        </h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="sm:col-span-2">
+                                <Textinput
+                                    name="onboard-name"
+                                    type="text"
+                                    label="Institute Name *"
+                                    icon="ph:buildings-duotone"
+                                    required
+                                    value={onboardForm.name}
+                                    onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
+                                    disabled={onboardSubmitting}
+                                />
+                            </div>
+                            <Textinput
+                                name="onboard-email"
                                 type="email"
+                                label="Contact Email"
+                                icon="ph:envelope-simple-duotone"
                                 value={onboardForm.email}
                                 onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
-                                placeholder="info@institute.edu"
-                                className="form-control py-2"
+                                disabled={onboardSubmitting}
                             />
-                        </div>
-                        <div>
-                            <label className="form-label">Phone</label>
-                            <input
+                            <Textinput
+                                name="onboard-phone"
                                 type="text"
+                                label="Phone"
+                                icon="ph:phone-duotone"
                                 value={onboardForm.phone}
                                 onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
-                                placeholder="+92 300 0000000"
-                                className="form-control py-2"
+                                disabled={onboardSubmitting}
                             />
-                        </div>
-                        <div className="sm:col-span-2">
-                            <label className="form-label">Address</label>
-                            <input
-                                type="text"
-                                value={onboardForm.address}
-                                onChange={(e) => setOnboardForm({ ...onboardForm, address: e.target.value })}
-                                placeholder="Campus address"
-                                className="form-control py-2"
-                            />
+                            <div className="sm:col-span-2">
+                                <Textinput
+                                    name="onboard-address"
+                                    type="text"
+                                    label="Address"
+                                    icon="ph:map-pin-duotone"
+                                    value={onboardForm.address}
+                                    onChange={(e) => setOnboardForm({ ...onboardForm, address: e.target.value })}
+                                    disabled={onboardSubmitting}
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                    <div className="border-t border-slate-200 dark:border-slate-700 pt-5">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5">
                             Initial Admin Credentials
                         </h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label className="form-label">Admin Email *</label>
-                                <input
-                                    type="email"
-                                    required
-                                    value={onboardForm.adminEmail}
-                                    onChange={(e) => setOnboardForm({ ...onboardForm, adminEmail: e.target.value })}
-                                    placeholder="admin@institute.edu"
-                                    className="form-control py-2"
-                                />
-                            </div>
-                            <div>
-                                <label className="form-label">Admin Password *</label>
-                                <div className="flex gap-1.5">
-                                    <div className="relative flex-1">
-                                        <input
-                                            type={showOnboardPass ? "text" : "password"}
-                                            required
-                                            minLength={6}
-                                            value={onboardForm.adminPassword}
-                                            onChange={(e) =>
-                                                setOnboardForm({ ...onboardForm, adminPassword: e.target.value })
-                                            }
-                                            className="form-control py-2 pr-9"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowOnboardPass((v) => !v)}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
-                                        >
-                                            <Icon icon={showOnboardPass ? "ph:eye-slash" : "ph:eye"} />
-                                        </button>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setOnboardForm({ ...onboardForm, adminPassword: generateStrongPassword() })
+                            <Textinput
+                                name="onboard-admin-email"
+                                type="email"
+                                label="Admin Login Email *"
+                                icon="ph:user-circle-duotone"
+                                required
+                                value={onboardForm.adminEmail}
+                                onChange={(e) => setOnboardForm({ ...onboardForm, adminEmail: e.target.value })}
+                                disabled={onboardSubmitting}
+                            />
+                            <div className="flex items-start gap-2">
+                                <div className="flex-1">
+                                    <Textinput
+                                        name="onboard-admin-password"
+                                        type="password"
+                                        label="Admin Password *"
+                                        icon="ph:lock-key-duotone"
+                                        required
+                                        minLength={6}
+                                        value={onboardForm.adminPassword}
+                                        onChange={(e) =>
+                                            setOnboardForm({ ...onboardForm, adminPassword: e.target.value })
                                         }
-                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
-                                    >
-                                        <Icon icon="ph:arrows-clockwise" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(onboardForm.adminPassword, "Password")}
-                                        className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
-                                    >
-                                        <Icon icon="ph:copy" />
-                                    </button>
+                                        disabled={onboardSubmitting}
+                                        hasicon
+                                    />
                                 </div>
+                                <button
+                                    type="button"
+                                    title="Generate Password"
+                                    onClick={() =>
+                                        setOnboardForm({ ...onboardForm, adminPassword: generateStrongPassword() })
+                                    }
+                                    className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                                >
+                                    <Icon icon="ph:arrows-clockwise" className="text-lg" />
+                                </button>
+                                <button
+                                    type="button"
+                                    title="Copy Password"
+                                    onClick={() => copyToClipboard(onboardForm.adminPassword, "Password")}
+                                    className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                                >
+                                    <Icon icon="ph:copy" className="text-lg" />
+                                </button>
                             </div>
                         </div>
-                        <label className="flex items-center gap-2 mt-3 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={onboardForm.sendWelcomeEmail}
-                                onChange={(e) =>
-                                    setOnboardForm({ ...onboardForm, sendWelcomeEmail: e.target.checked })
+
+                        <div className="mt-4">
+                            <Checkbox
+                                id="onboard-send-welcome"
+                                label="Email login credentials to this admin"
+                                value={onboardForm.sendWelcomeEmail}
+                                onChange={() =>
+                                    setOnboardForm({
+                                        ...onboardForm,
+                                        sendWelcomeEmail: !onboardForm.sendWelcomeEmail,
+                                    })
                                 }
-                                className="rounded"
                             />
-                            Email credentials to this admin
-                        </label>
+                        </div>
                     </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
@@ -1534,28 +1598,13 @@ const InstitutesManagement = () => {
             >
                 <form onSubmit={handleEditSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                        <div className="sm:col-span-2">
                             <label className="form-label">Institute Name *</label>
                             <input
                                 type="text"
                                 required
                                 value={editForm.name || ""}
                                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Subdomain *</label>
-                            <input
-                                type="text"
-                                required
-                                value={editForm.subdomain || ""}
-                                onChange={(e) =>
-                                    setEditForm({
-                                        ...editForm,
-                                        subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                                    })
-                                }
                                 className="form-control py-2"
                             />
                         </div>
@@ -1625,98 +1674,102 @@ const InstitutesManagement = () => {
                 activeModal={quickResetOpen}
                 onClose={() => setQuickResetOpen(false)}
                 title="Reset Institute Admin Password"
-                className="max-w-lg"
+                className="max-w-2xl"
             >
-                <form onSubmit={handleQuickResetSubmit} className="space-y-4">
-                    <div>
-                        <label className="form-label">Select Institute *</label>
-                        <select
-                            required
-                            value={quickResetSchoolId}
-                            onChange={(e) => handleQuickSchoolChange(e.target.value)}
-                            className="form-control py-2"
-                        >
-                            <option value="">-- Choose an institute --</option>
-                            {schools.map((s) => (
-                                <option key={s.ID} value={s.ID}>
-                                    #{s.ID} — {s.Name} ({s.Subdomain})
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                <form onSubmit={handleQuickResetSubmit} className="space-y-5">
+                    {(() => {
+                        const schoolOptions = schools.map((s) => ({
+                            value: String(s.ID),
+                            label: `#${s.ID} — ${s.Name}`,
+                        }));
+                        const selectedSchoolOption =
+                            schoolOptions.find((o) => o.value === String(quickResetSchoolId)) || null;
 
-                    <div>
-                        <label className="form-label">Select Admin Account *</label>
-                        <select
-                            required
-                            value={quickResetAdminId}
-                            onChange={(e) => setQuickResetAdminId(e.target.value)}
-                            disabled={!quickResetSchoolObj || (quickResetSchoolObj.Admins || []).length === 0}
-                            className="form-control py-2"
-                        >
-                            {!quickResetSchoolObj ? (
-                                <option value="">Select an institute first</option>
-                            ) : (quickResetSchoolObj.Admins || []).length === 0 ? (
-                                <option value="">No admin accounts found</option>
-                            ) : (
-                                quickResetSchoolObj.Admins.map((adm) => (
-                                    <option key={adm.ID} value={adm.ID}>
-                                        #{adm.ID} — {adm.Email} ({adm.RoleName})
-                                    </option>
-                                ))
-                            )}
-                        </select>
-                    </div>
+                        const adminOptions = (quickResetSchoolObj?.Admins || []).map((adm) => ({
+                            value: String(adm.ID),
+                            label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
+                        }));
+                        const selectedAdminOption =
+                            adminOptions.find((o) => o.value === String(quickResetAdminId)) || null;
 
-                    <div>
-                        <label className="form-label">New Password *</label>
-                        <div className="flex gap-1.5">
-                            <div className="relative flex-1">
-                                <input
-                                    type={showQuickResetPass ? "text" : "password"}
-                                    required
-                                    minLength={6}
-                                    value={quickResetPassword}
-                                    onChange={(e) => setQuickResetPassword(e.target.value)}
-                                    className="form-control py-2 pr-9"
+                        return (
+                            <>
+                                <Select
+                                    label="Select Institute *"
+                                    icon="ph:buildings-duotone"
+                                    options={schoolOptions}
+                                    value={selectedSchoolOption}
+                                    onChange={(opt) => handleQuickSchoolChange(opt ? opt.value : "")}
+                                    isSearchable
+                                    isDisabled={quickResetSubmitting}
+                                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                    placeholder="Search and select an institute..."
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowQuickResetPass((v) => !v)}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
-                                >
-                                    <Icon icon={showQuickResetPass ? "ph:eye-slash" : "ph:eye"} />
-                                </button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setQuickResetPassword(generateStrongPassword());
-                                    setShowQuickResetPass(true);
-                                }}
-                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
-                            >
-                                <Icon icon="ph:arrows-clockwise" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => copyToClipboard(quickResetPassword, "Password")}
-                                className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
-                            >
-                                <Icon icon="ph:copy" />
-                            </button>
+
+                                <Select
+                                    label="Select Admin Account *"
+                                    icon="ph:user-circle-duotone"
+                                    options={adminOptions}
+                                    value={selectedAdminOption}
+                                    onChange={(opt) => setQuickResetAdminId(opt ? opt.value : "")}
+                                    isSearchable
+                                    isDisabled={
+                                        quickResetSubmitting ||
+                                        !quickResetSchoolObj ||
+                                        adminOptions.length === 0
+                                    }
+                                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                    placeholder={
+                                        !quickResetSchoolObj
+                                            ? "Select an institute first..."
+                                            : adminOptions.length === 0
+                                            ? "No admin accounts found"
+                                            : "Search and select an admin..."
+                                    }
+                                />
+                            </>
+                        );
+                    })()}
+
+                    <div className="flex items-start gap-2">
+                        <div className="flex-1">
+                            <Textinput
+                                name="quick-reset-password"
+                                type="password"
+                                label="New Password *"
+                                icon="ph:lock-key-duotone"
+                                required
+                                minLength={6}
+                                value={quickResetPassword}
+                                onChange={(e) => setQuickResetPassword(e.target.value)}
+                                disabled={quickResetSubmitting}
+                                hasicon
+                            />
                         </div>
+                        <button
+                            type="button"
+                            title="Generate Password"
+                            onClick={() => setQuickResetPassword(generateStrongPassword())}
+                            className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                        >
+                            <Icon icon="ph:arrows-clockwise" className="text-lg" />
+                        </button>
+                        <button
+                            type="button"
+                            title="Copy Password"
+                            onClick={() => copyToClipboard(quickResetPassword, "Password")}
+                            className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                        >
+                            <Icon icon="ph:copy" className="text-lg" />
+                        </button>
                     </div>
 
-                    <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={quickResetSendEmail}
-                            onChange={(e) => setQuickResetSendEmail(e.target.checked)}
-                            className="rounded"
-                        />
-                        Email new credentials to admin
-                    </label>
+                    <Checkbox
+                        id="quick-reset-send-email"
+                        label="Email new credentials to this admin"
+                        value={quickResetSendEmail}
+                        onChange={() => setQuickResetSendEmail((v) => !v)}
+                    />
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                         <Button text="Cancel" className="btn-outline-dark" onClick={() => setQuickResetOpen(false)} />
@@ -1735,7 +1788,7 @@ const InstitutesManagement = () => {
                 activeModal={deleteModalOpen}
                 onClose={() => !deletingSchool && setDeleteModalOpen(false)}
                 title="Permanently Delete Institute"
-                className="max-w-lg"
+                className="max-w-2xl"
             >
                 {selectedSchool && (
                     <form onSubmit={handleDeleteInstitute} className="space-y-4">
@@ -1761,7 +1814,7 @@ const InstitutesManagement = () => {
                             <label className="form-label">
                                 Type{" "}
                                 <span className="font-mono font-bold text-danger-600 dark:text-danger-400">
-                                    {selectedSchool.Subdomain || selectedSchool.Name}
+                                    {selectedSchool.Name}
                                 </span>{" "}
                                 to confirm
                             </label>
@@ -1771,7 +1824,7 @@ const InstitutesManagement = () => {
                                 autoComplete="off"
                                 value={deleteConfirmText}
                                 onChange={(e) => setDeleteConfirmText(e.target.value)}
-                                placeholder={selectedSchool.Subdomain || selectedSchool.Name}
+                                placeholder={selectedSchool.Name}
                                 disabled={deletingSchool}
                                 className="form-control py-2"
                             />
@@ -1792,9 +1845,121 @@ const InstitutesManagement = () => {
                                 disabled={
                                     deletingSchool ||
                                     deleteConfirmText.trim().toLowerCase() !==
-                                        (selectedSchool.Subdomain || selectedSchool.Name || "").trim().toLowerCase()
+                                        (selectedSchool.Name || "").trim().toLowerCase()
                                 }
                                 isLoading={deletingSchool}
+                            />
+                        </div>
+                    </form>
+                )}
+            </Modal>
+
+            {/* ── Modal 5: Delete Admin Account & Record Migration ─────────── */}
+            <Modal
+                activeModal={deleteAdminModalOpen}
+                onClose={() => !deletingAdmin && setDeleteAdminModalOpen(false)}
+                title="Delete Admin Account"
+                className="max-w-xl"
+            >
+                {deleteTargetAdmin && (
+                    <form onSubmit={handleConfirmDeleteAdmin} className="space-y-4">
+                        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 text-xs">
+                            <div className="font-semibold text-slate-900 dark:text-white">
+                                {deleteTargetAdmin.Email}
+                            </div>
+                            <div className="text-slate-500 mt-0.5">
+                                User #{deleteTargetAdmin.ID} &bull; Role: {deleteTargetAdmin.RoleName}
+                            </div>
+                        </div>
+
+                        {adminRefsLoading ? (
+                            <div className="py-6 text-center text-xs text-slate-500">
+                                Checking records associated with this account...
+                            </div>
+                        ) : adminRefs.totalRecords > 0 ? (
+                            <div className="space-y-4">
+                                <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-800 dark:text-amber-300 space-y-2">
+                                    <div className="flex items-center gap-2 font-bold">
+                                        <Icon icon="ph:warning-bold" className="text-base shrink-0" />
+                                        <span>
+                                            {adminRefs.totalRecords} associated record(s) found for this account
+                                        </span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {adminRefs.tables.map((t) => (
+                                            <span
+                                                key={`${t.table}.${t.column}`}
+                                                className="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 border border-amber-500/20 font-medium"
+                                            >
+                                                {t.table}: <strong>{t.count}</strong>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    {(() => {
+                                        const migrationOptions = [
+                                            ...adminRefs.eligibleAdmins.map((adm) => ({
+                                                value: String(adm.ID),
+                                                label: `#${adm.ID} — ${adm.Email} (${adm.RoleName})`,
+                                            })),
+                                            {
+                                                value: "",
+                                                label: "Do not migrate — permanently delete associated records",
+                                            },
+                                        ];
+                                        const selectedMigrationOption =
+                                            migrationOptions.find((o) => o.value === String(migrateToUserId)) ||
+                                            migrationOptions[migrationOptions.length - 1];
+
+                                        return (
+                                            <Select
+                                                label="Where would you like to migrate these associated records?"
+                                                icon="ph:user-switch-duotone"
+                                                options={migrationOptions}
+                                                value={selectedMigrationOption}
+                                                onChange={(opt) => setMigrateToUserId(opt ? opt.value : "")}
+                                                isSearchable
+                                                isDisabled={deletingAdmin}
+                                                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                                placeholder="Search admin account..."
+                                            />
+                                        );
+                                    })()}
+                                    {adminRefs.eligibleAdmins.length === 0 && (
+                                        <p className="mt-1.5 text-xs text-slate-500 mb-0">
+                                            No other admin accounts exist in this institute. Add another admin first if you want to migrate records before deleting.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (
+                            <p className="text-xs text-slate-600 dark:text-slate-300 mb-0">
+                                No associated records were found for this admin account. Are you sure you want to permanently delete it?
+                            </p>
+                        )}
+
+                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                            <Button
+                                text="Cancel"
+                                className="btn-outline-dark"
+                                disabled={deletingAdmin}
+                                onClick={() => setDeleteAdminModalOpen(false)}
+                            />
+                            <Button
+                                type="submit"
+                                text={
+                                    deletingAdmin
+                                        ? "Deleting..."
+                                        : migrateToUserId
+                                        ? "Migrate & Delete Admin"
+                                        : "Delete Admin"
+                                }
+                                icon="ph:trash-bold"
+                                className="btn-danger"
+                                disabled={deletingAdmin || adminRefsLoading}
+                                isLoading={deletingAdmin}
                             />
                         </div>
                     </form>

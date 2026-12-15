@@ -8,6 +8,7 @@ export default defineConfig({
             // Using direct relative aliases to avoid Windows path resolution errors with spaces
             "@": "/src",
             "@juggle/resize-observer": "@juggle/resize-observer/lib/ResizeObserver.js",
+            "react-toastify": "/src/components/ui/NotificationCenter.jsx",
         },
     },
     plugins: [

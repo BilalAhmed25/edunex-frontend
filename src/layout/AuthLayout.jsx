@@ -1,7 +1,6 @@
 import React, { Suspense } from "react";
 import { Outlet, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ToastContainer } from "react-toastify";
 import Loading from "@/components/Loading";
 
 const AuthLayout = () => {
@@ -14,7 +13,6 @@ const AuthLayout = () => {
     <div className="auth-wrapper">
       <div className="auth-page-height">
         <Suspense fallback={<Loading />}>
-          <ToastContainer />
           {<Outlet />}
         </Suspense>
       </div>

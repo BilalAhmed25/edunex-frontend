@@ -236,8 +236,8 @@ const RolesManagement = () => {
                                             {role.Access?.length || 0} Modules Assigned
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                                {Boolean(role.IsSystem) ? (
-                                                    <div className="h-8 w-8 rounded flex items-center justify-center text-slate-300">
+                                                {(Boolean(role.IsSystem) || String(role.Name || "").trim().toLowerCase().replace(/\s+/g, "") === "schooladmin") ? (
+                                                    <div className="h-8 w-8 rounded flex items-center justify-center text-slate-300" title="Protected role with immutable full access">
                                                         <Icon icon="ph:lock-key-bold" />
                                                     </div>
                                                 ) : (

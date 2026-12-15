@@ -226,10 +226,17 @@ export const masterNavigation = [
 export const isSuperAdminUser = (user) =>
   Boolean(user && (user.RoleName === "SuperAdmin" || Number(user.RoleID) === 1));
 
+export const isSchoolAdminUser = (user) =>
+  Boolean(
+    user &&
+      String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "schooladmin"
+  );
+
 export const getNavigationByAccess = (access, user = null) => {
   const isSuper = isSuperAdminUser(user);
+  const isSchoolAdmin = isSchoolAdminUser(user);
   const accessList = Array.isArray(access) ? access.map(String) : [];
-  if (!isSuper && accessList.length === 0) return [];
+  if (!isSuper && !isSchoolAdmin && accessList.length === 0) return [];
 
   const filterMenu = (menu) => {
     return menu.reduce((acc, item) => {
@@ -237,6 +244,11 @@ export const getNavigationByAccess = (access, user = null) => {
         if (isSuper) {
           acc.push({ ...item });
         }
+        return acc;
+      }
+
+      if (isSchoolAdmin) {
+        acc.push(item.child ? { ...item, child: filterMenu(item.child) } : { ...item });
         return acc;
       }
 
@@ -276,6 +288,9 @@ export const checkAccess = (moduleId, accessList, user = null) => {
   const target = findItem(masterNavigation);
   if (target?.superAdminOnly) {
     return isSuperAdminUser(user);
+  }
+  if (isSchoolAdminUser(user)) {
+    return true;
   }
   if (!accessList || !Array.isArray(accessList)) return false;
   return accessList.map(String).includes(idStr);
