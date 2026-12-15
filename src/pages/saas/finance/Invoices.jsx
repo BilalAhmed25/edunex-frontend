@@ -191,20 +191,20 @@ const Invoices = () => {
                                     label="Enter admission #"
                                     value={admNo}
                                     onChange={(e) => setAdmNo(e.target.value)}
-                                    className=" flex-1"
+                                    className="flex-1"
                                     inputClass="h-[38px] text-[12px] bg-slate-50 dark:bg-slate-900/50"
                                     icon="ph:identification-card-bold"
                                 />
                                 <Button
                                     text={loading ? "..." : "Sync"}
-                                    className="btn-primary px-4 rounded-lg font-bold uppercase tracking-wider text-[10px] h-[38px]"
+                                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-[10px] h-[38px]"
                                     onClick={handleSearchStudent}
                                     disabled={loading}
                                     icon="ph:magnifying-glass-bold"
                                 />
                                 <Button
                                     text="Account Ledger"
-                                    className="btn-light px-4 rounded-lg font-bold uppercase tracking-wider text-[10px] h-[38px] border-dashed"
+                                    className="btn-light px-4 rounded-lg font-bold tracking-wider text-[10px] h-[38px] border-dashed"
                                     onClick={fetchStudentHistory}
                                     icon="ph:book-bold"
                                     disabled={!student}
@@ -222,16 +222,16 @@ const Invoices = () => {
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">{student.FirstName} {student.LastName}</h4>
-                                            <p className="text-[10px] text-slate-500 font-medium tracking-wide uppercase">{student.ClassName} • {student.AcademicYearName}</p>
+                                            <p className="text-[10px] text-slate-500 font-medium tracking-wide">{student.ClassName} • {student.AcademicYearName}</p>
                                         </div>
                                     </div>
                                     <div className="flex gap-6 border-l dark:border-slate-700/50 pl-5">
                                         <div className="text-center">
-                                            <div className="text-[9px] uppercase font-bold text-slate-400 tracking-widest leading-tight">Concession</div>
+                                            <div className="text-[9px] font-bold text-slate-400 tracking-widest leading-tight">Concession</div>
                                             <div className="font-bold text-primary-500 text-xs">Rs. {student.ConcessionValue}</div>
                                         </div>
                                         <div className="text-center pl-4 border-l dark:border-slate-700/50">
-                                            <div className="text-[9px] uppercase font-bold text-slate-400 tracking-widest leading-tight">Roll No</div>
+                                            <div className="text-[9px] font-bold text-slate-400 tracking-widest leading-tight">Roll No</div>
                                             <div className="font-bold text-slate-700 dark:text-slate-300 text-xs">#{student.RollNumber}</div>
                                         </div>
                                     </div>
@@ -240,7 +240,7 @@ const Invoices = () => {
                                 {/* Fee Type Selection */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-3">
-                                        <h5 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
+                                        <h5 className="text-[10px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
                                             <Icon icon="ph:plus-circle-bold" className="text-success-500 w-4 h-4" />
                                             Available Charges
                                         </h5>
@@ -253,7 +253,7 @@ const Invoices = () => {
                                                 >
                                                     <div>
                                                         <div className="text-[12px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary-500">{fs.FeeType}</div>
-                                                        <div className="text-[9px] text-slate-400 font-medium uppercase">Class Standard</div>
+                                                        <div className="text-[9px] text-slate-400 font-medium">Class Standard</div>
                                                     </div>
                                                     <div className="font-black text-slate-800 dark:text-slate-100 text-xs text-right">Rs. {fs.Amount}</div>
                                                 </button>
@@ -263,7 +263,7 @@ const Invoices = () => {
                                     </div>
 
                                     <div className="space-y-3">
-                                        <h5 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
+                                        <h5 className="text-[10px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
                                             <Icon icon="ph:list-checks-bold" className="text-primary-500 w-4 h-4" />
                                             Charge Assignments
                                         </h5>
@@ -278,8 +278,8 @@ const Invoices = () => {
                                                 <div key={f.FeeType} className="bg-white dark:bg-[#111111] rounded-xl border dark:border-slate-700 p-3 shadow-sm space-y-2">
                                                     <div className="flex justify-between items-start">
                                                         <div>
-                                                            <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">{f.FeeType}</div>
-                                                            <div className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Rs. {f.Amount} / Month</div>
+                                                            <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100 tracking-wide">{f.FeeType}</div>
+                                                            <div className="text-[9px] text-slate-400 font-bold tracking-wider">Rs. {f.Amount} / Month</div>
                                                         </div>
                                                         <button onClick={() => handleRemoveFeeType(f.FeeType)} className="text-slate-200 hover:text-danger-500 transition-colors">
                                                             <Icon icon="ph:minus-circle-bold" className="w-5 h-5" />
@@ -291,7 +291,7 @@ const Invoices = () => {
                                                         options={months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value))}
                                                         value={f.months}
                                                         onChange={(m) => handleMonthChange(f.FeeType, m)}
-                                                        className=" text-[12px]"
+                                                        className="text-[12px]"
                                                         icon="ph:calendar-bold"
                                                     />
                                                 </div>
@@ -359,7 +359,7 @@ const Invoices = () => {
                                 onClick={handleGenerateVoucher}
                                 icon="ph:paper-plane-tilt-bold"
                             />
-                            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-4">
+                            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-bold tracking-widest mt-4">
                                 <Icon icon="ph:lock-key-bold" className="text-success-500 w-3 h-3" />
                                 Official Transaction
                             </div>
@@ -379,7 +379,7 @@ const Invoices = () => {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-[12px] border-separate border-spacing-y-2">
                             <thead>
-                                <tr className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                <tr className="text-slate-400 font-bold tracking-widest text-[10px]">
                                     <th className="px-4">Voucher #</th>
                                     <th className="px-4">Date</th>
                                     <th className="px-4">Session</th>
@@ -393,7 +393,7 @@ const Invoices = () => {
                                     <tr key={v.ID} className="bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                                         <td className="px-4 py-3 font-bold text-primary-500">{v.VoucherNumber}</td>
                                         <td className="px-4 py-3 font-medium text-slate-600 dark:text-slate-300">{moment(v.CreatedAt).format('DD MMM YYYY')}</td>
-                                        <td className="px-4 py-3 text-slate-500 font-bold uppercase text-[10px]">{v.AcademicYearName}</td>
+                                        <td className="px-4 py-3 text-slate-500 font-bold text-[10px]">{v.AcademicYearName}</td>
                                         <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100">Rs. {v.PayableAmount.toLocaleString()}</td>
                                         <td className="px-4 py-3">
                                             <Badge label={v.Status} className={v.Status === 'Paid' ? 'badge-soft-success' : 'badge-soft-warning'} />

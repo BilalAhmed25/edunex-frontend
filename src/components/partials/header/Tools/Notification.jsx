@@ -19,13 +19,13 @@ const notifyLabel = () => {
           fillRule="evenodd"
           clipRule="evenodd"
           d="M12 18.8476C17.6392 18.8476 20.2481 18.1242 20.5 15.2205C20.5 12.3188 18.6812 12.5054 18.6812 8.94511C18.6812 6.16414 16.0452 3 12 3C7.95477 3 5.31885 6.16414 5.31885 8.94511C5.31885 12.5054 3.5 12.3188 3.5 15.2205C3.75295 18.1352 6.36177 18.8476 12 18.8476Z"
-          className=" stroke-gray-600 dark:stroke-gray-100"
+          className="stroke-gray-600 dark:stroke-gray-100"
           strokeWidth="1.5"
           strokeLinecap="round"
         ></path>
         <path
           d="M14.3889 21.8572C13.0247 23.372 10.8967 23.3899 9.51953 21.8572"
-          className=" stroke-gray-600 dark:stroke-gray-100"
+          className="stroke-gray-600 dark:stroke-gray-100"
           strokeWidth="1.5"
           strokeLinecap="round"
         ></path>
@@ -33,11 +33,11 @@ const notifyLabel = () => {
           cx="17"
           cy="5"
           r="4.5"
-          className=" fill-red-500 hidden"
+          className="fill-red-500 hidden"
           stroke="white"
         ></circle>
       </svg>
-      <span className=" absolute right-1 top-0 flex h-2 w-2">
+      <span className="absolute right-1 top-0 flex h-2 w-2">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
         <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500 ring-1 ring-white"></span>
       </span>
@@ -105,7 +105,7 @@ const Notification = () => {
             </Menu.Item>
           ))}
         </div>
-        <div className=" text-center mb-3 mt-1 ">
+        <div className="text-center mb-3 mt-1 ">
           <Link
             to="/notifications"
             className="text-sm text-indigo-500  hover:underline transition-all duration-150 "

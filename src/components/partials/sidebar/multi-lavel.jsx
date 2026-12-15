@@ -6,7 +6,7 @@ const Multilevel = ({ activeMultiMenu, j, subItem }) => {
     <Collapse isOpened={activeMultiMenu === j}>
       <ul className="space-y-[14px] pl-5">
         {subItem?.submenu?.map((item, i) => (
-          <li key={i} className=" first:pt-[14px]">
+          <li key={i} className="first:pt-[14px]">
             <NavLink to={item.subChildLink}>
               {({ isActive }) => (
                 <div>

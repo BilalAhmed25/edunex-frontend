@@ -35,7 +35,7 @@ const Loading = () => {
         ></path>
       </svg>
       {isAuth && (
-        <span className=" inline-block mt-1 font-medium  text-sm">
+        <span className="inline-block mt-1 font-medium  text-sm">
           {" "}
           Loading ...
         </span>

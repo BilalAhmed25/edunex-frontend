@@ -68,7 +68,7 @@ const Tooltip = ({
             maxWidth={maxWidth}
             duration={duration}
           >
-            <span className=" text-xl inline-block ">
+            <span className="text-xl inline-block ">
               <Icon icon="heroicons:information-circle" />
             </span>
           </Tippy>

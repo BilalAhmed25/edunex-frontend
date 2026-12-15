@@ -74,8 +74,8 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                             <Icon icon="ph:arrow-left-bold" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </button>
                         <div className="min-w-0">
-                            <h2 className="text-xs sm:text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight truncate">{title}</h2>
-                            <p className="hidden sm:block text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-tight">Document Review & Processing</p>
+                            <h2 className="text-xs sm:text-sm font-black text-slate-800 dark:text-white tracking-tight truncate">{title}</h2>
+                            <p className="hidden sm:block text-[10px] text-slate-400 font-bold tracking-widest leading-tight">Document Review & Processing</p>
                         </div>
                     </div>
 
@@ -83,14 +83,14 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                         <Button
                             text={processing ? "Processing..." : "Download"}
                             disabled={processing}
-                            className={`bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 h-9 sm:h-10 px-4 sm:px-6 text-[9px] sm:text-[11px] uppercase border border-slate-200 dark:border-slate-600 whitespace-nowrap ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 h-9 sm:h-10 px-4 sm:px-6 text-[9px] sm:text-[11px] border border-slate-200 dark:border-slate-600 whitespace-nowrap ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
                             icon={processing ? "ph:spinner-gap-bold animate-spin" : "ph:download-simple-bold"}
                             onClick={handleDownload}
                         />
                         <Button
                             text={processing ? "Preparing..." : "Print Document"}
                             disabled={processing}
-                            className={`btn-primary h-9 sm:h-10 px-6 sm:px-8 text-[9px] sm:text-[11px] uppercase shadow-lg shadow-primary-500/20 whitespace-nowrap flex-1 sm:flex-none ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`btn-primary h-9 sm:h-10 px-6 sm:px-8 text-[9px] sm:text-[11px] shadow-lg shadow-primary-500/20 whitespace-nowrap flex-1 sm:flex-none ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
                             icon={processing ? "ph:spinner-gap-bold animate-spin" : "ph:printer-bold"}
                             onClick={handlePrint}
                         />
@@ -111,7 +111,7 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
 
                         {/* Print Notice */}
                         <div className="mt-8 mb-2 flex flex-col items-center opacity-50">
-                            <div className="flex items-center gap-2 text-slate-500 font-bold uppercase text-[9px] tracking-widest mb-2">
+                            <div className="flex items-center gap-2 text-slate-500 font-bold text-[9px] tracking-widest mb-2">
                                 <Icon icon="ph:info-bold" />
                                 Page Size: A4 • 210mm x 297mm
                             </div>

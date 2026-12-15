@@ -13,10 +13,10 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
             {/* Sub Header / Voucher Type */}
             <div className="flex justify-between items-center px-6 py-2 bg-white">
                 <div className="flex flex-col">
-                    <span className="text-[10px] font-black text-primary-500 uppercase tracking-widest">{copyTitle}</span>
+                    <span className="text-[10px] font-black text-primary-500 tracking-widest">{copyTitle}</span>
                 </div>
                 <div className="text-right">
-                    <div className="text-[9px] text-slate-600 font-bold uppercase tracking-tight leading-none">Voucher #</div>
+                    <div className="text-[9px] text-slate-600 font-bold tracking-tight leading-none">Voucher #</div>
                     <div className="text-sm font-black text-slate-900 dark:text-white">{voucher.VoucherNumber}</div>
                 </div>
             </div>
@@ -26,8 +26,8 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                 {/* Student Info */}
                 <div className="w-[35%] space-y-5 border-r border-slate-200 pr-6">
                     <div>
-                        <div className="text-[8px] font-black text-slate-600 uppercase tracking-widest mb-1.5">Student Credentials</div>
-                        <h4 className="text-[13px] font-black text-slate-900 dark:text-white uppercase leading-none">{voucher.FirstName} {voucher.LastName}</h4>
+                        <div className="text-[8px] font-black text-slate-600 tracking-widest mb-1.5">Student Credentials</div>
+                        <h4 className="text-[13px] font-black text-slate-900 dark:text-white leading-none">{voucher.FirstName} {voucher.LastName}</h4>
                         <div className="flex items-center gap-2 mt-1.5 font-bold text-[10px] text-slate-700">
                             <span>Admission No:</span>
                             <span className="text-slate-900 dark:text-slate-200 tracking-widest">{voucher.AdmissionNumber}</span>
@@ -36,22 +36,22 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
 
                     <div className="space-y-3.5">
                         <div className="flex flex-col border-t border-slate-200 pt-2">
-                            <span className="text-[8px] font-black text-slate-600 uppercase tracking-tighter mb-0.5">Class / Standard</span>
-                            <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase">{voucher.ClassName}</span>
+                            <span className="text-[8px] font-black text-slate-600 tracking-tighter mb-0.5">Class / Standard</span>
+                            <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">{voucher.ClassName}</span>
                         </div>
                         <div className="flex flex-col border-t border-slate-200 pt-2">
-                            <span className="text-[8px] font-black text-slate-600 uppercase tracking-tighter mb-0.5">Academic Session</span>
+                            <span className="text-[8px] font-black text-slate-600 tracking-tighter mb-0.5">Academic Session</span>
                             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">{voucher.AcademicYearName}</span>
                         </div>
                         <div className="flex flex-col border-t border-slate-200 pt-2">
-                            <span className="text-[8px] font-black text-slate-600 uppercase tracking-tighter mb-0.5">Voucher Date</span>
+                            <span className="text-[8px] font-black text-slate-600 tracking-tighter mb-0.5">Voucher Date</span>
                             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">{moment(voucher.CreatedAt).format('DD MMM YYYY')}</span>
                         </div>
                     </div>
 
                     {/* <div className="pt-4 border-t-2 border-slate-900 dark:border-slate-200 flex flex-col gap-0.5">
-                        <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest">Document Status</span>
-                        <span className={`text-[12px] font-black uppercase ${voucher.Status === 'Paid' ? 'text-success-600' : 'text-slate-900 dark:text-white'}`}>
+                        <span className="text-[8px] font-black text-slate-600 tracking-widest">Document Status</span>
+                        <span className={`text-[12px] font-black ${voucher.Status === 'Paid' ? 'text-success-600' : 'text-slate-900 dark:text-white'}`}>
                             {voucher.Status}
                         </span>
                     </div> */}
@@ -63,9 +63,9 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                         <table className="w-full text-[11px] border-collapse">
                             <thead className="bg-slate-50 border-b sticky top-0">
                                 <tr>
-                                    <th className="py-1.5 text-left font-black uppercase text-slate-600 tracking-wider">Fee Description</th>
-                                    <th className="py-1.5 text-right font-black uppercase text-slate-600 tracking-wider">Month</th>
-                                    <th className="py-1.5 text-right font-black uppercase text-slate-600 tracking-wider">Amount</th>
+                                    <th className="py-1.5 text-left font-black text-slate-600 tracking-wider">Fee Description</th>
+                                    <th className="py-1.5 text-right font-black text-slate-600 tracking-wider">Month</th>
+                                    <th className="py-1.5 text-right font-black text-slate-600 tracking-wider">Amount</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
@@ -83,15 +83,15 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                     {/* Totals */}
                     <div className="pt-2 border-t-2 border-slate-200 space-y-1">
                         <div className="flex justify-between items-center text-[10px]">
-                            <span className="font-bold text-slate-600 uppercase tracking-widest">Subtotal</span>
+                            <span className="font-bold text-slate-600 tracking-widest">Subtotal</span>
                             <span className="font-bold text-slate-700 dark:text-slate-300">Rs. {voucher.TotalAmount.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-[10px]">
-                            <span className="font-bold text-slate-600 uppercase tracking-widest">Concession</span>
+                            <span className="font-bold text-slate-600 tracking-widest">Concession</span>
                             <span className="font-black text-success-500">-Rs. {voucher.ConcessionAmount.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center pt-2 mt-1 border-t border-dashed underline-offset-4">
-                            <span className="text-[12px] font-black text-slate-900 dark:text-white uppercase">Gross Payable</span>
+                            <span className="text-[12px] font-black text-slate-900 dark:text-white">Gross Payable</span>
                             <span className="text-lg font-black text-primary-500">Rs. {voucher.PayableAmount.toLocaleString()}</span>
                         </div>
                     </div>

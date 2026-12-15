@@ -159,7 +159,7 @@ const Staff = () => {
                         {row.original.FirstName[0]}{row.original.LastName[0]}
                     </div>
                     <div>
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase">
+                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 lowercase">
@@ -174,10 +174,10 @@ const Staff = () => {
             accessor: "RoleName",
             Cell: ({ row }) => (
                 <div>
-                    <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-tight">
+                    <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 tracking-tight">
                         {row.original.RoleName}
                     </div>
-                    <div className="text-[11px] text-slate-400 dark:text-slate-500 font-bold uppercase truncate max-w-[120px]">
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500 font-bold truncate max-w-[120px]">
                         {row.original.Designation || "No Designation"}
                     </div>
                 </div>
@@ -201,7 +201,7 @@ const Staff = () => {
                     <span className="text-[13px] font-bold text-slate-700 dark:text-slate-200 ">
                         PKR {value?.toLocaleString() || "0.00"}
                     </span>
-                    <span className="text-[10px] text-primary-500 font-bold uppercase group-hover:underline flex items-center gap-1">
+                    <span className="text-[10px] text-primary-500 font-bold group-hover:underline flex items-center gap-1">
                         <Icon icon="heroicons-outline:clock" className="w-3 h-3" /> History
                     </span>
                 </div>
@@ -308,10 +308,10 @@ const Staff = () => {
                             {/* Day Header */}
                             <div className="flex justify-between items-center mb-4">
                                 <div className="flex items-center gap-2">
-                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-black uppercase transition-all ${isActive ? 'bg-primary-500 text-white rotate-6' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}`}>
+                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-black transition-all ${isActive ? 'bg-primary-500 text-white rotate-6' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}`}>
                                         {day.short}
                                     </div>
-                                    <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-tight">{day.name}</span>
+                                    <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 tracking-tight">{day.name}</span>
                                 </div>
                                 <button
                                     type="button"
@@ -325,7 +325,7 @@ const Staff = () => {
                             {/* Slots Container */}
                             <div className="space-y-2">
                                 {daySlots.length === 0 ? (
-                                    <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest py-3 flex items-center gap-1.5 opacity-40">
+                                    <div className="text-[10px] text-slate-400 font-bold tracking-widest py-3 flex items-center gap-1.5 opacity-40">
                                         <div className="w-1 h-1 rounded-full bg-slate-300"></div> No Shift
                                     </div>
                                 ) : (
@@ -437,7 +437,7 @@ const Staff = () => {
                     </form>
 
                     <div className="border-t dark:border-slate-700 pt-4">
-                        <div className="text-[10px] font-bold uppercase text-slate-400 mb-3 tracking-widest pl-1">Salary Log</div>
+                        <div className="text-[10px] font-bold text-slate-400 mb-3 tracking-widest pl-1">Salary Log</div>
                         <div className="max-h-64 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
                             {salaryHistory.length === 0 ? (
                                 <div className="text-center py-6 border-2 border-dashed dark:border-slate-800 rounded-xl opacity-40 text-xs ">No previous salary updates found.</div>
@@ -445,7 +445,7 @@ const Staff = () => {
                                 <div key={i} className="flex justify-between items-center p-3 rounded-lg border dark:border-[#2f3336] bg-white dark:bg-[#16181c]">
                                     <div>
                                         <div className="text-sm font-bold text-slate-800 dark:text-slate-100">PKR {h.Amount.toLocaleString()}</div>
-                                        <div className="text-[10px] uppercase text-slate-400 font-bold">{formatDate(h.ChangeDate)}</div>
+                                        <div className="text-[10px] text-slate-400 font-bold">{formatDate(h.ChangeDate)}</div>
                                     </div>
                                     <div className="text-[11px] text-slate-500 italic max-w-[200px] text-right truncate">
                                         {h.Notes}
@@ -465,7 +465,7 @@ const Staff = () => {
                         <Textinput type="date" name="joiningDate" label="Joining Date" value={formData.joiningDate} onChange={handleChange} icon="ph:calendar-plus-bold" />
 
                         <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-[11px] font-bold uppercase text-slate-400 tracking-widest">Account & Access</h4>
+                            <h4 className="text-[11px] font-bold text-slate-400 tracking-widest">Account & Access</h4>
                         </div>
 
                         <div className="md:col-span-1">
@@ -488,7 +488,7 @@ const Staff = () => {
                         </div>
 
                         <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-[11px] font-bold uppercase text-slate-400 tracking-widest">Job Details</h4>
+                            <h4 className="text-[11px] font-bold text-slate-400 tracking-widest">Job Details</h4>
                         </div>
 
                         <div className="md:col-span-1">
@@ -499,7 +499,7 @@ const Staff = () => {
                         </div>
 
                         <div className="col-span-full border-t dark:border-slate-700 pt-3">
-                            <h4 className="text-[11px] font-bold uppercase text-slate-400 tracking-widest flex items-center justify-between">
+                            <h4 className="text-[11px] font-bold text-slate-400 tracking-widest flex items-center justify-between">
                                 Teacher Availability (Weekly Schedule)
                                 <span className="text-[9px] lowercase font-normal italic text-slate-500 normal-case">Strictly enforced during timetabling</span>
                             </h4>

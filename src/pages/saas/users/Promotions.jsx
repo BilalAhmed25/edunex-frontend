@@ -93,12 +93,12 @@ const Promotions = () => {
             accessor: "name",
             Cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-primary-500 font-bold text-xs uppercase">
+                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-primary-500 font-bold text-xs">
                         {row.original.FirstName?.charAt(0)}{row.original.LastName?.charAt(0)}
                     </div>
                     <div>
                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">GR NO: {row.original.AdmissionNumber}</div>
+                        <div className="text-[10px] text-slate-400 tracking-widest font-mono">GR NO: {row.original.AdmissionNumber}</div>
                     </div>
                 </div>
             )
@@ -227,7 +227,7 @@ const Promotions = () => {
                             Eligible Students
                         </h3>
                         {students.length > 0 && (
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-500/10 rounded-full text-primary-600 text-xs font-bold uppercase tracking-wider">
+                            <div className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-500/10 rounded-full text-primary-600 text-xs font-bold tracking-wider">
                                 {selectedStudents.length} / {students.length} Selected
                             </div>
                         )}

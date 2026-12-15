@@ -102,24 +102,24 @@ const TeacherAssignments = () => {
             accessor: "StaffName",
             Cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xs uppercase">
+                    <div className="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 font-bold text-xs">
                         {row.original.StaffName ? row.original.StaffName.split(' ').map(n => n[0]).join('') : '?'}
                     </div>
-                    <span className="font-bold text-slate-700 dark:text-slate-200 uppercase text-[12px]">{row.original.StaffName || 'N/A'}</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200 text-[12px]">{row.original.StaffName || 'N/A'}</span>
                 </div>
             )
         },
         {
             Header: "Subject",
             accessor: "SubjectName",
-            Cell: ({ value }) => <Badge label={value} className="badge-soft-primary px-3 py-1.5 font-bold uppercase text-[10px]" />
+            Cell: ({ value }) => <Badge label={value} className="badge-soft-primary px-3 py-1.5 font-bold text-[10px]" />
         },
         {
             Header: "Allocated Class",
             Cell: ({ row }) => (
                 <div className="flex flex-col">
-                    <span className="text-[13px] font-bold text-slate-600 dark:text-slate-300 uppercase">{row.original.ClassName}</span>
-                    {row.original.SectionName && <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Section: {row.original.SectionName}</span>}
+                    <span className="text-[13px] font-bold text-slate-600 dark:text-slate-300">{row.original.ClassName}</span>
+                    {row.original.SectionName && <span className="text-[10px] text-slate-400 font-bold tracking-wider">Section: {row.original.SectionName}</span>}
                 </div>
             )
         },

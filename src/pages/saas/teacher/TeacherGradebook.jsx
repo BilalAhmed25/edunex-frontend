@@ -220,7 +220,7 @@ const TeacherGradebook = () => {
             <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#1a1a1a] rounded-xl w-fit">
                 {["assignments", "assessments"].map(t => (
                     <button key={t} onClick={() => { setTab(t); setSelectedRecord(null); setGradebookData(null); }}
-                        className={`px-5 py-2 rounded-lg text-[12px] font-bold uppercase tracking-wide transition-all ${tab === t ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
+                        className={`px-5 py-2 rounded-lg text-[12px] font-bold tracking-wide transition-all ${tab === t ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
                         <Icon icon={t === "assignments" ? "ph:clipboard-text-bold" : "ph:exam-bold"} className="w-3.5 h-3.5 inline mr-1.5" />
                         {t === "assignments" ? "Assignments" : "Assessments"}
                     </button>
@@ -241,7 +241,7 @@ const TeacherGradebook = () => {
                         />
                     </div>
                     {gradebookData && (
-                        <Button text="Publish All Marks" className="btn-primary h-[42px] px-6 font-bold text-[11px] uppercase tracking-wider rounded-xl flex items-center gap-2"
+                        <Button text="Publish All Marks" className="btn-primary h-[42px] px-6 font-bold text-[11px] tracking-wider rounded-xl flex items-center gap-2"
                             onClick={publishAll}>
                             <Icon icon="ph:paper-plane-tilt-bold" className="w-4 h-4" />
                         </Button>
@@ -264,7 +264,7 @@ const TeacherGradebook = () => {
                             </div>
                             <div>
                                 <div className="text-xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                                <div className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">{s.label}</div>
+                                <div className="text-[10px] text-slate-400 font-medium tracking-wide">{s.label}</div>
                             </div>
                         </div>
                     ))}
@@ -310,13 +310,13 @@ const TeacherGradebook = () => {
                         )}
                         {gradeTarget.submission?.TextResponse && (
                             <div className="p-3 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336]">
-                                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Student Response</div>
+                                <div className="text-[11px] font-bold text-slate-400 tracking-wider mb-1">Student Response</div>
                                 <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{gradeTarget.submission.TextResponse}</p>
                             </div>
                         )}
                         {gradeTarget.submission?.Answers && tab === "assessments" && (
                             <div className="p-3 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336]">
-                                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Submitted Answers (MCQ Auto-score: {gradeTarget.submission.AutoScore})</div>
+                                <div className="text-[11px] font-bold text-slate-400 tracking-wider mb-1">Submitted Answers (MCQ Auto-score: {gradeTarget.submission.AutoScore})</div>
                             </div>
                         )}
 

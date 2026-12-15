@@ -107,7 +107,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                                     {headerGroup.headers.map((column) => {
                                         const { key: colKey, ...getHeaderProps } = column.getHeaderProps({
                                             style: { ...column.getHeaderProps().style, flexGrow: 1 },
-                                            className: "px-6 py-3 text-left text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider select-none group relative flex items-center overflow-visible"
+                                            className: "px-6 py-3 text-left text-[11px] font-extrabold text-slate-700 dark:text-slate-300 tracking-wider select-none group relative flex items-center overflow-visible"
                                         });
                                         return (
                                             <div key={colKey} {...getHeaderProps}>
@@ -181,7 +181,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                     <div className="flex flex-wrap items-center gap-4">
                         {/* Page Numbers Info */}
                         <div className="flex items-center gap-2 px-3 py-2.5 bg-slate-50 dark:bg-[#111111] rounded-lg">
-                            <span className="text-xs font-bold text-slate-400 uppercase">Page</span>
+                            <span className="text-xs font-bold text-slate-400">Page</span>
                             <span className="text-[13px] font-bold text-primary-600 dark:text-primary-400">{pageIndex + 1}</span>
                             <span className="text-xs text-slate-300">of</span>
                             <span className="text-[13px] font-bold text-slate-500">{pageOptions.length}</span>

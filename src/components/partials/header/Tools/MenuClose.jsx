@@ -5,7 +5,7 @@ import useSidebar from "@/hooks/useSidebar";
 const MenuClose = () => {
   const [collapsed, setMenuCollapsed] = useSidebar();
   return (
-    <div className=" flex justify-between">
+    <div className="flex justify-between">
       <div className="text-gray-600 text-base dark:text-gray-300 font-normal">
         Menu Collapsed
       </div>

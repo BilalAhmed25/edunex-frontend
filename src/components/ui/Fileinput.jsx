@@ -20,7 +20,7 @@ const Fileinput = ({
           <input
             type="file"
             onChange={onChange}
-            className=" w-full hidden"
+            className="w-full hidden"
             id={id}
             multiple={multiple}
             placeholder={placeholder}

@@ -145,7 +145,7 @@ const RolesManagement = () => {
         return (
             <div key={item.id} className="mb-4">
                 {isHeader ? (
-                    <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded px-4 text-[11px] font-black uppercase text-slate-400 tracking-widest mb-3">
+                    <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded px-4 text-[11px] font-black text-slate-400 tracking-widest mb-3">
                         {item.title}
                     </div>
                 ) : (
@@ -212,7 +212,7 @@ const RolesManagement = () => {
                     <div className="overflow-x-auto -mx-6">
                         <table className="w-full text-left text-[12px] border-separate border-spacing-y-2 px-6">
                             <thead>
-                                <tr className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                <tr className="text-slate-400 font-bold tracking-widest text-[10px]">
                                     <th className="px-4 py-2">Role ID</th>
                                     <th className="px-4 py-2">Role Name</th>
                                     <th className="px-4 py-2">Account Type</th>
@@ -224,7 +224,7 @@ const RolesManagement = () => {
                                 {roles.map((role) => (
                                     <tr key={role.ID} className="bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                                         <td className="px-4 py-3 font-bold text-slate-500">#{role.ID}</td>
-                                        <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100 uppercase tracking-tight">{role.Name}</td>
+                                        <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100 tracking-tight">{role.Name}</td>
                                         <td className="px-4 py-3">
                                             {role.IsSystem ? (
                                                 <Badge label="System Defined" className="badge-soft-primary" />
@@ -283,7 +283,7 @@ const RolesManagement = () => {
 
                     <div>
                         <div className="flex items-center justify-between mb-4 pb-2 border-b dark:border-slate-700">
-                            <h5 className="text-[11px] font-black uppercase text-slate-400 tracking-[0.2em] flex items-center gap-2">
+                            <h5 className="text-[11px] font-black text-slate-400 tracking-[0.2em] flex items-center gap-2">
                                 <Icon icon="ph:list-checks-bold" className="text-primary-500" />
                                 Granular Permissions Matrix
                             </h5>

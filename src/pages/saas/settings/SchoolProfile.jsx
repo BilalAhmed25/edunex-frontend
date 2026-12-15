@@ -116,28 +116,28 @@ const SchoolProfile = () => {
                                     />
                                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center ">
                                         <Icon icon="ph:upload-simple-bold" className="text-white text-3xl mb-1" />
-                                        <span className="text-[10px] text-white font-bold uppercase">Change Logo</span>
+                                        <span className="text-[10px] text-white font-bold">Change Logo</span>
                                     </div>
                                 </div>
                             </div>
-                            <h3 className="text-lg font-bold text-slate-800 dark:text-white uppercase tracking-wider">{schoolData?.Name}</h3>
+                            <h3 className="text-lg font-bold text-slate-800 dark:text-white tracking-wider">{schoolData?.Name}</h3>
                         </div>
                     </Card>
 
                     <Card className="border border-slate-100 dark:border-slate-800 rounded-3xl overflow-hidden" bodyClass="p-0">
                         <div className="bg-slate-50 dark:bg-slate-800/50 p-4 border-b dark:border-slate-700">
-                            <h4 className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
+                            <h4 className="text-xs font-bold text-slate-500 flex items-center gap-2">
                                 <Icon icon="ph:shield-check-fill" className="text-green-500" /> Institution Status
                             </h4>
                         </div>
                         <div className="p-4 space-y-3">
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-slate-400 font-medium">Subscription</span>
-                                <span className="font-bold text-primary-500 uppercase">Premium Plan</span>
+                                <span className="font-bold text-primary-500">Premium Plan</span>
                             </div>
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-slate-400 font-medium">Status</span>
-                                <span className="bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-tighter">Active</span>
+                                <span className="bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tighter">Active</span>
                             </div>
                         </div>
                     </Card>

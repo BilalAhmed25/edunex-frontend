@@ -95,7 +95,7 @@ const TimeSlotManager = () => {
                     <div className={`h-8 w-8 rounded flex items-center justify-center font-bold text-xs ${row.original.IsBreak ? 'bg-amber-100 text-amber-600' : 'bg-primary-100 text-primary-600'}`}>
                         {row.original.IsBreak ? <Icon icon="ph:coffee-bold" /> : (slots.indexOf(row.original) + 1)}
                     </div>
-                    <span className="font-bold text-slate-700 dark:text-slate-200 uppercase text-[12px]">{row.original.SlotName}</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200 text-[12px]">{row.original.SlotName}</span>
                 </div>
             )
         },

@@ -114,7 +114,7 @@ const StudentAssignments = () => {
                     { key: "submitted", label: "Submitted", count: submitted.length, color: "text-success-500" },
                 ].map(t => (
                     <button key={t.key} onClick={() => setActiveTab(t.key)}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-[12px] font-bold uppercase tracking-wide transition-all ${activeTab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
+                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-[12px] font-bold tracking-wide transition-all ${activeTab === t.key ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
                         {t.label}
                         <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${activeTab === t.key ? "bg-primary-100 dark:bg-primary-900/30 text-primary-600" : "bg-slate-200 dark:bg-slate-700 text-slate-500"}`}>
                             {t.count}
@@ -237,8 +237,8 @@ const StudentAssignments = () => {
                         <Textarea label="Write your solution or answer here..." value={textResponse} className="w-100" onChange={e => setTextResponse(e.target.value)} row={4} />
 
                         <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 text-[11px] uppercase tracking-wider h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
-                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 text-[11px] uppercase tracking-wider h-[42px] rounded-lg" onClick={handleSubmit} />
+                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 text-[11px] tracking-wider h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
+                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 text-[11px] tracking-wider h-[42px] rounded-lg" onClick={handleSubmit} />
                         </div>
                     </div>
                 )}

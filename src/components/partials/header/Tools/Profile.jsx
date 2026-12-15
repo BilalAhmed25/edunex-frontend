@@ -74,7 +74,7 @@ const Profile = ({ sticky }) => {
                 </div>
                 <div className="flex-1 text-slate-800 dark:text-slate-100 text-sm font-bold">
                     <span className="truncate w-[220px] block">{user?.FirstName ? `${user.FirstName} ${user.LastName || ''}` : user?.Email}</span>
-                    <span className="block font-medium text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">
+                    <span className="block font-medium text-[10px] tracking-wider text-slate-400 mt-0.5">
                         {user?.RoleName ?? ""}
                     </span>
                 </div>

@@ -203,10 +203,10 @@ const Students = () => {
                         )}
                     </div>
                     <div>
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase">
+                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">
+                        <div className="text-[10px] text-slate-400 font-bold">
                             GR NO: {row.original.AdmissionNumber || "N/A"}
                         </div>
                     </div>
@@ -221,7 +221,7 @@ const Students = () => {
                     <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                         {row.original.ClassName}
                     </div>
-                    <div className="text-[11px] text-primary-500 font-bold uppercase">
+                    <div className="text-[11px] text-primary-500 font-bold">
                         Section: {row.original.SectionName || "None"}
                     </div>
                 </div>
@@ -256,7 +256,7 @@ const Students = () => {
         {
             Header: "History",
             Cell: ({ row }) => (
-                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-500 hover:text-primary-700 flex items-center gap-1 text-[11px] font-bold uppercase transition-all hover:scale-105 active:scale-95">
+                <button onClick={() => { setSelectedStudent(row.original); setIsHistoryOpen(true); }} className="text-primary-500 hover:text-primary-700 flex items-center gap-1 text-[11px] font-bold transition-all hover:scale-105 active:scale-95">
                     <Icon icon="ph:clock-counter-clockwise-bold" className="w-4 h-4" /> Academic
                 </button>
             )
@@ -375,7 +375,7 @@ const Students = () => {
                                     <Icon icon="ph:user-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-widest">Personal Journey</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Personal Journey</h4>
                                     <p className="text-[10px] text-slate-400 font-medium">Official identity and demographic information of the student.</p>
                                 </div>
                             </div>
@@ -387,7 +387,7 @@ const Students = () => {
                                             {formData.photo ? (
                                                 <img src={formData.photo} alt="Preview" className="h-full w-full object-cover" />
                                             ) : (
-                                                <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-[8px] text-center px-2 font-bold uppercase">
+                                                <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-[8px] text-center px-2 font-bold">
                                                     <Icon icon="ph:user-circle-plus-duotone" className="w-10 h-10 mb-1 opacity-50" />
                                                     Upload Photo
                                                 </div>
@@ -416,7 +416,7 @@ const Students = () => {
                                     <Icon icon="ph:chalkboard-teacher-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-widest">Academic Mapping</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Academic Mapping</h4>
                                     <p className="text-[10px] text-slate-400 font-medium">Assignment to current academic session and class structure.</p>
                                 </div>
                             </div>
@@ -460,7 +460,7 @@ const Students = () => {
                                     <Icon icon="ph:users-three-bold" className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-widest">Guardian & Governance</h4>
+                                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-widest">Guardian & Governance</h4>
                                     <p className="text-[10px] text-slate-400 font-medium">Primary contact for emergency and regular communications.</p>
                                 </div>
                             </div>
@@ -493,17 +493,17 @@ const Students = () => {
                 <div className="space-y-4 py-2">
                     <div className="bg-primary-50 dark:bg-primary-900/10 p-4 rounded-xl border border-primary-100 dark:border-primary-800/30 flex items-center justify-between">
                         <div>
-                            <div className="text-[10px] uppercase font-bold text-primary-600 dark:text-primary-400">Admitted Date</div>
+                            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400">Admitted Date</div>
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatDate(selectedStudent?.AdmissionDate)}</div>
                         </div>
                         <div className="text-right">
-                            <div className="text-[10px] uppercase font-bold text-primary-600 dark:text-primary-400">Status</div>
+                            <div className="text-[10px] font-bold text-primary-600 dark:text-primary-400">Status</div>
                             <Badge label="Active Student" className="badge-soft-success" />
                         </div>
                     </div>
 
                     <div className="border-t dark:border-slate-700 pt-4">
-                        <h5 className="text-[11px] font-bold uppercase text-slate-400 mb-3 tracking-widest pl-1">Promotion & Batch Log</h5>
+                        <h5 className="text-[11px] font-bold text-slate-400 mb-3 tracking-widest pl-1">Promotion & Batch Log</h5>
                         <div className="space-y-3">
                             {(selectedStudent?.AcademicHistory ? (typeof selectedStudent.AcademicHistory === 'string' ? JSON.parse(selectedStudent.AcademicHistory) : selectedStudent.AcademicHistory) : []).map((h, i) => (
                                 <div key={i} className="flex items-start space-x-3 p-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800/40 relative">
@@ -535,7 +535,7 @@ const Students = () => {
                     </form>
 
                     <div className="pt-2">
-                        <h5 className="text-[11px] font-bold uppercase text-slate-400 mb-3 tracking-widest pl-1">Concession History</h5>
+                        <h5 className="text-[11px] font-bold text-slate-400 mb-3 tracking-widest pl-1">Concession History</h5>
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
                             {(selectedStudent?.ConcessionHistory ? (typeof selectedStudent.ConcessionHistory === 'string' ? JSON.parse(selectedStudent.ConcessionHistory) : selectedStudent.ConcessionHistory) : []).map((h, i) => (
                                 <div key={i} className="flex justify-between items-center p-3 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800/20 text-xs ">

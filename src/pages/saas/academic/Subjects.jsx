@@ -271,11 +271,11 @@ const Subjects = () => {
                         placeholder="e.g. MATH101"
                         value={formData.code}
                         onChange={handleChange}
-                        className=" font-mono"
+                        className="font-mono"
                         icon="ph:hash-bold"
                     />
                     <div className="flex items-center space-x-3 pt-1">
-                        <label className="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 ">Active Status</label>
+                        <label className="text-[11px] font-bold tracking-widest text-slate-400 dark:text-slate-500 ">Active Status</label>
                         <input
                             type="checkbox"
                             name="isActive"
@@ -286,7 +286,7 @@ const Subjects = () => {
                     </div>
                     <Button
                         type="submit"
-                        className="btn-primary block w-full text-center mt-6 py-3 font-bold uppercase tracking-wider text-[12px] rounded-xl"
+                        className="btn-primary block w-full text-center mt-6 py-3 font-bold tracking-wider text-[12px] rounded-xl"
                         text={isEditMode ? "Update Subject" : "Create Subject"}
                     />
                 </form>
@@ -312,19 +312,19 @@ const Subjects = () => {
                             value={assignClasses}
                             onChange={setAssignClasses}
                             placeholder="Select classes..."
-                            className=" text-[13px]"
+                            className="text-[13px]"
                         />
                     </div>
 
                     <div className="pt-6 border-t dark:border-slate-700 flex justify-end gap-3 mt-4">
                         <Button
                             text="Cancel"
-                            className="btn-light  px-8 font-bold text-[11px] uppercase tracking-wider"
+                            className="btn-light  px-8 font-bold text-[11px] tracking-wider"
                             onClick={() => setIsAssignOpen(false)}
                         />
                         <Button
                             text="Synchronize Assignments"
-                            className="btn-primary  px-10 font-bold text-[11px] uppercase tracking-wider h-[40px] rounded-xl"
+                            className="btn-primary  px-10 font-bold text-[11px] tracking-wider h-[40px] rounded-xl"
                             onClick={handleSaveAssignments}
                         />
                     </div>

@@ -188,7 +188,7 @@ const Payroll = () => {
                 return (
                     <div className="flex flex-col min-w-[120px] py-1">
                         <div className="flex justify-between items-end mb-1">
-                            <span className="text-[14px] font-black text-slate-800 dark:text-slate-100">{effective} <small className="text-[9px] font-bold text-slate-400 uppercase not-italic">Days</small></span>
+                            <span className="text-[14px] font-black text-slate-800 dark:text-slate-100">{effective} <small className="text-[9px] font-bold text-slate-400 not-italic">Days</small></span>
                             <span className={`text-[10px] font-black ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
                         </div>
                         {/* Progress Bar */}
@@ -249,7 +249,7 @@ const Payroll = () => {
             Header: "Status",
             accessor: "Status",
             Cell: ({ value }) => (
-                <div className={`px-3 py-1 rounded-full w-fit text-[9px] font-black uppercase tracking-widest ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
+                <div className={`px-3 py-1 rounded-full w-fit text-[9px] font-black tracking-widest ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
                     {value}
                 </div>
             )
@@ -262,7 +262,7 @@ const Payroll = () => {
                         <button
                             onClick={() => handleDisburse(row.original.ID)}
                             disabled={payingId !== null || actionLoading}
-                            className="h-8 px-4 rounded-lg bg-primary-600 text-white text-[10px] font-bold uppercase hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
+                            className="h-8 px-4 rounded-lg bg-primary-600 text-white text-[10px] font-bold hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
                         >
                             {payingId === row.original.ID ? (
                                 <><Icon icon="ph:circle-notch-bold" className="animate-spin w-3 h-3" /> Processing...</>
@@ -271,7 +271,7 @@ const Payroll = () => {
                     ) : (
                         <button
                             onClick={() => openReceipt(row.original)}
-                            className="h-8 px-4 rounded-lg bg-slate-900 text-white text-[10px] font-bold uppercase flex items-center gap-2"
+                            className="h-8 px-4 rounded-lg bg-slate-900 text-white text-[10px] font-bold flex items-center gap-2"
                         >
                             <Icon icon="ph:file-pdf-bold" className="w-4 h-4" /> Receipt
                         </button>
@@ -299,14 +299,14 @@ const Payroll = () => {
                     <Button
                         text={actionLoading ? "Please wait..." : "Save Changes"}
                         disabled={actionLoading}
-                        className="btn-light px-6 rounded-lg font-bold uppercase tracking-wider text-[10px] h-10 border-dashed"
+                        className="btn-light px-6 rounded-lg font-bold tracking-wider text-[10px] h-10 border-dashed"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
                         onClick={handleSavePayroll}
                     />
                     <Button
                         text={actionLoading ? "Processing..." : "Bulk Disbursement"}
                         disabled={actionLoading}
-                        className="btn-primary px-8 rounded-lg font-bold uppercase tracking-wider text-[10px] h-10 shadow-xl shadow-primary-500/20"
+                        className="btn-primary px-8 rounded-lg font-bold tracking-wider text-[10px] h-10 shadow-xl shadow-primary-500/20"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
                         onClick={handleBulkDisburse}
                     />
@@ -317,7 +317,7 @@ const Payroll = () => {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-4 rounded-xl">
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-r pr-4 h-5 flex items-center">Payroll Period</span>
+                        <span className="text-[10px] font-black text-slate-400 tracking-widest border-r pr-4 h-5 flex items-center">Payroll Period</span>
                         <input
                             type="month"
                             value={selectedPeriod}
@@ -328,7 +328,7 @@ const Payroll = () => {
                 </div>
                 <div className="flex items-center gap-10 pr-2">
                     <div className="flex flex-col text-right">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Monthly Outlay</span>
+                        <span className="text-[10px] font-black text-slate-400 tracking-widest">Total Monthly Outlay</span>
                         <span className="text-xl font-black text-primary-600">
                             Rs. {totalOutlay.toLocaleString()}
                         </span>

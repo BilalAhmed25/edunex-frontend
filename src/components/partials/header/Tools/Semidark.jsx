@@ -5,7 +5,7 @@ import useSemiDark from "@/hooks/useSemiDark";
 const Semidark = () => {
   const [isSemiDark, setSemiDark] = useSemiDark();
   return (
-    <div className=" flex justify-between">
+    <div className="flex justify-between">
       <div className="text-gray-600 text-base dark:text-gray-300 font-normal">
         Semi Dark
       </div>

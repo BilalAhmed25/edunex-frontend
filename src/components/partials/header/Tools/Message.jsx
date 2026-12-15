@@ -21,7 +21,7 @@ const messagelabel = () => {
             d="M17.071,17.07a10.006,10.006,0,0,1-11.285,2,4.048,4.048,0,0,0-1.421-.4c-1.187.007-2.664,1.158-3.432.391s.384-2.246.384-3.44a3.994,3.994,0,0,0-.391-1.414A10,10,0,1,1,17.071,17.07Z"
             transform="translate(0)"
             fill="none"
-            className=" stroke-gray-600 dark:stroke-gray-100"
+            className="stroke-gray-600 dark:stroke-gray-100"
             strokeLinecap="round"
             strokeMiterlimit="10"
             strokeWidth="1.5"
@@ -32,7 +32,7 @@ const messagelabel = () => {
             d="M.5.5H.5"
             transform="translate(13.444 9.913)"
             fill="#fff"
-            className=" stroke-gray-600 dark:stroke-gray-100"
+            className="stroke-gray-600 dark:stroke-gray-100"
             strokeLinecap="round"
             strokeMiterlimit="10"
             strokeWidth="2"
@@ -43,7 +43,7 @@ const messagelabel = () => {
             d="M.5.5H.5"
             transform="translate(9.435 9.913)"
             fill="#fff"
-            className=" stroke-gray-600 dark:stroke-gray-100"
+            className="stroke-gray-600 dark:stroke-gray-100"
             strokeLinecap="round"
             strokeMiterlimit="10"
             strokeWidth="2"
@@ -54,7 +54,7 @@ const messagelabel = () => {
             d="M.5.5H.5"
             transform="translate(5.426 9.913)"
             fill="#fff"
-            className=" stroke-gray-600 dark:stroke-gray-100"
+            className="stroke-gray-600 dark:stroke-gray-100"
             strokeLinecap="round"
             strokeMiterlimit="10"
             strokeWidth="2"
@@ -63,12 +63,12 @@ const messagelabel = () => {
             cx="17"
             cy="5"
             r="4.5"
-            className=" fill-red-500 hidden"
+            className="fill-red-500 hidden"
             stroke="white"
           ></circle>
         </g>
       </svg>
-      <span className=" absolute -right-[2px] top-1 flex h-2 w-2">
+      <span className="absolute -right-[2px] top-1 flex h-2 w-2">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
         <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500 ring-1 ring-white"></span>
       </span>
@@ -139,7 +139,7 @@ const Message = () => {
           ))}
         </div>
 
-        <div className=" text-center mb-3 mt-1 ">
+        <div className="text-center mb-3 mt-1 ">
           <Link
             to="/chat"
             className="text-sm text-indigo-500  hover:underline transition-all duration-150 "

@@ -93,7 +93,7 @@ const source = [
 
 const Dashboard = () => {
   return (
-    <div className=" space-y-5">
+    <div className="space-y-5">
       <div className="grid xl:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-5">
         <Card>
           <div>
@@ -106,14 +106,14 @@ const Dashboard = () => {
               </div>
             </div>
             <div>
-              <span className=" text-2xl font-medium text-gray-800  dark:text-white">
+              <span className="text-2xl font-medium text-gray-800  dark:text-white">
                 2.382
               </span>
-              <span className="  space-x-2 block mt-4 ">
+              <span className="space-x-2 block mt-4 ">
                 <span className="badge bg-indigo-500/10 text-indigo-500 ">
                   3.65%
                 </span>
-                <span className=" text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
                   Since last week
                 </span>
               </span>
@@ -131,14 +131,14 @@ const Dashboard = () => {
               </div>
             </div>
             <div>
-              <span className=" text-2xl font-medium text-gray-800  dark:text-white">
+              <span className="text-2xl font-medium text-gray-800  dark:text-white">
                 $21.300
               </span>
-              <span className="  space-x-2 block mt-4 ">
+              <span className="space-x-2 block mt-4 ">
                 <span className="badge bg-yellow-500/10 text-yellow-500 ">
                   4.44%
                 </span>
-                <span className=" text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
                   Since last week
                 </span>
               </span>
@@ -156,12 +156,12 @@ const Dashboard = () => {
               </div>
             </div>
             <div>
-              <span className=" text-2xl font-medium text-gray-800  dark:text-white">
+              <span className="text-2xl font-medium text-gray-800  dark:text-white">
                 14.212
               </span>
-              <span className="  space-x-2 block mt-4 ">
+              <span className="space-x-2 block mt-4 ">
                 <span className="badge bg-red-500/10 text-red-500 ">5.25%</span>
-                <span className=" text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
                   Since last week
                 </span>
               </span>
@@ -179,14 +179,14 @@ const Dashboard = () => {
               </div>
             </div>
             <div>
-              <span className=" text-2xl font-medium text-gray-800  dark:text-white">
+              <span className="text-2xl font-medium text-gray-800  dark:text-white">
                 600
               </span>
-              <span className="  space-x-2 block mt-4 ">
+              <span className="space-x-2 block mt-4 ">
                 <span className="badge bg-green-500/10 text-green-500 ">
                   6.77%
                 </span>
-                <span className=" text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
                   Since last week
                 </span>
               </span>
@@ -211,45 +211,45 @@ const Dashboard = () => {
             <RadarChart />
 
             <div className="grid  grid-cols-3 gap-2 py-4">
-              <div className=" text-center">
+              <div className="text-center">
                 <div>
                   <div className="h-10 w-10 mb-2 mx-auto rounded-md bg-indigo-500/10 text-indigo-500 text-xl flex items-center justify-center">
                     <Icon icon="ph:ticket" />
                   </div>
                 </div>
                 <div>
-                  <div className=" font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
+                  <div className="font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
                     New Tickets
                   </div>
-                  <div className=" text-xs text-gray-400">100</div>
+                  <div className="text-xs text-gray-400">100</div>
                 </div>
               </div>
               {/* end single */}
-              <div className=" text-center">
+              <div className="text-center">
                 <div>
                   <div className="h-10 w-10 mb-2 mx-auto rounded-md bg-green-500/10 text-green-500 text-xl flex items-center justify-center">
                     <Icon icon="ph:check" />
                   </div>
                 </div>
                 <div>
-                  <div className=" font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
+                  <div className="font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
                     Open Tickets
                   </div>
-                  <div className=" text-xs text-gray-400">16</div>
+                  <div className="text-xs text-gray-400">16</div>
                 </div>
               </div>
               {/* end single */}
-              <div className=" text-center">
+              <div className="text-center">
                 <div>
                   <div className="h-10 w-10 mb-2 mx-auto rounded-md bg-yellow-500/10 text-yellow-500 text-xl flex items-center justify-center">
                     <Icon icon="ph:clock-countdown" />
                   </div>
                 </div>
                 <div>
-                  <div className=" font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
+                  <div className="font-medium text-gray-800 dark:text-white text-sm truncate mb-[2px]">
                     Response Time
                   </div>
-                  <div className=" text-xs text-gray-400">1 day</div>
+                  <div className="text-xs text-gray-400">1 day</div>
                 </div>
               </div>
               {/* end single */}
@@ -261,7 +261,7 @@ const Dashboard = () => {
       {/* end grid */}
       <div className="grid xl:grid-cols-3 gap-5 ">
         <Card title="Top Countries" subtitle="Monthly Sales Overview">
-          <ul className=" space-y-4">
+          <ul className="space-y-4">
             {country?.map((item, i) => (
               <li key={i} className="flex justify-between items-center">
                 <div className="flex items-center space-x-3 rtl:space-x-reverse">
@@ -270,16 +270,16 @@ const Dashboard = () => {
                       <img
                         src={item.flag}
                         alt=""
-                        className=" w-full h-full object-cover object-center"
+                        className="w-full h-full object-cover object-center"
                       />
                     </div>
                   </div>
                   <div className="flex-1">
-                    <div className=" text-sm ">{item.name}</div>
+                    <div className="text-sm ">{item.name}</div>
                   </div>
                 </div>
                 <div className="text-gray-800 dark:text-white   flex items-center space-x-[2px] rtl:space-x-reverse">
-                  <span className=" text-sm  ">{item.count}</span>
+                  <span className="text-sm  ">{item.count}</span>
                   <Icon
                     icon={item.icon}
                     className={`${
@@ -294,7 +294,7 @@ const Dashboard = () => {
           </ul>
         </Card>
         <Card title="Source Visits" subtitle="28.2k Visitors">
-          <ul className=" space-y-4">
+          <ul className="space-y-4">
             {source?.map((item, i) => (
               <li key={i} className="flex justify-between items-center">
                 <div className="flex items-center space-x-3 rtl:space-x-reverse">
@@ -304,11 +304,11 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <div className=" text-sm ">{item.name}</div>
+                    <div className="text-sm ">{item.name}</div>
                   </div>
                 </div>
                 <div className="text-gray-800 dark:text-white   flex items-center space-x-[2px] rtl:space-x-reverse">
-                  <span className=" text-sm  ">{item.count}</span>
+                  <span className="text-sm  ">{item.count}</span>
                   <Icon
                     icon={item.icon}
                     className={`${

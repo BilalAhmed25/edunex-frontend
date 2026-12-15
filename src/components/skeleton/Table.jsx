@@ -22,7 +22,7 @@ const SkeletionTable = ({ count = 5 }) => {
                         <tr>
                             {[1, 2, 3, 4, 5, 6].map((i) => (
                                 <th key={i} className="px-6 py-3 border-b border-slate-200/60 dark:border-[#2f3336]">
-                                    <div className="h-5 w-20 bg-slate-300 dark:bg-slate-700/60 rounded uppercase tracking-widest"></div>
+                                    <div className="h-5 w-20 bg-slate-300 dark:bg-slate-700/60 rounded tracking-widest"></div>
                                 </th>
                             ))}
                         </tr>

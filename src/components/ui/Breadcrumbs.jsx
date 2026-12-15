@@ -53,7 +53,7 @@ const Breadcrumbs = () => {
                     </ul>
                 </div>
             ) : (
-                <div className="  text-lg font-normal text-gray-900 dark:text-gray-100 truncate max-w-[150px] uppercase ">
+                <div className="text-lg font-normal text-gray-900 dark:text-gray-100 truncate max-w-[150px] ">
                     {pageTitle}
                 </div>
             )}

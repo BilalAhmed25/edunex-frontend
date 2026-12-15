@@ -168,7 +168,7 @@ const AcademicYears = () => {
                             name="isActive"
                             value={formData.isActive}
                             onChange={handleChange}
-                            className=" font-medium"
+                            className="font-medium"
                         />
                         <p className="text-[10px] text-muted mt-1 ml-7  italic">Enabling this will set this session as the default for all active students.</p>
                     </div>

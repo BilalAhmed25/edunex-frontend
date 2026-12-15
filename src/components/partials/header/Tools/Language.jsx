@@ -48,7 +48,7 @@ const Language = () => {
                     >
                       <div className="flex items-center space-x-2 rtl:space-x-reverse">
                         <span className="flex-none">
-                          <span className=" w-5 h-5 rounded-full inline-block">
+                          <span className="w-5 h-5 rounded-full inline-block">
                             <img
                               src={item.image}
                               alt=""

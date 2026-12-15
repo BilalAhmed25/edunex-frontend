@@ -41,7 +41,7 @@ const PageHeader = ({
                 {children}
 
                 {/* Breadcrumbs */}
-                <div className="hidden lg:flex items-center space-x-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                <div className="hidden lg:flex items-center space-x-2 text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-500">
                     <Link to="/dashboard" className="hover:text-primary-500 transition-colors flex items-center gap-1.5">
                         <Icon icon="heroicons-outline:home" className="text-sm" />
                     </Link>

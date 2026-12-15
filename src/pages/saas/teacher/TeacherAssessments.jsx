@@ -282,7 +282,7 @@ const TeacherAssessments = () => {
                         </div>
                         <div>
                             <div className="text-2xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-[11px] text-slate-400 font-medium uppercase tracking-wide">{s.label}</div>
+                            <div className="text-[11px] text-slate-400 font-medium tracking-wide">{s.label}</div>
                         </div>
                     </div>
                 ))}
@@ -365,7 +365,7 @@ const TeacherAssessments = () => {
                     {/* ── Question Builder ───────────────────────────────────── */}
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <h4 className="font-bold text-slate-700 dark:text-slate-200 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="font-bold text-slate-700 dark:text-slate-200 text-sm tracking-wider flex items-center gap-2">
                                 <Icon icon="ph:question-bold" className="w-4 h-4 text-primary-500" />
                                 Questions ({questions.length})
                             </h4>
@@ -435,8 +435,8 @@ const TeacherAssessments = () => {
                     </div>
 
                     <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-[11px] uppercase tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
-                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-[11px] uppercase tracking-wider h-[44px] rounded-xl"
+                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-[11px] tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
+                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-[11px] tracking-wider h-[44px] rounded-xl"
                             text={isSubmitting ? "Saving..." : (isEditMode ? "Update Assessment" : "Save Assessment")} />
                     </div>
                 </form>

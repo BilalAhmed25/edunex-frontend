@@ -278,7 +278,7 @@ const ClassesSections = () => {
 
                                     <div className="flex-grow space-y-5">
                                         <div>
-                                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider mb-2 block">Available Faculty</span>
+                                            <span className="text-[10px] font-bold text-muted tracking-wider mb-2 block">Available Faculty</span>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {(cls.Faculties || "General").split(", ").filter(Boolean).map((f, i) => (
                                                     <Badge key={i} label={f} className="badge-soft-slate" />
@@ -288,7 +288,7 @@ const ClassesSections = () => {
 
                                         <div className="bg-slate-50 dark:bg-[#111111] rounded-xl p-3 border dark:border-[#2f3336] relative">
                                             <div className="flex justify-between items-center mb-2">
-                                                <span className="text-[10px] font-bold text-muted uppercase tracking-wider block">Sections</span>
+                                                <span className="text-[10px] font-bold text-muted tracking-wider block">Sections</span>
                                                 <button
                                                     onClick={() => handleOpenSections(cls)}
                                                     className="text-primary-500 hover:text-primary-600 transition-colors"
@@ -315,7 +315,7 @@ const ClassesSections = () => {
 
                                         <div className="bg-primary-50 dark:bg-primary-500/10 px-3 py-2 rounded-xl border border-primary-100 dark:border-primary-500/20">
                                             <div className="flex justify-between items-center mb-2">
-                                                <span className="text-[10px] font-bold text-primary-600 uppercase tracking-wider block">Subjects</span>
+                                                <span className="text-[10px] font-bold text-primary-600 tracking-wider block">Subjects</span>
                                                 <button
                                                     onClick={() => handleOpenSubjects(cls)}
                                                     className="text-primary-500 hover:text-primary-600 transition-colors"

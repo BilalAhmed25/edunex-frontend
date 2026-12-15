@@ -34,8 +34,8 @@ const SalaryReceipt = ({ data }) => {
             <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-200">
                 <ReportHeader hideLogo={false} className="!mb-0" />
                 <div className="text-right">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Payslip For the Month</p>
-                    <h1 className="text-lg font-bold text-slate-900 uppercase">
+                    <p className="text-[10px] font-bold text-slate-400 tracking-widest mb-1">Payslip For the Month</p>
+                    <h1 className="text-lg font-bold text-slate-900">
                         {data.Month} {data.Year}
                     </h1>
                 </div>
@@ -44,7 +44,7 @@ const SalaryReceipt = ({ data }) => {
             {/* Employee Summary & Summary Box */}
             <div className="grid grid-cols-12 gap-6 mb-6">
                 <div className="col-span-8">
-                    <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest border-b pb-1 mb-3">Employee Summary</h3>
+                    <h3 className="text-[11px] font-bold text-slate-400 tracking-widest border-b pb-1 mb-3">Employee Summary</h3>
                     <div className="grid grid-cols-12 gap-y-2 text-[11px]">
                         <div className="col-span-4 font-semibold text-slate-500">Employee Name:</div>
                         <div className="col-span-8 font-bold text-slate-900">{data.FirstName} {data.LastName}</div>
@@ -68,7 +68,7 @@ const SalaryReceipt = ({ data }) => {
                         <div className="text-xl font-bold text-slate-900 mb-1">
                             {formatCurrency(data.NetSalary)}
                         </div>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200 pb-1 mb-2 w-full text-center">Net Pay</p>
+                        <p className="text-[9px] font-bold text-slate-500 tracking-widest border-b border-slate-200 pb-1 mb-2 w-full text-center">Net Pay</p>
                         <div className="w-full space-y-1 text-[10px]">
                             <div className="flex justify-between">
                                 <span className="text-slate-500">Paid Days:</span>
@@ -84,7 +84,7 @@ const SalaryReceipt = ({ data }) => {
             </div>
 
             {/* Account Info */}
-            <div className="border-t border-b border-slate-200 py-2 mb-6 flex gap-8 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
+            <div className="border-t border-b border-slate-200 py-2 mb-6 flex gap-8 text-[10px] font-bold text-slate-500 tracking-tight">
                 <p>Voucher: <span className="text-slate-900">#{data.VoucherNumber || 'PENDING'}</span></p>
                 <p>Status: <span className={data.Status === 'Paid' ? 'text-green-600' : 'text-amber-500'}>{data.Status}</span></p>
             </div>
@@ -93,7 +93,7 @@ const SalaryReceipt = ({ data }) => {
             <div className="grid grid-cols-2 gap-6 mb-6">
                 <div>
                     <table className="w-full text-left text-[11px] border border-slate-200">
-                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400 uppercase">
+                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400">
                             <tr className="border-b">
                                 <th className="px-3 py-2">Earnings</th>
                                 <th className="px-3 py-2 text-right">Amount</th>
@@ -120,7 +120,7 @@ const SalaryReceipt = ({ data }) => {
 
                 <div>
                     <table className="w-full text-left text-[11px] border border-slate-200">
-                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400 uppercase">
+                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400">
                             <tr className="border-b">
                                 <th className="px-3 py-2">Deductions</th>
                                 <th className="px-3 py-2 text-right">Amount</th>
@@ -148,7 +148,7 @@ const SalaryReceipt = ({ data }) => {
 
             {/* Total Balance */}
             <div className="border border-slate-900 flex justify-between items-center mb-4 p-3 bg-slate-900 text-white rounded">
-                <span className="text-[11px] font-bold uppercase tracking-widest">Total Net Payable</span>
+                <span className="text-[11px] font-bold tracking-widest">Total Net Payable</span>
                 <span className="text-lg font-bold">{formatCurrency(data.NetSalary)}</span>
             </div>
 
@@ -158,10 +158,10 @@ const SalaryReceipt = ({ data }) => {
 
             {/* Disclaimer */}
             <div className="border-t border-slate-200 pt-6 text-center opacity-70 grayscale">
-                <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                <p className="text-[8px] font-bold text-slate-400 tracking-widest mb-2">
                     Edunex ERP Cloud Generated Document • Signature Not Required
                 </p>
-                <div className="flex justify-center gap-8 text-[8px] text-slate-300 uppercase font-medium">
+                <div className="flex justify-center gap-8 text-[8px] text-slate-300 font-medium">
                     <span>Audit: {moment().format('YYYYMMDDHHmmss')}</span>
                     <span>System ID: {data.PayrollID}</span>
                 </div>

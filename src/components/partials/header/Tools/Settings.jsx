@@ -37,11 +37,11 @@ const Settings = () => {
         </div>
       </SheetTrigger>
       <SheetContent>
-        <SheetHeader className=" space-y-1">
+        <SheetHeader className="space-y-1">
           <SheetTitle> Theme customizer</SheetTitle>
           <SheetDescription>Customize & Preview in Real Time</SheetDescription>
         </SheetHeader>
-        <div className=" space-y-4 pt-6">
+        <div className="space-y-4 pt-6">
           {/* theme start */}
           <div>
             <Theme />

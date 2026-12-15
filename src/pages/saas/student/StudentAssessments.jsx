@@ -76,11 +76,11 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
                 </div>
 
                 <div className="pt-2 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                    <Button text="Cancel" className="btn-light px-6 font-bold text-[11px] uppercase tracking-wider h-[42px] rounded-xl" onClick={handleCancel} />
+                    <Button text="Cancel" className="btn-light px-6 font-bold text-[11px] tracking-wider h-[42px] rounded-xl" onClick={handleCancel} />
                     <Button
                         text={hasPermission ? "Camera OK – Start Exam" : "Waiting for camera…"}
                         disabled={!hasPermission}
-                        className="btn-primary px-8 font-bold text-[11px] uppercase tracking-wider h-[42px] rounded-xl flex items-center gap-2"
+                        className="btn-primary px-8 font-bold text-[11px] tracking-wider h-[42px] rounded-xl flex items-center gap-2"
                         onClick={handleConfirm}
                     />
                 </div>
@@ -151,7 +151,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                         text={submitting ? "Submitting..." : "Submit Exam"}
                         disabled={submitting}
                         onClick={() => handleSubmit(false)}
-                        className="btn-primary px-8 font-bold text-[12px] uppercase tracking-wider h-[44px] rounded-xl"
+                        className="btn-primary px-8 font-bold text-[12px] tracking-wider h-[44px] rounded-xl"
                     />
                 </div>
             </div>
@@ -159,7 +159,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
             <div className="flex flex-1 overflow-hidden">
                 {/* Question Navigator (sidebar) */}
                 <div className="w-64 border-r border-slate-800 bg-slate-900 p-4 overflow-y-auto flex-shrink-0">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">Questions</div>
+                    <div className="text-[11px] font-bold text-slate-500 tracking-wider mb-3">Questions</div>
                     <div className="grid grid-cols-5 gap-1.5">
                         {questions.map((_, qi) => {
                             const isAns = isText ? !!textAnswers[qi]?.trim() : answers[qi] !== undefined;

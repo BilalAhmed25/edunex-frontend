@@ -18,12 +18,12 @@ function Error() {
     return (
         <div className="min-h-screen flex flex-col justify-center items-center text-center py-20 container mx-auto ">
             <div className="max-w-[546px] mx-auto w-full mt-12">
-                <img src={ErrorImage} alt="" className=" h-[90px] mx-auto" />
-                <h4 className="  capitalize text-4xl my-4">
-                    <span className=" text-5xl text-red-500 font-bold">404</span> - Page
+                <img src={ErrorImage} alt="" className="h-[90px] mx-auto" />
+                <h4 className="capitalize text-4xl my-4">
+                    <span className="text-5xl text-red-500 font-bold">404</span> - Page
                     Not Found
                 </h4>
-                <div className=" text-base font-normal mb-10">
+                <div className="text-base font-normal mb-10">
                     {user?.Access?.length === 0 ? (
                         <p className="text-danger-500 font-bold">
                             Warning: Your account has no assigned permissions. Please contact your administrator.

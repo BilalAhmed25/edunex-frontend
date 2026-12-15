@@ -47,7 +47,7 @@ const RecentOrderTable = () => {
       accessor: "order",
       Cell: (row) => {
         return (
-          <span className="  text-sm text-indigo-500">
+          <span className="text-sm text-indigo-500">
             #EKG4
             {row?.cell?.value}
           </span>
@@ -67,7 +67,7 @@ const RecentOrderTable = () => {
               <span className="text-sm text-gray-600 dark:text-gray-300 capitalize block">
                 {row?.cell?.value.name}
               </span>
-              <span className=" text-xs text-gray-500 dark:text-gray-400 font-light mt-[1px] block lowercase">
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-light mt-[1px] block lowercase">
                 example@gmail.com
               </span>
             </div>
@@ -171,7 +171,7 @@ const RecentOrderTable = () => {
                 className="min-w-full divide-y divide-gray-100 table-fixed dark:divide-gray-700"
                 {...getTableProps}
               >
-                <thead className=" bg-gray-100 dark:bg-gray-700 ">
+                <thead className="bg-gray-100 dark:bg-gray-700 ">
                   {headerGroups.map((headerGroup) => {
                     const { key, ...headerGroupProps } = headerGroup.getHeaderGroupProps();
                     return (
@@ -185,7 +185,7 @@ const RecentOrderTable = () => {
                               key={key}
                               {...headerProps}
                               scope="col"
-                              className=" table-th "
+                              className="table-th "
                             >
                               <div className="flex items-center justify-between ">
                                 {column.render("Header")}

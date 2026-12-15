@@ -81,7 +81,7 @@ const StudentSubjects = () => {
                                     <h3 className="text-lg font-black text-slate-800 dark:text-white leading-tight mb-1">{s.Name}</h3>
                                     <div className="flex items-center gap-2 text-slate-400">
                                         <div className="w-1.5 h-1.5 rounded-full bg-primary-500" />
-                                        <span className="text-[12px] font-bold uppercase tracking-wider">{s.Code ? `Code: ${s.Code}` : "Academic Core"}</span>
+                                        <span className="text-[12px] font-bold tracking-wider">{s.Code ? `Code: ${s.Code}` : "Academic Core"}</span>
                                     </div>
                                 </div>
 
@@ -111,7 +111,7 @@ const StudentSubjects = () => {
                             <button
                                 key={d}
                                 onClick={() => setSelectedDay(d)}
-                                className={`flex-shrink-0 px-5 py-2 rounded-xl text-[12px] font-black uppercase tracking-widest border transition-all ${selectedDay === d ? "bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/20" : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#2f3336] text-slate-500 hover:border-slate-300"}`}
+                                className={`flex-shrink-0 px-5 py-2 rounded-xl text-[12px] font-black tracking-widest border transition-all ${selectedDay === d ? "bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/20" : "bg-white dark:bg-[#111111] border-slate-200 dark:border-[#2f3336] text-slate-500 hover:border-slate-300"}`}
                             >
                                 {dayMap[d].substring(0, 3)}
                             </button>
@@ -122,7 +122,7 @@ const StudentSubjects = () => {
                         {filteredTimetable.length === 0 ? (
                             <div className="py-20 flex flex-col items-center opacity-30 text-center">
                                 <Icon icon="ph:calendar-x-light" className="text-7xl mb-4" />
-                                <div className="text-lg font-bold uppercase tracking-widest">No classes scheduled</div>
+                                <div className="text-lg font-bold tracking-widest">No classes scheduled</div>
                                 <div className="text-[13px] mt-1 font-medium italic">Enjoy your break!</div>
                             </div>
                         ) : filteredTimetable.map((item, idx) => (
@@ -142,7 +142,7 @@ const StudentSubjects = () => {
                                     <div className="flex-1">
                                         <div className="flex items-center gap-2 mb-1.5">
                                             <Icon icon="ph:chalkboard-teacher-bold" className="text-primary-500 w-4 h-4" />
-                                            <span className="text-[11px] font-black text-primary-600 dark:text-primary-400 uppercase tracking-widest">{item.SlotName || "Module Session"}</span>
+                                            <span className="text-[11px] font-black text-primary-600 dark:text-primary-400 tracking-widest">{item.SlotName || "Module Session"}</span>
                                         </div>
                                         <h4 className="text-lg font-black text-slate-800 dark:text-white leading-tight">{item.SubjectName}</h4>
                                         <p className="text-[13px] text-slate-400 mt-0.5">Instructor: {item.StaffName}</p>
