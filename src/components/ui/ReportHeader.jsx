@@ -1,41 +1,52 @@
 import React, { useEffect, useState } from "react";
 import { get } from "@/lib/apiClient";
-import SchoolPlaceholder from "@/assets/images/logo/logo.png";
+import BrandLogo from "@/assets/images/logo/logo.png";
 
-const ReportHeader = ({ className = "" }) => {
-    const [school, setSchool] = useState(null);
+const ReportHeader = ({ school: schoolProp = null, className = "" }) => {
+    const [fetchedSchool, setFetchedSchool] = useState(null);
 
     useEffect(() => {
+        if (schoolProp) return;
         const fetchProfile = async () => {
             try {
                 const res = await get("/users/school/profile");
-                setSchool(res.data);
+                setFetchedSchool(res.data);
             } catch (err) {
                 console.error("Failed to load school profile for report header");
             }
         };
         fetchProfile();
-    }, []);
+    }, [schoolProp]);
+
+    const school = schoolProp || fetchedSchool;
+    const schoolName = school?.Name || "Educational Institute";
+    const schoolLogo = school?.LogoUrl || BrandLogo;
+    const schoolAddress = school?.Address || "";
+    const schoolPhone = school?.Phone || "";
+    const schoolEmail = school?.Email || "";
 
     return (
-        <div className={`px-4 py-4 sm:px-6 sm:py-4 border-b border-slate-200 flex flex-col sm:flex-row items-center gap-4 sm:gap-8 text-center sm:text-left ${className}`}>
-            {/* Logo */}
-            <div className="flex-none">
-                <img
-                    src={school?.LogoUrl || SchoolPlaceholder}
-                    alt="Institutional Logo"
-                    className="h-16 sm:h-20 w-auto object-contain"
-                />
-            </div>
-
-            {/* School Info Block */}
-            <div className="flex-1 text-center sm:text-center">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-800 leading-tight sm:leading-none mb-1.5 sm:mb-1">
-                    {school?.Name || "Institutional Name"}
+        <div className={`w-full pt-4 pb-3 border-b border-slate-200 flex items-center gap-4 ${className}`}>
+            <img
+                src={schoolLogo}
+                alt={schoolName}
+                crossOrigin="anonymous"
+                className="w-44 h-auto max-h-28 object-contain object-left shrink-0"
+            />
+            <div className="min-w-0 flex-1 text-center space-y-1">
+                <h1 className="text-3xl font-bold text-slate-900 leading-tight mb-0">
+                    {schoolName}
                 </h1>
-                <p className="text-xs sm:text-xs text-slate-700 tracking-widest leading-relaxed max-w-sm sm:max-w-none mx-auto">
-                    {school?.Address || "Institutional Street Address, City, Country"}
-                </p>
+                {schoolAddress && (
+                    <p className="text-xs text-slate-600 mb-0 leading-relaxed">
+                        {schoolAddress}
+                    </p>
+                )}
+                {(schoolPhone || schoolEmail) && (
+                    <p className="text-xs text-slate-600 mb-0">
+                        {[schoolPhone, schoolEmail].filter(Boolean).join(" • ")}
+                    </p>
+                )}
             </div>
         </div>
     );

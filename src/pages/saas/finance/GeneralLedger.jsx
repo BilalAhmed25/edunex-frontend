@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { get } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
@@ -192,12 +192,12 @@ const GeneralLedger = () => {
 
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
-                                <h4 className="text-xl font-black text-slate-900 leading-none mb-1">General Ledger Audit Statement</h4>
-                                <p className="text-xs text-slate-500 font-bold tracking-widest">Date Range: {moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
+                                <h4 className="text-xl font-black text-slate-900 leading-none mb-2">General Ledger Audit Statement</h4>
+                                <p className="text-xs text-slate-500 font-bold">{moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-xs text-slate-400 font-bold tracking-widest leading-none mb-1">Generated On</p>
-                                <p className="text-xs font-black text-slate-700">{moment().format('DD MMM YYYY [@] hh:mm A')}</p>
+                                <p className="text-xs text-slate-400 font-bold leading-none mb-1">Generated On</p>
+                                <p className="text-xs font-black text-slate-700">{moment().format('DD MMM YYYY - hh:mm A')}</p>
                             </div>
                         </div>
 
@@ -220,7 +220,7 @@ const GeneralLedger = () => {
                         <div className="overflow-visible">
                             <table className="w-full text-left text-xs border-collapse border border-slate-300 text-slate-800">
                                 <thead className="bg-slate-50 border-b border-slate-300">
-                                    <tr className="text-slate-700 font-black tracking-wider text-xs">
+                                    <tr className="text-slate-700 font-black text-xs">
                                         <th className="px-3 py-2 border border-slate-300">Date</th>
                                         <th className="px-3 py-2 border border-slate-300">Reference / Type</th>
                                         <th className="px-3 py-2 border border-slate-300">Statement Memo</th>
@@ -248,24 +248,18 @@ const GeneralLedger = () => {
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-slate-100 font-black">
-                                        <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Combined Totals</td>
+                                        <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right text-xs">Combined Totals</td>
                                         <td className="px-3 py-2 border border-slate-300 text-right text-xs text-rose-600">Rs. {stats.expense.toLocaleString()}</td>
                                         <td className="px-3 py-2 border border-slate-300 text-right text-xs text-success-600">Rs. {stats.income.toLocaleString()}</td>
                                     </tr>
                                     <tr className="bg-slate-200 font-black">
-                                        <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right tracking-widest text-xs">Audit Statement Net Balance</td>
+                                        <td colSpan={3} className="px-3 py-2 border border-slate-300 text-right text-xs">Audit Statement Net Balance</td>
                                         <td colSpan={2} className={`px-3 py-2 border border-slate-300 text-right text-base ${stats.balance >= 0 ? 'text-success-700' : 'text-rose-700'}`}>
                                             Rs. {stats.balance.toLocaleString()}
                                         </td>
                                     </tr>
                                 </tfoot>
                             </table>
-                        </div>
-
-                        {/* Audit Footer */}
-                        <div className="mt-12 flex justify-between items-center text-xs text-slate-400 font-bold tracking-widest border-t border-dashed border-slate-300 pt-6">
-                            <div>Audit Trace ID: {moment().format('X')}</div>
-                            <div>Financial Compliance Statement Verified</div>
                         </div>
                     </div>
                 </ReportViewer>
