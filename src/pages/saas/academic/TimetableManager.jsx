@@ -1077,69 +1077,30 @@ const TimetableManager = () => {
                         <table className="w-full border-collapse">
                             <thead>
                                 <tr className="bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800">
-                                    <th className="sticky left-0 z-20 bg-slate-50 dark:bg-[#14161F] px-4 py-3.5 text-left min-w-[205px] border-r border-slate-200/80 dark:border-slate-800">
+                                    <th className="sticky left-0 z-20 bg-slate-50 dark:bg-[#14161F] px-4 py-3.5 text-left min-w-[195px] border-r border-slate-200/80 dark:border-slate-800">
                                         <div className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                                            <Icon icon="ph:clock-duotone" className="text-base text-primary-500" />
-                                            <span>Periods ({activeShift})</span>
+                                            <Icon icon="ph:chalkboard-teacher-duotone" className="text-base text-primary-500" />
+                                            <span>Classes ({activeShift})</span>
                                         </div>
                                     </th>
-                                    {columns.map((col) => {
-                                        const filledInCol = shiftSlots.filter(
-                                            (s) => !s.IsBreak && dayEntryMap.has(`${s.ID}:${col.key}`)
-                                        ).length;
-                                        const activePeriods = shiftSlots.filter(
-                                            (s) => !s.IsBreak && isSlotWithinDayHours(s).ok
-                                        ).length;
+                                    {shiftSlots.map((slot) => {
+                                        const isBreak = Boolean(slot.IsBreak);
+                                        if (!isBreak) periodCounter += 1;
+                                        const currentNum = periodCounter;
+                                        const dayWindow = isSlotWithinDayHours(slot);
                                         return (
                                             <th
-                                                key={col.key}
-                                                className="px-3 py-3 text-left min-w-[185px] border-r last:border-r-0 border-slate-200/70 dark:border-slate-800"
+                                                key={slot.ID}
+                                                className={`px-3 py-3 text-left border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 align-top ${
+                                                    isBreak
+                                                        ? "min-w-[125px] bg-amber-50/60 dark:bg-amber-500/10"
+                                                        : "min-w-[185px]"
+                                                }`}
                                             >
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <div className="min-w-0">
-                                                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                                                            {col.className}
-                                                        </div>
-                                                        {col.sectionName && (
-                                                            <div className="text-xs font-medium text-primary-600 dark:text-primary-400">
-                                                                Section {col.sectionName}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <span className="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
-                                                        {filledInCol}/{activePeriods}
-                                                    </span>
-                                                </div>
-                                            </th>
-                                        );
-                                    })}
-                                </tr>
-                            </thead>
-
-                            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-                                {shiftSlots.map((slot) => {
-                                    const isBreak = Boolean(slot.IsBreak);
-                                    if (!isBreak) periodCounter += 1;
-                                    const currentNum = periodCounter;
-                                    const dayWindow = isSlotWithinDayHours(slot);
-
-                                    return (
-                                        <tr
-                                            key={slot.ID}
-                                            className={
-                                                isBreak
-                                                    ? "bg-amber-50/40 dark:bg-amber-500/5"
-                                                    : !dayWindow.ok
-                                                        ? "bg-slate-50/70 dark:bg-slate-900/40 opacity-65"
-                                                        : ""
-                                            }
-                                        >
-                                            {/* First Column: Period Card */}
-                                            <td className="sticky left-0 z-10 bg-white dark:bg-[#14161F] px-3.5 py-3 border-r border-slate-200/80 dark:border-slate-800 align-middle">
-                                                <div className="group relative flex items-center justify-between gap-2">
-                                                    <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="flex items-center gap-2 min-w-0">
                                                         <div
-                                                            className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                                            className={`h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
                                                                 isBreak
                                                                     ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
                                                                     : "bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300"
@@ -1151,11 +1112,11 @@ const TimetableManager = () => {
                                                             <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                                                                 {slot.SlotName}
                                                             </div>
-                                                            <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                                            <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                                                 {formatTime12(slot.StartTime)} – {formatTime12(slot.EndTime)}
                                                             </div>
                                                             {!dayWindow.ok && !isBreak && (
-                                                                <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium">
+                                                                <span className="inline-block mt-0.5 px-1.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-medium">
                                                                     {dayWindow.short}
                                                                 </span>
                                                             )}
@@ -1174,148 +1135,189 @@ const TimetableManager = () => {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDeletePeriod(slot)}
-                                                            className="p-1 rounded text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-500/10"
+                                                            className="p-1 rounded text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-500/10 transition-colors"
                                                             title="Delete Period"
                                                         >
                                                             <Icon icon="ph:trash-bold" className="text-xs" />
                                                         </button>
                                                     </div>
                                                 </div>
+                                            </th>
+                                        );
+                                    })}
+                                </tr>
+                            </thead>
+
+                            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                                {columns.map((col) => {
+                                    const filledInCol = shiftSlots.filter(
+                                        (s) => !s.IsBreak && dayEntryMap.has(`${s.ID}:${col.key}`)
+                                    ).length;
+                                    const activePeriods = shiftSlots.filter(
+                                        (s) => !s.IsBreak && isSlotWithinDayHours(s).ok
+                                    ).length;
+
+                                    return (
+                                        <tr key={col.key}>
+                                            {/* Sticky First Column: Class / Section */}
+                                            <td className="sticky left-0 z-10 bg-white dark:bg-[#14161F] px-4 py-3 border-r border-slate-200/80 dark:border-slate-800 align-middle">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                                            {col.className}
+                                                        </div>
+                                                        {col.sectionName && (
+                                                            <div className="text-xs font-medium text-primary-600 dark:text-primary-400">
+                                                                Section {col.sectionName}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+                                                        {filledInCol}/{activePeriods}
+                                                    </span>
+                                                </div>
                                             </td>
 
-                                            {/* Class Cells */}
-                                            {isBreak ? (
-                                                <td colSpan={columns.length} className="px-4 py-3 text-center">
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/80 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">
-                                                        <Icon icon="ph:coffee-duotone" className="text-sm" />
-                                                        {slot.SlotName} &middot; {formatTime12(slot.StartTime)} – {formatTime12(slot.EndTime)}
-                                                    </span>
-                                                </td>
-                                            ) : (
-                                                columns.map((col) => {
-                                                    const cellKey = `${slot.ID}:${col.key}`;
-                                                    const entry = dayEntryMap.get(cellKey);
-                                                    const isHover = hoverCellKey === cellKey;
+                                            {/* Period Cells */}
+                                            {shiftSlots.map((slot) => {
+                                                const isBreak = Boolean(slot.IsBreak);
+                                                const dayWindow = isSlotWithinDayHours(slot);
+                                                const cellKey = `${slot.ID}:${col.key}`;
 
-                                                    // Evaluate live drag feedback when dragging
-                                                    let dragStatus = null;
-                                                    if (draggingItem) {
-                                                        const excludeId =
-                                                            draggingItem.type === "entry"
-                                                                ? draggingItem.entryID
-                                                                : entry?.ID || null;
-                                                        dragStatus = evaluatePlacement({
-                                                            slot,
-                                                            col,
-                                                            staffID: draggingItem.staffID,
-                                                            subjectID: draggingItem.subjectID,
-                                                            excludeEntryID: excludeId,
-                                                        });
-                                                    }
-
-                                                    const dropHighlight = draggingItem
-                                                        ? dragStatus?.ok
-                                                            ? isHover
-                                                                ? "bg-emerald-100/80 dark:bg-emerald-500/20 ring-2 ring-inset ring-emerald-500"
-                                                                : "bg-emerald-50/40 dark:bg-emerald-500/5"
-                                                            : isHover
-                                                                ? "bg-danger-100/80 dark:bg-danger-500/20 ring-2 ring-inset ring-danger-500"
-                                                                : "bg-danger-50/35 dark:bg-danger-500/5"
-                                                        : "";
-
-                                                    const isTeacherLeft = Boolean(entry?.TeacherInactive) || (entry && !String(entry.StaffName || "").trim());
-                                                    const subjectStyle = entry
-                                                        ? isTeacherLeft
-                                                            ? "bg-slate-100/90 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500"
-                                                            : subjectColorMap.get(entry.SubjectID) || SUBJECT_PALETTES[0]
-                                                        : "";
-
+                                                if (isBreak) {
                                                     return (
                                                         <td
                                                             key={cellKey}
-                                                            onDragOver={(e) => {
-                                                                e.preventDefault();
-                                                                if (hoverCellKey !== cellKey) setHoverCellKey(cellKey);
-                                                            }}
-                                                            onDragLeave={() => {
-                                                                if (hoverCellKey === cellKey) setHoverCellKey(null);
-                                                            }}
-                                                            onDrop={(e) => handleCellDrop(e, slot, col)}
-                                                            className={`${entry && dayWindow.ok ? "p-0 h-px" : "p-2"} border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 align-middle transition-colors ${entry && dayWindow.ok && !draggingItem ? subjectStyle : ""} ${dropHighlight}`}
-                                                            title={dragStatus && !dragStatus.ok ? dragStatus.reason : undefined}
+                                                            className="px-2 py-3 border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 bg-amber-50/40 dark:bg-amber-500/5 text-center align-middle"
                                                         >
-                                                            {!dayWindow.ok ? (
-                                                                <div className="h-14 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-xs text-slate-400">
-                                                                    {dayWindow.short}
-                                                                </div>
-                                                            ) : entry ? (
-                                                                <div
-                                                                    draggable
-                                                                    onDragStart={() =>
-                                                                        setDraggingItem({
-                                                                            type: "entry",
-                                                                            entryID: entry.ID,
-                                                                            staffID: entry.StaffID,
-                                                                            staffName: entry.StaffName,
-                                                                            subjectID: entry.SubjectID,
-                                                                            subjectName: entry.SubjectName,
-                                                                        })
-                                                                    }
-                                                                    onDragEnd={() => {
-                                                                        setDraggingItem(null);
-                                                                        setHoverCellKey(null);
-                                                                    }}
-                                                                    onClick={() => openCellModal(slot, col)}
-                                                                    className="group/card relative h-full min-h-[68px] flex flex-col justify-between cursor-grab active:cursor-grabbing p-3 transition-opacity hover:opacity-90"
-                                                                >
-                                                                    <div className="pr-5 text-xs font-bold leading-snug truncate">
-                                                                        {entry.SubjectName}
-                                                                    </div>
-                                                                    <div className={`mt-1 flex items-center gap-1.5 text-xs truncate ${isTeacherLeft ? "text-slate-400 italic" : "opacity-80"}`}>
-                                                                        <Icon icon={isTeacherLeft ? "ph:user-minus-bold" : "ph:user-circle-bold"} className="text-sm shrink-0" />
-                                                                        <span className="truncate">
-                                                                            {isTeacherLeft ? "Teacher Left — Assign New" : entry.StaffName}
-                                                                        </span>
-                                                                    </div>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={(e) => handleRemoveEntry(entry.ID, e)}
-                                                                        className="absolute top-1.5 right-1.5 h-5 w-5 rounded-md opacity-0 group-hover/card:opacity-100 bg-white/80 dark:bg-slate-900/80 text-slate-500 hover:text-danger-600 flex items-center justify-center transition-opacity"
-                                                                        title="Remove"
-                                                                    >
-                                                                        <Icon icon="ph:x-bold" className="text-xs" />
-                                                                    </button>
-                                                                </div>
-                                                            ) : (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => openCellModal(slot, col)}
-                                                                    className={`w-full h-14 rounded-xl border border-dashed flex flex-col items-center justify-center gap-0.5 transition-all ${
-                                                                        draggingItem && dragStatus && !dragStatus.ok
-                                                                            ? "border-danger-300 dark:border-danger-500/40 text-danger-600 dark:text-danger-400"
-                                                                            : draggingItem && dragStatus?.ok
-                                                                                ? "border-emerald-400 text-emerald-600 dark:text-emerald-400"
-                                                                                : "border-slate-200 dark:border-slate-800 text-slate-400 hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50/30 dark:hover:bg-primary-500/5"
-                                                                    }`}
-                                                                >
-                                                                    {draggingItem && dragStatus && !dragStatus.ok ? (
-                                                                        <span className="text-xs font-semibold px-1 text-center leading-tight">
-                                                                            {dragStatus.short}
-                                                                        </span>
-                                                                    ) : (
-                                                                        <>
-                                                                            <Icon icon="ph:plus-bold" className="text-sm" />
-                                                                            <span className="text-xs font-medium">
-                                                                                {draggingItem ? "Drop here" : "Assign"}
-                                                                            </span>
-                                                                        </>
-                                                                    )}
-                                                                </button>
-                                                            )}
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+                                                                <Icon icon="ph:coffee-duotone" className="text-xs" />
+                                                                Break
+                                                            </span>
                                                         </td>
                                                     );
-                                                })
-                                            )}
+                                                }
+
+                                                const entry = dayEntryMap.get(cellKey);
+                                                const isHover = hoverCellKey === cellKey;
+
+                                                let dragStatus = null;
+                                                if (draggingItem) {
+                                                    const excludeId =
+                                                        draggingItem.type === "entry"
+                                                            ? draggingItem.entryID
+                                                            : entry?.ID || null;
+                                                    dragStatus = evaluatePlacement({
+                                                        slot,
+                                                        col,
+                                                        staffID: draggingItem.staffID,
+                                                        subjectID: draggingItem.subjectID,
+                                                        excludeEntryID: excludeId,
+                                                    });
+                                                }
+
+                                                const dropHighlight = draggingItem
+                                                    ? dragStatus?.ok
+                                                        ? isHover
+                                                            ? "bg-emerald-100/80 dark:bg-emerald-500/20 ring-2 ring-inset ring-emerald-500"
+                                                            : "bg-emerald-50/40 dark:bg-emerald-500/5"
+                                                        : isHover
+                                                            ? "bg-danger-100/80 dark:bg-danger-500/20 ring-2 ring-inset ring-danger-500"
+                                                            : "bg-danger-50/35 dark:bg-danger-500/5"
+                                                    : "";
+
+                                                const isTeacherLeft = Boolean(entry?.TeacherInactive) || (entry && !String(entry.StaffName || "").trim());
+                                                const subjectStyle = entry
+                                                    ? isTeacherLeft
+                                                        ? "bg-slate-100/90 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500"
+                                                        : subjectColorMap.get(entry.SubjectID) || SUBJECT_PALETTES[0]
+                                                    : "";
+
+                                                return (
+                                                    <td
+                                                        key={cellKey}
+                                                        onDragOver={(e) => {
+                                                            e.preventDefault();
+                                                            if (hoverCellKey !== cellKey) setHoverCellKey(cellKey);
+                                                        }}
+                                                        onDragLeave={() => {
+                                                            if (hoverCellKey === cellKey) setHoverCellKey(null);
+                                                        }}
+                                                        onDrop={(e) => handleCellDrop(e, slot, col)}
+                                                        className={`${entry && dayWindow.ok ? "p-0 h-px" : "p-2"} border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 align-middle transition-colors ${entry && dayWindow.ok && !draggingItem ? subjectStyle : ""} ${dropHighlight}`}
+                                                        title={dragStatus && !dragStatus.ok ? dragStatus.reason : undefined}
+                                                    >
+                                                        {!dayWindow.ok ? (
+                                                            <div className="h-14 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-xs text-slate-400">
+                                                                {dayWindow.short}
+                                                            </div>
+                                                        ) : entry ? (
+                                                            <div
+                                                                draggable
+                                                                onDragStart={() =>
+                                                                    setDraggingItem({
+                                                                        type: "entry",
+                                                                        entryID: entry.ID,
+                                                                        staffID: entry.StaffID,
+                                                                        staffName: entry.StaffName,
+                                                                        subjectID: entry.SubjectID,
+                                                                        subjectName: entry.SubjectName,
+                                                                    })
+                                                                }
+                                                                onDragEnd={() => {
+                                                                    setDraggingItem(null);
+                                                                    setHoverCellKey(null);
+                                                                }}
+                                                                onClick={() => openCellModal(slot, col)}
+                                                                className="group/card relative h-full min-h-[68px] flex flex-col justify-between cursor-grab active:cursor-grabbing p-3 transition-opacity hover:opacity-90"
+                                                            >
+                                                                <div className="pr-5 text-xs font-bold leading-snug truncate">
+                                                                    {entry.SubjectName}
+                                                                </div>
+                                                                <div className={`mt-1 flex items-center gap-1.5 text-xs truncate ${isTeacherLeft ? "text-slate-400 italic" : "opacity-80"}`}>
+                                                                    <Icon icon={isTeacherLeft ? "ph:user-minus-bold" : "ph:user-circle-bold"} className="text-sm shrink-0" />
+                                                                    <span className="truncate">
+                                                                        {isTeacherLeft ? "Teacher Left — Assign New" : entry.StaffName}
+                                                                    </span>
+                                                                </div>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => handleRemoveEntry(entry.ID, e)}
+                                                                    className="absolute top-1.5 right-1.5 h-5 w-5 rounded-md opacity-0 group-hover/card:opacity-100 bg-white/80 dark:bg-slate-900/80 text-slate-500 hover:text-danger-600 flex items-center justify-center transition-opacity"
+                                                                    title="Remove"
+                                                                >
+                                                                    <Icon icon="ph:x-bold" className="text-xs" />
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openCellModal(slot, col)}
+                                                                className={`w-full h-14 rounded-xl border border-dashed flex flex-col items-center justify-center gap-0.5 transition-all ${
+                                                                    draggingItem && dragStatus && !dragStatus.ok
+                                                                        ? "border-danger-300 dark:border-danger-500/40 text-danger-600 dark:text-danger-400"
+                                                                        : draggingItem && dragStatus?.ok
+                                                                            ? "border-emerald-400 text-emerald-600 dark:text-emerald-400"
+                                                                            : "border-slate-200 dark:border-slate-800 text-slate-400 hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50/30 dark:hover:bg-primary-500/5"
+                                                                }`}
+                                                            >
+                                                                {draggingItem && dragStatus && !dragStatus.ok ? (
+                                                                    <span className="text-xs font-semibold px-1 text-center leading-tight">
+                                                                        {dragStatus.short}
+                                                                    </span>
+                                                                ) : (
+                                                                    <>
+                                                                        <Icon icon="ph:plus-bold" className="text-sm" />
+                                                                        <span className="text-xs font-medium">
+                                                                            {draggingItem ? "Drop here" : "Assign"}
+                                                                        </span>
+                                                                    </>
+                                                                )}
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                );
+                                            })}
                                         </tr>
                                     );
                                 })}
