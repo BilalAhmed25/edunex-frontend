@@ -49,16 +49,16 @@ const TimetableReport = ({
         columns.length > 0
             ? columns
             : Array.from(
-                  new Map(
-                      dayEntries.map((e) => {
-                          const key = `${e.ClassID}:${e.SectionID || 0}`;
-                          const label = e.SectionName
-                              ? `${e.ClassName} (${e.SectionName})`
-                              : e.ClassName || `Class ${e.ClassID}`;
-                          return [key, { key, classID: e.ClassID, sectionID: e.SectionID || null, label }];
-                      })
-                  ).values()
-              );
+                new Map(
+                    dayEntries.map((e) => {
+                        const key = `${e.ClassID}:${e.SectionID || 0}`;
+                        const label = e.SectionName
+                            ? `${e.ClassName} (${e.SectionName})`
+                            : e.ClassName || `Class ${e.ClassID}`;
+                        return [key, { key, classID: e.ClassID, sectionID: e.SectionID || null, label }];
+                    })
+                ).values()
+            );
 
     const entryMap = new Map();
     dayEntries.forEach((e) => {
@@ -149,11 +149,10 @@ const TimetableReport = ({
                                     {slots.map((slot) => (
                                         <th
                                             key={slot.ID}
-                                            className={`${cellPadClass} border border-slate-300 font-semibold align-top ${
-                                                slot.IsBreak
-                                                    ? "bg-amber-50/70 text-amber-800 text-center w-[6%]"
-                                                    : "text-slate-700"
-                                            }`}
+                                            className={`${cellPadClass} border border-slate-300 font-semibold align-top ${slot.IsBreak
+                                                ? "bg-amber-50/70 text-amber-800 text-center w-[6%]"
+                                                : "text-slate-700"
+                                                }`}
                                         >
                                             <div className="font-semibold leading-tight truncate">{slot.SlotName}</div>
                                             <div className={`${subTextClass} font-normal text-slate-500 leading-tight mt-0.5 truncate`}>
@@ -187,9 +186,8 @@ const TimetableReport = ({
                                             return (
                                                 <td
                                                     key={slot.ID}
-                                                    className={`${cellPadClass} border border-slate-300 align-top ${
-                                                        isTeacherLeft ? "bg-slate-100 text-slate-400" : ""
-                                                    }`}
+                                                    className={`${cellPadClass} border border-slate-300 align-top ${isTeacherLeft ? "bg-slate-100 text-slate-400" : ""
+                                                        }`}
                                                 >
                                                     {entry ? (
                                                         <div className="min-w-0">
