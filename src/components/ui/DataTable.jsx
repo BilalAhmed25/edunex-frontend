@@ -9,19 +9,33 @@ const GlobalFilter = ({ filter, setFilter }) => {
         setValue(val);
         setFilter(val || undefined);
     };
+    const clear = () => {
+        setValue("");
+        setFilter(undefined);
+    };
 
     return (
-        <div className="relative w-full max-w-sm">
+        <div className="relative w-full sm:w-64">
             <div className="absolute inset-y-0 left-0 ps-3 flex items-center pointer-events-none">
-                <Icon icon="ph:magnifying-glass" className="text-slate-400 text-lg" />
+                <Icon icon="ph:magnifying-glass-bold" className="text-slate-400 text-sm" />
             </div>
             <input
                 type="text"
                 value={value || ""}
                 onChange={onChange}
-                placeholder="Search..."
-                className="block w-full rounded-xl border border-slate-200 dark:border-[#2f3336] py-2.5 ps-10 pe-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-white dark:bg-[#111111] transition-all text-sm outline-none"
+                placeholder="Search records..."
+                className="block w-full h-9 rounded-lg border border-slate-200 dark:border-[#2f3336] ps-9 pe-8 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/15 bg-slate-50/70 dark:bg-[#111111] focus:bg-white dark:focus:bg-[#111111] transition-all text-xs outline-none"
             />
+            {value && (
+                <button
+                    type="button"
+                    onClick={clear}
+                    className="absolute inset-y-0 right-0 pe-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    title="Clear search"
+                >
+                    <Icon icon="ph:x-bold" className="text-xs" />
+                </button>
+            )}
         </div>
     );
 };
@@ -74,24 +88,33 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
         <div className="bg-white dark:bg-[#16181c] rounded-2xl overflow-hidden transition-all">
             {/* Header Section */}
             {(title || showSearch || actionButton) && (
-                <div className="p-6 border-b border-slate-100 dark:border-[#2f3336] md:flex justify-between items-center space-y-4 md:space-y-0">
-                    <div className="flex items-center gap-2">
-                        <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">Show</span>
-                        <select
-                            value={pageSize}
-                            onChange={e => setPageSize(Number(e.target.value))}
-                            className="bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#2f3336] rounded-lg text-sm font-medium text-slate-500 dark:text-slate-400 px-2 py-1 focus:ring-2 focus:ring-primary-500 cursor-pointer outline-none transition-colors"
-                        >
-                            {[10, 25, 50, 100].map(size => (
-                                <option key={size} value={size}>{size}</option>
-                            ))}
-                        </select>
-                        <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">Rows</span>
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-[#2f3336] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        {title && (
+                            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-0 pr-3 border-r border-slate-200 dark:border-[#2f3336]">
+                                {title}
+                            </h4>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs text-slate-500 dark:text-slate-400">Show</span>
+                            <select
+                                value={pageSize}
+                                onChange={e => setPageSize(Number(e.target.value))}
+                                className="h-8 bg-slate-50/70 dark:bg-[#111111] border border-slate-200 dark:border-[#2f3336] rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 px-2 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/15 cursor-pointer outline-none transition-colors"
+                            >
+                                {[10, 25, 50, 100].map(size => (
+                                    <option key={size} value={size}>{size}</option>
+                                ))}
+                            </select>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                                of <strong className="font-semibold text-slate-700 dark:text-slate-200">{data?.length || 0}</strong>
+                            </span>
+                        </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-3 items-center">
+                    <div className="flex flex-wrap gap-2.5 items-center">
                         {showSearch && <GlobalFilter filter={globalFilter} setFilter={setGlobalFilter} />}
-                        {actionButton && <div className="md:ml-2">{actionButton}</div>}
+                        {actionButton && <div>{actionButton}</div>}
                     </div>
                 </div>
             )}
@@ -99,7 +122,7 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
             {/* Table Body */}
             <div className="overflow-x-auto">
                 <div className="w-full block align-middle" {...getTableProps()}>
-                    <div className="bg-slate-100/50 dark:bg-[#1f2128]/80 shadow-sm border-b border-slate-200 dark:border-[#2f3336]">
+                    <div className="bg-slate-50/90 dark:bg-[#1a1c22] border-b border-slate-200/80 dark:border-[#2f3336]">
                         {headerGroups.map((headerGroup) => {
                             const { key, ...getHeaderGroupProps } = headerGroup.getHeaderGroupProps({ style: { width: '99%' } });
                             return (
@@ -107,13 +130,13 @@ const DataTable = ({ columns, data, title, pageSize: initialPageSize = 10, showS
                                     {headerGroup.headers.map((column) => {
                                         const { key: colKey, ...getHeaderProps } = column.getHeaderProps({
                                             style: { ...column.getHeaderProps().style, flexGrow: 1 },
-                                            className: "px-6 py-3 text-left text-xs font-extrabold text-slate-700 dark:text-slate-300 tracking-wider select-none group relative flex items-center overflow-visible"
+                                            className: "px-6 py-3 text-left justify-start text-xs font-semibold uppercase text-slate-600 dark:text-slate-300 select-none group relative flex items-center overflow-visible hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                                         });
                                         return (
                                             <div key={colKey} {...getHeaderProps}>
-                                                <div {...column.getSortByToggleProps()} className="flex items-center gap-2 flex-1">
-                                                    {column.render("Header")}
-                                                    <span className="flex flex-col ">
+                                                <div {...column.getSortByToggleProps()} className="flex items-center justify-between text-left gap-2 w-full">
+                                                    <span className="text-left truncate">{column.render("Header")}</span>
+                                                    <span className="flex flex-col shrink-0">
                                                         {column.isSorted ? (
                                                             column.isSortedDesc ?
                                                                 <Icon icon="ph:caret-down-fill" className="text-primary-500" /> :
