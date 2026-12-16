@@ -8,10 +8,13 @@ import Icon from "@/components/ui/Icon";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import PageHeader from "@/components/ui/PageHeader";
+import DataTable from "@/components/ui/DataTable";
 import { toast } from "react-toastify";
 import moment from "moment";
 import FeeVoucher from "@/components/finance/FeeVoucher";
 import ReportViewer from "@/components/ui/ReportViewer";
+import ReportHeader from "@/components/ui/ReportHeader";
+import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 
 const Invoices = () => {
     const [loading, setLoading] = useState(false);
@@ -32,6 +35,7 @@ const Invoices = () => {
     // Modal for Voucher Preview
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [activeVoucher, setActiveVoucher] = useState(null);
+    const [isLedgerPrintOpen, setIsLedgerPrintOpen] = useState(false);
 
     const months = [
         "January", "February", "March", "April", "May", "June",
@@ -110,11 +114,17 @@ const Invoices = () => {
         ));
     };
 
+    const isMonthlyFee = (feeType) => String(feeType || "").toLowerCase().includes("monthly");
+
     const calculation = useMemo(() => {
         let total = 0;
         selectedFees.forEach(f => {
-            const count = (f.months?.length || 0);
-            total += (f.Amount * count);
+            if (isMonthlyFee(f.FeeType)) {
+                const count = f.months?.length || 0;
+                total += parseFloat(f.Amount || 0) * count;
+            } else {
+                total += parseFloat(f.Amount || 0);
+            }
         });
         const concession = parseFloat(student?.ConcessionValue || 0);
         const payable = Math.max(0, total - concession);
@@ -123,15 +133,21 @@ const Invoices = () => {
 
     const handleGenerateVoucher = async () => {
         if (selectedFees.length === 0) return toast.warning("Select at least one fee type");
-        if (selectedFees.some(f => f.months.length === 0)) return toast.warning("Select months for all added fee types");
+        if (selectedFees.some(f => isMonthlyFee(f.FeeType) && f.months.length === 0)) {
+            return toast.warning("Select month(s) for Monthly Fee");
+        }
 
         try {
             setLoading(true);
             const items = [];
             selectedFees.forEach(f => {
-                f.months.forEach(m => {
-                    items.push({ feeType: f.FeeType, month: m.value, amount: f.Amount });
-                });
+                if (isMonthlyFee(f.FeeType)) {
+                    f.months.forEach(m => {
+                        items.push({ feeType: f.FeeType, month: m.value, amount: f.Amount });
+                    });
+                } else {
+                    items.push({ feeType: f.FeeType, month: null, amount: f.Amount });
+                }
             });
 
             const payload = {
@@ -161,6 +177,57 @@ const Invoices = () => {
             setLoading(false);
         }
     };
+
+    const historyColumns = useMemo(() => [
+        {
+            Header: "Voucher #",
+            accessor: "VoucherNumber",
+            Cell: ({ value }) => <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">{value}</span>,
+        },
+        {
+            Header: "Date",
+            accessor: "CreatedAt",
+            Cell: ({ value }) => <span className="text-xs text-slate-600 dark:text-slate-300">{moment(value).format("DD MMM YYYY")}</span>,
+        },
+        {
+            Header: "Session",
+            accessor: "AcademicYearName",
+            Cell: ({ value }) => <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{value || "—"}</span>,
+        },
+        {
+            Header: "Amount",
+            accessor: "PayableAmount",
+            Cell: ({ value }) => <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">Rs. {parseFloat(value || 0).toLocaleString()}</span>,
+        },
+        {
+            Header: "Status",
+            accessor: "Status",
+            Cell: ({ value }) => (
+                <Badge
+                    label={value}
+                    className={value === "Paid" ? "badge-soft-success" : "badge-soft-warning"}
+                />
+            ),
+        },
+        {
+            Header: "Actions",
+            accessor: "ID",
+            Cell: ({ row }) => (
+                <button
+                    type="button"
+                    onClick={async () => {
+                        const res = await get(`/finance/vouchers/${row.original.ID}`);
+                        setActiveVoucher(res.data);
+                        setIsPreviewOpen(true);
+                    }}
+                    title="Print Voucher"
+                    className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-primary-600 hover:border-primary-300 transition-colors"
+                >
+                    <Icon icon="ph:printer-bold" className="w-4 h-4" />
+                </button>
+            ),
+        },
+    ], []);
 
     return (
         <div className="space-y-6">
@@ -207,165 +274,256 @@ const Invoices = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
                 {/* INVOICE GENERATOR */}
-                <div className="lg:col-span-8 space-y-4">
+                <div className="lg:col-span-8 flex flex-col">
                     <Card
                         title="Voucher Generator"
-                        className="border dark:border-[#2f3336]"
+                        className="border dark:border-[#2f3336] flex-1"
                     >
                         {student ? (
-                            <div className="space-y-6 animate-fade-in">
+                            <div className="space-y-5 animate-fade-in">
                                 {/* Student Quick Info */}
-                                <div className="bg-slate-50 dark:bg-slate-800/20 p-3.5 rounded-xl border dark:border-slate-700/50 flex flex-wrap gap-4 items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 rounded-xl bg-primary-500/10 flex items-center justify-center text-primary-500 border border-primary-500/20">
-                                            <Icon icon="ph:student-bold" className="w-5 h-5" />
+                                <div className="bg-slate-50/80 dark:bg-slate-800/30 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700/50 flex flex-wrap gap-4 items-center justify-between">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary-500/15 to-secondary-500/15 flex items-center justify-center text-primary-600 dark:text-primary-400 shrink-0">
+                                            <Icon icon="ph:student-duotone" className="w-5 h-5" />
                                         </div>
-                                        <div>
-                                            <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">{student.FirstName} {student.LastName}</h4>
-                                            <p className="text-xs text-slate-500 font-medium tracking-wide">{student.ClassName} • {student.AcademicYearName}</p>
+                                        <div className="min-w-0">
+                                            <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate mb-0">
+                                                {student.FirstName} {student.LastName}
+                                            </h4>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                                                {student.ClassName || "Course Only"}{student.AcademicYearName ? ` • ${student.AcademicYearName}` : ""}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="flex gap-6 border-l dark:border-slate-700/50 pl-5">
-                                        <div className="text-center">
-                                            <div className="text-xs font-bold text-slate-400 tracking-widest leading-tight">Concession</div>
-                                            <div className="font-bold text-primary-500 text-xs">Rs. {student.ConcessionValue}</div>
+                                    <div className="flex items-center gap-5 border-l border-slate-200 dark:border-slate-700/60 pl-4">
+                                        <div>
+                                            <div className="text-xs text-slate-400">Concession</div>
+                                            <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                Rs. {parseFloat(student.ConcessionValue || 0).toLocaleString()}
+                                            </div>
                                         </div>
-                                        <div className="text-center pl-4 border-l dark:border-slate-700/50">
-                                            <div className="text-xs font-bold text-slate-400 tracking-widest leading-tight">Roll No</div>
-                                            <div className="font-bold text-slate-700 dark:text-slate-300 text-xs">#{student.RollNumber}</div>
+                                        <div className="pl-4 border-l border-slate-200 dark:border-slate-700/60">
+                                            <div className="text-xs text-slate-400">Roll No</div>
+                                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                #{student.RollNumber || "—"}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Fee Type Selection */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-3">
-                                        <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
-                                            <Icon icon="ph:plus-circle-bold" className="text-success-500 w-4 h-4" />
-                                            Available Charges
-                                        </h5>
-                                        <div className="grid grid-cols-1 gap-2 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
-                                            {classFeeStructures.map((fs) => (
-                                                <button
-                                                    key={fs.ID}
-                                                    onClick={() => handleAddFeeType(fs)}
-                                                    className="flex items-center justify-between p-3 rounded-xl border dark:border-slate-700 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all text-left bg-white dark:bg-[#111111] group"
-                                                >
-                                                    <div>
-                                                        <div className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary-500">{fs.FeeType}</div>
-                                                        <div className="text-xs text-slate-400 font-medium">Class Standard</div>
-                                                    </div>
-                                                    <div className="font-black text-slate-800 dark:text-slate-100 text-xs text-right">Rs. {fs.Amount}</div>
-                                                </button>
-                                            ))}
-                                            {classFeeStructures.length === 0 && <div className="py-8 text-center text-xs text-slate-400 font-medium">No structures found for this class.</div>}
+                                    <div className="space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                            <h5 className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-0">
+                                                <Icon icon="ph:plus-circle-bold" className="text-emerald-500 w-4 h-4" />
+                                                Available Charges
+                                            </h5>
+                                            <span className="text-xs text-slate-400">{classFeeStructures.length} items</span>
+                                        </div>
+                                        <div className="grid grid-cols-1 gap-2 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
+                                            {classFeeStructures.map((fs) => {
+                                                const isAdded = selectedFees.some((f) => f.FeeType === fs.FeeType);
+                                                return (
+                                                    <button
+                                                        key={fs.ID}
+                                                        type="button"
+                                                        onClick={() => handleAddFeeType(fs)}
+                                                        className={`flex items-center justify-between p-3 rounded-xl border transition-all text-left group ${
+                                                            isAdded
+                                                                ? "border-primary-300 bg-primary-50/50 dark:bg-primary-500/10 dark:border-primary-500/40"
+                                                                : "border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111111] hover:border-primary-400"
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center gap-2.5 min-w-0">
+                                                            <div
+                                                                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                                                    isAdded
+                                                                        ? "bg-primary-500 text-white"
+                                                                        : "bg-slate-100 dark:bg-slate-800 text-slate-400 group-hover:text-primary-600"
+                                                                }`}
+                                                            >
+                                                                <Icon icon={isAdded ? "ph:check-bold" : "ph:plus-bold"} className="w-3.5 h-3.5" />
+                                                            </div>
+                                                            <div className="min-w-0">
+                                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                                                    {fs.FeeType}
+                                                                </div>
+                                                                <div className="text-xs text-slate-400">
+                                                                    {isAdded ? "Added to voucher" : "Click to add"}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap ml-2">
+                                                            Rs. {parseFloat(fs.Amount || 0).toLocaleString()}
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                            {classFeeStructures.length === 0 && (
+                                                <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                                                    No fee structures found for this class.
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
 
-                                    <div className="space-y-3">
-                                        <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2 mb-1">
-                                            <Icon icon="ph:list-checks-bold" className="text-primary-500 w-4 h-4" />
-                                            Charge Assignments
-                                        </h5>
+                                    <div className="space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                            <h5 className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-0">
+                                                <Icon icon="ph:list-checks-bold" className="text-primary-500 w-4 h-4" />
+                                                Selected Charges
+                                            </h5>
+                                            <span className="text-xs text-slate-400">{selectedFees.length} selected</span>
+                                        </div>
                                         <div className="space-y-2.5">
                                             {selectedFees.length === 0 && (
-                                                <div className="py-12 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-slate-300">
-                                                    <Icon icon="ph:shopping-cart-simple-duotone" className="w-10 h-10 opacity-20" />
-                                                    <p className="text-xs  font-medium mt-2">No charges selected</p>
+                                                <div className="py-12 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl flex flex-col items-center justify-center text-slate-400">
+                                                    <Icon icon="ph:receipt-duotone" className="w-9 h-9 opacity-40" />
+                                                    <p className="text-xs mt-2 mb-0">Select charges from the left to build voucher</p>
                                                 </div>
                                             )}
-                                            {selectedFees.map((f) => (
-                                                <div key={f.FeeType} className="bg-white dark:bg-[#111111] rounded-xl border dark:border-slate-700 p-3 shadow-sm space-y-2">
-                                                    <div className="flex justify-between items-start">
-                                                        <div>
-                                                            <div className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-wide">{f.FeeType}</div>
-                                                            <div className="text-xs text-slate-400 font-bold tracking-wider">Rs. {f.Amount} / Month</div>
+                                            {selectedFees.map((f) => {
+                                                const monthly = isMonthlyFee(f.FeeType);
+                                                return (
+                                                    <div key={f.FeeType} className="bg-white dark:bg-[#111111] rounded-xl border border-slate-200/80 dark:border-slate-700/70 p-3 space-y-2.5">
+                                                        <div className="flex justify-between items-start gap-2">
+                                                            <div>
+                                                                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{f.FeeType}</div>
+                                                                <div className="text-xs text-slate-500 dark:text-slate-400">
+                                                                    {monthly ? (
+                                                                        <>
+                                                                            Rs. {parseFloat(f.Amount || 0).toLocaleString()} / month
+                                                                            {f.months.length > 0 && (
+                                                                                <span className="ml-2 font-semibold text-primary-600 dark:text-primary-400">
+                                                                                    • Subtotal: Rs. {(f.Amount * f.months.length).toLocaleString()}
+                                                                                </span>
+                                                                            )}
+                                                                        </>
+                                                                    ) : (
+                                                                        <>Rs. {parseFloat(f.Amount || 0).toLocaleString()} • One-time charge</>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleRemoveFeeType(f.FeeType)}
+                                                                className="p-1 rounded-lg text-slate-400 hover:text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-500/10 transition-colors"
+                                                                title="Remove charge"
+                                                            >
+                                                                <Icon icon="ph:trash-bold" className="w-4 h-4" />
+                                                            </button>
                                                         </div>
-                                                        <button onClick={() => handleRemoveFeeType(f.FeeType)} className="text-slate-200 hover:text-danger-500 transition-colors">
-                                                            <Icon icon="ph:minus-circle-bold" className="w-5 h-5" />
-                                                        </button>
+                                                        {monthly && (
+                                                            <Select
+                                                                label="Select Month(s)"
+                                                                isMulti
+                                                                options={months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value))}
+                                                                value={f.months}
+                                                                onChange={(m) => handleMonthChange(f.FeeType, m)}
+                                                                className="text-xs"
+                                                                icon="ph:calendar-bold"
+                                                            />
+                                                        )}
                                                     </div>
-                                                    <Select
-                                                        label="Select Month(s)"
-                                                        isMulti
-                                                        options={months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value))}
-                                                        value={f.months}
-                                                        onChange={(m) => handleMonthChange(f.FeeType, m)}
-                                                        className="text-xs"
-                                                        icon="ph:calendar-bold"
-                                                    />
-                                                </div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         ) : (
-                            <div className="py-32 flex flex-col items-center justify-center text-slate-400 opacity-60">
-                                <Icon icon="ph:user-focus-duotone" className="w-16 h-16 mb-1" />
-                                <p className="text-sm  text-center leading-loose">Synchronize student profile to begin voucher generation.</p>
+                            <div className="py-24 flex flex-col items-center justify-center text-slate-400">
+                                <div className="h-14 w-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
+                                    <Icon icon="ph:user-focus-duotone" className="w-7 h-7 text-slate-400" />
+                                </div>
+                                <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                    No Student Loaded
+                                </p>
+                                <p className="text-xs text-slate-400 text-center mb-0">
+                                    Enter an admission number above and click Sync to generate a fee voucher.
+                                </p>
                             </div>
                         )}
                     </Card>
                 </div>
 
                 {/* SUMMARY & ACTIONS */}
-                <div className="lg:col-span-4 sticky top-6">
-                    <Card title="Payment Summary" className="border dark:border-[#2f3336]">
-                        <div className="space-y-5">
+                <div className="lg:col-span-4 flex flex-col">
+                    <Card
+                        title="Payment Summary"
+                        className="border dark:border-[#2f3336] flex-1 flex flex-col"
+                        bodyClass="p-4 flex-1 flex flex-col justify-between gap-5"
+                    >
+                        <div className="space-y-4">
                             {/* Breakdown Section */}
                             {selectedFees.length > 0 && (
-                                <div className="space-y-3 pb-4 border-b dark:border-slate-800">
-                                    <div className="text-xs font-bold text-slate-400 tracking-wider mb-2 flex items-center justify-between">
+                                <div className="space-y-2.5 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center justify-between">
                                         <span>Fee Breakdown</span>
-                                        <div className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500 font-bold">{selectedFees.length} Items</div>
+                                        <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full text-slate-600 dark:text-slate-300">
+                                            {selectedFees.length} {selectedFees.length === 1 ? "item" : "items"}
+                                        </span>
                                     </div>
-                                    {selectedFees.map((f) => (
-                                        <div key={f.FeeType} className="flex justify-between items-start">
-                                            <div className="flex-1 pr-4">
-                                                <div className="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none mb-1">{f.FeeType}</div>
-                                                <div className="text-xs text-slate-400 font-medium truncate max-w-[200px]">
-                                                    {f.months.length > 0 ? f.months.map(m => m.label).join(', ') : 'No months selected'}
+                                    {selectedFees.map((f) => {
+                                        const monthly = isMonthlyFee(f.FeeType);
+                                        const itemTotal = monthly ? parseFloat(f.Amount || 0) * f.months.length : parseFloat(f.Amount || 0);
+                                        return (
+                                            <div key={f.FeeType} className="flex justify-between items-start gap-3">
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                                                        {f.FeeType}
+                                                    </div>
+                                                    <div className="text-xs text-slate-400 truncate">
+                                                        {monthly
+                                                            ? f.months.length > 0
+                                                                ? f.months.map(m => m.label).join(", ")
+                                                                : "No months selected"
+                                                            : "One-time charge"}
+                                                    </div>
+                                                </div>
+                                                <div className="text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                                                    Rs. {itemTotal.toLocaleString()}
                                                 </div>
                                             </div>
-                                            <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
-                                                Rs. {(f.Amount * f.months.length).toLocaleString()}
-                                            </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
 
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center px-1">
-                                    <span className="text-slate-500 font-medium text-sm">Gross Total</span>
-                                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">Rs. {calculation.total.toLocaleString()}</span>
+                            <div className="space-y-2.5">
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-slate-500 dark:text-slate-400">Gross Total</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                        Rs. {calculation.total.toLocaleString()}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between items-center px-1">
-                                    <span className="text-slate-500 font-medium text-sm">Fee Concession</span>
-                                    <span className="text-sm font-bold text-success-500">- Rs. {calculation.concession.toLocaleString()}</span>
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-slate-500 dark:text-slate-400">Fee Concession</span>
+                                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                        - Rs. {calculation.concession.toLocaleString()}
+                                    </span>
                                 </div>
 
-                                <div className="pt-4 border-t dark:border-slate-800 flex justify-between items-center px-1">
-                                    <span className="text-slate-800 dark:text-slate-100 font-bold text-sm">Net Payable Amount</span>
-                                    <span className="text-xl font-bold text-primary-500 tracking-tight">Rs. {calculation.payable.toLocaleString()}</span>
+                                <div className="pt-3 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Net Payable</span>
+                                    <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
+                                        Rs. {calculation.payable.toLocaleString()}
+                                    </span>
                                 </div>
-                            </div>
-
-                            <Button
-                                text={loading ? "Generating..." : "Finalize & Issue Voucher"}
-                                className="btn-primary w-full mt-4 rounded-xl text-sm"
-                                disabled={loading || !student || selectedFees.length === 0}
-                                onClick={handleGenerateVoucher}
-                                icon="ph:paper-plane-tilt-bold"
-                            />
-                            <div className="flex items-center justify-center gap-2 text-xs text-slate-400 font-bold tracking-widest mt-4">
-                                <Icon icon="ph:lock-key-bold" className="text-success-500 w-3 h-3" />
-                                Official Transaction
                             </div>
                         </div>
+
+                        <Button
+                            text={loading ? "Generating..." : "Finalize & Issue Voucher"}
+                            className="btn-primary w-full"
+                            disabled={loading || !student || selectedFees.length === 0}
+                            onClick={handleGenerateVoucher}
+                            icon="ph:paper-plane-tilt-bold"
+                        />
                     </Card>
                 </div>
             </div>
@@ -375,55 +533,149 @@ const Invoices = () => {
                 title="Student Voucher History"
                 activeModal={isHistoryOpen}
                 onClose={() => setIsHistoryOpen(false)}
-                className="max-w-4xl"
+                className="max-w-5xl"
             >
-                <div className="space-y-4 p-2">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs border-separate border-spacing-y-2">
-                            <thead>
-                                <tr className="text-slate-400 font-bold tracking-widest text-xs">
-                                    <th className="px-4">Voucher #</th>
-                                    <th className="px-4">Date</th>
-                                    <th className="px-4">Session</th>
-                                    <th className="px-4">Amount</th>
-                                    <th className="px-4">Status</th>
-                                    <th className="px-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {studentHistory.map((v) => (
-                                    <tr key={v.ID} className="bg-slate-50 dark:bg-slate-800/40 rounded-xl">
-                                        <td className="px-4 py-3 font-bold text-primary-500">{v.VoucherNumber}</td>
-                                        <td className="px-4 py-3 font-medium text-slate-600 dark:text-slate-300">{moment(v.CreatedAt).format('DD MMM YYYY')}</td>
-                                        <td className="px-4 py-3 text-slate-500 font-bold text-xs">{v.AcademicYearName}</td>
-                                        <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100">Rs. {v.PayableAmount.toLocaleString()}</td>
-                                        <td className="px-4 py-3">
-                                            <Badge label={v.Status} className={v.Status === 'Paid' ? 'badge-soft-success' : 'badge-soft-warning'} />
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
-                                            <button
-                                                onClick={async () => {
-                                                    const res = await get(`/finance/vouchers/${v.ID}`);
-                                                    setActiveVoucher(res.data);
-                                                    setIsPreviewOpen(true);
-                                                }}
-                                                className="h-7 w-7 rounded bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-500 hover:text-primary-500 transition-colors"
-                                            >
-                                                <Icon icon="ph:printer-bold" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {studentHistory.length === 0 && (
-                                    <tr>
-                                        <td colSpan="6" className="py-8 text-center text-slate-400">No previous vouchers found.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+                <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="text-sm text-slate-500 dark:text-slate-400">
+                            {student && (
+                                <>
+                                    Showing vouchers for{" "}
+                                    <strong className="font-semibold text-slate-800 dark:text-slate-100">
+                                        {student.FirstName} {student.LastName}
+                                    </strong>{" "}
+                                    (GR #{student.AdmissionNumber})
+                                </>
+                            )}
+                        </div>
+                        <Button
+                            text="Print Student Ledger"
+                            icon="ph:printer-bold"
+                            className="btn-primary h-10 px-4 whitespace-nowrap"
+                            disabled={studentHistory.length === 0}
+                            onClick={() => setIsLedgerPrintOpen(true)}
+                        />
+                    </div>
+                    <div className="border border-slate-200/80 dark:border-[#2f3336] rounded-2xl overflow-hidden">
+                        <DataTable
+                            columns={historyColumns}
+                            data={studentHistory}
+                            pageSize={10}
+                        />
                     </div>
                 </div>
             </Modal>
+
+            {/* SINGLE STUDENT LEDGER PRINT VIEWER */}
+            {isLedgerPrintOpen && student && (
+                <ReportViewer
+                    title={`Student Ledger — ${student.FirstName} ${student.LastName}`}
+                    onClose={() => setIsLedgerPrintOpen(false)}
+                >
+                    {(() => {
+                        const totalBilled = studentHistory.reduce((s, v) => s + parseFloat(v.PayableAmount || 0), 0);
+                        const totalPaid = studentHistory
+                            .filter((v) => v.Status === "Paid")
+                            .reduce((s, v) => s + parseFloat(v.PayableAmount || 0), 0);
+                        const balanceDue = Math.max(0, totalBilled - totalPaid);
+                        const printedOn = moment().format("DD MMM YYYY - hh:mm A");
+                        return (
+                            <div className="printable-paper bg-white w-[210mm] min-w-[210mm] min-h-[297mm] text-slate-900 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden">
+                                <div>
+                                    <div className="h-2 w-full bg-gradient-to-r from-primary-600 via-indigo-600 to-secondary-500" />
+                                    <ReportHeader className="px-8" />
+
+                                    <div className="px-8 py-5 space-y-5">
+                                        <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200">
+                                            <h2 className="text-lg font-bold text-slate-900 mb-0">Student Fee Ledger</h2>
+                                            <span className="text-xs text-slate-500">Generated: {printedOn}</span>
+                                        </div>
+
+                                        {/* Student Identity */}
+                                        <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                                            <div className="flex items-center gap-4">
+                                                <img
+                                                    src={student.Photo || BlankProfile}
+                                                    alt={`${student.FirstName} ${student.LastName}`}
+                                                    crossOrigin="anonymous"
+                                                    className="h-16 w-14 rounded-lg object-cover ring-1 ring-slate-200 bg-slate-50 shrink-0"
+                                                />
+                                                <div>
+                                                    <div className="text-base font-bold text-slate-900">
+                                                        {student.FirstName} {student.LastName}
+                                                    </div>
+                                                    <div className="text-xs text-slate-500 mt-0.5">
+                                                        GR #: <strong className="text-slate-800">{student.AdmissionNumber}</strong>
+                                                        {student.ClassName ? ` • ${student.ClassName}` : ""}
+                                                        {student.AcademicYearName ? ` • ${student.AcademicYearName}` : ""}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-6 text-right">
+                                                <div>
+                                                    <div className="text-[11px] text-slate-400">Total Billed</div>
+                                                    <div className="text-sm font-bold text-slate-900">Rs. {totalBilled.toLocaleString()}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-[11px] text-slate-400">Total Paid</div>
+                                                    <div className="text-sm font-bold text-emerald-600">Rs. {totalPaid.toLocaleString()}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-[11px] text-slate-400">Balance Due</div>
+                                                    <div className={`text-sm font-bold ${balanceDue > 0 ? "text-rose-600" : "text-slate-800"}`}>
+                                                        Rs. {balanceDue.toLocaleString()}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Voucher Ledger Table */}
+                                        <table className="w-full text-left border-collapse border border-slate-300 text-xs">
+                                            <thead>
+                                                <tr className="bg-slate-50 border-b border-slate-300">
+                                                    <th className="px-3 py-2 border border-slate-300 font-semibold text-slate-700">Date</th>
+                                                    <th className="px-3 py-2 border border-slate-300 font-semibold text-slate-700">Voucher #</th>
+                                                    <th className="px-3 py-2 border border-slate-300 font-semibold text-slate-700">Session</th>
+                                                    <th className="px-3 py-2 border border-slate-300 font-semibold text-slate-700 text-right">Amount (Rs.)</th>
+                                                    <th className="px-3 py-2 border border-slate-300 font-semibold text-slate-700 text-center">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {studentHistory.map((v) => (
+                                                    <tr key={v.ID} className="border-b border-slate-200">
+                                                        <td className="px-3 py-2 border border-slate-300 whitespace-nowrap">
+                                                            {moment(v.CreatedAt).format("DD MMM YYYY")}
+                                                        </td>
+                                                        <td className="px-3 py-2 border border-slate-300 font-semibold text-slate-900">
+                                                            {v.VoucherNumber}
+                                                        </td>
+                                                        <td className="px-3 py-2 border border-slate-300 text-slate-600">
+                                                            {v.AcademicYearName || "—"}
+                                                        </td>
+                                                        <td className="px-3 py-2 border border-slate-300 text-right font-semibold text-slate-900">
+                                                            Rs. {parseFloat(v.PayableAmount || 0).toLocaleString()}
+                                                        </td>
+                                                        <td className="px-3 py-2 border border-slate-300 text-center font-semibold">
+                                                            <span className={v.Status === "Paid" ? "text-emerald-700" : "text-amber-700"}>
+                                                                {v.Status}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div className="px-8 pb-6 pt-3 text-center text-[11px] text-slate-400">
+                                    Computer-generated student fee ledger
+                                </div>
+                            </div>
+                        );
+                    })()}
+                </ReportViewer>
+            )}
 
             {/* VOUCHER PREVIEW REPORT VIEWER */}
             {isPreviewOpen && activeVoucher && (

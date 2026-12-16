@@ -263,10 +263,14 @@
 
 .btn:disabled,
 .btn.disabled {
-    @apply bg-primary-500 text-slate-500 border-slate-200 opacity-80 cursor-not-allowed text-slate-200 !important;
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
 }
 
 body.dark .btn:disabled,
 body.dark .btn.disabled {
-    @apply bg-primary-500 text-slate-500 border-slate-700 opacity-50 text-slate-300 !important;
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
 }
