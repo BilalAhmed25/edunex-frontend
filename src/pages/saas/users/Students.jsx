@@ -39,6 +39,7 @@ const Students = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
     const [enrollmentMode, setEnrollmentMode] = useState("regular"); // 'regular' | 'course_only' | 'both'
+    const [selectedCourseID, setSelectedCourseID] = useState("");
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -119,7 +120,9 @@ const Students = () => {
                 setCourseBatches(
                     batchRes.data.map(b => ({
                         value: b.ID,
-                        label: `${b.CourseTitle} — ${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                        label: `${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                        fullLabel: `${b.CourseTitle} — ${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
+                        courseID: b.CourseID,
                         courseTitle: b.CourseTitle,
                         batchName: b.BatchName || b.Name,
                         startTime: b.StartTime || null,
@@ -307,6 +310,7 @@ const Students = () => {
         setIsEditMode(false);
         setEditId(null);
         setEnrollmentMode("regular");
+        setSelectedCourseID("");
     };
 
     const columns = useMemo(() => [
@@ -657,8 +661,9 @@ const Students = () => {
                                             const mode = opt?.value || "regular";
                                             setEnrollmentMode(mode);
                                             if (mode === "course_only") {
-                                                setFormData((p) => ({ ...p, classID: "", sectionID: "" }));
+                                                setFormData((p) => ({ ...p, academicYearID: "", classID: "", sectionID: "" }));
                                             } else if (mode === "regular") {
+                                                setSelectedCourseID("");
                                                 setFormData((p) => ({ ...p, courseBatchIDs: [] }));
                                             }
                                         }}
@@ -666,19 +671,18 @@ const Students = () => {
                                     />
                                 </div>
 
-                                <Select
-                                    label={enrollmentMode !== "course_only" ? "Admission Year *" : "Admission Year"}
-                                    options={sessions}
-                                    value={sessions.find(s => s.value === formData.academicYearID) || null}
-                                    onChange={(s) => setFormData(p => ({ ...p, academicYearID: s?.value || "" }))}
-                                    isClearable
-                                    isSearchable
-                                    className=""
-                                    icon="ph:calendar-bold"
-                                />
-
                                 {enrollmentMode !== "course_only" && (
                                     <>
+                                        <Select
+                                            label="Admission Year *"
+                                            options={sessions}
+                                            value={sessions.find(s => s.value === formData.academicYearID) || null}
+                                            onChange={(s) => setFormData(p => ({ ...p, academicYearID: s?.value || "" }))}
+                                            isClearable
+                                            isSearchable
+                                            className=""
+                                            icon="ph:calendar-bold"
+                                        />
                                         <Select
                                             label="Target Class *"
                                             options={classes}
@@ -703,24 +707,49 @@ const Students = () => {
                                 )}
 
                                 {!isEditMode && enrollmentMode !== "regular" && (
-                                    <div className="md:col-span-3">
-                                        <Select
-                                            label="Extra-Curricular Course Batches *"
-                                            options={courseBatches}
-                                            value={courseBatches.filter(b => (formData.courseBatchIDs || []).includes(b.value))}
-                                            onChange={(selected) =>
-                                                setFormData(p => ({
-                                                    ...p,
-                                                    courseBatchIDs: Array.isArray(selected) ? selected.map(s => s.value) : [],
-                                                }))
-                                            }
-                                            isMulti
-                                            isSearchable
-                                            isClearable
-                                            placeholder="Select one or more course batches..."
-                                            icon="ph:certificate-bold"
-                                        />
-                                    </div>
+                                    <>
+                                        <div className="md:col-span-2">
+                                            <Select
+                                                label="Extra-Curricular Course *"
+                                                options={coursesList.map(c => ({ value: c.ID, label: c.Title }))}
+                                                value={
+                                                    selectedCourseID
+                                                        ? coursesList
+                                                              .map(c => ({ value: c.ID, label: c.Title }))
+                                                              .find(c => Number(c.value) === Number(selectedCourseID)) || null
+                                                        : null
+                                                }
+                                                onChange={(opt) => {
+                                                    setSelectedCourseID(opt?.value || "");
+                                                    setFormData(p => ({ ...p, courseBatchIDs: [] }));
+                                                }}
+                                                isSearchable
+                                                isClearable
+                                                placeholder="Select an extra-curricular course..."
+                                                icon="ph:certificate-bold"
+                                            />
+                                        </div>
+                                        <div>
+                                            <Select
+                                                label="Course Batch *"
+                                                options={courseBatches.filter(b => Number(b.courseID) === Number(selectedCourseID))}
+                                                value={
+                                                    courseBatches.find(b => (formData.courseBatchIDs || []).includes(b.value)) || null
+                                                }
+                                                onChange={(opt) =>
+                                                    setFormData(p => ({
+                                                        ...p,
+                                                        courseBatchIDs: opt?.value ? [opt.value] : [],
+                                                    }))
+                                                }
+                                                isDisabled={!selectedCourseID}
+                                                isSearchable
+                                                isClearable
+                                                placeholder={selectedCourseID ? "Select batch..." : "Select course first"}
+                                                icon="ph:clock-bold"
+                                            />
+                                        </div>
+                                    </>
                                 )}
                                 <div className="space-y-1">
                                     <Textinput
