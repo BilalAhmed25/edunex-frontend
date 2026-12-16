@@ -180,7 +180,7 @@ const TimetableReport = ({
                                                     </td>
                                                 );
                                             }
-                                            const entry = entryMap.get(`${slot.ID}:${col.key}`);
+                                            const entry = entryMap.get(`${slot.ID}:${col.classID}:${col.sectionID || 0}`);
                                             const isTeacherLeft =
                                                 Boolean(entry?.TeacherInactive) ||
                                                 (entry && !String(entry.StaffName || "").trim());
@@ -193,11 +193,11 @@ const TimetableReport = ({
                                                 >
                                                     {entry ? (
                                                         <div className="min-w-0">
-                                                            <div className="font-semibold text-slate-900 leading-tight truncate">
+                                                            <div className="font-semibold text-slate-900 leading-snug break-words">
                                                                 {entry.SubjectName}
                                                             </div>
-                                                            <div className={`${subTextClass} text-slate-500 mt-0.5 leading-tight truncate`}>
-                                                                {isTeacherLeft ? "Teacher Left" : entry.StaffName}
+                                                            <div className={`${subTextClass} text-slate-600 mt-0.5 leading-snug break-words`}>
+                                                                {isTeacherLeft ? "Teacher Left" : (entry.StaffName || "—")}
                                                             </div>
                                                         </div>
                                                     ) : (
