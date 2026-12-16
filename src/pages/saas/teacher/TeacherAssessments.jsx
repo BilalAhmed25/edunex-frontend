@@ -435,8 +435,8 @@ const TeacherAssessments = () => {
                     </div>
 
                     <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
-                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 font-bold text-xs tracking-wider h-[44px] rounded-xl"
+                        <Button text="Cancel" disabled={isSubmitting} className="btn-light px-8 h-[44px] rounded-xl" onClick={() => { setIsOpen(false); resetForm(); }} />
+                        <Button type="submit" disabled={isSubmitting} className="btn-primary px-10 h-[44px] rounded-xl"
                             text={isSubmitting ? "Saving..." : (isEditMode ? "Update Assessment" : "Save Assessment")} />
                     </div>
                 </form>

@@ -336,8 +336,8 @@ const TeacherGradebook = () => {
                         )}
                         <Textarea label="Add feedback visible to the student..." value={gradeForm.feedback} onChange={e => setGradeForm(p => ({ ...p, feedback: e.target.value }))} row={3} className="w-100" />
                         <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                            <Button text="Cancel" disabled={submitting} className="btn-light px-6 text-xs tracking-wider h-[42px] rounded-lg" onClick={() => setGradeModal(false)} />
-                            <Button text={submitting ? "Saving..." : "Save Grade"} disabled={submitting} className="btn-primary px-8 text-xs tracking-wider h-[42px] rounded-lg" onClick={saveGrade} />
+                            <Button text="Cancel" disabled={submitting} className="btn-light px-6 h-[42px] rounded-lg" onClick={() => setGradeModal(false)} />
+                            <Button text={submitting ? "Saving..." : "Save Grade"} disabled={submitting} className="btn-primary px-8 h-[42px] rounded-lg" onClick={saveGrade} />
                         </div>
                     </div>
                 )}

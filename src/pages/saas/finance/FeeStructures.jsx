@@ -351,13 +351,13 @@ const FeeStructures = () => {
                         <Button
                             text="Cancel"
                             disabled={isSubmitting}
-                            className="btn-light  px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl"
+                            className="btn-light px-8 h-[44px] rounded-xl"
                             onClick={() => setIsOpen(false)}
                         />
                         <Button
                             type="submit"
                             disabled={isSubmitting}
-                            className="btn-primary  px-10 font-bold text-xs tracking-wider h-[44px] rounded-xl flex items-center gap-2"
+                            className="btn-primary px-10 h-[44px] rounded-xl flex items-center gap-2"
                             text={isSubmitting ? "Please wait..." : (isEditMode ? "Synchronize Updates" : "Create Structure")}
                         />
                     </div>

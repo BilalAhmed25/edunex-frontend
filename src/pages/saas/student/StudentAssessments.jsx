@@ -76,11 +76,11 @@ const CameraCheckModal = ({ isOpen, onConfirm, onCancel, assessmentTitle }) => {
                 </div>
 
                 <div className="pt-2 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                    <Button text="Cancel" className="btn-light px-6 font-bold text-xs tracking-wider h-[42px] rounded-xl" onClick={handleCancel} />
+                    <Button text="Cancel" className="btn-light px-6 h-[42px] rounded-xl" onClick={handleCancel} />
                     <Button
                         text={hasPermission ? "Camera OK – Start Exam" : "Waiting for camera…"}
                         disabled={!hasPermission}
-                        className="btn-primary px-8 font-bold text-xs tracking-wider h-[42px] rounded-xl flex items-center gap-2"
+                        className="btn-primary px-8 h-[42px] rounded-xl flex items-center gap-2"
                         onClick={handleConfirm}
                     />
                 </div>
@@ -151,7 +151,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
                         text={submitting ? "Submitting..." : "Submit Exam"}
                         disabled={submitting}
                         onClick={() => handleSubmit(false)}
-                        className="btn-primary px-8 font-bold text-xs tracking-wider h-[44px] rounded-xl"
+                        className="btn-primary px-8 h-[44px] rounded-xl"
                     />
                 </div>
             </div>

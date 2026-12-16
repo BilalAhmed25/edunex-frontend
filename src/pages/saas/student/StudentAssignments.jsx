@@ -237,8 +237,8 @@ const StudentAssignments = () => {
                         <Textarea label="Write your solution or answer here..." value={textResponse} className="w-100" onChange={e => setTextResponse(e.target.value)} row={4} />
 
                         <div className="pt-4 flex items-center justify-end gap-3 border-t dark:border-slate-800">
-                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 text-xs tracking-wider h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
-                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 text-xs tracking-wider h-[42px] rounded-lg" onClick={handleSubmit} />
+                            <Button text="Cancel" disabled={uploading} className="btn-light px-6 h-[42px] rounded-lg" onClick={() => setSubmitModal(false)} />
+                            <Button text={uploading ? "Submitting..." : "Submit Assignment"} disabled={uploading} className="btn-primary px-8 h-[42px] rounded-lg" onClick={handleSubmit} />
                         </div>
                     </div>
                 )}
