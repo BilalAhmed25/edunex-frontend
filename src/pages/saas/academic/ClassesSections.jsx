@@ -574,6 +574,7 @@ const ClassesSections = () => {
                         value={formData.name}
                         onChange={handleChange}
                         required
+                        icon="ph:chalkboard-teacher-bold"
                         className=""
                     />
                     <div>
@@ -584,6 +585,7 @@ const ClassesSections = () => {
                             value={selectedFaculties}
                             isSearchable
                             placeholder="Select faculties..."
+                            icon="ph:buildings-bold"
                             description="Assign faculties to this level for report card categorization."
                         />
                     </div>

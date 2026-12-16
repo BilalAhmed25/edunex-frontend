@@ -161,6 +161,8 @@ const Select = ({
                         isMulti={isMulti}
                         placeholder={placeholder}
                         styles={customStyles}
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                        menuPosition="fixed"
                         classNamePrefix="edunex-select"
                         className={`edunex-select-container w-full ${className}`}
                         onFocus={(e) => {
