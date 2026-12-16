@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { get } from "@/lib/apiClient";
 import BrandLogo from "@/assets/images/logo/logo.png";
 
-const ReportHeader = ({ school: schoolProp = null, className = "" }) => {
+const ReportHeader = ({ school: schoolProp = null, compact = false, className = "" }) => {
     const [fetchedSchool, setFetchedSchool] = useState(null);
 
     useEffect(() => {
@@ -26,24 +26,38 @@ const ReportHeader = ({ school: schoolProp = null, className = "" }) => {
     const schoolEmail = school?.Email || "";
 
     return (
-        <div className={`w-full pt-4 pb-3 border-b border-slate-200 flex items-center gap-4 ${className}`}>
+        <div
+            className={`w-full border-b border-slate-200 flex items-center ${
+                compact ? "pt-3 pb-2.5 gap-3" : "pt-4 pb-3 gap-4"
+            } ${className}`}
+        >
             <img
                 src={schoolLogo}
                 alt={schoolName}
                 crossOrigin="anonymous"
-                className="w-44 h-auto max-h-28 object-contain object-left shrink-0"
+                className={`h-auto object-contain object-left shrink-0 ${
+                    compact ? "w-28 max-h-16" : "w-44 max-h-28"
+                }`}
             />
-            <div className="min-w-0 flex-1 text-center space-y-1">
-                <h1 className="text-3xl font-bold text-slate-900 leading-tight mb-0">
+            <div className={`min-w-0 flex-1 text-center ${compact ? "space-y-0.5" : "space-y-1"}`}>
+                <h1
+                    className={`font-bold text-slate-900 leading-tight mb-0 ${
+                        compact ? "text-lg" : "text-3xl"
+                    }`}
+                >
                     {schoolName}
                 </h1>
                 {schoolAddress && (
-                    <p className="text-xs text-slate-600 mb-0 leading-relaxed">
+                    <p
+                        className={`text-slate-600 mb-0 leading-snug ${
+                            compact ? "text-[10px]" : "text-xs leading-relaxed"
+                        }`}
+                    >
                         {schoolAddress}
                     </p>
                 )}
                 {(schoolPhone || schoolEmail) && (
-                    <p className="text-xs text-slate-600 mb-0">
+                    <p className={`text-slate-600 mb-0 ${compact ? "text-[10px]" : "text-xs"}`}>
                         {[schoolPhone, schoolEmail].filter(Boolean).join(" • ")}
                     </p>
                 )}

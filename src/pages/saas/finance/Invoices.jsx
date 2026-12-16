@@ -41,9 +41,10 @@ const Invoices = () => {
     const fetchSessions = async () => {
         try {
             const res = await get('/academic/years');
-            setYears(res.data.map(y => ({ value: y.ID, label: y.Name, isActive: y.IsActive })));
-            const active = res.data.find(y => y.IsActive);
-            if (active) setSelectedYear(active.ID);
+            const mapped = res.data.map(y => ({ value: y.ID, label: y.Name, isActive: y.IsActive }));
+            setYears(mapped);
+            const active = mapped.find(y => y.isActive) || mapped[0];
+            if (active) setSelectedYear(active);
         } catch (err) {
             toast.error("Failed to load sessions");
         }
@@ -63,7 +64,8 @@ const Invoices = () => {
             setStudent(res.data);
 
             // Fetch fee structures for this student's class and session
-            const fsRes = await get(`/finance/fee-structures?academicYearID=${selectedYear}&classID=${res.data.ClassID}`);
+            const yearID = selectedYear?.value ?? selectedYear;
+            const fsRes = await get(`/finance/fee-structures?academicYearID=${yearID}&classID=${res.data.ClassID}`);
             setClassFeeStructures(fsRes.data);
 
             // Fetch already paid fees to filter months
@@ -134,7 +136,7 @@ const Invoices = () => {
 
             const payload = {
                 studentID: student.ID,
-                academicYearID: selectedYear,
+                academicYearID: selectedYear?.value ?? selectedYear,
                 totalAmount: calculation.total,
                 concessionAmount: calculation.concession,
                 payableAmount: calculation.payable,

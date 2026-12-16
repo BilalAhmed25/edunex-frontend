@@ -5,13 +5,25 @@ import Modal from "@/components/ui/Modal";
 import { useReactToPrint } from "react-to-print";
 import html2pdf from "html2pdf.js";
 
-const A4_PORTRAIT_WIDTH_PX = 794; // 210mm at 96 DPI
-const A4_PORTRAIT_HEIGHT_PX = 1123; // 297mm at 96 DPI
+const PAGE_DIMS = {
+    a4: { width: 794, height: 1123, mmW: "210mm", mmH: "297mm" },
+    a5: { width: 559, height: 794, mmW: "148mm", mmH: "210mm" },
+};
 
-const ReportViewer = ({ title = "Report Preview", orientation = "portrait", onClose, children }) => {
+const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "portrait", onClose, children }) => {
     const isLandscape = orientation === "landscape";
-    const pageWidthPx = isLandscape ? A4_PORTRAIT_HEIGHT_PX : A4_PORTRAIT_WIDTH_PX;
-    const pageHeightPx = isLandscape ? A4_PORTRAIT_WIDTH_PX : A4_PORTRAIT_HEIGHT_PX;
+    const dims = PAGE_DIMS[format] || PAGE_DIMS.a4;
+    const pageWidthPx = isLandscape ? dims.height : dims.width;
+    const pageHeightPx = isLandscape ? dims.width : dims.height;
+    const paperClass =
+        format === "a5"
+            ? isLandscape
+                ? "w-[210mm] min-w-[210mm] min-h-[148mm]"
+                : "w-[148mm] min-w-[148mm] min-h-[210mm]"
+            : isLandscape
+                ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
+                : "w-[210mm] min-w-[210mm] min-h-[297mm]";
+    const formatLabel = `${format.toUpperCase()} ${isLandscape ? "Landscape" : "Portrait"} (${isLandscape ? `${dims.mmH} × ${dims.mmW}` : `${dims.mmW} × ${dims.mmH}`})`;
 
     const reportRef = useRef(null);
     const previewContainerRef = useRef(null);
@@ -102,7 +114,7 @@ const ReportViewer = ({ title = "Report Preview", orientation = "portrait", onCl
                 width: pageWidthPx,
                 windowWidth: pageWidthPx,
             },
-            jsPDF: { unit: "mm", format: "a4", orientation: isLandscape ? "landscape" : "portrait" },
+            jsPDF: { unit: "mm", format, orientation: isLandscape ? "landscape" : "portrait" },
         };
 
         try {
@@ -129,7 +141,7 @@ const ReportViewer = ({ title = "Report Preview", orientation = "portrait", onCl
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 no-print">
                     <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <Icon icon="ph:file-text-duotone" className="text-base text-primary-500" />
-                        <span>{isLandscape ? "A4 Landscape (297mm × 210mm)" : "A4 Document (210mm × 297mm)"}</span>
+                        <span>{formatLabel}</span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
@@ -173,11 +185,7 @@ const ReportViewer = ({ title = "Report Preview", orientation = "portrait", onCl
                             <div
                                 ref={reportRef}
                                 id="document-to-process"
-                                className={`bg-white shadow-lg print:shadow-none mx-auto ${
-                                    isLandscape
-                                        ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
-                                        : "w-[210mm] min-w-[210mm] min-h-[297mm]"
-                                }`}
+                                className={`bg-white shadow-lg print:shadow-none mx-auto ${paperClass}`}
                             >
                                 {children}
                             </div>

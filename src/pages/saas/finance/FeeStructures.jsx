@@ -10,12 +10,15 @@ import SkeletonTable from "@/components/skeleton/Table";
 import Icon from "@/components/ui/Icon";
 import { toast } from "react-toastify";
 import PageHeader from "@/components/ui/PageHeader";
+import ReportViewer from "@/components/ui/ReportViewer";
+import FeeStructureReport from "@/components/ui/FeeStructureReport";
 
 const FeeStructures = () => {
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const [printConfig, setPrintConfig] = useState(null);
     const [isEditMode, setIsEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
 
@@ -114,6 +117,13 @@ const FeeStructures = () => {
                         <Icon icon="heroicons-outline:plus-circle" className="w-5 h-5" />
                     </button>
                     <button
+                        onClick={() => setPrintConfig({ mode: "class", row: row.original })}
+                        className="text-slate-500 hover:text-primary-600 p-1.5 bg-slate-50 dark:bg-slate-800 rounded-md transition-all duration-200"
+                        title="Print Class Fee Structure (A5)"
+                    >
+                        <Icon icon="ph:printer-bold" className="w-5 h-5" />
+                    </button>
+                    <button
                         onClick={() => handleDeleteClassFees(row.original)}
                         className="text-slate-500 hover:text-danger-500 p-1.5 bg-slate-50 dark:bg-slate-800 rounded-md transition-all duration-200"
                         title="Delete Class Fee Profile"
@@ -152,9 +162,12 @@ const FeeStructures = () => {
                 const yearOpts = yearsRes.data.map(y => ({ value: y.ID, label: y.Name }));
                 setAcademicYears(yearOpts);
 
-                const activeYear = yearsRes.data.find(y => y.IsActive);
-                if (activeYear && !isEditMode && !formData.academicYearID) {
-                    setFormData(prev => ({ ...prev, academicYearID: activeYear.ID }));
+                const activeYear = yearsRes.data.find(y => y.IsActive) || yearsRes.data[0];
+                if (activeYear) {
+                    setFilterYearID((prev) => prev || activeYear.ID);
+                    if (!isEditMode && !formData.academicYearID) {
+                        setFormData(prev => ({ ...prev, academicYearID: activeYear.ID }));
+                    }
                 }
             }
             if (classesRes?.data) {
@@ -254,25 +267,31 @@ const FeeStructures = () => {
                     <Select
                         name="filterYear"
                         label="Filter by Session"
-                        options={[
-                            { label: "All Sessions", value: "" },
-                            ...academicYears
-                        ]}
-                        value={academicYears.find(y => y.value === (filterYearID ? parseInt(filterYearID) : null))}
+                        options={academicYears}
+                        value={academicYears.find(y => y.value === (filterYearID ? parseInt(filterYearID) : null)) || null}
                         onChange={(opt) => setFilterYearID(opt ? opt.value : "")}
                         placeholder="Select Session..."
                         icon="ph:calendar-blank-duotone"
                     />
                 </div>
-                <Button
-                    text="Add Fee Structure"
-                    icon="ph:plus-bold"
-                    className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
-                    onClick={() => {
-                        resetForm();
-                        setIsOpen(true);
-                    }}
-                />
+                <div className="flex items-center gap-2.5 shrink-0">
+                    <Button
+                        text="Print All"
+                        icon="ph:printer-bold"
+                        className="btn-light h-[48px] px-4 whitespace-nowrap shrink-0"
+                        disabled={pivotedData.rows.length === 0}
+                        onClick={() => setPrintConfig({ mode: "complete" })}
+                    />
+                    <Button
+                        text="Add Fee Structure"
+                        icon="ph:plus-bold"
+                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                        onClick={() => {
+                            resetForm();
+                            setIsOpen(true);
+                        }}
+                    />
+                </div>
             </div>
 
             {loading ? (
@@ -296,9 +315,11 @@ const FeeStructures = () => {
                 className="max-w-xl"
             >
                 <form onSubmit={onSubmit} className="space-y-6">
-                    <div className="bg-primary-50 dark:bg-primary-900/10 text-primary-600 dark:text-primary-400 p-4 py-3 rounded-xl text-xs  flex items-start gap-3 border border-primary-100 dark:border-primary-800/30 font-medium leading-relaxed">
+                    <div className="bg-primary-50 dark:bg-primary-900/10 text-primary-600 dark:text-primary-400 p-4 py-3 rounded-xl text-xs flex items-start gap-3 border border-primary-100 dark:border-primary-800/30 font-medium leading-relaxed">
                         <Icon icon="ph:info-bold" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                        Fee structures define the standard amounts formatted in <b>Rs.</b> per class for a specific academic year.
+                        <span>
+                            Fee structures define the standard amounts formatted in <b>Rs.</b> per class for a specific academic year.
+                        </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 text-left">
@@ -363,6 +384,31 @@ const FeeStructures = () => {
                     </div>
                 </form>
             </Modal>
+
+            {printConfig && (
+                <ReportViewer
+                    title={
+                        printConfig.mode === "class" && printConfig.row
+                            ? `Fee Structure — ${printConfig.row.className}`
+                            : "Complete Fee Structure"
+                    }
+                    format="a5"
+                    orientation="portrait"
+                    onClose={() => setPrintConfig(null)}
+                >
+                    <FeeStructureReport
+                        mode={printConfig.mode}
+                        rows={pivotedData.rows}
+                        feeTypes={pivotedData.feeTypes}
+                        selectedRow={printConfig.row || null}
+                        sessionLabel={
+                            filterYearID
+                                ? academicYears.find((y) => y.value === parseInt(filterYearID))?.label || "Selected Session"
+                                : "All Sessions"
+                        }
+                    />
+                </ReportViewer>
+            )}
         </div>
     );
 };
