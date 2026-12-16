@@ -71,6 +71,7 @@ const ClassesSections = () => {
     const [searchQuery, setSearchQuery] = useState("");
 
     const [isOpen, setIsOpen] = useState(false);
+    const [submittingClass, setSubmittingClass] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false);
     const [editClassId, setEditClassId] = useState(null);
 
@@ -88,6 +89,35 @@ const ClassesSections = () => {
 
     const [formData, setFormData] = useState({ name: "" });
     const [selectedFaculties, setSelectedFaculties] = useState([]);
+    const [newFacultyName, setNewFacultyName] = useState("");
+    const [addingFaculty, setAddingFaculty] = useState(false);
+
+    const handleAddFaculty = async () => {
+        const trimmed = newFacultyName.trim();
+        if (!trimmed || addingFaculty) return;
+        setAddingFaculty(true);
+        try {
+            const res = await post("/academic/faculties", { name: trimmed });
+            const createdName = res?.data?.Name || trimmed;
+            const opt = { value: createdName, label: createdName };
+            setFaculties((prev) =>
+                prev.some((f) => f.value.toLowerCase() === createdName.toLowerCase())
+                    ? prev
+                    : [...prev, opt].sort((a, b) => a.label.localeCompare(b.label))
+            );
+            setSelectedFaculties((prev) =>
+                prev.some((f) => f.value.toLowerCase() === createdName.toLowerCase())
+                    ? prev
+                    : [...prev, opt]
+            );
+            setNewFacultyName("");
+            toast.success(`Faculty "${createdName}" added`);
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to add faculty");
+        } finally {
+            setAddingFaculty(false);
+        }
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -225,6 +255,8 @@ const ClassesSections = () => {
 
     const onSubmit = async (e) => {
         e.preventDefault();
+        if (submittingClass) return;
+        setSubmittingClass(true);
         try {
             const payload = {
                 ...formData,
@@ -244,6 +276,8 @@ const ClassesSections = () => {
             fetchData();
         } catch (err) {
             toast.error(err.message || "Operation failed");
+        } finally {
+            setSubmittingClass(false);
         }
     };
 
@@ -577,7 +611,7 @@ const ClassesSections = () => {
                         icon="ph:chalkboard-teacher-bold"
                         className=""
                     />
-                    <div>
+                    <div className="space-y-2.5">
                         <MultiSelect
                             label="Associated Faculties"
                             options={faculties}
@@ -588,11 +622,39 @@ const ClassesSections = () => {
                             icon="ph:buildings-bold"
                             description="Assign faculties to this level for report card categorization."
                         />
+                        <div className="flex items-center gap-2">
+                            <div className="flex-1">
+                                <Textinput
+                                    name="newFacultyName"
+                                    label="Add custom faculty"
+                                    placeholder="e.g. Computer Tech, Pre-Medical"
+                                    value={newFacultyName}
+                                    onChange={(e) => setNewFacultyName(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            handleAddFaculty();
+                                        }
+                                    }}
+                                    icon="ph:plus-circle-bold"
+                                />
+                            </div>
+                            <Button
+                                type="button"
+                                text={addingFaculty ? "..." : "Add"}
+                                icon="ph:plus-bold"
+                                className="btn-light h-[48px] px-4 whitespace-nowrap shrink-0"
+                                onClick={handleAddFaculty}
+                                disabled={addingFaculty || !newFacultyName.trim()}
+                            />
+                        </div>
                     </div>
                     <Button
                         type="submit"
                         className="btn-primary block w-full text-center mt-6"
-                        text={isEditMode ? "Update Class" : "Save Class"}
+                        text={submittingClass ? "Saving..." : isEditMode ? "Update Class" : "Save Class"}
+                        isLoading={submittingClass}
+                        disabled={submittingClass}
                     />
                 </form>
             </Modal>

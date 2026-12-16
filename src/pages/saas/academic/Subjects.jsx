@@ -15,11 +15,13 @@ const Subjects = () => {
     const [data, setData] = useState([]);
     const [classes, setClasses] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
 
     const [isAssignOpen, setIsAssignOpen] = useState(false);
+    const [savingAssignments, setSavingAssignments] = useState(false);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [assignClasses, setAssignClasses] = useState([]);
 
@@ -187,6 +189,8 @@ const Subjects = () => {
     };
 
     const handleSaveAssignments = async () => {
+        if (savingAssignments) return;
+        setSavingAssignments(true);
         try {
             await post('/academic/subject-classes', {
                 subjectID: selectedSubject.ID,
@@ -196,11 +200,15 @@ const Subjects = () => {
             setIsAssignOpen(false);
         } catch (err) {
             toast.error("Failed to update assignments");
+        } finally {
+            setSavingAssignments(false);
         }
     };
 
     const onSubmit = async (e) => {
         e.preventDefault();
+        if (submitting) return;
+        setSubmitting(true);
         try {
             if (isEditMode) {
                 await put(`/academic/subjects/${editId}`, formData);
@@ -214,6 +222,8 @@ const Subjects = () => {
             fetchSubjects();
         } catch (err) {
             toast.error(err.message || "Operation failed");
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -274,20 +284,35 @@ const Subjects = () => {
                         className="font-mono"
                         icon="ph:hash-bold"
                     />
-                    <div className="flex items-center space-x-3 pt-1">
-                        <label className="text-xs font-bold tracking-widest text-slate-400 dark:text-slate-500 ">Active Status</label>
-                        <input
-                            type="checkbox"
-                            name="isActive"
-                            checked={formData.isActive}
-                            onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                            className="h-4 w-4 text-primary-500 focus:ring-primary-500 border-gray-300 rounded"
-                        />
+                    <div className="flex items-center justify-between px-3.5 py-3 rounded-xl border border-slate-200 dark:border-[#2f3336] bg-slate-50/70 dark:bg-slate-900/40">
+                        <div>
+                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">Active Status</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
+                                {formData.isActive ? "Available for class assignment and timetables" : "Hidden from active class assignments"}
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={formData.isActive}
+                            onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                                formData.isActive ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-700"
+                            }`}
+                        >
+                            <span
+                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 ease-in-out ${
+                                    formData.isActive ? "translate-x-5" : "translate-x-0"
+                                }`}
+                            />
+                        </button>
                     </div>
                     <Button
                         type="submit"
-                        className="btn-primary block w-full text-center mt-6 py-3 font-bold tracking-wider text-xs rounded-xl"
-                        text={isEditMode ? "Update Subject" : "Create Subject"}
+                        className="btn-primary block w-full text-center mt-6"
+                        text={submitting ? "Saving..." : isEditMode ? "Update Subject" : "Create Subject"}
+                        isLoading={submitting}
+                        disabled={submitting}
                     />
                 </form>
             </Modal>
@@ -319,13 +344,15 @@ const Subjects = () => {
                     <div className="pt-6 border-t dark:border-slate-700 flex justify-end gap-3 mt-4">
                         <Button
                             text="Cancel"
-                            className="btn-light  px-8 font-bold text-xs tracking-wider"
+                            className="btn-light px-6"
                             onClick={() => setIsAssignOpen(false)}
                         />
                         <Button
-                            text="Synchronize Assignments"
-                            className="btn-primary  px-10 font-bold text-xs tracking-wider h-[40px] rounded-xl"
+                            text={savingAssignments ? "Synchronizing..." : "Synchronize Assignments"}
+                            className="btn-primary px-6"
                             onClick={handleSaveAssignments}
+                            isLoading={savingAssignments}
+                            disabled={savingAssignments}
                         />
                     </div>
                 </div>
