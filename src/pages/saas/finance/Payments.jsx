@@ -153,54 +153,50 @@ const Payments = () => {
                 icon="ph:hand-coins-bold"
                 title="Expense Management"
                 description="Monitor institutional expenditures, authorize staff reimbursements, and manage operational outflows."
-            >
-                <div className="flex gap-3">
+            />
+
+            {/* Cardless Filter & Action Bar */}
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="w-[175px]">
+                        <Textinput
+                            type="date"
+                            value={dateRange.start}
+                            onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
+                            label="Start Date"
+                            icon="ph:calendar-blank-bold"
+                        />
+                    </div>
+                    <div className="w-[175px]">
+                        <Textinput
+                            type="date"
+                            value={dateRange.end}
+                            onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
+                            label="End Date"
+                            icon="ph:calendar-blank-bold"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3">
+                    <div className="text-left xl:text-right mr-1">
+                        <span className="block text-xs font-medium text-slate-400">Verified Total Outflow</span>
+                        <span className="text-base font-bold text-rose-500">
+                            Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
+                        </span>
+                    </div>
                     <Button
                         text="Expense Audit Report"
-                        className="btn-light px-4 rounded-lg font-bold tracking-wider text-xs h-10 border-dashed"
+                        className="btn-light h-[48px] px-4 whitespace-nowrap border-dashed shrink-0"
                         icon="ph:file-pdf-bold"
                         onClick={() => setIsReportOpen(true)}
                     />
                     <Button
                         text="Record New Expense"
-                        className="btn-primary px-4 rounded-lg font-bold tracking-wider text-xs h-10 shadow-lg shadow-primary-500/10"
+                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
                         icon="ph:plus-circle-bold"
                         onClick={() => setIsModalOpen(true)}
                     />
-                </div>
-            </PageHeader>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-3 rounded-xl">
-                <div className="flex gap-3 items-center">
-                    <div className="flex items-center px-3 rounded-lg gap-3">
-                        <span className="text-xs font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-3 h-5 flex items-center">Audit Period</span>
-                        <div className="flex items-center gap-2">
-                            <Textinput
-                                type="date"
-                                value={dateRange.start}
-                                onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
-                                className=""
-                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
-                                label="Start Date"
-                            />
-                            <Icon icon="ph:arrow-right-bold" className="text-slate-300 w-2.5 h-2.5" />
-                            <Textinput
-                                type="date"
-                                value={dateRange.end}
-                                onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
-                                className=""
-                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[95px]"
-                                label="End Date"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-6 pr-2">
-                    <div className="flex flex-col text-right">
-                        <span className="text-xs font-black text-slate-400 tracking-[0.1em]">Verified Total Outflow</span>
-                        <span className="text-lg font-black text-rose-500">Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}</span>
-                    </div>
                 </div>
             </div>
 

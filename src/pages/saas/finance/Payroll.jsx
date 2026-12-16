@@ -294,45 +294,41 @@ const Payroll = () => {
                 icon="ph:coins-bold"
                 title="Payroll Management"
                 description={`Process and manage staff remunerations for ${monthName} ${selectedYear}.`}
-            >
-                <div className="flex gap-3">
+            />
+
+            {/* Cardless Filter & Action Bar */}
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <input
+                        type="month"
+                        value={selectedPeriod}
+                        onChange={(e) => setSelectedPeriod(e.target.value)}
+                        aria-label="Payroll Period"
+                        className="h-[48px] bg-white dark:bg-[#111111] border border-[#e1e9f1] dark:border-[#2f3336] rounded-[10px] text-sm text-slate-700 dark:text-slate-200 outline-none px-4 focus:border-primary-500 transition-all"
+                    />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3">
+                    <div className="text-left xl:text-right mr-1">
+                        <span className="block text-xs font-medium text-slate-400">Total Monthly Outlay</span>
+                        <span className="text-base font-bold text-primary-600">
+                            Rs. {totalOutlay.toLocaleString()}
+                        </span>
+                    </div>
                     <Button
                         text={actionLoading ? "Please wait..." : "Save Changes"}
                         disabled={actionLoading}
-                        className="btn-light px-6 rounded-lg font-bold tracking-wider text-xs h-10 border-dashed"
+                        className="btn-light h-[48px] px-5 whitespace-nowrap border-dashed shrink-0"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
                         onClick={handleSavePayroll}
                     />
                     <Button
                         text={actionLoading ? "Processing..." : "Bulk Disbursement"}
                         disabled={actionLoading}
-                        className="btn-primary px-8 rounded-lg font-bold tracking-wider text-xs h-10 shadow-xl shadow-primary-500/20"
+                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
                         icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
                         onClick={handleBulkDisburse}
                     />
-                </div>
-            </PageHeader>
-
-            {/* Unified Filter & Metrics */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-2 px-4 rounded-xl">
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-3">
-                        <span className="text-xs font-black text-slate-400 tracking-widest border-r pr-4 h-5 flex items-center">Payroll Period</span>
-                        <input
-                            type="month"
-                            value={selectedPeriod}
-                            onChange={(e) => setSelectedPeriod(e.target.value)}
-                            className="h-9 bg-slate-50 dark:bg-slate-900 border-0 rounded-lg text-sm text-slate-700 dark:text-slate-200 outline-none px-4 focus:ring-2 ring-primary-500/20 transition-all"
-                        />
-                    </div>
-                </div>
-                <div className="flex items-center gap-10 pr-2">
-                    <div className="flex flex-col text-right">
-                        <span className="text-xs font-black text-slate-400 tracking-widest">Total Monthly Outlay</span>
-                        <span className="text-xl font-black text-primary-600">
-                            Rs. {totalOutlay.toLocaleString()}
-                        </span>
-                    </div>
                 </div>
             </div>
 

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { get, post, put, del } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -137,142 +137,300 @@ const RolesManagement = () => {
         }
     };
 
+    const allSelectableIds = masterNavigation
+        .filter((item) => !item.isHeadr && !item.superAdminOnly && !item.studentOnly)
+        .flatMap((item) => [
+            String(item.id),
+            ...(item.child ? item.child.map((c) => String(c.id)) : []),
+        ]);
+
+    const handleSelectAll = () => {
+        setFormData((prev) => ({
+            ...prev,
+            access: Array.from(new Set(["1", "1.1", ...allSelectableIds])),
+        }));
+    };
+
+    const handleResetAccess = () => {
+        setFormData((prev) => ({
+            ...prev,
+            access: ["1", "1.1"],
+        }));
+    };
+
     const renderPermissionSection = (item) => {
         const isHeader = item.isHeadr;
         const idStr = String(item.id);
         const isSelected = formData.access.includes(idStr);
+        const isRequired = ["1", "1.1"].includes(idStr);
+
+        if (isHeader) {
+            return (
+                <div key={item.id} className="pt-2 pb-1">
+                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
+                        {item.title}
+                    </span>
+                </div>
+            );
+        }
+
+        const totalChildren = item.child?.length || 0;
+        const selectedChildren = totalChildren
+            ? item.child.filter((c) => formData.access.includes(String(c.id))).length
+            : 0;
 
         return (
-            <div key={item.id} className="mb-4">
-                {isHeader ? (
-                    <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded px-4 text-xs font-black text-slate-400 tracking-widest mb-3">
-                        {item.title}
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between group">
-                            <div className="flex items-center gap-3">
-                                <button
-                                    onClick={() => !["1", "1.1"].includes(idStr) && handlePermissionToggle(item.id)}
-                                    className={`h-5 w-5 rounded flex items-center justify-center transition-all border ${isSelected ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 dark:border-slate-600'} ${["1", "1.1"].includes(idStr) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                    disabled={["1", "1.1"].includes(idStr)}
-                                >
-                                    {isSelected && <Icon icon="ph:check-bold" className="text-xs" />}
-                                </button>
-                                <span className={`text-xs font-bold ${isSelected ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500'}`}>
-                                    {item.title} {["1", "1.1"].includes(idStr) && <span className="text-xs text-primary-500 ml-1 font-bold italic">(Required)</span>}
+            <div
+                key={item.id}
+                className={`rounded-xl border transition-all overflow-hidden ${
+                    isSelected
+                        ? "border-primary-200 dark:border-primary-500/30 bg-white dark:bg-[#141414]"
+                        : "border-slate-200/80 dark:border-[#2f3336] bg-white dark:bg-[#111111]"
+                }`}
+            >
+                {/* Module Header */}
+                <div
+                    onClick={() => !isRequired && handlePermissionToggle(item.id)}
+                    className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
+                        isRequired ? "cursor-default" : "cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/30"
+                    } ${totalChildren > 0 ? "border-b border-slate-100 dark:border-[#222528]" : ""}`}
+                >
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div
+                            className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                isSelected
+                                    ? "bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400"
+                                    : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                            }`}
+                        >
+                            <Icon icon={item.icon || "ph:squares-four-bold"} className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                                <span className={`text-sm font-semibold truncate ${isSelected ? "text-slate-900 dark:text-slate-100" : "text-slate-600 dark:text-slate-300"}`}>
+                                    {item.title}
                                 </span>
+                                {isRequired && (
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400">
+                                        Required
+                                    </span>
+                                )}
                             </div>
                         </div>
+                    </div>
 
-                        {item.child && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 ml-8">
-                                {item.child.map(child => {
-                                    const isChildSelected = formData.access.includes(String(child.id));
-                                    return (
-                                        <div
-                                            key={child.id}
-                                            onClick={() => handlePermissionToggle(child.id)}
-                                            className={`flex items-center gap-3 p-2.5 px-3 rounded-xl border transition-all cursor-pointer hover:shadow-sm ${isChildSelected ? 'bg-primary-50 border-primary-200 dark:bg-primary-500/10 dark:border-primary-500/30' : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800'}`}
-                                        >
-                                            <div className={`h-4 w-4 rounded flex items-center justify-center transition-all border ${isChildSelected ? 'bg-primary-500 border-primary-500 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'} ${["1", "1.1"].includes(String(child.id)) ? 'opacity-50' : ''}`}>
-                                                {isChildSelected && <Icon icon="ph:check-bold" className="text-xs" />}
-                                            </div>
-                                            <span className={`text-xs font-medium leading-none ${isChildSelected ? 'text-primary-700 dark:text-primary-400 font-bold' : 'text-slate-500'}`}>
-                                                {child.childtitle} {["1", "1.1"].includes(String(child.id)) && <span className="text-xs text-primary-500 font-bold italic opacity-70">(Required)</span>}
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                        {totalChildren > 0 && (
+                            <span className="text-xs font-medium text-slate-400">
+                                {selectedChildren}/{totalChildren}
+                            </span>
                         )}
+                        <div
+                            className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                                isSelected ? "bg-primary-500 justify-end" : "bg-slate-200 dark:bg-slate-700 justify-start"
+                            } ${isRequired ? "opacity-60" : ""}`}
+                        >
+                            <div className="h-4 w-4 rounded-full bg-white shadow-sm" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Sub-modules Grid */}
+                {totalChildren > 0 && (
+                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-slate-50/50 dark:bg-[#0d0d0d]">
+                        {item.child.map((child) => {
+                            const childIdStr = String(child.id);
+                            const isChildSelected = formData.access.includes(childIdStr);
+                            const isChildRequired = ["1", "1.1"].includes(childIdStr);
+                            return (
+                                <div
+                                    key={child.id}
+                                    onClick={() => !isChildRequired && handlePermissionToggle(child.id)}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border transition-all ${
+                                        isChildRequired ? "cursor-default" : "cursor-pointer"
+                                    } ${
+                                        isChildSelected
+                                            ? "bg-primary-50/70 border-primary-300 dark:bg-primary-500/10 dark:border-primary-500/40"
+                                            : "bg-white dark:bg-[#141414] border-slate-200/70 dark:border-[#25282c] hover:border-slate-300 dark:hover:border-slate-700"
+                                    }`}
+                                >
+                                    <div
+                                        className={`h-4 w-4 rounded flex items-center justify-center shrink-0 transition-all border ${
+                                            isChildSelected
+                                                ? "bg-primary-500 border-primary-500 text-white"
+                                                : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
+                                        } ${isChildRequired ? "opacity-60" : ""}`}
+                                    >
+                                        {isChildSelected && <Icon icon="ph:check-bold" className="text-[10px]" />}
+                                    </div>
+                                    <span
+                                        className={`text-xs truncate ${
+                                            isChildSelected
+                                                ? "text-primary-700 dark:text-primary-300 font-semibold"
+                                                : "text-slate-600 dark:text-slate-400 font-normal"
+                                        }`}
+                                    >
+                                        {child.childtitle}
+                                    </span>
+                                </div>
+                            );
+                        })}
                     </div>
                 )}
             </div>
         );
     };
 
+    const topModules = masterNavigation.filter((item) => !item.isHeadr);
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <PageHeader
                 icon="ph:shield-check-bold"
                 title="Roles & Access"
                 description="Manage user roles and granular access permissions for your institution modules."
-            >
+            />
+
+            {/* Cardless Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">{roles.length}</span> institutional roles configured
+                </div>
                 <Button
                     text="Create New Role"
                     icon="ph:plus-circle-bold"
-                    className="btn-primary"
+                    className="btn-primary h-[44px] px-5 whitespace-nowrap"
                     onClick={() => handleOpenModal()}
                 />
-            </PageHeader>
+            </div>
 
-            <div className="grid grid-cols-1 gap-4">
-                <Card title="Institutional Roles List" className="border dark:border-[#2f3336]">
-                    <div className="overflow-x-auto -mx-6">
-                        <table className="w-full text-left text-xs border-separate border-spacing-y-2 px-6">
-                            <thead>
-                                <tr className="text-slate-400 font-bold tracking-widest text-xs">
-                                    <th className="px-4 py-2">Role ID</th>
-                                    <th className="px-4 py-2">Role Name</th>
-                                    <th className="px-4 py-2">Account Type</th>
-                                    <th className="px-4 py-2">Modules Accessible</th>
-                                    <th className="px-4 py-2 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {roles.map((role) => (
-                                    <tr key={role.ID} className="bg-slate-50 dark:bg-slate-800/40 rounded-xl">
-                                        <td className="px-4 py-3 font-bold text-slate-500">#{role.ID}</td>
-                                        <td className="px-4 py-3 font-black text-slate-800 dark:text-slate-100 tracking-tight">{role.Name}</td>
-                                        <td className="px-4 py-3">
-                                            {role.IsSystem ? (
-                                                <Badge label="System Defined" className="badge-soft-primary" />
-                                            ) : (
-                                                <Badge label="Custom Sub-Admin" className="badge-soft-warning" />
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3 font-medium text-slate-500">
-                                            {role.Access?.length || 0} Modules Assigned
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
-                                                {(Boolean(role.IsSystem) || ["schooladmin", "student"].includes(String(role.Name || "").trim().toLowerCase().replace(/\s+/g, ""))) ? (
-                                                    <div className="h-8 w-8 rounded flex items-center justify-center text-slate-300 ml-auto" title="System-defined role cannot be modified or deleted">
-                                                        <Icon icon="ph:lock-key-bold" />
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex justify-end gap-2">
-                                                        <button
-                                                            onClick={() => handleOpenModal(role)}
-                                                            className="h-8 w-8 rounded bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-500 hover:text-primary-500 transition-colors"
-                                                        >
-                                                            <Icon icon="ph:pencil-simple-bold" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(role.ID)}
-                                                            className="h-8 w-8 rounded bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-500 hover:text-danger-500 transition-colors"
-                                                        >
-                                                            <Icon icon="ph:trash-bold" />
-                                                        </button>
-                                                    </div>
-                                                )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </Card>
+            {/* Role Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {roles.map((role) => {
+                    const isProtected =
+                        Boolean(role.IsSystem) ||
+                        ["schooladmin", "student"].includes(
+                            String(role.Name || "").trim().toLowerCase().replace(/\s+/g, "")
+                        );
+                    const accessSet = new Set(Array.isArray(role.Access) ? role.Access.map(String) : []);
+                    const matchedModules = topModules.filter((m) => accessSet.has(String(m.id)));
+                    const assignedCount = role.Access?.length || 0;
+                    const coveragePct = topModules.length
+                        ? Math.min(100, Math.round((matchedModules.length / topModules.length) * 100))
+                        : 0;
+
+                    return (
+                        <div
+                            key={role.ID}
+                            className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-4 flex flex-col justify-between gap-4 hover:border-primary-300 dark:hover:border-primary-500/40 transition-all"
+                        >
+                            {/* Card Header */}
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div
+                                        className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                                            isProtected
+                                                ? "bg-gradient-to-br from-primary-500/15 to-secondary-500/15 text-primary-600 dark:text-primary-400"
+                                                : "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                        }`}
+                                    >
+                                        <Icon
+                                            icon={isProtected ? "ph:shield-star-duotone" : "ph:user-gear-duotone"}
+                                            className="w-6 h-6"
+                                        />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate mb-0.5">
+                                            {role.Name}
+                                        </h4>
+                                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                            <span>Role #{role.ID}</span>
+                                            <span>•</span>
+                                            <span
+                                                className={`font-medium ${
+                                                    role.IsSystem
+                                                        ? "text-primary-600 dark:text-primary-400"
+                                                        : "text-amber-600 dark:text-amber-400"
+                                                }`}
+                                            >
+                                                {role.IsSystem ? "System Defined" : "Custom Role"}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {isProtected ? (
+                                    <span
+                                        className="h-8 w-8 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex items-center justify-center text-slate-400 shrink-0"
+                                        title="System-defined role cannot be modified or deleted"
+                                    >
+                                        <Icon icon="ph:lock-key-bold" className="w-4 h-4" />
+                                    </span>
+                                ) : (
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                            onClick={() => handleOpenModal(role)}
+                                            title="Edit Role"
+                                            className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-primary-600 hover:border-primary-300 transition-colors"
+                                        >
+                                            <Icon icon="ph:pencil-simple-bold" className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                            onClick={() => handleDelete(role.ID)}
+                                            title="Delete Role"
+                                            className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-danger-500 hover:border-danger-300 transition-colors"
+                                        >
+                                            <Icon icon="ph:trash-bold" className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Module Tags */}
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-slate-500 dark:text-slate-400">Accessible Modules</span>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                        {assignedCount} Assigned
+                                    </span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-gradient-to-r from-primary-500 to-secondary-500 transition-all"
+                                        style={{ width: `${Math.max(coveragePct, assignedCount > 0 ? 12 : 0)}%` }}
+                                    />
+                                </div>
+                                {matchedModules.length > 0 && (
+                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                        {matchedModules.slice(0, 4).map((m) => (
+                                            <span
+                                                key={m.id}
+                                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                                            >
+                                                {m.title}
+                                            </span>
+                                        ))}
+                                        {matchedModules.length > 4 && (
+                                            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400">
+                                                +{matchedModules.length - 4} more
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             <Modal
                 title={currentRole ? "Edit Role & Access Control" : "Create New Custom Role"}
                 activeModal={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
-                className="max-w-5xl"
+                className="max-w-4xl"
                 centered
             >
-                <div className="p-2 space-y-6">
+                <div className="space-y-5">
                     <Textinput
                         label="Role Name"
                         placeholder="e.g. Finance Head, Junior Registrar"
@@ -282,32 +440,50 @@ const RolesManagement = () => {
                     />
 
                     <div>
-                        <div className="flex items-center justify-between mb-4 pb-2 border-b dark:border-slate-700">
-                            <h5 className="text-xs font-black text-slate-400 tracking-[0.2em] flex items-center gap-2">
-                                <Icon icon="ph:list-checks-bold" className="text-primary-500" />
-                                Granular Permissions Matrix
-                            </h5>
-                            <div className="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full font-bold text-slate-500">
-                                {formData.access.length} Selection(s)
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div className="flex items-center gap-2">
+                                <h5 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-0">
+                                    Module Permissions
+                                </h5>
+                                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400">
+                                    {formData.access.length} selected
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleSelectAll}
+                                    className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline px-2 py-1"
+                                >
+                                    Select All
+                                </button>
+                                <span className="text-slate-300 dark:text-slate-700">|</span>
+                                <button
+                                    type="button"
+                                    onClick={handleResetAccess}
+                                    className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 px-2 py-1"
+                                >
+                                    Reset
+                                </button>
                             </div>
                         </div>
 
-                        <div className="max-h-[500px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
+                        <div className="max-h-[460px] overflow-y-auto pr-1 custom-scrollbar space-y-2.5">
                             {masterNavigation
                                 .filter((item) => !item.superAdminOnly && !item.studentOnly)
-                                .map(item => renderPermissionSection(item))}
+                                .map((item) => renderPermissionSection(item))}
                         </div>
                     </div>
 
-                    <div className="flex gap-3 pt-4 justify-end">
+                    <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-[#25282c]">
                         <Button
-                            text="Discard"
-                            className="btn-light"
+                            text="Cancel"
+                            className="btn-light h-10 px-5"
                             onClick={() => setIsEditOpen(false)}
                         />
                         <Button
                             text={currentRole ? "Save Changes" : "Create Role"}
-                            className="btn-primary px-8"
+                            className="btn-primary h-10 px-6"
                             onClick={handleSubmit}
                             loading={loading}
                         />

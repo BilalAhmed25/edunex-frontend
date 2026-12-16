@@ -166,18 +166,44 @@ const Invoices = () => {
                 icon="ph:receipt-bold"
                 title="Fees & Invoicing"
                 description="Generate student fee vouchers and manage collection records."
-            >
-                <div className="flex gap-3 items-center">
+            />
+
+            {/* Cardless Filter & Student Lookup Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                <div className="w-full lg:w-[220px] shrink-0">
                     <Select
                         options={years}
                         value={selectedYear}
                         onChange={(val) => setSelectedYear(val)}
-                        className="w-[180px]  text-sm"
                         icon="ph:calendar-bold"
                         label="Academic Session"
                     />
                 </div>
-            </PageHeader>
+                <div className="flex-1 min-w-0">
+                    <Textinput
+                        label="Enter admission #"
+                        value={admNo}
+                        onChange={(e) => setAdmNo(e.target.value)}
+                        icon="ph:identification-card-bold"
+                    />
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                    <Button
+                        text={loading ? "..." : "Sync"}
+                        className="btn-primary h-[48px] px-5 whitespace-nowrap"
+                        onClick={handleSearchStudent}
+                        disabled={loading}
+                        icon="ph:magnifying-glass-bold"
+                    />
+                    <Button
+                        text="Account Ledger"
+                        className="btn-light h-[48px] px-4 whitespace-nowrap border-dashed"
+                        onClick={fetchStudentHistory}
+                        icon="ph:book-bold"
+                        disabled={!student}
+                    />
+                </div>
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* INVOICE GENERATOR */}
@@ -185,32 +211,6 @@ const Invoices = () => {
                     <Card
                         title="Voucher Generator"
                         className="border dark:border-[#2f3336]"
-                        headerslot={
-                            <div className="flex gap-2 items-center min-w-[450px]">
-                                <Textinput
-                                    label="Enter admission #"
-                                    value={admNo}
-                                    onChange={(e) => setAdmNo(e.target.value)}
-                                    className="flex-1"
-                                    inputClass="h-[38px] text-xs bg-slate-50 dark:bg-slate-900/50"
-                                    icon="ph:identification-card-bold"
-                                />
-                                <Button
-                                    text={loading ? "..." : "Sync"}
-                                    className="btn-primary px-4 rounded-lg font-bold tracking-wider text-xs h-[38px]"
-                                    onClick={handleSearchStudent}
-                                    disabled={loading}
-                                    icon="ph:magnifying-glass-bold"
-                                />
-                                <Button
-                                    text="Account Ledger"
-                                    className="btn-light px-4 rounded-lg font-bold tracking-wider text-xs h-[38px] border-dashed"
-                                    onClick={fetchStudentHistory}
-                                    icon="ph:book-bold"
-                                    disabled={!student}
-                                />
-                            </div>
-                        }
                     >
                         {student ? (
                             <div className="space-y-6 animate-fade-in">

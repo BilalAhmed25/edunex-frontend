@@ -246,34 +246,33 @@ const FeeStructures = () => {
                 icon="ph:wallet-bold"
                 title="Fee Structures"
                 description="Consolidate and define fee components across different academic tracks."
-                buttonText="Add Fee Structure"
-                onButtonClick={() => {
-                    resetForm();
-                    setIsOpen(true);
-                }}
             />
 
-            {/* Filter Section */}
-            <div className="card p-2 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none px-4">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="w-[300px]">
-                        <Select
-                            name="filterYear"
-                            label="Filter by Session"
-                            options={[
-                                { label: "All Sessions", value: "" },
-                                ...academicYears
-                            ]}
-                            value={academicYears.find(y => y.value === (filterYearID ? parseInt(filterYearID) : null))}
-                            onChange={(opt) => setFilterYearID(opt ? opt.value : "")}
-                            placeholder="Select Session..."
-                            icon="ph:calendar-blank-duotone"
-                        />
-                    </div>
-                    <div className="text-xs text-slate-400  self-end" style={{ marginBottom: '20px' }}>
-                        Showing <span className="text-primary-500">{pivotedData.rows.length}</span> class profiles across <span className="text-primary-500">{pivotedData.feeTypes.length}</span> billing entities.
-                    </div>
+            {/* Filter & Action Bar (Cardless, Single Row) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="w-full sm:w-[280px]">
+                    <Select
+                        name="filterYear"
+                        label="Filter by Session"
+                        options={[
+                            { label: "All Sessions", value: "" },
+                            ...academicYears
+                        ]}
+                        value={academicYears.find(y => y.value === (filterYearID ? parseInt(filterYearID) : null))}
+                        onChange={(opt) => setFilterYearID(opt ? opt.value : "")}
+                        placeholder="Select Session..."
+                        icon="ph:calendar-blank-duotone"
+                    />
                 </div>
+                <Button
+                    text="Add Fee Structure"
+                    icon="ph:plus-bold"
+                    className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                    onClick={() => {
+                        resetForm();
+                        setIsOpen(true);
+                    }}
+                />
             </div>
 
             {loading ? (

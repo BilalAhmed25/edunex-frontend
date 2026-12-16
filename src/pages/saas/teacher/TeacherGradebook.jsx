@@ -216,37 +216,37 @@ const TeacherGradebook = () => {
                 description="Review submissions, assign marks, and publish results to students."
             />
 
-            {/* Tab Toggle */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#1a1a1a] rounded-xl w-fit">
-                {["assignments", "assessments"].map(t => (
-                    <button key={t} onClick={() => { setTab(t); setSelectedRecord(null); setGradebookData(null); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold tracking-wide transition-all ${tab === t ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
-                        <Icon icon={t === "assignments" ? "ph:clipboard-text-bold" : "ph:exam-bold"} className="w-3.5 h-3.5 inline mr-1.5" />
-                        {t === "assignments" ? "Assignments" : "Assessments"}
-                    </button>
-                ))}
-            </div>
-
-            {/* Record Selector */}
-            <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
-                <div className="flex items-end gap-4">
-                    <div className="flex-1">
-                        <Select
-                            label={`Select ${tab === "assignments" ? "Assignment" : "Assessment"}`}
-                            options={recordOptions}
-                            value={selectedRecord}
-                            onChange={opt => { setSelectedRecord(opt); loadGradebook(opt); }}
-                            placeholder={loadingList ? "Loading..." : `Choose a ${tab === "assignments" ? "assignment" : "assessment"}...`}
-                            icon={tab === "assignments" ? "ph:clipboard-text-bold" : "ph:exam-bold"}
-                        />
-                    </div>
-                    {gradebookData && (
-                        <Button text="Publish All Marks" className="btn-primary h-[42px] px-6 font-bold text-xs tracking-wider rounded-xl flex items-center gap-2"
-                            onClick={publishAll}>
-                            <Icon icon="ph:paper-plane-tilt-bold" className="w-4 h-4" />
-                        </Button>
-                    )}
+            {/* Cardless Tab Toggle, Record Selector & Publish Bar */}
+            <div className="flex flex-col md:flex-row md:items-center gap-3">
+                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#1a1a1a] rounded-xl w-fit h-[48px] shrink-0">
+                    {["assignments", "assessments"].map(t => (
+                        <button key={t} onClick={() => { setTab(t); setSelectedRecord(null); setGradebookData(null); }}
+                            className={`px-4 h-full rounded-lg text-xs font-semibold transition-all ${tab === t ? "bg-white dark:bg-[#222] shadow-sm text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400 hover:text-slate-700"}`}>
+                            <Icon icon={t === "assignments" ? "ph:clipboard-text-bold" : "ph:exam-bold"} className="w-3.5 h-3.5 inline mr-1.5" />
+                            {t === "assignments" ? "Assignments" : "Assessments"}
+                        </button>
+                    ))}
                 </div>
+
+                <div className="flex-1 min-w-0">
+                    <Select
+                        label={`Select ${tab === "assignments" ? "Assignment" : "Assessment"}`}
+                        options={recordOptions}
+                        value={selectedRecord}
+                        onChange={opt => { setSelectedRecord(opt); loadGradebook(opt); }}
+                        placeholder={loadingList ? "Loading..." : `Choose a ${tab === "assignments" ? "assignment" : "assessment"}...`}
+                        icon={tab === "assignments" ? "ph:clipboard-text-bold" : "ph:exam-bold"}
+                    />
+                </div>
+
+                {gradebookData && (
+                    <Button
+                        text="Publish All Marks"
+                        icon="ph:paper-plane-tilt-bold"
+                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                        onClick={publishAll}
+                    />
+                )}
             </div>
 
             {/* Stats */}

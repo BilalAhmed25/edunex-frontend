@@ -91,14 +91,7 @@ const GeneralLedger = () => {
                 icon="ph:database-bold"
                 title="General Ledger"
                 description="Comprehensive financial record aggregating institutional collections and expenditures."
-            >
-                <Button
-                    text="Preview Audit Statement"
-                    className="btn-primary px-6 rounded-lg font-bold tracking-wider text-xs h-11"
-                    icon="ph:file-pdf-bold"
-                    onClick={() => setIsReportOpen(true)}
-                />
-            </PageHeader>
+            />
 
             {/* Metrics Dashboard */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -137,35 +130,34 @@ const GeneralLedger = () => {
                 </Card>
             </div>
 
-            {/* Filter Section */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-950 border dark:border-slate-800 p-3 px-4 rounded-xl">
-                <div className="flex flex-col sm:flex-row gap-4 items-center w-full md:w-auto">
-                    <div className="flex items-center gap-3 w-full sm:w-auto">
-                        <span className="text-xs font-black text-slate-400 tracking-widest border-r dark:border-slate-800 pr-4 h-5 flex items-center whitespace-nowrap">Audit Range</span>
-                        <div className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar">
-                            <Textinput
-                                type="date"
-                                label="Start Date"
-                                value={dateRange.start}
-                                onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
-                                className=""
-                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[100px]"
-                            />
-                            <Icon icon="ph:arrows-left-right-bold" className="text-slate-300 w-3 h-3 flex-shrink-0" />
-                            <Textinput
-                                type="date"
-                                label="End Date"
-                                value={dateRange.end}
-                                onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
-                                className=""
-                                inputClass="h-7 text-xs border-0 bg-transparent font-bold !no-border p-0 w-[100px]"
-                            />
-                        </div>
+            {/* Cardless Filter & Action Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="w-[175px]">
+                        <Textinput
+                            type="date"
+                            label="Start Date"
+                            value={dateRange.start}
+                            onChange={(e) => setDateRange(p => ({ ...p, start: e.target.value }))}
+                            icon="ph:calendar-blank-bold"
+                        />
+                    </div>
+                    <div className="w-[175px]">
+                        <Textinput
+                            type="date"
+                            label="End Date"
+                            value={dateRange.end}
+                            onChange={(e) => setDateRange(p => ({ ...p, end: e.target.value }))}
+                            icon="ph:calendar-blank-bold"
+                        />
                     </div>
                 </div>
-                <div className="text-xs sm:text-xs font-black text-slate-400 tracking-widest text-center md:text-right border-t md:border-t-0 border-slate-100 dark:border-slate-900 pt-3 md:pt-0 w-full md:w-auto">
-                    Generated on {moment().format('DD MMM YYYY, hh:mm A')}
-                </div>
+                <Button
+                    text="Preview Audit Statement"
+                    className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                    icon="ph:file-pdf-bold"
+                    onClick={() => setIsReportOpen(true)}
+                />
             </div>
 
             {/* Table Card */}
