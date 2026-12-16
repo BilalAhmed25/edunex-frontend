@@ -72,14 +72,6 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
             : "Extra-Curricular Course Only";
 
     const schoolName = school?.Name || "Educational Institute";
-    const schoolLogo = school?.LogoUrl || BrandLogo;
-    const schoolAddress = school?.Address || "";
-    const schoolPhone = school?.Phone || "";
-    const schoolEmail = school?.Email || "";
-    const schoolHours =
-        school?.StartTime && school?.EndTime
-            ? `${formatTime12(school.StartTime)} – ${formatTime12(school.EndTime)}`
-            : "";
 
     const issuedOn = new Date().toLocaleDateString("en-GB", {
         day: "2-digit",

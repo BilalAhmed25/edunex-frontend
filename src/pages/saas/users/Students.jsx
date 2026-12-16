@@ -38,6 +38,7 @@ const Students = () => {
     // Form States
     const [isEditMode, setIsEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
+    const [enrollmentMode, setEnrollmentMode] = useState("regular"); // 'regular' | 'course_only' | 'both'
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -196,9 +197,6 @@ const Students = () => {
         if (formData.classID && !formData.academicYearID) {
             return toast.error("Admission Year is required when assigning a regular class");
         }
-        if (formData.classID && !formData.sectionID) {
-            return toast.error("Target Section is required when assigning a regular class");
-        }
         if (!formData.parentName?.trim()) return toast.error("Guardian Name is required");
         if (!formData.parentPhone?.trim()) return toast.error("Guardian contact number is required");
 
@@ -308,6 +306,7 @@ const Students = () => {
         setSections([]);
         setIsEditMode(false);
         setEditId(null);
+        setEnrollmentMode("regular");
     };
 
     const columns = useMemo(() => [
@@ -615,8 +614,8 @@ const Students = () => {
 
                                 {/* FORM FIELDS - Grow to fill */}
                                 <div className="flex-grow grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
-                                    <Textinput name="firstName" label="First Name" placeholder="Student's legal first name" value={formData.firstName} onChange={handleChange} required className="" icon="ph:user-bold" />
-                                    <Textinput name="lastName" label="Last Name" placeholder="Legal last name" value={formData.lastName} onChange={handleChange} required className="" icon="ph:user-bold" />
+                                    <Textinput name="firstName" label="First Name *" placeholder="Student's legal first name" value={formData.firstName} onChange={handleChange} required className="" icon="ph:user-bold" />
+                                    <Textinput name="lastName" label="Last Name *" placeholder="Legal last name" value={formData.lastName} onChange={handleChange} required className="" icon="ph:user-bold" />
                                     <Textinput type="date" name="dob" label="Date of Birth" value={formData.dob} onChange={handleChange} className="" icon="ph:calendar-bold" />
                                     <Select label="Gender" options={[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }, { value: 'Other', label: 'Other' }]} value={formData.gender ? { value: formData.gender, label: formData.gender } : null} onChange={(s) => setFormData(p => ({ ...p, gender: s.value }))} className="" icon="ph:gender-intersex-bold" />
                                     <Select label="Blood Group" options={['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map(b => ({ value: b, label: b }))} value={formData.bloodGroup ? { value: formData.bloodGroup, label: formData.bloodGroup } : null} onChange={(s) => setFormData(p => ({ ...p, bloodGroup: s.value }))} className="" icon="ph:drop-bold" />
@@ -637,13 +636,76 @@ const Students = () => {
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3 pt-2">
-                                <Select label="Admission Year" options={sessions} value={sessions.find(s => s.value === formData.academicYearID) || null} onChange={(s) => setFormData(p => ({ ...p, academicYearID: s?.value || "" }))} isClearable isSearchable className="" icon="ph:calendar-bold" />
-                                <Select label="Target Class (Optional)" options={classes} value={classes.find(c => c.value === formData.classID) || null} onChange={handleClassChange} isClearable isSearchable className="" icon="ph:chalkboard-bold" />
-                                <Select label="Section (Optional)" options={sections} value={sections.find(s => s.value === formData.sectionID) || null} onChange={(s) => setFormData(p => ({ ...p, sectionID: s?.value || "" }))} isClearable isSearchable className="" icon="ph:layout-bold" />
-                                {!isEditMode && (
+                                <div className="md:col-span-3">
+                                    <Select
+                                        label="Enrollment Type *"
+                                        options={[
+                                            { value: "regular", label: "Regular Class" },
+                                            { value: "course_only", label: "Course Only (Extra-Curricular)" },
+                                            { value: "both", label: "Regular Class + Extra Course" },
+                                        ]}
+                                        value={{
+                                            value: enrollmentMode,
+                                            label:
+                                                enrollmentMode === "course_only"
+                                                    ? "Course Only (Extra-Curricular)"
+                                                    : enrollmentMode === "both"
+                                                        ? "Regular Class + Extra Course"
+                                                        : "Regular Class",
+                                        }}
+                                        onChange={(opt) => {
+                                            const mode = opt?.value || "regular";
+                                            setEnrollmentMode(mode);
+                                            if (mode === "course_only") {
+                                                setFormData((p) => ({ ...p, classID: "", sectionID: "" }));
+                                            } else if (mode === "regular") {
+                                                setFormData((p) => ({ ...p, courseBatchIDs: [] }));
+                                            }
+                                        }}
+                                        icon="ph:student-bold"
+                                    />
+                                </div>
+
+                                <Select
+                                    label={enrollmentMode !== "course_only" ? "Admission Year *" : "Admission Year"}
+                                    options={sessions}
+                                    value={sessions.find(s => s.value === formData.academicYearID) || null}
+                                    onChange={(s) => setFormData(p => ({ ...p, academicYearID: s?.value || "" }))}
+                                    isClearable
+                                    isSearchable
+                                    className=""
+                                    icon="ph:calendar-bold"
+                                />
+
+                                {enrollmentMode !== "course_only" && (
+                                    <>
+                                        <Select
+                                            label="Target Class *"
+                                            options={classes}
+                                            value={classes.find(c => c.value === formData.classID) || null}
+                                            onChange={handleClassChange}
+                                            isClearable
+                                            isSearchable
+                                            className=""
+                                            icon="ph:chalkboard-bold"
+                                        />
+                                        <Select
+                                            label="Section"
+                                            options={sections}
+                                            value={sections.find(s => s.value === formData.sectionID) || null}
+                                            onChange={(s) => setFormData(p => ({ ...p, sectionID: s?.value || "" }))}
+                                            isClearable
+                                            isSearchable
+                                            className=""
+                                            icon="ph:layout-bold"
+                                        />
+                                    </>
+                                )}
+
+                                {!isEditMode && enrollmentMode !== "regular" && (
                                     <div className="md:col-span-3">
                                         <Select
-                                            label="Extra-Curricular Course Batches (Optional)"
+                                            label="Extra-Curricular Course Batches *"
                                             options={courseBatches}
                                             value={courseBatches.filter(b => (formData.courseBatchIDs || []).includes(b.value))}
                                             onChange={(selected) =>
@@ -655,7 +717,7 @@ const Students = () => {
                                             isMulti
                                             isSearchable
                                             isClearable
-                                            placeholder="Select one or more course batches (leave Class blank for Course-Only admission)"
+                                            placeholder="Select one or more course batches..."
                                             icon="ph:certificate-bold"
                                         />
                                     </div>
@@ -699,9 +761,9 @@ const Students = () => {
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3">
-                                <Textinput name="parentName" label="Guardian Name" placeholder="Full name as per ID card" value={formData.parentName} onChange={handleChange} required className="" icon="ph:user-circle-gear-bold" />
+                                <Textinput name="parentName" label="Guardian Name *" placeholder="Full name as per ID card" value={formData.parentName} onChange={handleChange} required className="" icon="ph:user-circle-gear-bold" />
                                 <Select label="Relation" options={['Father', 'Mother', 'Brother', 'Sister', 'Uncle', 'Other'].map(r => ({ value: r, label: r }))} value={formData.parentRelation ? { value: formData.parentRelation, label: formData.parentRelation } : null} onChange={(s) => setFormData(p => ({ ...p, parentRelation: s.value }))} className="" icon="ph:users-three-bold" />
-                                <Textinput name="parentPhone" label="Primary Contact" placeholder="+92 XXX XXXXXXX" value={formData.parentPhone} onChange={handleChange} required className="" icon="ph:phone-bold" />
+                                <Textinput name="parentPhone" label="Primary Contact *" placeholder="+92 XXX XXXXXXX" value={formData.parentPhone} onChange={handleChange} required className="" icon="ph:phone-bold" />
                                 <Textinput type="email" name="parentEmail" label="Guardian Email" placeholder="parent@institution.edu" value={formData.parentEmail} onChange={handleChange} className="" icon="ph:envelope-bold" />
                                 <Textinput name="parentOccupation" label="Occupation" placeholder="e.g. Educationist" value={formData.parentOccupation} onChange={handleChange} className="" icon="ph:briefcase-bold" />
                                 <Textinput name="address" label="Home Residence" placeholder="Secondary contact / emergency phone" value={formData.address} onChange={handleChange} classGroup="md:col-span-3" className="" icon="ph:map-pin-bold" />
