@@ -1,7 +1,7 @@
 export const masterNavigation = [
   {
     title: "Dashboard",
-    icon: "ph:squares-four",
+    icon: "ph:squares-four-fill",
     link: "dashboard",
     id: 1.1,
   },
@@ -12,7 +12,7 @@ export const masterNavigation = [
   },
   {
     title: "Academic",
-    icon: "ph:books",
+    icon: "ph:books-fill",
     link: "#",
     id: 2.1,
     child: [
@@ -40,7 +40,7 @@ export const masterNavigation = [
   },
   {
     title: "Extra Courses",
-    icon: "ph:certificate",
+    icon: "ph:certificate-fill",
     link: "#",
     id: 2.5,
     child: [
@@ -58,7 +58,7 @@ export const masterNavigation = [
   },
   {
     title: "Users",
-    icon: "ph:users",
+    icon: "ph:users-fill",
     link: "#",
     id: 2.2,
     child: [
@@ -81,7 +81,7 @@ export const masterNavigation = [
   },
   {
     title: "Attendance",
-    icon: "ph:calendar-check",
+    icon: "ph:calendar-check-fill",
     link: "#",
     id: 2.3,
     child: [
@@ -99,7 +99,7 @@ export const masterNavigation = [
   },
   {
     title: "Accounts",
-    icon: "ph:wallet",
+    icon: "ph:wallet-fill",
     link: "#",
     id: 2.4,
     child: [
@@ -142,7 +142,7 @@ export const masterNavigation = [
   },
   {
     title: "Teacher Portal",
-    icon: "ph:chalkboard-teacher",
+    icon: "ph:chalkboard-teacher-fill",
     link: "#",
     id: 3.1,
     child: [
@@ -170,7 +170,7 @@ export const masterNavigation = [
   },
   {
     title: "Student Portal",
-    icon: "ph:student",
+    icon: "ph:student-fill",
     link: "#",
     id: 3.2,
     studentOnly: true,
@@ -209,7 +209,7 @@ export const masterNavigation = [
   },
   {
     title: "School Settings",
-    icon: "ph:gear",
+    icon: "ph:gear-fill",
     link: "#",
     id: 4.1,
     child: [

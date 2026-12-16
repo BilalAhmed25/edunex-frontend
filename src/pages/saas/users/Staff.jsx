@@ -921,7 +921,7 @@ const Staff = () => {
                     </form>
 
                     <div className="border-t dark:border-slate-700 pt-4">
-                        <div className="text-xs font-bold text-slate-400 mb-3 tracking-widest pl-1">Salary Log</div>
+                        <div className="text-xs font-bold text-slate-400 mb-3 pl-1">Salary Log</div>
                         <div className="max-h-64 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
                             {salaryHistory.length === 0 ? (
                                 <div className="text-center py-6 border-2 border-dashed dark:border-slate-800 rounded-xl opacity-40 text-xs ">No previous salary updates found.</div>

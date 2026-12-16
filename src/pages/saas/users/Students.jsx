@@ -828,7 +828,7 @@ const Students = () => {
                     </div>
 
                     <div className="border-t dark:border-slate-700 pt-4">
-                        <h5 className="text-xs font-bold text-slate-400 mb-3 tracking-widest pl-1">Promotion & Batch Log</h5>
+                        <h5 className="text-xs font-bold text-slate-400 mb-3 pl-1">Promotion & Batch Log</h5>
                         <div className="space-y-3">
                             {(selectedStudent?.AcademicHistory ? (typeof selectedStudent.AcademicHistory === 'string' ? JSON.parse(selectedStudent.AcademicHistory) : selectedStudent.AcademicHistory) : []).map((h, i) => (
                                 <div key={i} className="flex items-start space-x-3 p-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800/40 relative">
@@ -949,7 +949,7 @@ const Students = () => {
                     </form>
 
                     <div className="pt-2">
-                        <h5 className="text-xs font-bold text-slate-400 mb-3 tracking-widest pl-1">Concession History</h5>
+                        <h5 className="text-xs font-bold text-slate-400 mb-3 pl-1">Concession History</h5>
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
                             {(selectedStudent?.ConcessionHistory ? (typeof selectedStudent.ConcessionHistory === 'string' ? JSON.parse(selectedStudent.ConcessionHistory) : selectedStudent.ConcessionHistory) : []).map((h, i) => (
                                 <div key={i} className="flex justify-between items-center p-3 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800/20 text-xs ">

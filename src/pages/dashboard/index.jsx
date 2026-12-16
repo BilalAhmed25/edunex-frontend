@@ -65,9 +65,7 @@ const Dashboard = () => {
                                 </span>
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                            <Icon icon="ph:student-duotone" className="text-xl" />
-                        </div>
+                        <Icon icon="ph:student-duotone" className="w-10 h-10 text-primary-600/80 dark:text-primary-400 shrink-0" />
                     </div>
                 </div>
 
@@ -86,9 +84,7 @@ const Dashboard = () => {
                                 </span>
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-secondary-500/12 text-secondary-600 dark:text-secondary-400 flex items-center justify-center shrink-0">
-                            <Icon icon="ph:chalkboard-teacher-duotone" className="text-xl" />
-                        </div>
+                        <Icon icon="ph:chalkboard-teacher-duotone" className="w-10 h-10 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
                     </div>
                 </div>
 
@@ -107,9 +103,7 @@ const Dashboard = () => {
                                 </span>
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                            <Icon icon="ph:calendar-check-duotone" className="text-xl" />
-                        </div>
+                        <Icon icon="ph:calendar-check-duotone" className="w-10 h-10 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
                     </div>
                 </div>
 
@@ -128,9 +122,7 @@ const Dashboard = () => {
                                 </span>
                             </div>
                         </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                            <Icon icon="ph:wallet-duotone" className="text-xl" />
-                        </div>
+                        <Icon icon="ph:wallet-duotone" className="w-10 h-10 text-amber-600/80 dark:text-amber-400 shrink-0" />
                     </div>
                 </div>
             </div>

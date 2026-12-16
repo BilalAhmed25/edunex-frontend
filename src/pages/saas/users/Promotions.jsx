@@ -98,7 +98,7 @@ const Promotions = () => {
                     </div>
                     <div>
                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-xs text-slate-400 tracking-widest font-mono">GR NO: {row.original.AdmissionNumber}</div>
+                        <div className="text-xs text-slate-400 font-mono">GR NO: {row.original.AdmissionNumber}</div>
                     </div>
                 </div>
             )
@@ -227,7 +227,7 @@ const Promotions = () => {
                             Eligible Students
                         </h3>
                         {students.length > 0 && (
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-500/10 rounded-full text-primary-600 text-xs font-bold tracking-wider">
+                            <div className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-500/10 rounded-full text-primary-600 text-xs font-bold">
                                 {selectedStudents.length} / {students.length} Selected
                             </div>
                         )}

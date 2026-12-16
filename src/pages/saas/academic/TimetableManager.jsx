@@ -941,8 +941,8 @@ const TimetableManager = () => {
             {showPalette && (
                 <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                            <Icon icon="ph:chalkboard-teacher-duotone" className="text-xl text-primary-500" />
+                        <div className="flex items-center gap-3">
+                            <Icon icon="ph:chalkboard-teacher-duotone" className="w-9 h-9 text-primary-500 shrink-0" />
                             <div>
                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                                     Drag &amp; Drop Teacher Palette

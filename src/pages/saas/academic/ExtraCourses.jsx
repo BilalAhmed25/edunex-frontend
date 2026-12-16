@@ -459,8 +459,8 @@ const ExtraCourses = () => {
             presetBatchId
                 ? String(presetBatchId)
                 : course.Batches?.[0]
-                ? String(course.Batches[0].ID)
-                : ""
+                    ? String(course.Batches[0].ID)
+                    : ""
         );
         setReturnToPreview(returnAfter);
         setBatchesModalOpen(false);
@@ -751,68 +751,60 @@ const ExtraCourses = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-0">
                                 Courses Announced
                             </p>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1 mb-0">
+                            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 mb-0 leading-none">
                                 {kpis.totalCourses}
                             </h3>
-        </div>
-                        <div className="h-10 w-10 rounded-lg bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center">
-                            <Icon icon="ph:books-duotone" className="text-xl" />
-        </div>
-        </div>
-        </div>
+                        </div>
+                        <Icon icon="ph:books-duotone" className="w-10 h-10 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                    </div>
+                </div>
 
                 <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-0">
                                 Total Batches
                             </p>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1 mb-0">
+                            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 mb-0 leading-none">
                                 {kpis.totalBatches}
                             </h3>
-        </div>
-                        <div className="h-10 w-10 rounded-lg bg-secondary-500/12 text-secondary-600 dark:text-secondary-400 flex items-center justify-center">
-                            <Icon icon="ph:stack-duotone" className="text-xl" />
-        </div>
-        </div>
-        </div>
+                        </div>
+                        <Icon icon="ph:stack-duotone" className="w-10 h-10 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
+                    </div>
+                </div>
 
                 <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-0">
                                 Enrolled Students
                             </p>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1 mb-0">
+                            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 mb-0 leading-none">
                                 {kpis.totalEnrolled}
                             </h3>
-        </div>
-                        <div className="h-10 w-10 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                            <Icon icon="ph:student-duotone" className="text-xl" />
-        </div>
-        </div>
-        </div>
+                        </div>
+                        <Icon icon="ph:student-duotone" className="w-10 h-10 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                    </div>
+                </div>
 
                 <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-0">
                                 Course Badges
                             </p>
-                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1 mb-0">
+                            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 mb-0 leading-none">
                                 {kpis.totalBadges}
                             </h3>
-        </div>
-                        <div className="h-10 w-10 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                            <Icon icon="ph:medal-duotone" className="text-xl" />
-        </div>
-        </div>
-        </div>
-        </div>
+                        </div>
+                        <Icon icon="ph:medal-duotone" className="w-10 h-10 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                    </div>
+                </div>
+            </div>
 
             {/* Single-Row Search & Announce Course Toolbar */}
             <div className="flex items-center justify-between gap-3">
@@ -828,7 +820,7 @@ const ExtraCourses = () => {
                         placeholder="Search course, code, or category..."
                         className="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 transition-colors"
                     />
-        </div>
+                </div>
 
                 <Button
                     text="Announce Course"
@@ -836,7 +828,7 @@ const ExtraCourses = () => {
                     className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap shrink-0"
                     onClick={openCreateCourse}
                 />
-        </div>
+            </div>
 
             {/* Courses Card Grid */}
             {loading ? (
@@ -852,7 +844,7 @@ const ExtraCourses = () => {
                             ? "Announce your first extra-curricular course to create batches and badges."
                             : "Try adjusting your search query."}
                     </p>
-        </div>
+                </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {filteredCourses.map((course, idx) => {
@@ -877,7 +869,7 @@ const ExtraCourses = () => {
                                             icon={theme.icon}
                                             className={`absolute -right-2 -bottom-3 text-[88px] ${theme.iconColor}`}
                                         />
-        </div>
+                                    </div>
 
                                     <div className="relative z-30 flex items-start justify-between gap-2">
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${theme.pill}`}>
@@ -886,8 +878,12 @@ const ExtraCourses = () => {
 
                                         <Dropdown
                                             label={
-                                                <span className="h-7 w-7 rounded-full bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm transition-colors">
-                                                    <Icon icon="ph:dots-three-bold" className="text-base" />
+                                                <span className="inline-flex items-center justify-end py-0.5 text-white hover:opacity-80 transition-opacity">
+                                                    <svg width="6" height="20" viewBox="0 0 6 20" fill="currentColor" aria-hidden="true">
+                                                        <circle cx="3" cy="3" r="2.2" />
+                                                        <circle cx="3" cy="10" r="2.2" />
+                                                        <circle cx="3" cy="17" r="2.2" />
+                                                    </svg>
                                                 </span>
                                             }
                                             classMenuItems="w-[185px] top-[34px] z-50 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F]"
@@ -959,14 +955,14 @@ const ExtraCourses = () => {
                                                         </button>
                                                     )}
                                                 </Menu.Item>
-        </div>
+                                            </div>
                                         </Dropdown>
-        </div>
+                                    </div>
 
                                     <h3 className="relative z-10 mt-3 pr-10 text-lg font-bold text-slate-900 dark:text-white leading-snug mb-0">
                                         {course.Title}
                                     </h3>
-        </div>
+                                </div>
 
                                 {/* Card Body */}
                                 <div className="p-4 flex-1 flex flex-col space-y-3.5">
@@ -977,25 +973,25 @@ const ExtraCourses = () => {
                                             <div className="min-w-0">
                                                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                                     Duration &amp; Fee
-        </div>
+                                                </div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                                     {course.Duration || "Flexible"} &middot; {feeLabel}
-        </div>
-        </div>
-        </div>
+                                                </div>
+                                            </div>
+                                        </div>
 
                                         <div className="pl-3 flex items-start gap-2.5">
                                             <Icon icon="ph:stack-duotone" className="text-lg text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
                                             <div>
                                                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                                     Batches
-        </div>
+                                                </div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                                     {batches.length}
-        </div>
-        </div>
-        </div>
-        </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     {/* Batches Chips / Empty Row */}
                                     <div className="min-h-[28px] flex items-center justify-between gap-2 flex-wrap">
@@ -1020,7 +1016,7 @@ const ExtraCourses = () => {
                                                         +{batches.length - 5}
                                                     </button>
                                                 )}
-        </div>
+                                            </div>
                                         ) : (
                                             <>
                                                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
@@ -1037,7 +1033,7 @@ const ExtraCourses = () => {
                                                 </button>
                                             </>
                                         )}
-        </div>
+                                    </div>
 
                                     {/* Badges Row */}
                                     <div className="pt-1 flex items-start justify-between gap-2">
@@ -1073,14 +1069,14 @@ const ExtraCourses = () => {
                                                                 +{badges.length - 4} more
                                                             </button>
                                                         )}
-        </div>
+                                                    </div>
                                                 ) : (
                                                     <div className="text-xs text-slate-400 mt-0.5">
                                                         No badges assigned
-        </div>
+                                                    </div>
                                                 )}
-        </div>
-        </div>
+                                            </div>
+                                        </div>
 
                                         <button
                                             type="button"
@@ -1090,8 +1086,8 @@ const ExtraCourses = () => {
                                             <Icon icon="ph:plus-bold" className="text-xs" />
                                             Add Badge
                                         </button>
-        </div>
-        </div>
+                                    </div>
+                                </div>
 
                                 {/* Card Footer */}
                                 <div className="px-4 py-3 rounded-b-2xl border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex items-center justify-between gap-2">
@@ -1118,7 +1114,7 @@ const ExtraCourses = () => {
                                                 0 Students
                                             </span>
                                         )}
-        </div>
+                                    </div>
 
                                     <button
                                         type="button"
@@ -1128,11 +1124,11 @@ const ExtraCourses = () => {
                                         <span>Batches</span>
                                         <Icon icon="ph:arrow-right-bold" className="text-xs" />
                                     </button>
-        </div>
-        </div>
+                                </div>
+                            </div>
                         );
                     })}
-        </div>
+                </div>
             )}
 
             {/* â”€â”€ Modal 1: Announce / Edit Course â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
@@ -1153,7 +1149,7 @@ const ExtraCourses = () => {
                                 value={courseForm.title}
                                 onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
                             />
-        </div>
+                        </div>
                         <Textinput
                             name="course-code"
                             label="Course Code (optional)"
@@ -1193,7 +1189,7 @@ const ExtraCourses = () => {
                                 onChange={(opt) => setCourseForm({ ...courseForm, status: opt?.value || "Announced" })}
                                 menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                             />
-        </div>
+                        </div>
                         <div className="sm:col-span-2">
                             <label className="form-label">Description</label>
                             <textarea
@@ -1203,8 +1199,8 @@ const ExtraCourses = () => {
                                 placeholder="Course overview, syllabus highlights, or eligibility..."
                                 className="form-control py-2.5 text-sm"
                             />
-        </div>
-        </div>
+                        </div>
+                    </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                         <Button text="Cancel" className="btn-outline-dark" onClick={() => setCourseModalOpen(false)} />
@@ -1214,7 +1210,7 @@ const ExtraCourses = () => {
                             className="btn-primary"
                             isLoading={savingCourse}
                         />
-        </div>
+                    </div>
                 </form>
             </Modal>
 
@@ -1234,19 +1230,19 @@ const ExtraCourses = () => {
                                     {(activeCourse.Batches || []).length === 1 ? "Batch" : "Batches"} •{" "}
                                     {activeCourse.EnrolledCount || 0} Enrolled Students
                                 </p>
-        </div>
+                            </div>
                             <Button
                                 text="Create New Batch"
                                 icon="ph:plus-bold"
                                 className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap"
                                 onClick={() => openCreateBatch(activeCourse, "batches")}
                             />
-        </div>
+                        </div>
 
                         {(activeCourse.Batches || []).length === 0 ? (
                             <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">
                                 No batches created under this course yet.
-        </div>
+                            </div>
                         ) : (
                             <div className="space-y-3">
                                 {activeCourse.Batches.map((b) => (
@@ -1260,7 +1256,7 @@ const ExtraCourses = () => {
                                                     {b.BatchName}
                                                 </h4>
                                                 <Badge label={b.Status} className={statusBadgeStyle(b.Status)} />
-        </div>
+                                            </div>
                                             <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
                                                 {b.InstructorName && <span>Instructor: {b.InstructorName}</span>}
                                                 {b.StartTime && b.EndTime && (
@@ -1287,8 +1283,8 @@ const ExtraCourses = () => {
                                                         {b.Capacity ? ` / ${b.Capacity}` : ""}
                                                     </span>
                                                 )}
-        </div>
-        </div>
+                                            </div>
+                                        </div>
                                         <div className="flex items-center gap-2 shrink-0">
                                             <button
                                                 type="button"
@@ -1313,12 +1309,12 @@ const ExtraCourses = () => {
                                             >
                                                 <Icon icon="ph:trash-bold" />
                                             </button>
-        </div>
-        </div>
+                                        </div>
+                                    </div>
                                 ))}
-        </div>
+                            </div>
                         )}
-        </div>
+                    </div>
                 )}
             </Modal>
 
@@ -1355,7 +1351,7 @@ const ExtraCourses = () => {
                             value={batchForm.endTime}
                             onChange={(e) => setBatchForm({ ...batchForm, endTime: e.target.value })}
                         />
-        </div>
+                    </div>
                     {batchForm.startTime && batchForm.endTime && toMinutes(batchForm.endTime) > toMinutes(batchForm.startTime) && (
                         <div className="text-xs text-slate-500 flex items-center gap-1.5 -mt-2 pl-1">
                             <Icon icon="ph:timer-bold" className="text-primary-500" />
@@ -1365,7 +1361,7 @@ const ExtraCourses = () => {
                                     {formatTime12(batchForm.startTime)} – {formatTime12(batchForm.endTime)}
                                 </strong>
                             </span>
-        </div>
+                        </div>
                     )}
                     <div>
                         <Select
@@ -1388,12 +1384,12 @@ const ExtraCourses = () => {
                                 </p>
                             ) : null;
                         })()}
-        </div>
+                    </div>
                     {batchTimingValidation.error && (
                         <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 flex items-start gap-2 text-xs text-red-600 dark:text-red-400">
                             <Icon icon="ph:warning-circle-bold" className="text-sm shrink-0 mt-0.5" />
                             <span>{batchTimingValidation.error}</span>
-        </div>
+                        </div>
                     )}
                     <Textinput
                         name="batch-schedule"
@@ -1419,7 +1415,7 @@ const ExtraCourses = () => {
                             value={batchForm.endDate}
                             onChange={(e) => setBatchForm({ ...batchForm, endDate: e.target.value })}
                         />
-        </div>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <Textinput
                             name="batch-cap"
@@ -1437,7 +1433,7 @@ const ExtraCourses = () => {
                             onChange={(opt) => setBatchForm({ ...batchForm, status: opt?.value || "Upcoming" })}
                             menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                         />
-        </div>
+                    </div>
                     <div className="flex justify-end gap-2.5 pt-2">
                         <Button type="button" text="Cancel" className="btn-light" onClick={closeBatchForm} />
                         <Button
@@ -1447,7 +1443,7 @@ const ExtraCourses = () => {
                             isLoading={savingBatch}
                             disabled={savingBatch || Boolean(batchTimingValidation.error)}
                         />
-        </div>
+                    </div>
                 </form>
             </Modal>
 
@@ -1486,7 +1482,7 @@ const ExtraCourses = () => {
                                     onChange={(opt) => setBatchFilterId(opt?.value || "")}
                                     menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                                 />
-        </div>
+                            </div>
                             <Button
                                 text="Enroll Student"
                                 icon="ph:user-plus-bold"
@@ -1494,14 +1490,14 @@ const ExtraCourses = () => {
                                 disabled={(activeCourse.Batches || []).length === 0}
                                 onClick={() => openEnrollStudent(activeCourse, batchFilterId, "students")}
                             />
-        </div>
+                        </div>
 
                         {enrollmentsLoading ? (
                             <div className="py-10 text-center text-sm text-slate-500">Loading enrollments...</div>
                         ) : enrollments.length === 0 ? (
                             <div className="py-10 text-center text-sm text-slate-500 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
                                 No students enrolled yet.
-        </div>
+                            </div>
                         ) : (
                             <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
                                 <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
@@ -1521,10 +1517,10 @@ const ExtraCourses = () => {
                                                 <td className="px-4 py-3">
                                                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
                                                         {enr.FirstName} {enr.LastName}
-        </div>
+                                                    </div>
                                                     <div className="text-xs text-slate-500">
                                                         {enr.RollNumber ? `Roll #${enr.RollNumber}` : enr.AdmissionNumber}
-        </div>
+                                                    </div>
                                                 </td>
                                                 <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">
                                                     {enr.BatchName}
@@ -1560,18 +1556,17 @@ const ExtraCourses = () => {
                                                                                 ? { backgroundColor: bg.Color, color: "#fff" }
                                                                                 : {}
                                                                         }
-                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
-                                                                            awarded
-                                                                                ? "border-transparent shadow-sm"
-                                                                                : "border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary-400"
-                                                                        }`}
+                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${awarded
+                                                                            ? "border-transparent shadow-sm"
+                                                                            : "border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary-400"
+                                                                            }`}
                                                                     >
                                                                         <Icon icon={bg.Icon || "ph:medal-duotone"} />
                                                                         {bg.Name}
                                                                     </button>
                                                                 );
                                                             })}
-        </div>
+                                                        </div>
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3">
@@ -1626,9 +1621,9 @@ const ExtraCourses = () => {
                                         ))}
                                     </tbody>
                                 </table>
-        </div>
+                            </div>
                         )}
-        </div>
+                    </div>
                 )}
             </Modal>
 
@@ -1645,26 +1640,24 @@ const ExtraCourses = () => {
                             <button
                                 type="button"
                                 onClick={() => setEnrollMode("existing")}
-                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                    enrollMode === "existing"
-                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                        : "text-slate-600 dark:text-slate-400"
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${enrollMode === "existing"
+                                    ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                    : "text-slate-600 dark:text-slate-400"
+                                    }`}
                             >
                                 Existing Student
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setEnrollMode("new")}
-                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                    enrollMode === "new"
-                                        ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
-                                        : "text-slate-600 dark:text-slate-400"
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-semibold ${enrollMode === "new"
+                                    ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
+                                    : "text-slate-600 dark:text-slate-400"
+                                    }`}
                             >
                                 New Course-Only Student
                             </button>
-        </div>
+                        </div>
 
                         {(activeCourse.Batches || []).length === 0 ? (
                             <p className="text-sm text-amber-600 mb-0">
@@ -1713,7 +1706,7 @@ const ExtraCourses = () => {
                                                 {excludedStudentsCount === 1 ? "student" : "students"} already enrolled in this course or with conflicting active course timings.
                                             </p>
                                         )}
-        </div>
+                                    </div>
                                 ) : (
                                     <div className="space-y-3">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1736,7 +1729,7 @@ const ExtraCourses = () => {
                                                     setNewStudentForm({ ...newStudentForm, lastName: e.target.value })
                                                 }
                                             />
-        </div>
+                                        </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             <Textinput
                                                 name="ns-phone"
@@ -1765,8 +1758,8 @@ const ExtraCourses = () => {
                                                     setNewStudentForm({ ...newStudentForm, parentPhone: e.target.value })
                                                 }
                                             />
-        </div>
-        </div>
+                                        </div>
+                                    </div>
                                 )}
 
                                 <div className="flex justify-end gap-2.5 pt-2">
@@ -1778,7 +1771,7 @@ const ExtraCourses = () => {
                                         className="btn-primary"
                                         isLoading={enrolling}
                                     />
-        </div>
+                                </div>
                             </>
                         )}
                     </form>
@@ -1805,12 +1798,12 @@ const ExtraCourses = () => {
                                 className="btn-primary px-4 py-2 rounded-xl text-xs whitespace-nowrap"
                                 onClick={() => openCreateBadge(activeCourse, "badges")}
                             />
-        </div>
+                        </div>
 
                         {(activeCourse.Badges || []).length === 0 ? (
                             <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">
                                 No badges created yet.
-        </div>
+                            </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {activeCourse.Badges.map((bg) => (
@@ -1824,18 +1817,18 @@ const ExtraCourses = () => {
                                                 className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
                                             >
                                                 <Icon icon={bg.Icon || "ph:medal-duotone"} className="text-2xl" />
-        </div>
+                                            </div>
                                             <div className="min-w-0">
                                                 <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
                                                     {bg.Name}
-        </div>
+                                                </div>
                                                 {bg.Description && (
                                                     <div className="text-xs text-slate-500 truncate">
                                                         {bg.Description}
-        </div>
+                                                    </div>
                                                 )}
-        </div>
-        </div>
+                                            </div>
+                                        </div>
                                         <button
                                             type="button"
                                             onClick={() => handleDeleteBadge(bg)}
@@ -1843,11 +1836,11 @@ const ExtraCourses = () => {
                                         >
                                             <Icon icon="ph:trash-bold" />
                                         </button>
-        </div>
+                                    </div>
                                 ))}
-        </div>
+                            </div>
                         )}
-        </div>
+                    </div>
                 )}
             </Modal>
 
@@ -1891,13 +1884,12 @@ const ExtraCourses = () => {
                                     type="button"
                                     onClick={() => setBadgeForm({ ...badgeForm, color: col })}
                                     style={{ backgroundColor: col }}
-                                    className={`h-8 w-8 rounded-full transition-transform ${
-                                        badgeForm.color === col ? "ring-2 ring-offset-2 ring-slate-800 scale-110" : ""
-                                    }`}
+                                    className={`h-8 w-8 rounded-full transition-transform ${badgeForm.color === col ? "ring-2 ring-offset-2 ring-slate-800 scale-110" : ""
+                                        }`}
                                 />
                             ))}
-        </div>
-        </div>
+                        </div>
+                    </div>
                     <div className="flex justify-end gap-2.5 pt-2">
                         <Button type="button" text="Cancel" className="btn-light" onClick={closeBadgeForm} />
                         <Button
@@ -1906,7 +1898,7 @@ const ExtraCourses = () => {
                             className="btn-primary"
                             isLoading={savingBadge}
                         />
-        </div>
+                    </div>
                 </form>
             </Modal>
 

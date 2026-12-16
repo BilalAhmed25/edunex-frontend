@@ -304,7 +304,7 @@ const StudentAttendance = () => {
                                     </div>
                                     <div>
                                         <div className="text-xs text-slate-400 font-bold">Total</div>
-                                        <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.length}</div>
+                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.length}</div>
                                     </div>
                                 </div>
                                 <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-success-500">
@@ -313,7 +313,7 @@ const StudentAttendance = () => {
                                     </div>
                                     <div>
                                         <div className="text-xs text-slate-400 font-bold">Present</div>
-                                        <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Present').length}</div>
+                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Present').length}</div>
                                     </div>
                                 </div>
                                 <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-danger-500">
@@ -322,7 +322,7 @@ const StudentAttendance = () => {
                                     </div>
                                     <div>
                                         <div className="text-xs text-slate-400 font-bold">Absent</div>
-                                        <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Absent').length}</div>
+                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Absent').length}</div>
                                     </div>
                                 </div>
                                 <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-warning-500">
@@ -331,7 +331,7 @@ const StudentAttendance = () => {
                                     </div>
                                     <div>
                                         <div className="text-xs text-slate-400 font-bold">Late / Leave</div>
-                                        <div className="text-xl font-black text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}</div>
+                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}</div>
                                     </div>
                                 </div>
                             </div>
@@ -391,12 +391,12 @@ const StudentAttendance = () => {
                                                         }}
                                                     />
                                                 </th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800">Student Info</th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Roll #</th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Admission #</th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">Status</th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800">Remarks</th>
-                                                <th className="p-4 text-xs font-black text-slate-400 border-b dark:border-slate-800 text-center">History</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800">Student Info</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Roll #</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Admission #</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Status</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800">Remarks</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">History</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -416,7 +416,7 @@ const StudentAttendance = () => {
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">
                                                         <div className="flex items-center space-x-3">
-                                                            <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-black text-primary-500 overflow-hidden border dark:border-slate-700">
+                                                            <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-primary-500 overflow-hidden border dark:border-slate-700">
                                                                 {a.photo ? <img src={a.photo} className="h-full w-full object-cover" /> : (a.firstName[0] + a.lastName[0])}
                                                             </div>
                                                             <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">{a.firstName} {a.lastName}</div>
@@ -430,7 +430,7 @@ const StudentAttendance = () => {
                                                                 <button
                                                                     key={opt.value}
                                                                     onClick={() => handleStatusChange(a.studentID, opt.value)}
-                                                                    className={`flex-1 py-1 text-xs font-black transition-all rounded ${a.status === opt.value ? opt.className : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+                                                                    className={`flex-1 py-1 text-xs font-semibold transition-all rounded ${a.status === opt.value ? opt.className : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
                                                                 >
                                                                     {opt.label}
                                                                 </button>
@@ -482,7 +482,7 @@ const StudentAttendance = () => {
                             {studentHistoryLog.map((log, i) => (
                                 <div key={i} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border dark:border-slate-800">
                                     <div className="flex items-center gap-4">
-                                        <div className={`h-10 w-10 flex items-center justify-center font-black text-xs ${log.Status === 'Present' ? 'bg-success-500/10 text-success-500 border border-success-500/20' :
+                                        <div className={`h-10 w-10 flex items-center justify-center font-semibold text-xs ${log.Status === 'Present' ? 'bg-success-500/10 text-success-500 border border-success-500/20' :
                                             log.Status === 'Absent' ? 'bg-danger-500/10 text-danger-500 border border-danger-500/20' :
                                                 log.Status === 'Late' ? 'bg-warning-500/10 text-warning-500 border border-warning-500/20' :
                                                     'bg-info-500/10 text-info-500 border border-info-500/20'
@@ -490,7 +490,7 @@ const StudentAttendance = () => {
                                             {log.Status === 'Present' ? 'P' : log.Status === 'Absent' ? 'A' : log.Status === 'Late' ? 'L' : 'LV'}
                                         </div>
                                         <div>
-                                            <div className="text-sm font-black text-slate-800 dark:text-slate-100">{formatDate(log.Date)}</div>
+                                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{formatDate(log.Date)}</div>
                                             <div className="text-xs text-slate-400 font-bold">{log.Remarks || "No Remarks"}</div>
                                         </div>
                                     </div>
@@ -559,7 +559,7 @@ const StudentAttendance = () => {
                     {loadingRegister ? (
                         <div className="py-20 text-center">
                             <Icon icon="ph:spinner-gap-bold" className="text-4xl text-primary-500 animate-spin mx-auto mb-4" />
-                            <p className="text-slate-400 font-bold text-xs tracking-widest">Processing Register Data...</p>
+                            <p className="text-slate-400 font-bold text-xs">Processing Register Data...</p>
                         </div>
                     ) : registerData.length === 0 ? (
                         <div className="py-20 text-center opacity-40">
@@ -569,11 +569,11 @@ const StudentAttendance = () => {
                     ) : (
                         <div className="overflow-x-auto border dark:border-slate-800 rounded-2xl">
                             <table className="w-full text-left border-collapse min-w-max text-xs">
-                                <thead className="bg-slate-100 dark:bg-slate-900 text-xs font-black text-slate-500">
+                                <thead className="bg-slate-100 dark:bg-slate-900 text-xs font-semibold text-slate-500">
                                     <tr>
-                                        <th className="p-4 border-b dark:border-slate-800 sticky left-0 bg-slate-100 dark:bg-slate-900 z-10 w-48 font-black">Student</th>
+                                        <th className="p-4 border-b dark:border-slate-800 sticky left-0 bg-slate-100 dark:bg-slate-900 z-10 w-48 font-semibold">Student</th>
                                         {[...new Set(registerData.map(d => d.Date.split("T")[0]))].sort().map(d => (
-                                            <th key={d} className="p-3 border-b border-l dark:border-slate-800 text-center min-w-[50px] font-black">{d.split("-")[2]}</th>
+                                            <th key={d} className="p-3 border-b border-l dark:border-slate-800 text-center min-w-[50px] font-semibold">{d.split("-")[2]}</th>
                                         ))}
                                     </tr>
                                 </thead>
@@ -593,10 +593,10 @@ const StudentAttendance = () => {
                                                 const status = student.attendance[d];
                                                 return (
                                                     <td key={d} className="p-3 border-b border-l dark:border-slate-800 text-center">
-                                                        {status === 'Present' ? <span className="text-success-500 font-black">P</span> :
-                                                            status === 'Absent' ? <span className="text-danger-500 font-black">A</span> :
-                                                                status === 'Late' ? <span className="text-warning-500 font-black">L</span> :
-                                                                    status === 'Leave' ? <span className="text-info-500 font-black">LV</span> :
+                                                        {status === 'Present' ? <span className="text-success-500 font-semibold">P</span> :
+                                                            status === 'Absent' ? <span className="text-danger-500 font-semibold">A</span> :
+                                                                status === 'Late' ? <span className="text-warning-500 font-semibold">L</span> :
+                                                                    status === 'Leave' ? <span className="text-info-500 font-semibold">LV</span> :
                                                                         <span className="text-slate-200 dark:text-slate-800">-</span>
                                                         }
                                                     </td>

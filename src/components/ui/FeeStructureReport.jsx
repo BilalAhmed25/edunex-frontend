@@ -29,7 +29,7 @@ const FeeStructureReport = ({
     return (
         <div
             className="printable-paper bg-white w-[148mm] min-w-[148mm] min-h-[210mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
-            style={{ fontFamily: "'Poppins', 'Inter', system-ui, sans-serif" }}
+            style={{ fontFamily: "'Google Sans Flex', system-ui, sans-serif" }}
         >
             <div>
                 <div className="h-1.5 w-full bg-gradient-to-r from-primary-600 via-indigo-600 to-secondary-500" />

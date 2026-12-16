@@ -81,7 +81,7 @@ const StudentResults = () => {
                             <Icon icon={s.icon} className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <div className="text-2xl font-extrabold text-slate-800 dark:text-white">{s.value}</div>
+                            <div className="text-2xl font-semibold text-slate-800 dark:text-white">{s.value}</div>
                             <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
                         </div>
                     </div>
@@ -119,7 +119,7 @@ const StudentResults = () => {
                         <thead>
                             <tr className="border-b dark:border-slate-800 bg-slate-50 dark:bg-[#0d0d0d]">
                                 {["Type", "Title", "Subject", "Score", "Feedback", "Submitted On"].map(h => (
-                                    <th key={h} className="px-5 py-3 text-left text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400">{h}</th>
+                                    <th key={h} className="px-5 py-3 text-left text-xs font-bold text-slate-500 dark:text-slate-400">{h}</th>
                                 ))}
                             </tr>
                         </thead>

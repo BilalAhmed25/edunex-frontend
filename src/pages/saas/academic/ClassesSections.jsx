@@ -395,8 +395,12 @@ const ClassesSections = () => {
 
                                         <Dropdown
                                             label={
-                                                <span className="h-7 w-7 rounded-full bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm transition-colors">
-                                                    <Icon icon="ph:dots-three-bold" className="text-base" />
+                                                <span className="inline-flex items-center justify-end py-0.5 text-white hover:opacity-80 transition-opacity">
+                                                    <svg width="6" height="20" viewBox="0 0 6 20" fill="currentColor" aria-hidden="true">
+                                                        <circle cx="3" cy="3" r="2.2" />
+                                                        <circle cx="3" cy="10" r="2.2" />
+                                                        <circle cx="3" cy="17" r="2.2" />
+                                                    </svg>
                                                 </span>
                                             }
                                             classMenuItems="w-[180px] top-[34px] z-50 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F]"
@@ -671,7 +675,7 @@ const ClassesSections = () => {
                 className="max-w-xl"
             >
                 <div className="space-y-6 py-2">
-                    <form onSubmit={handleAddSectionOverride} className="flex gap-3 items-start">
+                    <form onSubmit={handleAddSectionOverride} className="flex gap-3 items-center">
                         <div className="flex-grow">
                             <Textinput
                                 name="sectionName"
@@ -679,16 +683,15 @@ const ClassesSections = () => {
                                 value={sectionName}
                                 onChange={(e) => setSectionName(e.target.value)}
                                 autoComplete="off"
+                                icon="ph:layout-bold"
                             />
                         </div>
-                        <div className="pt-0.5">
-                            <Button
-                                type="submit"
-                                text={editSectionId ? "Update" : "Add"}
-                                icon={editSectionId ? "ph:pencil-line" : "ph:plus-bold"}
-                                className="btn-primary px-4 py-3"
-                            />
-                        </div>
+                        <Button
+                            type="submit"
+                            text={editSectionId ? "Update" : "Add"}
+                            icon={editSectionId ? "ph:pencil-line" : "ph:plus-bold"}
+                            className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                        />
                     </form>
 
                     <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-3 border dark:border-slate-800">

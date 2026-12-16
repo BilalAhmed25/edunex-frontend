@@ -310,13 +310,13 @@ const TeacherGradebook = () => {
                         )}
                         {gradeTarget.submission?.TextResponse && (
                             <div className="p-3 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336]">
-                                <div className="text-xs font-bold text-slate-400 tracking-wider mb-1">Student Response</div>
+                                <div className="text-xs font-bold text-slate-400 mb-1">Student Response</div>
                                 <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{gradeTarget.submission.TextResponse}</p>
                             </div>
                         )}
                         {gradeTarget.submission?.Answers && tab === "assessments" && (
                             <div className="p-3 bg-slate-50 dark:bg-[#0d0d0d] rounded-xl border dark:border-[#2f3336]">
-                                <div className="text-xs font-bold text-slate-400 tracking-wider mb-1">Submitted Answers (MCQ Auto-score: {gradeTarget.submission.AutoScore})</div>
+                                <div className="text-xs font-bold text-slate-400 mb-1">Submitted Answers (MCQ Auto-score: {gradeTarget.submission.AutoScore})</div>
                             </div>
                         )}
 

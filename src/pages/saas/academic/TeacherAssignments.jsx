@@ -119,7 +119,7 @@ const TeacherAssignments = () => {
             Cell: ({ row }) => (
                 <div className="flex flex-col">
                     <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{row.original.ClassName}</span>
-                    {row.original.SectionName && <span className="text-xs text-slate-400 font-bold tracking-wider">Section: {row.original.SectionName}</span>}
+                    {row.original.SectionName && <span className="text-xs text-slate-400 font-bold">Section: {row.original.SectionName}</span>}
                 </div>
             )
         },

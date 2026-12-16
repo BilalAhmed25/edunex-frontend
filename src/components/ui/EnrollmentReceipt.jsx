@@ -82,7 +82,7 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
     return (
         <div
             className="printable-paper bg-white w-[210mm] min-w-[210mm] min-h-[297mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
-            style={{ fontFamily: "'Poppins', 'Inter', system-ui, sans-serif" }}
+            style={{ fontFamily: "'Google Sans Flex', system-ui, sans-serif" }}
         >
             <div>
                 {/* Top Institutional Accent Bar */}

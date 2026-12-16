@@ -159,7 +159,7 @@ const ExamInterface = ({ assessment, onSubmit, onClose }) => {
             <div className="flex flex-1 overflow-hidden">
                 {/* Question Navigator (sidebar) */}
                 <div className="w-64 border-r border-slate-800 bg-slate-900 p-4 overflow-y-auto flex-shrink-0">
-                    <div className="text-xs font-bold text-slate-500 tracking-wider mb-3">Questions</div>
+                    <div className="text-xs font-bold text-slate-500 mb-3">Questions</div>
                     <div className="grid grid-cols-5 gap-1.5">
                         {questions.map((_, qi) => {
                             const isAns = isText ? !!textAnswers[qi]?.trim() : answers[qi] !== undefined;

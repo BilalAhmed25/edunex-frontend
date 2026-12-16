@@ -52,13 +52,13 @@ const TeacherClasses = () => {
             {/* Filters */}
             <div className="flex flex-col md:flex-row gap-4 justify-between items-end bg-white dark:bg-[#111111] border dark:border-[#2f3336] p-4 rounded-2xl">
                 <div className="space-y-3 w-full md:w-auto">
-                    <div className="text-xs font-bold text-slate-400 tracking-widest px-1">Select Session Day</div>
+                    <div className="text-xs font-bold text-slate-400 px-1">Select Session Day</div>
                     <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                         {[1, 2, 3, 4, 5, 6].map(d => (
                             <button
                                 key={d}
                                 onClick={() => setSelectedDay(d)}
-                                className={`flex-shrink-0 px-5 py-2 rounded-lg text-xs font-semibold tracking-widest border transition-all ${selectedDay === d ? "bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/20" : "bg-slate-50 dark:bg-slate-800 border-transparent text-slate-500 hover:bg-slate-100"}`}
+                                className={`flex-shrink-0 px-5 py-2 rounded-lg text-xs font-semibold border transition-all ${selectedDay === d ? "bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/20" : "bg-slate-50 dark:bg-slate-800 border-transparent text-slate-500 hover:bg-slate-100"}`}
                             >
                                 {dayMap[d].substring(0, 3)}
                             </button>
@@ -68,7 +68,7 @@ const TeacherClasses = () => {
 
                 {isAdmin && (
                     <div className="space-y-3 w-full md:w-64">
-                        <div className="text-xs font-bold text-slate-400 tracking-widest px-1">Faculty Member</div>
+                        <div className="text-xs font-bold text-slate-400 px-1">Faculty Member</div>
                         <select
                             value={selectedStaff}
                             onChange={(e) => setSelectedStaff(e.target.value)}
@@ -89,7 +89,7 @@ const TeacherClasses = () => {
             ) : filteredSchedule.length === 0 ? (
                 <div className="card p-20 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl flex flex-col items-center justify-center text-center opacity-30">
                     <Icon icon="ph:calendar-x-light" className="text-7xl mb-4" />
-                    <h3 className="text-xl font-black tracking-widest">No Sessions Found</h3>
+                    <h3 className="text-xl font-semibold">No Sessions Found</h3>
                     <p className="text-sm font-medium max-w-xs mx-auto mt-2">There are no classes scheduled for the selected day or faculty member.</p>
                 </div>
             ) : (
@@ -98,7 +98,7 @@ const TeacherClasses = () => {
                         <div key={idx} className="group relative card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl hover:border-primary-500/50 hover:shadow-2xl hover:shadow-primary-500/10 transition-all duration-300">
                             {/* Time Badge */}
                             <div className="absolute top-4 right-4 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
-                                <span className="text-xs font-black text-slate-600 dark:text-slate-300">{item.StartTime?.substring(0, 5)} - {item.EndTime?.substring(0, 5)}</span>
+                                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{item.StartTime?.substring(0, 5)} - {item.EndTime?.substring(0, 5)}</span>
                             </div>
 
                             <div className="space-y-5">
@@ -107,21 +107,21 @@ const TeacherClasses = () => {
                                         <Icon icon={item.IsBreak ? "ph:coffee-bold" : "ph:folders-bold"} className="w-6 h-6" />
                                     </div>
                                     <div>
-                                        <div className="text-xs font-black text-slate-400 tracking-widest leading-none mb-1">Subject</div>
-                                        <h4 className="text-lg font-black text-slate-800 dark:text-white leading-tight">{item.SubjectName}</h4>
+                                        <div className="text-xs font-semibold text-slate-400 leading-none mb-1">Subject</div>
+                                        <h4 className="text-lg font-semibold text-slate-800 dark:text-white leading-tight">{item.SubjectName}</h4>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4 pt-4 border-t dark:border-slate-800">
                                     <div>
-                                        <div className="text-xs font-black text-slate-400 mb-1">Class & Section</div>
+                                        <div className="text-xs font-semibold text-slate-400 mb-1">Class & Section</div>
                                         <div className="flex items-center gap-1.5">
                                             <Icon icon="ph:users-bold" className="w-3.5 h-3.5 text-slate-400" />
                                             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{item.ClassName} - {item.SectionName || "All"}</span>
                                         </div>
                                     </div>
                                     <div>
-                                        <div className="text-xs font-black text-slate-400 mb-1">Location</div>
+                                        <div className="text-xs font-semibold text-slate-400 mb-1">Location</div>
                                         <div className="flex items-center gap-1.5">
                                             <Icon icon="ph:map-pin-bold" className="w-3.5 h-3.5 text-slate-400" />
                                             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Room {item.RoomNo || "Main Hall"}</span>

@@ -56,7 +56,7 @@
   }
 
   >.menu-link {
-    @apply flex text-gray-600 font-medium dark:text-gray-300 text-sm capitalize px-6 py-3 cursor-pointer;
+    @apply flex text-gray-600 font-medium dark:text-gray-300 text-sm capitalize px-6 py-[9px] cursor-pointer hover:bg-white/80 dark:hover:bg-white/[0.05] transition-colors;
   }
 
   .menu-icon {

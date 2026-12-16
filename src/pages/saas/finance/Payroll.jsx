@@ -188,8 +188,8 @@ const Payroll = () => {
                 return (
                     <div className="flex flex-col min-w-[120px] py-1">
                         <div className="flex justify-between items-end mb-1">
-                            <span className="text-sm font-black text-slate-800 dark:text-slate-100">{effective} <small className="text-xs font-bold text-slate-400 not-italic">Days</small></span>
-                            <span className={`text-xs font-black ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
+                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{effective} <small className="text-xs font-bold text-slate-400 not-italic">Days</small></span>
+                            <span className={`text-xs font-semibold ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
                         </div>
                         {/* Progress Bar */}
                         <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2">
@@ -200,10 +200,10 @@ const Payroll = () => {
                         </div>
                         {/* Breakdown Tags */}
                         <div className="flex flex-wrap gap-1">
-                            <span className="px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-500/10 text-success-600 text-xs font-black tracking-tighter">P: {value.Present}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-600 text-xs font-black tracking-tighter">L: {value.Late}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/10 text-primary-600 text-xs font-black tracking-tighter">H: {value.HalfDay}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-xs font-black tracking-tighter">A: {value.Absent}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-500/10 text-success-600 text-xs font-semibold tracking-tighter">P: {value.Present}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-600 text-xs font-semibold tracking-tighter">L: {value.Late}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/10 text-primary-600 text-xs font-semibold tracking-tighter">H: {value.HalfDay}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-xs font-semibold tracking-tighter">A: {value.Absent}</span>
                         </div>
                     </div>
                 );
@@ -242,14 +242,14 @@ const Payroll = () => {
             Header: "Net Payable",
             Cell: ({ row }) => {
                 const net = row.original.Status === 'Paid' ? row.original.SavedNetSalary : (row.original.AttendanceSalary + row.original.Bonus - row.original.Deductions);
-                return <span className="font-black text-primary-600 text-sm">Rs. {parseFloat(net).toLocaleString()}</span>;
+                return <span className="font-semibold text-primary-600 text-sm">Rs. {parseFloat(net).toLocaleString()}</span>;
             }
         },
         {
             Header: "Status",
             accessor: "Status",
             Cell: ({ value }) => (
-                <div className={`px-3 py-1 rounded-full w-fit text-xs font-black tracking-widest ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
+                <div className={`px-3 py-1 rounded-full w-fit text-xs font-semibold ${value === 'Paid' ? 'bg-green-100 text-success-600' : value === 'Generated' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
                     {value}
                 </div>
             )

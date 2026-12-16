@@ -342,9 +342,13 @@ const Subjects = () => {
                                                     e.stopPropagation();
                                                     setOpenMenuId(openMenuId === subject.ID ? null : subject.ID);
                                                 }}
-                                                className="h-7 w-7 rounded-full bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors"
+                                                className="inline-flex items-center justify-end py-0.5 text-slate-800 dark:text-white hover:opacity-75 transition-opacity"
                                             >
-                                                <Icon icon="ph:dots-three-bold" className="w-4 h-4" />
+                                                <svg width="6" height="20" viewBox="0 0 6 20" fill="currentColor" aria-hidden="true">
+                                                    <circle cx="3" cy="3" r="2.2" />
+                                                    <circle cx="3" cy="10" r="2.2" />
+                                                    <circle cx="3" cy="17" r="2.2" />
+                                                </svg>
                                             </button>
 
                                             {openMenuId === subject.ID && (
@@ -400,7 +404,7 @@ const Subjects = () => {
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                                <Icon icon="ph:chalkboard-teacher-bold" className="w-3.5 h-3.5 text-slate-400" />
+                                                <Icon icon="ph:chalkboard-teacher-bold" className="w-5 h-5 text-slate-400 shrink-0" />
                                                 Assigned Classes
                                             </span>
                                             <button

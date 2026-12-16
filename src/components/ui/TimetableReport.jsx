@@ -116,7 +116,7 @@ const TimetableReport = ({
     return (
         <div
             className="printable-paper bg-white w-[297mm] min-w-[297mm] h-[210mm] max-h-[210mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
-            style={{ fontFamily: "'Poppins', 'Inter', system-ui, sans-serif" }}
+            style={{ fontFamily: "'Google Sans Flex', system-ui, sans-serif" }}
         >
             <div className="shrink-0">
                 <div className="h-1.5 w-full bg-gradient-to-r from-primary-600 via-indigo-600 to-secondary-500" />

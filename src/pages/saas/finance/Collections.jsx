@@ -73,7 +73,7 @@ const Collections = () => {
         {
             Header: "Voucher #",
             accessor: "VoucherNumber",
-            Cell: ({ value }) => <span className="font-black text-primary-400 text-xs">{value}</span>
+            Cell: ({ value }) => <span className="font-semibold text-primary-400 text-xs">{value}</span>
         },
         {
             Header: "Issue Date",
@@ -93,8 +93,8 @@ const Collections = () => {
                         <Icon icon="ph:user-bold" className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                        <div className="font-black text-xs text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-xs text-slate-400 font-bold tracking-widest leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
+                        <div className="font-semibold text-xs text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
+                        <div className="text-xs text-slate-400 font-bold leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
                     </div>
                 </div>
             )
@@ -106,7 +106,7 @@ const Collections = () => {
                 <div className="flex items-center gap-2 group">
                     <Badge
                         label={`${row.original.PayableAmount.toLocaleString()} ${value}`}
-                        className={`px-3 py-1 rounded tracking-wider ${value === 'Paid' ? 'badge-soft-success border-success-200' :
+                        className={`px-3 py-1 rounded ${value === 'Paid' ? 'badge-soft-success border-success-200' :
                             value === 'Pending' ? 'badge-soft-warning border-warning-200' : 'badge-soft-danger border-danger-200'
                             }`}
                     />
@@ -230,12 +230,12 @@ const Collections = () => {
 
                         <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
                             <div>
-                                <h4 className="text-xl font-black text-slate-900 leading-none mb-1">Financial Audit Ledger</h4>
+                                <h4 className="text-xl font-semibold text-slate-900 leading-none mb-1">Financial Audit Ledger</h4>
                                 <p className="text-xs text-slate-500 font-bold">{moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
                                 <p className="text-xs text-slate-400 font-bold leading-none mb-1">Generated On</p>
-                                <p className="text-xs font-black text-slate-700">{moment().format('DD MMM YYYY - hh:mm A')}</p>
+                                <p className="text-xs font-semibold text-slate-700">{moment().format('DD MMM YYYY - hh:mm A')}</p>
                             </div>
                         </div>
 

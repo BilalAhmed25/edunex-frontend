@@ -365,7 +365,7 @@ const TeacherAssessments = () => {
                     {/* ── Question Builder ───────────────────────────────────── */}
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <h4 className="font-bold text-slate-700 dark:text-slate-200 text-sm tracking-wider flex items-center gap-2">
+                            <h4 className="font-bold text-slate-700 dark:text-slate-200 text-sm flex items-center gap-2">
                                 <Icon icon="ph:question-bold" className="w-4 h-4 text-primary-500" />
                                 Questions ({questions.length})
                             </h4>

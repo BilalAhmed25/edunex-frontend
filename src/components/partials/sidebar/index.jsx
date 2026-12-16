@@ -37,7 +37,7 @@ const Sidebar = () => {
         <div className={isSemiDark ? "dark" : ""}>
             <div
                 className={clsx(
-                    " sidebar-wrapper bg-white dark:bg-[#111111] border-r dark:border-[#2f3336]  ",
+                    " sidebar-wrapper bg-[#f4f6fa] dark:bg-[#111111] border-r border-slate-200/90 dark:border-[#2f3336]  ",
                     {
                         "w-[72px] close_sidebar": collapsed,
                         "w-[280px]": !collapsed,

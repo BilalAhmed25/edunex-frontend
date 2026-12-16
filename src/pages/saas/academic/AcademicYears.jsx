@@ -53,18 +53,14 @@ const AcademicYears = () => {
                 const isActive = Boolean(row.original.IsActive);
                 return (
                     <div className="flex items-center gap-3 min-w-[200px]">
-                        <div
-                            className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        <Icon
+                            icon={isActive ? "ph:calendar-check-duotone" : "ph:calendar-blank-duotone"}
+                            className={`w-8 h-8 shrink-0 ${
                                 isActive
-                                    ? "bg-gradient-to-br from-primary-500/15 to-secondary-500/15 text-primary-600 dark:text-primary-400"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                                    ? "text-primary-600 dark:text-primary-400"
+                                    : "text-slate-400 dark:text-slate-500"
                             }`}
-                        >
-                            <Icon
-                                icon={isActive ? "ph:calendar-check-duotone" : "ph:calendar-blank-duotone"}
-                                className="w-5 h-5"
-                            />
-                        </div>
+                        />
                         <div className="min-w-0">
                             <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
                                 {row.original.Name}

@@ -19,7 +19,7 @@ const CircularProgress = ({ pct, size = 120, strokeWidth = 10 }) => {
                 <circle cx={size / 2} cy={size / 2} r={radius} stroke="currentColor" strokeWidth={strokeWidth} fill="transparent" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" className="text-primary-500 transition-all duration-1000 ease-out" />
             </svg>
             <div className="absolute flex flex-col items-center">
-                <span className="text-2xl font-black text-slate-800 dark:text-white leading-none">{pct}%</span>
+                <span className="text-2xl font-semibold text-slate-800 dark:text-white leading-none">{pct}%</span>
                 <span className="text-xs font-bold text-slate-400 mt-0.5 tracking-tight">Present</span>
             </div>
         </div>
@@ -101,15 +101,15 @@ const StudentAttendance = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Left: Summary Card */}
                 <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl shadow-none flex flex-col items-center justify-center text-center space-y-6">
-                    <div className="text-xs font-bold text-slate-400 tracking-widest">Attendance Health</div>
+                    <div className="text-xs font-bold text-slate-400">Attendance Health</div>
                     <CircularProgress pct={pct} />
                     <div className="grid grid-cols-2 gap-x-8 gap-y-4 w-full pt-4 border-t dark:border-slate-800">
                         <div>
-                            <div className="text-xl font-black text-slate-800 dark:text-white">{data.summary.presentCount || 0}</div>
+                            <div className="text-xl font-semibold text-slate-800 dark:text-white">{data.summary.presentCount || 0}</div>
                             <div className="text-xs font-bold text-slate-400">Days Present</div>
                         </div>
                         <div>
-                            <div className="text-xl font-black text-danger-500">{data.summary.absentCount || 0}</div>
+                            <div className="text-xl font-semibold text-danger-500">{data.summary.absentCount || 0}</div>
                             <div className="text-xs font-bold text-slate-400">Days Absent</div>
                         </div>
                     </div>
@@ -162,7 +162,7 @@ const StudentAttendance = () => {
                                 ))}
                             </div>
                         )}
-                        <div className="mt-8 flex items-center gap-6 text-xs font-bold tracking-widest text-slate-400">
+                        <div className="mt-8 flex items-center gap-6 text-xs font-bold text-slate-400">
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-success-500" /><span className="dark:text-slate-500">Present</span></div>
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-danger-500" /><span className="dark:text-slate-500">Absent</span></div>
                             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800" /><span className="dark:text-slate-500">No Record</span></div>

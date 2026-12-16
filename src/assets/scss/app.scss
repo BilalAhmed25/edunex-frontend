@@ -239,14 +239,29 @@ html[dir="rtl"] {
 }
 
 .Toastify__toast {
-  font-family: "Poppins", sans-serif !important;
+  font-family: "Google Sans Flex", sans-serif !important;
   border-radius: 8px !important;
 }
 
-/* Global solid UI reset: remove all shadows */
+/* Global solid UI reset: remove all shadows & tune Google Sans Flex optical sizing */
 * {
-  font-family: 'Poppins', sans-serif !important;
+  font-family: 'Google Sans Flex', sans-serif !important;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
   box-shadow: none !important;
+}
+
+/* Google Sans Flex has a slightly smaller x-height at 12px; gently lift UI micro sizes outside printable documents */
+body:not(.printing) {
+  .text-xs {
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.2rem;
+  }
+
+  .printable-paper .text-xs {
+    font-size: 0.75rem; /* preserve exact 12px on A4/A5 prints */
+    line-height: 1rem;
+  }
 }
 
 .shadow,
