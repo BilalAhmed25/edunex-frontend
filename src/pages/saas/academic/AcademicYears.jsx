@@ -132,7 +132,7 @@ const AcademicYears = () => {
                 </div>
             )}
 
-            <Modal title="Create Academic Session" activeModal={isOpen} onClose={() => setIsOpen(false)}>
+            <Modal title="Create Academic Session" activeModal={isOpen} onClose={() => setIsOpen(false)} className="max-w-2xl">
                 <form onSubmit={onSubmit} className="space-y-5 py-2">
                     <Textinput
                         name="name"
