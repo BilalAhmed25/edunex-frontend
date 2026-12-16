@@ -177,7 +177,7 @@ const UserProfile = () => {
                 {/* Card Header */}
                 <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2.5">
-                        <Icon icon="ph:identification-card-duotone" className="text-xl text-primary-600 dark:text-primary-400" />
+                        <Icon icon="ph:identification-card-duotone" className="w-7 h-7 text-primary-600 dark:text-primary-400 shrink-0" />
                         <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
                             Full Profile Details
                         </h3>
@@ -244,14 +244,12 @@ const UserProfile = () => {
                         {/* Column 1: Academic & Experience */}
                         <div className="lg:pr-6 space-y-4">
                             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:graduation-cap" className="text-base text-slate-500 dark:text-slate-400" />
+                                <Icon icon="ph:graduation-cap" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <span>Academic &amp; Experience</span>
                             </h4>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:student" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:student-duotone" className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Qualification</p>
                                     <p className={`text-sm mt-0.5 mb-0 ${profileData?.Qualification ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
@@ -260,10 +258,8 @@ const UserProfile = () => {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:chart-bar" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:chart-bar-duotone" className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Experience</p>
                                     <p className={`text-sm mt-0.5 mb-0 ${profileData?.Experience ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
@@ -276,14 +272,12 @@ const UserProfile = () => {
                         {/* Column 2: Personal Identity */}
                         <div className="lg:px-6 space-y-4">
                             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:user" className="text-base text-slate-500 dark:text-slate-400" />
+                                <Icon icon="ph:user" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <span>Personal Identity</span>
                             </h4>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:gender-intersex" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:gender-intersex-duotone" className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Gender</p>
                                     <p className={`text-sm mt-0.5 mb-0 capitalize ${profileData?.Gender ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
@@ -292,10 +286,8 @@ const UserProfile = () => {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:calendar-blank" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:calendar-blank-duotone" className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Date of Birth</p>
                                     <p className={`text-sm mt-0.5 mb-0 ${profileData?.DOB ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
@@ -308,14 +300,12 @@ const UserProfile = () => {
                         {/* Column 3: Contact & Location */}
                         <div className="lg:pl-6 space-y-4">
                             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:map-pin" className="text-base text-slate-500 dark:text-slate-400" />
+                                <Icon icon="ph:map-pin" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <span>Contact &amp; Location</span>
                             </h4>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:envelope-simple" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:envelope-simple-duotone" className="w-6 h-6 text-primary-600 dark:text-primary-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Email Address</p>
                                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5 mb-0 break-all">
@@ -324,10 +314,8 @@ const UserProfile = () => {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:phone" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:phone-duotone" className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Contact Number</p>
                                     <p className={`text-sm mt-0.5 mb-0 ${profileData?.Phone ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
@@ -336,10 +324,8 @@ const UserProfile = () => {
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-3">
-                                <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:map-pin" className="text-base" />
-                                </div>
+                            <div className="flex items-center gap-3">
+                                <Icon icon="ph:map-pin-duotone" className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 mb-0">Residential Address</p>
                                     <p className={`text-sm mt-0.5 mb-0 ${profileData?.Address ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-500 dark:text-slate-400 italic"}`}>
@@ -357,9 +343,7 @@ const UserProfile = () => {
                         </h4>
                         <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5 min-w-0">
-                                <div className="h-10 w-10 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                                    <Icon icon="ph:shield-check-bold" className="text-xl" />
-                                </div>
+                                <Icon icon="ph:shield-check-duotone" className="w-8 h-8 text-amber-500 shrink-0" />
                                 <div className="min-w-0">
                                     <h5 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                                         Update Password
