@@ -5,18 +5,22 @@ import Modal from "@/components/ui/Modal";
 import { useReactToPrint } from "react-to-print";
 import html2pdf from "html2pdf.js";
 
-const A4_WIDTH_PX = 794; // 210mm at 96 DPI
-const A4_HEIGHT_PX = 1123; // 297mm at 96 DPI
+const A4_PORTRAIT_WIDTH_PX = 794; // 210mm at 96 DPI
+const A4_PORTRAIT_HEIGHT_PX = 1123; // 297mm at 96 DPI
 
-const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
+const ReportViewer = ({ title = "Report Preview", orientation = "portrait", onClose, children }) => {
+    const isLandscape = orientation === "landscape";
+    const pageWidthPx = isLandscape ? A4_PORTRAIT_HEIGHT_PX : A4_PORTRAIT_WIDTH_PX;
+    const pageHeightPx = isLandscape ? A4_PORTRAIT_WIDTH_PX : A4_PORTRAIT_HEIGHT_PX;
+
     const reportRef = useRef(null);
     const previewContainerRef = useRef(null);
     const [processing, setProcessing] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [scale, setScale] = useState(1);
-    const [docHeight, setDocHeight] = useState(A4_HEIGHT_PX);
+    const [docHeight, setDocHeight] = useState(pageHeightPx);
 
-    // Measure available container width & document height so A4 preserves exact 210mm x 297mm proportions on mobile
+    // Measure available container width & document height so A4 preserves exact proportions on mobile
     useEffect(() => {
         const updateScale = () => {
             const container = previewContainerRef.current;
@@ -27,11 +31,11 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                     (parseFloat(style.paddingLeft) || 0) +
                     (parseFloat(style.paddingRight) || 0);
                 const availWidth = Math.max(240, container.clientWidth - padX);
-                const nextScale = Math.min(1, availWidth / A4_WIDTH_PX);
+                const nextScale = Math.min(1, availWidth / pageWidthPx);
                 setScale(nextScale);
             }
             if (docEl) {
-                setDocHeight(Math.max(A4_HEIGHT_PX, docEl.scrollHeight || A4_HEIGHT_PX));
+                setDocHeight(Math.max(pageHeightPx, docEl.scrollHeight || pageHeightPx));
             }
         };
 
@@ -95,10 +99,10 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                 scale: 2,
                 useCORS: true,
                 logging: false,
-                width: A4_WIDTH_PX,
-                windowWidth: A4_WIDTH_PX,
+                width: pageWidthPx,
+                windowWidth: pageWidthPx,
             },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            jsPDF: { unit: "mm", format: "a4", orientation: isLandscape ? "landscape" : "portrait" },
         };
 
         try {
@@ -125,7 +129,7 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 no-print">
                     <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <Icon icon="ph:file-text-duotone" className="text-base text-primary-500" />
-                        <span>A4 Document (210mm × 297mm)</span>
+                        <span>{isLandscape ? "A4 Landscape (297mm × 210mm)" : "A4 Document (210mm × 297mm)"}</span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
@@ -153,7 +157,7 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                 >
                     <div
                         style={{
-                            width: `${A4_WIDTH_PX * effectiveScale}px`,
+                            width: `${pageWidthPx * effectiveScale}px`,
                             height: `${docHeight * effectiveScale}px`,
                             position: "relative",
                             flexShrink: 0,
@@ -161,7 +165,7 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                     >
                         <div
                             style={{
-                                width: `${A4_WIDTH_PX}px`,
+                                width: `${pageWidthPx}px`,
                                 transform: `scale(${effectiveScale})`,
                                 transformOrigin: "top left",
                             }}
@@ -169,7 +173,11 @@ const ReportViewer = ({ title = "Report Preview", onClose, children }) => {
                             <div
                                 ref={reportRef}
                                 id="document-to-process"
-                                className="bg-white shadow-lg print:shadow-none w-[210mm] min-w-[210mm] min-h-[297mm] mx-auto"
+                                className={`bg-white shadow-lg print:shadow-none mx-auto ${
+                                    isLandscape
+                                        ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
+                                        : "w-[210mm] min-w-[210mm] min-h-[297mm]"
+                                }`}
                             >
                                 {children}
                             </div>

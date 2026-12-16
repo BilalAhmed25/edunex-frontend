@@ -8,6 +8,8 @@ import Checkbox from "@/components/ui/Checkbox";
 import Icon from "@/components/ui/Icon";
 import Modal from "@/components/ui/Modal";
 import PageHeader from "@/components/ui/PageHeader";
+import ReportViewer from "@/components/ui/ReportViewer";
+import TimetableReport from "@/components/ui/TimetableReport";
 import { toast } from "react-toastify";
 
 const ALL_DAYS = [
@@ -21,13 +23,13 @@ const ALL_DAYS = [
 ];
 
 const SUBJECT_PALETTES = [
-    "bg-violet-50 border-violet-200/90 text-violet-900 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-100",
-    "bg-sky-50 border-sky-200/90 text-sky-900 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-100",
-    "bg-emerald-50 border-emerald-200/90 text-emerald-900 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-100",
-    "bg-amber-50 border-amber-200/90 text-amber-900 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-100",
-    "bg-rose-50 border-rose-200/90 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-100",
-    "bg-cyan-50 border-cyan-200/90 text-cyan-900 dark:bg-cyan-500/15 dark:border-cyan-500/30 dark:text-cyan-100",
-    "bg-indigo-50 border-indigo-200/90 text-indigo-900 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-100",
+    "bg-gradient-to-br from-violet-100/90 via-purple-50 to-indigo-100/80 text-violet-900 dark:from-violet-500/20 dark:via-purple-500/10 dark:to-indigo-500/20 dark:text-violet-100",
+    "bg-gradient-to-br from-sky-100/90 via-blue-50 to-cyan-100/80 text-sky-900 dark:from-sky-500/20 dark:via-blue-500/10 dark:to-cyan-500/20 dark:text-sky-100",
+    "bg-gradient-to-br from-emerald-100/90 via-teal-50 to-green-100/80 text-emerald-900 dark:from-emerald-500/20 dark:via-teal-500/10 dark:to-green-500/20 dark:text-emerald-100",
+    "bg-gradient-to-br from-amber-100/90 via-yellow-50 to-orange-100/80 text-amber-900 dark:from-amber-500/20 dark:via-yellow-500/10 dark:to-orange-500/20 dark:text-amber-100",
+    "bg-gradient-to-br from-rose-100/90 via-pink-50 to-fuchsia-100/80 text-rose-900 dark:from-rose-500/20 dark:via-pink-500/10 dark:to-fuchsia-500/20 dark:text-rose-100",
+    "bg-gradient-to-br from-cyan-100/90 via-teal-50 to-sky-100/80 text-cyan-900 dark:from-cyan-500/20 dark:via-teal-500/10 dark:to-sky-500/20 dark:text-cyan-100",
+    "bg-gradient-to-br from-indigo-100/90 via-blue-50 to-violet-100/80 text-indigo-900 dark:from-indigo-500/20 dark:via-blue-500/10 dark:to-violet-500/20 dark:text-indigo-100",
 ];
 
 const toMinutes = (t) => {
@@ -130,6 +132,97 @@ const TimetableManager = () => {
     const [copyModalOpen, setCopyModalOpen] = useState(false);
     const [copyTargets, setCopyTargets] = useState([]);
     const [copying, setCopying] = useState(false);
+
+    // Versioning (Draft -> Publish -> Dated Archive)
+    const [versions, setVersions] = useState([]);
+    const [isDraft, setIsDraft] = useState(false);
+    const [publishing, setPublishing] = useState(false);
+    const [historyModalOpen, setHistoryModalOpen] = useState(false);
+    const [restoringVersionId, setRestoringVersionId] = useState(null);
+    const [printPayload, setPrintPayload] = useState(null);
+    const [loadingPrintVersionId, setLoadingPrintVersionId] = useState(null);
+
+    const handlePrintCurrent = () => {
+        const latestPublished = versions.find((v) => v.Status === "published");
+        setPrintPayload({
+            shift: activeShift,
+            dayValue: activeDay,
+            slots: shiftSlots,
+            entries: allEntries,
+            columns,
+            status: isDraft ? "draft" : "published",
+            versionLabel: isDraft
+                ? "Unpublished Draft"
+                : latestPublished?.VersionLabel || "Current Schedule",
+            publishedAt: isDraft ? null : latestPublished?.PublishedAt || null,
+        });
+    };
+
+    const handlePrintVersion = async (v) => {
+        if (loadingPrintVersionId) return;
+        setLoadingPrintVersionId(v.ID);
+        try {
+            const res = await get(`/academic/timetable/versions/${v.ID}`);
+            const data = res?.data || {};
+            const snap = data.snapshot || { slots: [], entries: [] };
+            setPrintPayload({
+                shift: v.Shift || activeShift,
+                dayValue: activeDay,
+                slots: snap.slots || [],
+                entries: snap.entries || [],
+                columns: [],
+                status: v.Status === "published" ? "published" : "archived",
+                versionLabel: v.VersionLabel,
+                publishedAt: v.PublishedAt,
+            });
+        } catch (err) {
+            toast.error("Failed to load version for printing");
+        } finally {
+            setLoadingPrintVersionId(null);
+        }
+    };
+
+    const fetchVersions = useCallback(async (shiftVal) => {
+        try {
+            const res = await get(`/academic/timetable/versions?shift=${encodeURIComponent(shiftVal || "Morning")}`);
+            setVersions(Array.isArray(res?.data) ? res.data : []);
+        } catch (_) {}
+    }, []);
+
+    useEffect(() => {
+        fetchVersions(activeShift);
+    }, [activeShift, fetchVersions]);
+
+    const handlePublishSchedule = async () => {
+        if (publishing) return;
+        setPublishing(true);
+        try {
+            const res = await post("/academic/timetable/publish", { shift: activeShift });
+            toast.success(res?.data?.message || "Schedule published and previous version archived");
+            setIsDraft(false);
+            fetchVersions(activeShift);
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to publish schedule");
+        } finally {
+            setPublishing(false);
+        }
+    };
+
+    const handleRestoreVersion = async (v) => {
+        if (restoringVersionId) return;
+        setRestoringVersionId(v.ID);
+        try {
+            const res = await post(`/academic/timetable/versions/${v.ID}/restore`, {});
+            toast.success(res?.data?.message || "Version restored as Draft");
+            setIsDraft(true);
+            setHistoryModalOpen(false);
+            fetchAll();
+        } catch (err) {
+            toast.error(err.response?.data || "Failed to restore version");
+        } finally {
+            setRestoringVersionId(null);
+        }
+    };
 
     const fetchAll = useCallback(async () => {
         try {
@@ -393,6 +486,7 @@ const TimetableManager = () => {
                     sectionID: col.sectionID,
                 });
                 toast.success("Period moved");
+                setIsDraft(true);
             } else {
                 await post("/academic/timetable", {
                     dayOfWeek: activeDay,
@@ -404,6 +498,7 @@ const TimetableManager = () => {
                     replaceExisting: Boolean(existingEntry),
                 });
                 toast.success(existingEntry ? "Period updated" : "Period assigned");
+                setIsDraft(true);
             }
             fetchAll();
         } catch (err) {
@@ -463,6 +558,7 @@ const TimetableManager = () => {
                 replaceExisting: Boolean(cellModal.existingEntry),
             });
             toast.success(cellModal.existingEntry ? "Schedule updated" : "Period assigned");
+            setIsDraft(true);
             setCellModal(null);
             fetchAll();
         } catch (err) {
@@ -735,6 +831,51 @@ const TimetableManager = () => {
                             className="btn-primary px-3.5 py-2 rounded-xl text-xs whitespace-nowrap"
                             onClick={openNewPeriodModal}
                         />
+
+                        <button
+                            type="button"
+                            onClick={handlePrintCurrent}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary-400 hover:text-primary-600 transition-colors"
+                            title="Print current or draft timetable"
+                        >
+                            <Icon icon="ph:printer-bold" className="text-sm" />
+                            <span>Print</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                fetchVersions(activeShift);
+                                setHistoryModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary-400 hover:text-primary-600 transition-colors"
+                            title="View Archived Versions"
+                        >
+                            <Icon icon="ph:clock-counter-clockwise-bold" className="text-sm" />
+                            <span>History{versions.length > 0 ? ` (${versions.length})` : ""}</span>
+                        </button>
+
+                        {isDraft && (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                Draft
+                            </span>
+                        )}
+
+                        <button
+                            type="button"
+                            disabled={publishing || !isDraft}
+                            onClick={handlePublishSchedule}
+                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors ${
+                                isDraft
+                                    ? "bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                                    : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed shadow-none"
+                            }`}
+                            title={isDraft ? "Publish current draft and archive previous version" : "Make changes to enable publishing"}
+                        >
+                            <Icon icon={publishing ? "ph:spinner-gap-bold animate-spin" : "ph:cloud-arrow-up-bold"} className="text-sm" />
+                            <span>{publishing ? "Publishing..." : "Publish"}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -995,11 +1136,7 @@ const TimetableManager = () => {
                                         >
                                             {/* First Column: Period Card */}
                                             <td className="sticky left-0 z-10 bg-white dark:bg-[#14161F] px-3.5 py-3 border-r border-slate-200/80 dark:border-slate-800 align-middle">
-                                                <div
-                                                    className={`group relative flex items-center justify-between gap-2 pl-2.5 border-l-4 ${
-                                                        isBreak ? "border-l-amber-400" : "border-l-primary-500"
-                                                    }`}
-                                                >
+                                                <div className="group relative flex items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2.5 min-w-0">
                                                         <div
                                                             className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
@@ -1025,12 +1162,12 @@ const TimetableManager = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                                    <div className="flex items-center gap-0.5 shrink-0">
                                                         <button
                                                             type="button"
                                                             onClick={() => openEditPeriodModal(slot)}
-                                                            className="p-1 rounded text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                            title="Edit Period"
+                                                            className="p-1 rounded text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                                            title="Rename / Edit Period"
                                                         >
                                                             <Icon icon="ph:pencil-simple-bold" className="text-xs" />
                                                         </button>
@@ -1086,8 +1223,11 @@ const TimetableManager = () => {
                                                                 : "bg-danger-50/35 dark:bg-danger-500/5"
                                                         : "";
 
+                                                    const isTeacherLeft = Boolean(entry?.TeacherInactive) || (entry && !String(entry.StaffName || "").trim());
                                                     const subjectStyle = entry
-                                                        ? subjectColorMap.get(entry.SubjectID) || SUBJECT_PALETTES[0]
+                                                        ? isTeacherLeft
+                                                            ? "bg-slate-100/90 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500"
+                                                            : subjectColorMap.get(entry.SubjectID) || SUBJECT_PALETTES[0]
                                                         : "";
 
                                                     return (
@@ -1101,7 +1241,7 @@ const TimetableManager = () => {
                                                                 if (hoverCellKey === cellKey) setHoverCellKey(null);
                                                             }}
                                                             onDrop={(e) => handleCellDrop(e, slot, col)}
-                                                            className={`p-2 border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 align-middle transition-colors ${dropHighlight}`}
+                                                            className={`${entry && dayWindow.ok ? "p-0 h-px" : "p-2"} border-r last:border-r-0 border-slate-200/70 dark:border-slate-800 align-middle transition-colors ${entry && dayWindow.ok && !draggingItem ? subjectStyle : ""} ${dropHighlight}`}
                                                             title={dragStatus && !dragStatus.ok ? dragStatus.reason : undefined}
                                                         >
                                                             {!dayWindow.ok ? (
@@ -1126,14 +1266,16 @@ const TimetableManager = () => {
                                                                         setHoverCellKey(null);
                                                                     }}
                                                                     onClick={() => openCellModal(slot, col)}
-                                                                    className={`group/card relative cursor-grab active:cursor-grabbing rounded-xl border p-2.5 transition-all hover:shadow-sm ${subjectStyle}`}
+                                                                    className="group/card relative h-full min-h-[68px] flex flex-col justify-between cursor-grab active:cursor-grabbing p-3 transition-opacity hover:opacity-90"
                                                                 >
                                                                     <div className="pr-5 text-xs font-bold leading-snug truncate">
                                                                         {entry.SubjectName}
                                                                     </div>
-                                                                    <div className="mt-1 flex items-center gap-1.5 text-xs opacity-80 truncate">
-                                                                        <Icon icon="ph:user-circle-bold" className="text-sm shrink-0" />
-                                                                        <span className="truncate">{entry.StaffName}</span>
+                                                                    <div className={`mt-1 flex items-center gap-1.5 text-xs truncate ${isTeacherLeft ? "text-slate-400 italic" : "opacity-80"}`}>
+                                                                        <Icon icon={isTeacherLeft ? "ph:user-minus-bold" : "ph:user-circle-bold"} className="text-sm shrink-0" />
+                                                                        <span className="truncate">
+                                                                            {isTeacherLeft ? "Teacher Left — Assign New" : entry.StaffName}
+                                                                        </span>
                                                                     </div>
                                                                     <button
                                                                         type="button"
@@ -1500,6 +1642,93 @@ const TimetableManager = () => {
                     </div>
                 </div>
             </Modal>
+
+            {/* Version History Modal */}
+            <Modal
+                title={`Timetable Version History (${activeShift})`}
+                activeModal={historyModalOpen}
+                onClose={() => setHistoryModalOpen(false)}
+                className="max-w-2xl"
+            >
+                <div className="space-y-3">
+                    {versions.length === 0 ? (
+                        <div className="py-8 text-center">
+                            <div className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-2.5 text-slate-400">
+                                <Icon icon="ph:clock-counter-clockwise-duotone" className="w-6 h-6" />
+                            </div>
+                            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                                No Published Versions Yet
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                                Click <strong>Publish Schedule</strong> to save a dated version. Publishing a new update automatically archives the previous schedule.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                            {versions.map((v) => {
+                                const isPublished = v.Status === "published";
+                                return (
+                                    <div
+                                        key={v.ID}
+                                        className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-[#2f3336] bg-white dark:bg-[#14161F]"
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                                    {v.VersionLabel}
+                                                </span>
+                                                <span
+                                                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                                        isPublished
+                                                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+                                                            : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                                                    }`}
+                                                >
+                                                    {isPublished ? "Published" : "Archived"}
+                                                </span>
+                                            </div>
+                                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                                {v.EntryCount} periods • {new Date(v.PublishedAt).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <Button
+                                                type="button"
+                                                text={loadingPrintVersionId === v.ID ? "..." : "Print"}
+                                                icon="ph:printer-bold"
+                                                className="btn-light h-9 px-3 text-xs whitespace-nowrap shrink-0"
+                                                disabled={Boolean(loadingPrintVersionId)}
+                                                onClick={() => handlePrintVersion(v)}
+                                            />
+                                            {!isPublished && (
+                                                <Button
+                                                    type="button"
+                                                    text={restoringVersionId === v.ID ? "Restoring..." : "Restore as Draft"}
+                                                    className="btn-light h-9 px-3.5 text-xs whitespace-nowrap shrink-0"
+                                                    disabled={Boolean(restoringVersionId)}
+                                                    onClick={() => handleRestoreVersion(v)}
+                                                />
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </Modal>
+
+            {/* Print Timetable Report Viewer */}
+            {printPayload && (
+                <ReportViewer
+                    title={`Timetable — ${printPayload.versionLabel || printPayload.shift}`}
+                    orientation="landscape"
+                    onClose={() => setPrintPayload(null)}
+                >
+                    <TimetableReport {...printPayload} />
+                </ReportViewer>
+            )}
         </div>
     );
 };
