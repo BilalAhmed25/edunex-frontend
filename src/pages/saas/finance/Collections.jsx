@@ -240,16 +240,16 @@ const Collections = () => {
                         </div>
 
                         <div className="overflow-visible">
-                            <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                            <table className="w-full text-left text-[10px] border-collapse border border-slate-300">
                                 <thead className="bg-slate-50 border-b border-slate-300">
-                                    <tr className="text-slate-700 font-black text-xs">
-                                        <th className="px-3 py-2 border border-slate-300">Date</th>
-                                        <th className="px-3 py-2 border border-slate-300">Voucher #</th>
-                                        <th className="px-3 py-2 border border-slate-300">Student Info</th>
-                                        <th className="px-3 py-2 border border-slate-300">Fee Description</th>
-                                        <th className="px-3 py-2 border border-slate-300 text-right">Fee Amount</th>
-                                        <th className="px-3 py-2 border border-slate-300 text-right">Voucher Total</th>
-                                        <th className="px-3 py-2 border border-slate-300 text-center">Status</th>
+                                    <tr className="text-slate-700 font-bold text-[10px]">
+                                        <th className="px-2 py-1.5 border border-slate-300">Date</th>
+                                        <th className="px-2 py-1.5 border border-slate-300">Voucher #</th>
+                                        <th className="px-2 py-1.5 border border-slate-300">Student Info</th>
+                                        <th className="px-2 py-1.5 border border-slate-300">Fee Description</th>
+                                        <th className="px-2 py-1.5 border border-slate-300 text-right">Fee Amount</th>
+                                        <th className="px-2 py-1.5 border border-slate-300 text-right">Voucher Total</th>
+                                        <th className="px-2 py-1.5 border border-slate-300 text-center">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -275,35 +275,38 @@ const Collections = () => {
                                                 <tr key={i} className={`${isFirst ? 'bg-slate-50/20' : ''}`}>
                                                     {isFirst && (
                                                         <>
-                                                            <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 font-bold whitespace-nowrap align-top text-slate-600">
+                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap align-top text-slate-600">
                                                                 {moment(item.CreatedAt).format('DD MMM YY')}
                                                             </td>
-                                                            <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 font-black text-primary-600 tracking-tighter align-top">
+                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-bold text-primary-600 whitespace-nowrap align-top">
                                                                 {item.VoucherNumber}
                                                             </td>
-                                                            <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 align-top">
-                                                                <div className="font-bold text-slate-800 leading-none mb-1">{item.FirstName} {item.LastName}</div>
-                                                                <div className="text-xs text-slate-500 font-bold tracking-tight">REG: {item.AdmissionNumber}</div>
+                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 align-top">
+                                                                <div className="font-semibold text-slate-800 leading-tight">{item.FirstName} {item.LastName}</div>
+                                                                <div className="text-[9px] text-slate-500 font-medium mt-0.5">GR: {item.AdmissionNumber}</div>
                                                             </td>
                                                         </>
                                                     )}
-                                                    <td className="px-3 py-2 border border-slate-300 text-slate-700">
-                                                        <div className="flex items-center gap-2">
-                                                            {item.FeeType} <span className="text-xs font-bold text-slate-400 capitalize">({item.Month})</span>
-                                                        </div>
+                                                    <td className="px-2 py-1.5 border border-slate-300 text-slate-700 align-top">
+                                                        <div className="font-medium text-slate-800 leading-tight">{item.FeeType}</div>
+                                                        {item.Month && (
+                                                            <div className="text-[9px] font-bold text-slate-500 leading-tight mt-0.5 capitalize">
+                                                                {item.Month}
+                                                            </div>
+                                                        )}
                                                     </td>
-                                                    <td className="px-3 py-2 border border-slate-300 text-right font-bold text-slate-600">
-                                                        Rs. {item.Amount.toLocaleString()}
+                                                    <td className="px-2 py-1.5 border border-slate-300 text-right font-semibold text-slate-600 whitespace-nowrap align-top">
+                                                        Rs. {parseFloat(item.Amount || 0).toLocaleString()}
                                                     </td>
                                                     {isFirst && (
                                                         <>
-                                                            <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 text-right align-top">
-                                                                <span className="text-xs font-black text-slate-900 leading-none">
+                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top whitespace-nowrap">
+                                                                <span className="font-bold text-slate-900">
                                                                     Rs. {voucherTotal.toLocaleString()}
                                                                 </span>
                                                             </td>
-                                                            <td rowSpan={rowSpan} className="px-3 py-2 border border-slate-300 text-center align-top">
-                                                                <span className={`text-xs font-black px-2 py-0.5 rounded border ${item.Status === 'Paid' ? 'border-success-200 text-success-600 bg-success-50' : 'border-warning-200 text-warning-600 bg-warning-50'}`}>
+                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-center align-top whitespace-nowrap">
+                                                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${item.Status === 'Paid' ? 'border-success-200 text-success-600 bg-success-50' : 'border-warning-200 text-warning-600 bg-warning-50'}`}>
                                                                     {item.Status}
                                                                 </span>
                                                             </td>
@@ -316,9 +319,9 @@ const Collections = () => {
                                     })()}
                                 </tbody>
                                 <tfoot>
-                                    <tr className="bg-slate-100 font-black">
-                                        <td colSpan={5} className="px-3 py-2 border border-slate-300 text-right text-xs">Grand Total</td>
-                                        <td colSpan={2} className="px-3 py-2 border border-slate-300 text-right text-lg text-primary-600">
+                                    <tr className="bg-slate-100 font-bold">
+                                        <td colSpan={5} className="px-2 py-1.5 border border-slate-300 text-right text-[11px]">Grand Total</td>
+                                        <td colSpan={2} className="px-2 py-1.5 border border-slate-300 text-right text-sm text-primary-600 whitespace-nowrap">
                                             Rs. {ledgerData.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
                                         </td>
                                     </tr>
