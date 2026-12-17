@@ -203,9 +203,9 @@ const DataTable = ({
                                     colSpan={Math.max(1, memoColumns.length)}
                                     className="px-4 py-14 text-center"
                                 >
-                                    <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
-                                        <Icon icon="ph:table" className="text-3xl opacity-50" />
-                                        <span className="text-xs font-medium">
+                                    <div className="flex flex-col items-center justify-center gap-2.5 text-slate-400">
+                                        <Icon icon="ph:table" className="w-12 h-12 opacity-50" />
+                                        <span className="text-base font-medium opacity-50">
                                             {globalFilter ? "No matching records found" : "No records available"}
                                         </span>
                                     </div>
