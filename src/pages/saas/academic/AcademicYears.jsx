@@ -240,6 +240,7 @@ const AcademicYears = () => {
                     <Textinput
                         name="name"
                         label="Session Name"
+                        icon="ph:calendar"
                         value={formData.name}
                         onChange={handleChange}
                         required
@@ -250,6 +251,7 @@ const AcademicYears = () => {
                             type="date"
                             name="startDate"
                             label="Start Date"
+                            icon="ph:calendar-check"
                             value={formData.startDate}
                             onChange={handleChange}
                             required
@@ -259,6 +261,7 @@ const AcademicYears = () => {
                             type="date"
                             name="endDate"
                             label="End Date"
+                            icon="ph:calendar-x"
                             value={formData.endDate}
                             onChange={handleChange}
                             required

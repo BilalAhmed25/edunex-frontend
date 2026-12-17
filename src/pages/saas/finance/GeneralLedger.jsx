@@ -102,7 +102,7 @@ const GeneralLedger = () => {
                         </div>
                         <div>
                             <div className="text-xs font-semibold text-slate-400">Total Credit (Income)</div>
-                            <div className="text-2xl font-semibold text-slate-800 dark:text-slate-100">Rs. {stats.income.toLocaleString()}</div>
+                            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">Rs. {stats.income.toLocaleString()}</div>
                         </div>
                     </div>
                 </Card>
@@ -113,7 +113,7 @@ const GeneralLedger = () => {
                         </div>
                         <div>
                             <div className="text-xs font-semibold text-slate-400">Total Debit (Expense)</div>
-                            <div className="text-2xl font-semibold text-slate-800 dark:text-slate-100">Rs. {stats.expense.toLocaleString()}</div>
+                            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">Rs. {stats.expense.toLocaleString()}</div>
                         </div>
                     </div>
                 </Card>
@@ -124,7 +124,7 @@ const GeneralLedger = () => {
                         </div>
                         <div>
                             <div className="text-xs font-semibold text-slate-400">Net Fiscal Balance</div>
-                            <div className={`text-2xl font-semibold ${stats.balance >= 0 ? 'text-success-600' : 'text-rose-600'}`}>Rs. {stats.balance.toLocaleString()}</div>
+                            <div className={`text-3xl font-bold ${stats.balance >= 0 ? 'text-success-600' : 'text-rose-600'}`}>Rs. {stats.balance.toLocaleString()}</div>
                         </div>
                     </div>
                 </Card>

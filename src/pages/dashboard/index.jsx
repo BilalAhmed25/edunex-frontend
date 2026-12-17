@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
     ResponsiveContainer,
     AreaChart,
@@ -10,6 +11,7 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
+    LabelList,
 } from "recharts";
 import Icon from "@/components/ui/Icon";
 import PageHeader from "@/components/ui/PageHeader";
@@ -19,7 +21,31 @@ import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 const formatCurrency = (val) =>
     Number(val || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
+const getLogBadgeStyle = (status) => {
+    const s = String(status || "").toLowerCase();
+    if (s === "sent" || s === "success" || s === "delivered") {
+        return {
+            iconBg: "bg-emerald-500 text-white",
+            icon: "ph:chat-circle-dots-fill",
+            pill: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
+        };
+    }
+    if (s === "failed" || s === "error") {
+        return {
+            iconBg: "bg-rose-500 text-white",
+            icon: "ph:envelope-simple-fill",
+            pill: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400",
+        };
+    }
+    return {
+        iconBg: "bg-amber-500 text-white",
+        icon: "ph:bell-ringing-fill",
+        pill: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
+    };
+};
+
 const Dashboard = () => {
+    const { user } = useSelector((state) => state.auth);
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -44,85 +70,134 @@ const Dashboard = () => {
     const attendanceRate =
         att.totalMarked > 0 ? Math.round((att.present / att.totalMarked) * 100) : 0;
 
+    const greetingName =
+        `${user?.FirstName || ""} ${user?.LastName || ""}`.trim() ||
+        user?.FullName ||
+        user?.Name ||
+        "Welcome back";
+
+    const todayLabel = new Date().toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+
     return (
         <div className="space-y-4 pb-6">
-            <PageHeader title="Dashboard" icon="ph:squares-four-duotone" />
+            <PageHeader
+                title="Dashboard"
+                description="Overview & real-time insights"
+                icon="ph:chart-pie-slice-duotone"
+            />
+
+            {/* Greeting & Live Date Row */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight mb-0">
+                        {greetingName}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                        Here&apos;s what&apos;s happening across your campus today.
+                    </p>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 w-fit shrink-0">
+                    <Icon icon="ph:calendar-blank-bold" className="w-4 h-4 text-primary-500" />
+                    <span>{todayLabel}</span>
+                </div>
+            </div>
 
             {/* Top KPI Cards (Live Data) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] p-4">
-                    <div className="flex items-center justify-between gap-3">
+                {/* Total Students */}
+                <div className="rounded-2xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-br from-[#F5F3FF] via-[#FAF8FF] to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                 Total Students
                             </p>
-                            <div className="flex items-baseline gap-2 mt-1">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
-                                    {loading ? "—" : counts.students.toLocaleString()}
-                                </h3>
-                                <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
-                                    {counts.classes} classes
-                                </span>
-                            </div>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                {loading ? "—" : counts.students.toLocaleString()}
+                            </h3>
                         </div>
-                        <Icon icon="ph:student-duotone" className="w-10 h-10 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                        <Icon icon="ph:student-duotone" className="w-14 h-14 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <strong className="font-semibold text-primary-700 dark:text-primary-400">{counts.classes}</strong>{" "}
+                        {counts.classes === 1 ? "class" : "classes"} configured
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] p-4">
-                    <div className="flex items-center justify-between gap-3">
+                {/* Total Staff */}
+                <div className="rounded-2xl border border-sky-200/70 dark:border-secondary-500/25 bg-gradient-to-br from-[#EFF6FF] via-[#F7FAFF] to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                 Total Staff
                             </p>
-                            <div className="flex items-baseline gap-2 mt-1">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
-                                    {loading ? "—" : counts.staff.toLocaleString()}
-                                </h3>
-                                <span className="text-xs text-secondary-700 dark:text-secondary-400 font-medium">
-                                    {att.staffPresent} present today
-                                </span>
-                            </div>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                {loading ? "—" : counts.staff.toLocaleString()}
+                            </h3>
                         </div>
-                        <Icon icon="ph:chalkboard-teacher-duotone" className="w-10 h-10 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
+                        <Icon icon="ph:chalkboard-teacher-duotone" className="w-14 h-14 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <strong className="font-semibold text-slate-800 dark:text-slate-200">{att.staffPresent}</strong> present today
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] p-4">
-                    <div className="flex items-center justify-between gap-3">
+                {/* Today's Attendance */}
+                <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-br from-[#ECFDF5] via-[#F4FBF8] to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                 Today&apos;s Attendance
                             </p>
-                            <div className="flex items-baseline gap-2 mt-1">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {!loading && att.totalMarked === 0 ? (
+                                <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-tight mb-0">
+                                    Not marked yet
+                                </h3>
+                            ) : (
+                                <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                     {loading ? "—" : `${attendanceRate}%`}
                                 </h3>
-                                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                                    {att.present} present / {att.absent} absent
-                                </span>
-                            </div>
+                            )}
                         </div>
-                        <Icon icon="ph:calendar-check-duotone" className="w-10 h-10 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                        <Icon icon="ph:calendar-check-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                    </div>
+                    <div>
+                        {!loading && att.totalMarked === 0 ? (
+                            <Link
+                                to="/attendance/student"
+                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 transition-colors"
+                            >
+                                <Icon icon="ph:check-bold" className="w-3 h-3" />
+                                Mark now
+                            </Link>
+                        ) : (
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                                <strong className="font-semibold text-emerald-700 dark:text-emerald-400">{att.present}</strong> present &bull;{" "}
+                                <strong className="font-semibold text-rose-600 dark:text-rose-400">{att.absent}</strong> absent
+                            </span>
+                        )}
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] p-4">
-                    <div className="flex items-center justify-between gap-3">
+                {/* Fee Collections */}
+                <div className="rounded-2xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-br from-[#FFFBEB] via-[#FEFDF5] to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                 Fee Collections
                             </p>
-                            <div className="flex items-baseline gap-2 mt-1">
-                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
-                                    {loading ? "—" : formatCurrency(finance.collectedTotal)}
-                                </h3>
-                                <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                                    {formatCurrency(finance.pendingTotal)} pending
-                                </span>
-                            </div>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                {loading ? "—" : `Rs. ${formatCurrency(finance.collectedTotal)}`}
+                            </h3>
                         </div>
-                        <Icon icon="ph:wallet-duotone" className="w-10 h-10 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                        <Icon icon="ph:wallet-duotone" className="w-14 h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <strong className="font-semibold text-slate-800 dark:text-slate-200">Rs. {formatCurrency(finance.pendingTotal)}</strong> pending
                     </div>
                 </div>
             </div>
@@ -131,33 +206,35 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* 7-Day Attendance Trend */}
                 <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                            7-Day Student Attendance
-                        </h3>
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-0">
+                                7-Day Student Attendance
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                Students present each day &bull; out of {counts.students}
+                            </p>
+                        </div>
                         <Link
                             to="/attendance/student"
-                            className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap shrink-0"
                         >
-                            Mark Attendance
+                            <span>Mark Attendance</span>
+                            <Icon icon="ph:arrow-right-bold" className="w-3 h-3" />
                         </Link>
                     </div>
                     <div className="h-[250px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data?.attendanceTrend || []} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                            <AreaChart data={data?.attendanceTrend || []} margin={{ top: 20, right: 12, left: -14, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="dashPresent" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.28} />
-                                        <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
-                                    </linearGradient>
-                                    <linearGradient id="dashAbsent" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#EF4444" stopOpacity={0.22} />
-                                        <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.25} />
+                                        <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.02} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" height={24} />
-                                <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
+                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} height={26} />
+                                <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} allowDecimals={false} />
                                 <Tooltip
                                     contentStyle={{
                                         borderRadius: "10px",
@@ -166,56 +243,68 @@ const Dashboard = () => {
                                     }}
                                 />
                                 <Area
-                                    type="monotone"
+                                    type="linear"
                                     dataKey="present"
                                     name="Present"
                                     stroke="#7C3AED"
-                                    strokeWidth={2}
+                                    strokeWidth={2.5}
                                     fill="url(#dashPresent)"
-                                />
-                                <Area
-                                    type="monotone"
-                                    dataKey="absent"
-                                    name="Absent"
-                                    stroke="#EF4444"
-                                    strokeWidth={2}
-                                    fill="url(#dashAbsent)"
-                                />
+                                    dot={{ r: 4.5, fill: "#ffffff", stroke: "#7C3AED", strokeWidth: 2.5 }}
+                                    activeDot={{ r: 6, fill: "#7C3AED", stroke: "#ffffff", strokeWidth: 2 }}
+                                >
+                                    <LabelList dataKey="present" position="top" offset={8} style={{ fontSize: "12px", fontWeight: 600, fill: "#475569" }} />
+                                </Area>
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
                 {/* Students per Class */}
-                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                            Students by Class
-                        </h3>
+                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col">
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-0">
+                                Students by Class
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                Class-wise student strength
+                            </p>
+                        </div>
                         <Link
                             to="/academic/classes"
-                            className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap shrink-0"
                         >
-                            Manage Classes
+                            <span>Manage Classes</span>
+                            <Icon icon="ph:arrow-right-bold" className="w-3 h-3" />
                         </Link>
                     </div>
                     {(data?.classDistribution || []).length === 0 ? (
-                        <div className="h-[250px] flex items-center justify-center text-xs text-slate-400">
-                            No classes found yet.
+                        <div className="flex-1 min-h-[250px] flex flex-col items-center justify-center text-center px-4">
+                            <div className="h-12 w-12 rounded-2xl bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-3">
+                                <Icon icon="ph:stack-duotone" className="w-6 h-6" />
+                            </div>
+                            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                                No classes yet
+                            </h4>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[240px] mb-0">
+                                Create your first class or section, then assign students to it.
+                            </p>
                         </div>
                     ) : (
                         <div className="h-[250px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={data.classDistribution} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
+                                <BarChart data={data.classDistribution} margin={{ top: 10, right: 8, left: -14, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
                                     <XAxis
                                         dataKey="name"
                                         tick={{ fontSize: 11 }}
                                         stroke="#94a3b8"
-                                        height={24}
+                                        axisLine={false}
+                                        tickLine={false}
+                                        height={26}
                                         tickFormatter={(v) => (v.length > 12 ? `${v.slice(0, 12)}…` : v)}
                                     />
-                                    <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" allowDecimals={false} />
+                                    <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} allowDecimals={false} />
                                     <Tooltip
                                         contentStyle={{
                                             borderRadius: "10px",
@@ -223,7 +312,7 @@ const Dashboard = () => {
                                             fontSize: "12px",
                                         }}
                                     />
-                                    <Bar dataKey="students" name="Students" fill="#06B6D4" radius={[6, 6, 0, 0]} />
+                                    <Bar dataKey="students" name="Students" fill="#7C3AED" radius={[6, 6, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -234,82 +323,113 @@ const Dashboard = () => {
             {/* Bottom Row: Recent Admissions & Recent Communications */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                            Recent Student Admissions
-                        </h3>
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-0">
+                                Recent Student Admissions
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                Latest students added to the institute
+                            </p>
+                        </div>
                         <Link
                             to="/users/students"
-                            className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap shrink-0"
                         >
-                            View All
+                            <span>View All</span>
+                            <Icon icon="ph:arrow-right-bold" className="w-3 h-3" />
                         </Link>
                     </div>
                     {(data?.recentStudents || []).length === 0 ? (
-                        <p className="text-xs text-slate-400 py-5 text-center mb-0">
+                        <p className="text-xs text-slate-400 py-6 text-center mb-0">
                             No students admitted yet.
                         </p>
                     ) : (
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {data.recentStudents.map((st) => (
-                                <div key={st.ID} className="py-2 flex items-center justify-between gap-3">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <img
-                                            src={st.Photo || BlankProfile}
-                                            alt={st.FirstName}
-                                            className="h-9 w-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-                                        />
-                                        <div className="min-w-0">
-                                            <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                                                {st.FirstName} {st.LastName}
-                                            </div>
-                                            <div className="text-xs text-slate-500 truncate">
-                                                {[st.ClassName, st.SectionName].filter(Boolean).join(" — ") || "Unassigned"}
+                            {data.recentStudents.map((st) => {
+                                const assignedLabel = [st.ClassName, st.SectionName].filter(Boolean).join(" — ");
+                                return (
+                                    <div key={st.ID} className="py-2.5 flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <img
+                                                src={st.Photo || BlankProfile}
+                                                alt={st.FirstName}
+                                                className="h-9 w-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                            />
+                                            <div className="min-w-0">
+                                                <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                    {st.FirstName} {st.LastName}
+                                                </div>
+                                                <div className="flex items-center gap-2 mt-0.5">
+                                                    {assignedLabel ? (
+                                                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                            {assignedLabel}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                                                            Class not assigned
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
+                                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">
+                                            {st.RollNumber ? `Roll #${st.RollNumber}` : `GR #${st.AdmissionNumber || st.ID}`}
+                                        </span>
                                     </div>
-                                    <span className="text-xs font-mono text-slate-400 shrink-0">
-                                        {st.RollNumber ? `Roll #${st.RollNumber}` : `#${st.ID}`}
-                                    </span>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>
 
                 <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
-                            Recent Alerts &amp; Activity
-                        </h3>
-                        <span className="text-xs text-slate-400">
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-0">
+                                Recent Alerts &amp; Activity
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                Messages and system updates
+                            </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-xs font-medium shrink-0">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
                             {counts.sections} sections &bull; {counts.subjects} subjects
                         </span>
                     </div>
                     {(data?.recentCommunications || []).length === 0 ? (
-                        <p className="text-xs text-slate-400 py-5 text-center mb-0">
+                        <p className="text-xs text-slate-400 py-6 text-center mb-0">
                             No recent communication logs.
                         </p>
                     ) : (
-                        <div className="space-y-2">
-                            {data.recentCommunications.map((log) => (
-                                <div
-                                    key={log.ID}
-                                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 flex items-start justify-between gap-3"
-                                >
-                                    <div className="min-w-0">
-                                        <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                                            {log.Type} &bull; {log.Recipient}
+                        <div className="space-y-2.5">
+                            {data.recentCommunications.map((log) => {
+                                const badge = getLogBadgeStyle(log.Status);
+                                return (
+                                    <div
+                                        key={log.ID}
+                                        className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 flex items-start justify-between gap-3"
+                                    >
+                                        <div className="flex items-start gap-3 min-w-0">
+                                            <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${badge.iconBg}`}>
+                                                <Icon icon={badge.icon} className="w-4 h-4" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                                    {log.Type} &bull; {log.Recipient}
+                                                </div>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mb-0 mt-0.5">
+                                                    {log.Message}
+                                                </p>
+                                            </div>
                                         </div>
-                                        <p className="text-xs text-slate-500 truncate mb-0 mt-0.5">
-                                            {log.Message}
-                                        </p>
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badge.pill}`}>
+                                            {log.Status}
+                                        </span>
                                     </div>
-                                    <span className="text-xs font-medium text-primary-600 dark:text-primary-400 shrink-0">
-                                        {log.Status}
-                                    </span>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Textinput from "@/components/ui/Textinput";
 import Button from "@/components/ui/Button";
-import Checkbox from "@/components/ui/Checkbox";
 import Icon from "@/components/ui/Icon";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -11,7 +10,6 @@ import { post } from "@/lib/apiClient";
 
 const LoginForm = () => {
     const [isLoading, setIsLoading] = useState(false);
-    const [checked, setChecked] = useState(false);
     const [formData, setFormData] = useState({
         email: "",
         password: "",
@@ -80,7 +78,7 @@ const LoginForm = () => {
     };
 
     return (
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <form onSubmit={onSubmit} className="space-y-3.5" noValidate>
             <Textinput
                 name="email"
                 type="email"
@@ -104,30 +102,25 @@ const LoginForm = () => {
                 hasicon
             />
 
-            <div className="flex items-center justify-between pt-0.5 pb-1">
-                <Checkbox
-                    value={checked}
-                    onChange={() => setChecked(!checked)}
-                    id="remember-me"
-                    label="Remember me"
+            <div className="pt-1">
+                <Button
+                    type="submit"
+                    text="Log in"
+                    id="login-submit"
+                    className="btn-primary w-full h-[48px] !rounded-full font-semibold text-white border-0 transition-all"
+                    isLoading={isLoading}
+                    disabled={isLoading}
                 />
-                <Link
-                    to="/forgot-password"
-                    className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-500 transition-colors"
-                >
-                    Forgot Password?
-                </Link>
             </div>
 
-            <Button
-                type="submit"
-                text="Sign in"
-                icon="ph:arrow-right-bold"
-                iconPosition="right"
-                id="login-submit"
-                className="btn w-full py-2.5 rounded-xl font-semibold text-white bg-primary-600 hover:bg-primary-700 border-0 shadow-md shadow-primary-600/25 transition-all"
-                isLoading={isLoading}
-            />
+            <div className="text-center pt-1">
+                <Link
+                    to="/forgot-password"
+                    className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                >
+                    Forgotten password?
+                </Link>
+            </div>
         </form>
     );
 };

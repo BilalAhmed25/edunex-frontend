@@ -21,6 +21,7 @@ const Select = ({
 }) => {
     const [isFocused, setIsFocused] = useState(false);
     const [inputVal, setInputVal] = useState("");
+    const [showErrorTooltip, setShowErrorTooltip] = useState(false);
 
     const hasValue = isMulti
         ? Array.isArray(value) && value.length > 0
@@ -31,7 +32,7 @@ const Select = ({
     const customStyles = {
         control: (base) => ({
             ...base,
-            minHeight: "46px",
+            minHeight: "54px",
             borderRadius: "10px",
             border: "none",
             boxShadow: "none",
@@ -42,14 +43,14 @@ const Select = ({
             ...base,
             paddingLeft: icon ? "3rem" : "0.75rem",
             paddingRight: "0.25rem",
-            paddingTop: label ? (isMulti && hasValue ? "20px" : "18px") : "6px",
-            paddingBottom: label ? (isMulti && hasValue ? "4px" : "2px") : "6px",
+            paddingTop: label ? (isMulti && hasValue ? "24px" : "22px") : "10px",
+            paddingBottom: label ? (isMulti && hasValue ? "6px" : "4px") : "10px",
             gap: isMulti ? "2px" : "0px",
         }),
         singleValue: (base) => ({
             ...base,
             color: "inherit",
-            fontSize: "0.875rem",
+            fontSize: "0.9375rem",
             lineHeight: "1.35",
             margin: 0,
             padding: 0,
@@ -60,14 +61,14 @@ const Select = ({
         input: (base) => ({
             ...base,
             color: "inherit",
-            fontSize: "0.875rem",
+            fontSize: "0.9375rem",
             lineHeight: "1.35",
             margin: 0,
             padding: 0,
         }),
         placeholder: (base) => ({
             ...base,
-            fontSize: "0.875rem",
+            fontSize: "0.9375rem",
             lineHeight: "1.35",
             color: label && !isFloated ? "transparent" : "#64748b",
             margin: 0,
@@ -94,7 +95,7 @@ const Select = ({
             ...base,
             backgroundColor: state.isSelected ? "#7C3AED" : state.isFocused ? "#f8fafc" : "transparent",
             color: state.isSelected ? "#ffffff" : "#334155",
-            fontSize: "0.75rem",
+            fontSize: "0.84375rem",
             fontWeight: "400",
             padding: "7px 10px",
             borderRadius: "8px",
@@ -109,13 +110,13 @@ const Select = ({
         }),
         multiValueLabel: (base) => ({
             ...base,
-            fontSize: "0.75rem",
+            fontSize: "0.8125rem",
             fontWeight: "600",
             color: "#475569",
         }),
         indicatorsContainer: (base) => ({
             ...base,
-            paddingRight: "4px",
+            paddingRight: error ? "2.25rem" : "4px",
         }),
         dropdownIndicator: (base) => ({
             ...base,
@@ -143,13 +144,13 @@ const Select = ({
                     } ${error ? "is-invalid" : ""}`}
                 >
                     {icon && (
-                        <span className="position-absolute start-0 top-50 translate-middle-y ms-3.5 text-slate-400 dark:text-slate-500 z-2 flex items-center pointer-events-none">
+                        <span className="edunex-leading-icon position-absolute start-0 top-50 translate-middle-y ms-3.5 text-slate-500 dark:text-slate-400 z-2 flex items-center pointer-events-none transition-colors duration-200">
                             <Icon icon={icon} className="w-5 h-5" />
                         </span>
                     )}
 
                     {label && (
-                        <label className="edunex-select-label text-slate-500 dark:text-slate-400">
+                        <label className="edunex-select-label text-slate-600 dark:text-slate-300">
                             {label}
                         </label>
                     )}
@@ -179,13 +180,24 @@ const Select = ({
                         }}
                         {...rest}
                     />
+
+                    {error && (
+                        <span
+                            className="position-absolute end-0 top-50 translate-middle-y me-2.5 z-3 inline-flex items-center text-danger cursor-help"
+                            aria-label={error.message || error}
+                            onMouseEnter={() => setShowErrorTooltip(true)}
+                            onMouseLeave={() => setShowErrorTooltip(false)}
+                        >
+                            <Icon icon="ph:warning-circle" style={{ fontSize: "1.25rem" }} />
+                            {showErrorTooltip && (
+                                <span className="pointer-events-none absolute right-0 bottom-full mb-2 w-max max-w-[240px] rounded-lg bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 z-[9999] whitespace-normal shadow-lg">
+                                    {error.message || error}
+                                </span>
+                            )}
+                        </span>
+                    )}
                 </div>
 
-                {error && (
-                    <div className="invalid-feedback d-block mt-1">
-                        {error.message || error}
-                    </div>
-                )}
                 {description && (
                     <div className="form-text text-muted mt-1 small">
                         {description}

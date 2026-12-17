@@ -1,7 +1,7 @@
 export const masterNavigation = [
   {
     title: "Dashboard",
-    icon: "ph:squares-four-fill",
+    icon: "ph:chart-pie-slice-fill",
     link: "dashboard",
     id: 1.1,
   },

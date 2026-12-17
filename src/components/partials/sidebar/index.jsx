@@ -5,16 +5,34 @@ import { useSelector } from "react-redux";
 import SimpleBar from "simplebar-react";
 import useSidebar from "@/hooks/useSidebar";
 import useSemiDark from "@/hooks/useSemiDark";
+import Icon from "@/components/ui/Icon";
+import { get } from "@/lib/apiClient";
 import clsx from "clsx";
 
 const Sidebar = () => {
     const scrollableNodeRef = useRef();
     const [scroll, setScroll] = useState(false);
+    const [school, setSchool] = useState(null);
 
     // Get user from auth slice
     const { user } = useSelector((state) => state.auth);
     // Get navigation array based on access, fallback to empty array if no access defined
     const menuItems = getNavigationByAccess(user?.Access || [], user);
+
+    useEffect(() => {
+        if (!user?.SchoolID) return;
+        let mounted = true;
+        get("/users/school/profile")
+            .then((res) => {
+                if (mounted && (res?.data || res)) {
+                    setSchool(res.data || res);
+                }
+            })
+            .catch(() => {});
+        return () => {
+            mounted = false;
+        };
+    }, [user?.SchoolID]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -37,7 +55,7 @@ const Sidebar = () => {
         <div className={isSemiDark ? "dark" : ""}>
             <div
                 className={clsx(
-                    " sidebar-wrapper bg-[#17102E] dark:bg-[#111111] border-r border-white/10 dark:border-[#2f3336]  ",
+                    " sidebar-wrapper bg-gradient-to-t from-[#ECEBF7] to-[#F5F3FC] dark:from-[#111111] dark:to-[#111111] border-r border-slate-200/80 dark:border-[#2f3336]  ",
                     {
                         "w-[72px] close_sidebar": collapsed,
                         "w-[280px]": !collapsed,
@@ -60,6 +78,39 @@ const Sidebar = () => {
                     className="sidebar-menu h-full pt-3"
                     scrollableNodeProps={{ ref: scrollableNodeRef }}
                 >
+                    {school && (
+                        <div
+                            className={`mx-4 mb-3 rounded-xl bg-white/95 dark:bg-[#181b22] border border-slate-200/80 dark:border-[#2f3336] p-2.5 flex items-center gap-2.5 ${
+                                collapsed && !menuHover ? "justify-center mx-3 px-2" : ""
+                            }`}
+                        >
+                            {school.LogoUrl ? (
+                                <img
+                                    src={school.LogoUrl}
+                                    alt={school.Name || "Institute"}
+                                    className="h-9 w-9 rounded-lg object-contain bg-white border border-slate-100 dark:border-slate-700 p-0.5 shrink-0"
+                                />
+                            ) : (
+                                <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
+                                </div>
+                            )}
+
+                            {(!collapsed || menuHover) && (
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                        {school.Name || "Institute"}
+                                    </div>
+                                    {school.Address && (
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0">
+                                            {school.Address}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     <Navmenu menus={menuItems} />
                 </SimpleBar>
             </div>

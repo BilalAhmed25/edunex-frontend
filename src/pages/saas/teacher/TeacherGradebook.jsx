@@ -263,7 +263,7 @@ const TeacherGradebook = () => {
                                 <Icon icon={s.icon} className="w-4 h-4" />
                             </div>
                             <div>
-                                <div className="text-xl font-bold text-slate-800 dark:text-white">{s.value}</div>
+                                <div className="text-3xl font-bold text-slate-800 dark:text-white leading-none">{s.value}</div>
                                 <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
                             </div>
                         </div>

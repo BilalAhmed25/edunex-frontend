@@ -29,24 +29,27 @@ const Header = () => {
                   .replace(/\b\w/g, (c) => c.toUpperCase()) || "Dashboard";
 
     const pageTitle = headerConfig?.title || fallbackTitle;
-    const pageIcon = headerConfig?.icon || "ph:squares-four-duotone";
+    const pageDescription =
+        headerConfig?.description ||
+        (location.pathname === "/dashboard" ? "Overview & real-time insights" : "");
+    const pageIcon = headerConfig?.icon || "ph:chart-pie-slice-duotone";
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-[#f4f6fa]/90 dark:bg-[#111111]/85 backdrop-blur-xl transition-all duration-200">
+        <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-[#F5F3FC] dark:bg-[#111111]/85 backdrop-blur-xl transition-all duration-200">
             <div className="h-full w-full flex items-center justify-between">
                 {/* Brand Logo Segment — exact same width & right border as Sidebar on xl+ */}
                 <div
                     className={`h-full flex items-center shrink-0 transition-all duration-200 border-r ${
                         width >= breakpoints.xl
                             ? collapsed
-                                ? "w-[72px] justify-center px-2 bg-[#17102E] dark:bg-[#111111] border-white/10 dark:border-[#2f3336]"
-                                : "w-[280px] px-6 bg-[#17102E] dark:bg-[#111111] border-white/10 dark:border-[#2f3336]"
+                                ? "w-[72px] justify-center px-2 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
+                                : "w-[280px] px-6 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
                             : "px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
                     <Link to="/dashboard" className="flex items-center shrink-0">
                         <img
-                            src={width >= breakpoints.xl || isDark ? BrandLogoLight : BrandLogo}
+                            src={isDark ? BrandLogoLight : BrandLogo}
                             alt="Edunex"
                             className={
                                 width >= breakpoints.xl && collapsed
@@ -60,12 +63,17 @@ const Header = () => {
                 {/* Main Header Content Area (aligned with content-wrapper) */}
                 <div className="flex-1 h-full px-3 sm:px-6 border-b border-slate-200/75 dark:border-[#2f3336]/80 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
                     {/* Current Page Title & Icon (lifted from PageHeader) */}
-                    <div className="hidden md:flex items-center gap-2.5 min-w-0">
-                        <Icon icon={pageIcon} className="w-7 h-7 text-primary-600 dark:text-primary-400 shrink-0" />
+                    <div className="hidden md:flex items-center gap-3 min-w-0">
+                        <Icon icon={pageIcon} className="w-8 h-8 text-primary-600 dark:text-primary-400 shrink-0" />
                         <div className="min-w-0">
-                            <h1 className="text-base font-semibold text-slate-900 dark:text-white leading-tight truncate mb-0">
+                            <h1 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight truncate mb-0">
                                 {pageTitle}
                             </h1>
+                            {pageDescription && (
+                                <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight truncate mt-0 mb-0 max-w-md">
+                                    {pageDescription}
+                                </p>
+                            )}
                         </div>
                     </div>
 

@@ -248,19 +248,44 @@ html[dir="rtl"] {
   font-family: 'Google Sans Flex', sans-serif !important;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   box-shadow: none !important;
 }
 
-/* Google Sans Flex has a slightly smaller x-height at 12px; gently lift UI micro sizes outside printable documents */
+/* Google Sans Flex has a slightly smaller x-height; lift UI sizes & darken washed-out muted text across the CRM */
 body:not(.printing) {
   .text-xs {
     font-size: 0.8125rem; /* 13px */
-    line-height: 1.2rem;
+    line-height: 1.25rem;
+  }
+
+  .text-sm {
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.375rem;
+  }
+
+  .text-slate-400 {
+    color: #475569 !important; /* darker, crisp slate-600 instead of washed-out slate-400 */
+  }
+
+  .printable-paper .text-slate-400 {
+    color: #94a3b8 !important; /* preserve print hierarchy */
   }
 
   .printable-paper .text-xs {
     font-size: 0.75rem; /* preserve exact 12px on A4/A5 prints */
     line-height: 1rem;
+  }
+
+  .printable-paper .text-sm {
+    font-size: 0.875rem; /* preserve exact 14px on A4/A5 prints */
+    line-height: 1.25rem;
+  }
+}
+
+body.dark:not(.printing) {
+  .text-slate-400 {
+    color: #cbd5e1 !important; /* crisp slate-300 in dark mode */
   }
 }
 
@@ -271,4 +296,12 @@ body:not(.printing) {
 .shadow-base,
 .shadow-card {
   box-shadow: none !important;
+}
+
+.dropdown-menu.edunex-dropdown-shadow {
+  box-shadow: 0 20px 40px -8px rgba(23, 16, 46, 0.2), 0 6px 14px -3px rgba(23, 16, 46, 0.08) !important;
+}
+
+body.dark .dropdown-menu.edunex-dropdown-shadow {
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 6px 14px -3px rgba(0, 0, 0, 0.45) !important;
 }

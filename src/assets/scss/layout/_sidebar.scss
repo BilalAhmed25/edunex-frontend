@@ -2,6 +2,11 @@
   @apply fixed ltr:left-0 rtl:right-0 top-[68px] h-[calc(100vh-68px)] z-[999];
   transition: width 0.2s cubic-bezier(0.39, 0.575, 0.565, 1);
   will-change: width;
+  box-shadow: 6px 0 24px -4px rgba(23, 16, 46, 0.08) !important;
+}
+
+body.dark .sidebar-wrapper {
+  box-shadow: 6px 0 24px -4px rgba(0, 0, 0, 0.45) !important;
 }
 
 .nav-shadow {
@@ -52,11 +57,28 @@
   @apply relative;
 
   .menu-label {
-    @apply text-white/60 text-xs font-medium mb-3 mt-4 pl-6;
+    @apply text-slate-500 dark:text-slate-400 text-xs font-medium mb-3 mt-4 pl-6;
   }
 
   >.menu-link {
-    @apply flex text-white font-medium text-sm capitalize px-6 py-[9px] cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors;
+    @apply flex text-slate-700 dark:text-gray-300 font-medium text-sm capitalize px-6 py-[9px] cursor-pointer hover:bg-white/75 dark:hover:bg-white/[0.05] hover:text-primary-600 dark:hover:text-white transition-colors;
+
+    .menu-icon,
+    .text-box,
+    .menu-arrow {
+      transition: transform 180ms ease;
+    }
+
+    &:hover {
+      .menu-icon {
+        transform: translateX(2px) scale(1.12);
+      }
+
+      .text-box,
+      .menu-arrow {
+        transform: translateX(2px);
+      }
+    }
   }
 
   .menu-icon {
@@ -164,7 +186,7 @@
 
 .menu-item-active {
   .menu-link {
-    @apply bg-gradient-to-r from-primary-500/25 to-secondary-500/20 text-white;
+    @apply bg-gradient-to-r from-primary-500/[0.14] to-secondary-500/[0.14] dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-[#eff3f4];
 
     &::after {
       height: 100%;
@@ -173,7 +195,8 @@
     .icon-box,
     .menu-icon,
     .text-box {
-      color: #ffffff;
+      color: #7C3AED;
+      @apply dark:text-[#eff3f4];
     }
   }
 

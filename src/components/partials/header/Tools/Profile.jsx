@@ -20,7 +20,7 @@ const getDisplayName = (user) => {
 const ProfileLabel = ({ user }) => {
     const displayName = getDisplayName(user);
     return (
-        <div className="flex items-center gap-2.5 cursor-pointer rounded-full pl-1 pr-2.5 py-1 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors">
+        <div className="flex items-center gap-2.5 cursor-pointer rounded-full border border-slate-200/90 dark:border-[#2f3336] bg-white/75 dark:bg-[#16181c] pl-1 pr-3 py-1 hover:bg-white dark:hover:bg-slate-800/80 transition-colors">
             <div className="h-9 w-9 rounded-full p-[1.5px] bg-gradient-to-br from-primary-500 to-secondary-500 shadow-sm shrink-0">
                 <div className="h-full w-full rounded-full overflow-hidden bg-gradient-to-br from-primary-50 via-white to-secondary-50 dark:from-primary-500/15 dark:via-slate-900 dark:to-secondary-500/15">
                     <img
@@ -116,7 +116,7 @@ const Profile = () => {
     return (
         <Dropdown
             label={<ProfileLabel user={user} />}
-            classMenuItems="w-[240px] top-[56px] rounded-2xl border border-slate-200 dark:border-[#32363c] bg-slate-50 dark:bg-[#1a1d24] overflow-hidden"
+            classMenuItems="edunex-dropdown-shadow w-[280px] top-[56px] rounded-2xl border border-slate-200 dark:border-[#32363c] bg-[#F5F3FC] dark:bg-[#1a1d24] overflow-hidden"
         >
             <div className="p-1.5 space-y-0.5">
                 {ProfileMenu.map((item, index) => (
@@ -132,7 +132,7 @@ const Profile = () => {
                                 }`}
                             >
                                 <Icon icon={item.icon} className={`w-5 h-5 shrink-0 ${item.color}`} />
-                                <span className="text-xs font-medium">{item.label}</span>
+                                <span className="text-sm font-medium">{item.label}</span>
                             </button>
                         )}
                     </Menu.Item>
@@ -156,7 +156,7 @@ const Profile = () => {
                                         icon={isDark ? "ph:sun-bold" : "ph:moon-bold"}
                                         className="w-5 h-5 shrink-0 text-slate-500 dark:text-slate-300"
                                     />
-                                    <span className="text-xs font-medium">
+                                    <span className="text-sm font-medium">
                                         {isDark ? "Light Theme" : "Dark Theme"}
                                     </span>
                                 </span>
@@ -183,7 +183,7 @@ const Profile = () => {
                                         icon={isFullscreen ? "ph:arrows-in-bold" : "ph:arrows-out-bold"}
                                         className="w-5 h-5 shrink-0 text-slate-500 dark:text-slate-300"
                                     />
-                                    <span className="text-xs font-medium">
+                                    <span className="text-sm font-medium">
                                         {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                                     </span>
                                 </span>
@@ -207,7 +207,7 @@ const Profile = () => {
                                 }`}
                             >
                                 <Icon icon="ph:sign-out-bold" className="w-5 h-5 shrink-0" />
-                                <span className="text-xs font-semibold">Logout</span>
+                                <span className="text-sm font-semibold">Logout</span>
                             </button>
                         )}
                     </Menu.Item>

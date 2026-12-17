@@ -4,6 +4,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 // ── Auth Pages ─────────────────────────────────────────────────────────────
 const Login = lazy(() => import("./pages/auth/login2"));
 const ForgotPass = lazy(() => import("./pages/auth/forgot-password2"));
+const TermsPage = lazy(() => import("./pages/auth/Terms"));
+const PrivacyPage = lazy(() => import("./pages/auth/Privacy"));
 const Error404 = lazy(() => import("./pages/404"));
 
 // ── Dashboard ──────────────────────────────────────────────────────────────
@@ -77,6 +79,8 @@ function App() {
         <Route path="/" element={<AuthLayout />}>
           <Route index element={<Login />} />
           <Route path="forgot-password" element={<ForgotPass />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
         </Route>
 
         {/* ── Standalone Master Admin Portal (Separate Login & No Sidebar) ── */}

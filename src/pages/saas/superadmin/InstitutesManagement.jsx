@@ -617,7 +617,7 @@ const InstitutesManagement = () => {
                                     Institutes
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {platformStats.totalInstitutes}
                                     </h3>
                                     <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
@@ -638,7 +638,7 @@ const InstitutesManagement = () => {
                                     30d Platform Traffic
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {platformStats.totalTraffic30d.toLocaleString()}
                                     </h3>
                                     <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -659,7 +659,7 @@ const InstitutesManagement = () => {
                                     Avg. Login Time / Day
                                 </p>
                                 <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {formatMinutes(platformStats.avgLoginMinutes)}
                                     </h3>
                                     <span className="text-xs text-slate-500 dark:text-slate-400">per institute</span>

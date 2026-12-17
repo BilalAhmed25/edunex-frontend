@@ -25,7 +25,45 @@
 }
 
 .btn-primary {
-    @apply bg-primary text-white hover:bg-primary-dark;
+    --bs-btn-bg: #7C3AED;
+    --bs-btn-border-color: #7C3AED;
+    --bs-btn-hover-bg: #6D28D9;
+    --bs-btn-hover-border-color: #6D28D9;
+    --bs-btn-active-bg: #5B21B6;
+    --bs-btn-active-border-color: #5B21B6;
+    --bs-btn-disabled-bg: #A78BFA;
+    --bs-btn-disabled-border-color: #A78BFA;
+    background-color: #7C3AED !important;
+    border-color: #7C3AED !important;
+    color: #ffffff !important;
+
+    &:hover {
+        background-color: #6D28D9 !important;
+        border-color: #6D28D9 !important;
+        color: #ffffff !important;
+    }
+
+    &:focus,
+    &:focus-visible {
+        background-color: #7C3AED !important;
+        border-color: #7C3AED !important;
+        color: #ffffff !important;
+    }
+
+    &:active,
+    &.active {
+        background-color: #5B21B6 !important;
+        border-color: #5B21B6 !important;
+        color: #ffffff !important;
+    }
+
+    &:disabled,
+    &.disabled {
+        background-color: #A78BFA !important;
+        border-color: #A78BFA !important;
+        color: #ffffff !important;
+        opacity: 0.85 !important;
+    }
 }
 
 .btn-secondary {
