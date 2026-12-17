@@ -51,19 +51,19 @@ const ForgotPass2 = () => {
 
             {/* Right Forgot Password Column */}
             <div className="flex-1 flex flex-col px-6 py-8 sm:px-12 xl:px-16 bg-gradient-to-br from-[#faf8ff] via-white to-[#f0f9ff] dark:from-[#111111] dark:via-[#111111] dark:to-[#131620]">
+                {/* Mobile Top-Left Brand Logo */}
+                <div className="flex justify-start lg:hidden pb-4">
+                    <Link to="/" className="inline-flex items-center">
+                        <img
+                            src={isDark ? BrandLogoLight : BrandLogo}
+                            alt="Edunex"
+                            className="h-14 w-auto object-contain"
+                        />
+                    </Link>
+                </div>
+
                 <div className="flex-1 flex items-center justify-center">
                     <div className="w-full space-y-6">
-                        {/* Mobile Brand Logo */}
-                        <div className="flex justify-center lg:hidden mb-2">
-                            <Link to="/">
-                                <img
-                                    src={isDark ? BrandLogoLight : BrandLogo}
-                                    alt="Edunex"
-                                    className="h-12 w-auto object-contain"
-                                />
-                            </Link>
-                        </div>
-
                         <div>
                             <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-1">
                                 Forgot Your Password?
