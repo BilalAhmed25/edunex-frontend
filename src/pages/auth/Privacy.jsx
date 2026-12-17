@@ -1,15 +1,50 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import Icon from "@/components/ui/Icon";
+import Button from "@/components/ui/Button";
 import BrandLogo from "@/assets/images/logo/logo.png";
+import BrandLogoLight from "@/assets/images/logo/logo-light.png";
+import useDarkMode from "@/hooks/useDarkMode";
 
 const PrivacyPage = () => {
+    const [isDark] = useDarkMode();
+
+    const handleShare = async () => {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "Edunex - Privacy Policy",
+                    url: shareUrl,
+                });
+                return;
+            } catch {
+                // fallback to clipboard if share is cancelled/unsupported
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            toast.success("Link copied to clipboard");
+        } catch {
+            toast.error("Unable to copy link");
+        }
+    };
+
+    const handlePrint = () => {
+        window.print();
+    };
+
     return (
-        <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0B0D14] text-slate-800 dark:text-slate-200 flex flex-col">
-            <header className="bg-white dark:bg-[#111111] border-b border-slate-200 dark:border-[#2f3336] px-6 py-4">
-                <div className="max-w-4xl mx-auto flex items-center justify-between">
+        <div className="min-h-screen w-full bg-gradient-to-br from-[#faf8ff] via-white to-[#f0f9ff] dark:from-[#111111] dark:via-[#111111] dark:to-[#131620] text-slate-800 dark:text-slate-200 flex flex-col">
+            <header className="sticky top-0 z-30 w-full bg-white/70 dark:bg-[#111111]/70 backdrop-blur-md border-b border-slate-200/70 dark:border-[#2f3336] px-6 sm:px-10 py-2.5">
+                <div className="w-full flex items-center justify-between">
                     <Link to="/" className="flex items-center">
-                        <img src={BrandLogo} alt="Edunex" className="h-9 w-auto object-contain" />
+                        <img
+                            src={isDark ? BrandLogoLight : BrandLogo}
+                            alt="Edunex"
+                            className="h-12 w-auto object-contain"
+                        />
                     </Link>
                     <Link
                         to="/"
@@ -21,8 +56,8 @@ const PrivacyPage = () => {
                 </div>
             </header>
 
-            <main className="flex-1 px-4 sm:px-6 py-10">
-                <div className="max-w-3xl mx-auto bg-white dark:bg-[#111111] border border-slate-200 dark:border-[#2f3336] rounded-2xl p-6 sm:p-8 space-y-6">
+            <main className="flex-1 w-full px-6 sm:px-10 py-8">
+                <div className="w-full space-y-6">
                     <div className="border-b border-slate-200 dark:border-[#2f3336] pb-4">
                         <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
                             Privacy Policy
@@ -67,10 +102,25 @@ const PrivacyPage = () => {
                             Institutions retain full ownership of their records. For data correction, export, or deletion requests, please contact your institution&apos;s administrator.
                         </p>
                     </section>
+
+                    <div className="pt-4 border-t border-slate-200/70 dark:border-[#2f3336] flex flex-wrap items-center gap-3 print:hidden">
+                        <Button
+                            text="Share"
+                            icon="ph:share-network"
+                            className="btn-outline-primary"
+                            onClick={handleShare}
+                        />
+                        <Button
+                            text="Print"
+                            icon="ph:printer"
+                            className="btn-primary"
+                            onClick={handlePrint}
+                        />
+                    </div>
                 </div>
             </main>
 
-            <footer className="py-5 text-center text-xs text-slate-400">
+            <footer className="w-full px-6 sm:px-10 py-3 border-t border-slate-200/70 dark:border-[#24272c] text-center text-xs text-slate-500 dark:text-slate-400">
                 Copyright &copy; {new Date().getFullYear()} Edunex. All rights reserved. &middot;{" "}
                 <Link to="/terms" className="text-primary-600 dark:text-primary-400 hover:underline">
                     Terms &amp; Conditions
