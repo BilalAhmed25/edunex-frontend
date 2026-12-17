@@ -65,9 +65,12 @@ const LoginPage = () => {
                         </div>
 
                         <div>
-                            <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-0">
+                            <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-1">
                                 Log in to Edunex
                             </h1>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
+                                Enter your credentials to access your campus portal.
+                            </p>
                         </div>
 
                         <LoginForm />
