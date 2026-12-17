@@ -75,7 +75,7 @@ const Modal = ({
                                         leaveFrom={`opacity-100  ${leaveFrom}`}
                                         leaveTo={`opacity-0 ${enterFrom}`}
                                     >
-                                        <Dialog.Panel className={`w-full transform overflow-hidden rounded-3xl bg-white dark:bg-[#111111] text-left align-middle shadow-2xl transition-all border dark:border-[#2f3336] ${className}`}>
+                                        <Dialog.Panel className={`edunex-modal-shadow w-full transform overflow-hidden rounded-3xl bg-white dark:bg-[#111111] text-left align-middle transition-all border border-slate-200/70 dark:border-[#2f3336] ${className}`}>
                                             {title && (
                                                 <div className={`relative overflow-hidden py-5 px-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center`}>
                                                     <h2 className="capitalize leading-6 font-bold text-lg text-slate-800 dark:text-slate-100 ">
@@ -130,7 +130,7 @@ const Modal = ({
                                     leaveFrom={`opacity-100  ${leaveFrom}`}
                                     leaveTo={`opacity-0 ${enterFrom}`}
                                 >
-                                    <Dialog.Panel className={`w-full transform overflow-hidden bg-white dark:bg-[#111111] text-left align-middle shadow-2xl border dark:border-[#2f3336] transition-all ${fullScreen ? "max-w-[96vw] rounded-2xl" : `rounded-3xl ${className}`}`}>
+                                    <Dialog.Panel className={`edunex-modal-shadow w-full transform overflow-hidden bg-white dark:bg-[#111111] text-left align-middle border border-slate-200/70 dark:border-[#2f3336] transition-all ${fullScreen ? "max-w-[96vw] rounded-2xl" : `rounded-3xl ${className}`}`}>
                                         {title && (
                                             <div className={`relative overflow-hidden ${fullScreen ? "py-3.5 px-6" : "py-4 px-8"} border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex justify-between items-center`}>
                                                 <h2 className="leading-6 font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100 mb-0">

@@ -21,6 +21,21 @@ import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 const formatCurrency = (val) =>
     Number(val || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
+const formatLogTime = (ts) => {
+    if (!ts) return "";
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return "";
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.round((todayStart - targetStart) / 86400000);
+    const timeStr = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    if (diffDays === 0) return `Today · ${timeStr}`;
+    if (diffDays === 1) return `Yesterday · ${timeStr}`;
+    const dateStr = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return `${dateStr} · ${timeStr}`;
+};
+
 const getLogBadgeStyle = (status) => {
     const s = String(status || "").toLowerCase();
     if (s === "sent" || s === "success" || s === "delivered") {
@@ -280,13 +295,13 @@ const Dashboard = () => {
                     </div>
                     {(data?.classDistribution || []).length === 0 ? (
                         <div className="flex-1 min-h-[250px] flex flex-col items-center justify-center text-center px-4">
-                            <div className="h-12 w-12 rounded-2xl bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-3">
-                                <Icon icon="ph:stack-duotone" className="w-6 h-6" />
+                            <div className="h-16 w-16 rounded-2xl bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-3.5">
+                                <Icon icon="ph:stack-duotone" className="w-9 h-9" />
                             </div>
-                            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                            <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
                                 No classes yet
                             </h4>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[240px] mb-0">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-[280px] mb-0">
                                 Create your first class or section, then assign students to it.
                             </p>
                         </div>
@@ -422,6 +437,11 @@ const Dashboard = () => {
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate mb-0 mt-0.5">
                                                     {log.Message}
                                                 </p>
+                                                {formatLogTime(log.Timestamp) && (
+                                                    <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                                                        {formatLogTime(log.Timestamp)}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                         <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badge.pill}`}>

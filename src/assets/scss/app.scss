@@ -305,3 +305,11 @@ body.dark:not(.printing) {
 body.dark .dropdown-menu.edunex-dropdown-shadow {
   box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 6px 14px -3px rgba(0, 0, 0, 0.45) !important;
 }
+
+.edunex-modal-shadow {
+  box-shadow: 0 24px 64px -12px rgba(23, 16, 46, 0.22), 0 8px 24px -6px rgba(23, 16, 46, 0.1) !important;
+}
+
+body.dark .edunex-modal-shadow {
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.75), 0 8px 24px -6px rgba(0, 0, 0, 0.5) !important;
+}
