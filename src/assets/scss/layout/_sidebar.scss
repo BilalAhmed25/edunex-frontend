@@ -52,11 +52,11 @@
   @apply relative;
 
   .menu-label {
-    @apply text-gray-400 dark:text-gray-300 text-xs font-medium mb-4 mt-4 pl-8;
+    @apply text-white/60 text-xs font-medium mb-3 mt-4 pl-6;
   }
 
   >.menu-link {
-    @apply flex text-gray-600 font-medium dark:text-gray-300 text-sm capitalize px-6 py-[9px] cursor-pointer hover:bg-white/80 dark:hover:bg-white/[0.05] transition-colors;
+    @apply flex text-white font-medium text-sm capitalize px-6 py-[9px] cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors;
   }
 
   .menu-icon {
@@ -164,7 +164,7 @@
 
 .menu-item-active {
   .menu-link {
-    @apply bg-gradient-to-r from-primary-500/[0.12] to-secondary-500/[0.12] dark:from-primary-500/20 dark:to-secondary-500/20;
+    @apply bg-gradient-to-r from-primary-500/25 to-secondary-500/20 text-white;
 
     &::after {
       height: 100%;
@@ -173,8 +173,7 @@
     .icon-box,
     .menu-icon,
     .text-box {
-      color: #7C3AED;
-      @apply dark:text-[#eff3f4];
+      color: #ffffff;
     }
   }
 
