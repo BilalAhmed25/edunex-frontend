@@ -50,48 +50,50 @@ const LoginPage = () => {
             </div>
 
             {/* Right Login Column */}
-            <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 sm:px-12 xl:px-16 bg-gradient-to-br from-[#faf8ff] via-white to-[#f0f9ff] dark:from-[#111111] dark:via-[#111111] dark:to-[#131620]">
-                <div className="w-full space-y-6">
-                    {/* Mobile Brand Logo */}
-                    <div className="flex justify-center lg:hidden mb-2">
-                        <Link to="/">
-                            <img
-                                src={isDark ? BrandLogoLight : BrandLogo}
-                                alt="Edunex"
-                                className="h-12 w-auto object-contain"
-                            />
-                        </Link>
-                    </div>
-
-                    <div>
-                        <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-0">
-                            Log in to Edunex
-                        </h1>
-                    </div>
-
-                    <LoginForm />
-
-                    {/* Terms & Privacy Footer (No Create Account button) */}
-                    <div className="pt-6 border-t border-slate-200/80 dark:border-[#24272c] flex flex-col items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <div className="flex items-center gap-3">
-                            <Link
-                                to="/terms"
-                                className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
-                            >
-                                Terms &amp; Conditions
-                            </Link>
-                            <span>&middot;</span>
-                            <Link
-                                to="/privacy"
-                                className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
-                            >
-                                Privacy Policy
+            <div className="flex-1 flex flex-col px-6 py-8 sm:px-12 xl:px-16 bg-gradient-to-br from-[#faf8ff] via-white to-[#f0f9ff] dark:from-[#111111] dark:via-[#111111] dark:to-[#131620]">
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="w-full space-y-6">
+                        {/* Mobile Brand Logo */}
+                        <div className="flex justify-center lg:hidden mb-2">
+                            <Link to="/">
+                                <img
+                                    src={isDark ? BrandLogoLight : BrandLogo}
+                                    alt="Edunex"
+                                    className="h-12 w-auto object-contain"
+                                />
                             </Link>
                         </div>
-                        <span className="text-slate-400 dark:text-slate-500">
-                            &copy; {new Date().getFullYear()} Edunex
-                        </span>
+
+                        <div>
+                            <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-0">
+                                Log in to Edunex
+                            </h1>
+                        </div>
+
+                        <LoginForm />
                     </div>
+                </div>
+
+                {/* Bottom-Most Terms & Privacy Footer */}
+                <div className="pt-5 border-t border-slate-200/80 dark:border-[#24272c] flex flex-col items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-3">
+                        <Link
+                            to="/terms"
+                            className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
+                        >
+                            Terms &amp; Conditions
+                        </Link>
+                        <span>&middot;</span>
+                        <Link
+                            to="/privacy"
+                            className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
+                        >
+                            Privacy Policy
+                        </Link>
+                    </div>
+                    <span className="text-slate-400 dark:text-slate-500">
+                        &copy; {new Date().getFullYear()} Edunex
+                    </span>
                 </div>
             </div>
         </div>
