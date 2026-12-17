@@ -2,6 +2,12 @@
     @apply font-medium text-sm tracking-[0.015rem] py-[9px] px-5 rounded-lg capitalize transition-all duration-150 md:whitespace-nowrap whitespace-normal items-center relative;
     font-size: 0.875rem;
 
+    svg {
+        min-width: 1.25rem;
+        min-height: 1.25rem;
+        flex-shrink: 0;
+    }
+
     &:hover {
         @apply opacity-100 !important;
         filter: brightness(1.1);

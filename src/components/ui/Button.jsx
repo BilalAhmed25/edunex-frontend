@@ -12,7 +12,7 @@ function Button({
 	icon,
 	loadingClass = "text-light",
 	iconPosition = "left",
-	iconClass = "fs-7",
+	iconClass = "text-xl leading-none inline-flex items-center",
 	link,
 	onClick,
 	div,
@@ -42,7 +42,8 @@ function Button({
 								<span className={` ${iconPosition === "right" ? "order-1 ms-2" : ""} ${text && iconPosition === "left" ? "me-2" : ""} ${iconClass}`}>
 									<Icon
 										icon={icon}
-										width={width}
+										width={width || 20}
+										height={width || 20}
 										rotate={rotate}
 										hFlip={hFlip}
 										vFlip={vFlip}
