@@ -418,6 +418,22 @@ const Students = () => {
                                 ? (typeof matchedClass.sections === 'string' ? JSON.parse(matchedClass.sections) : matchedClass.sections)
                                 : [];
                             setSections(classSections.map(s => ({ value: s.ID, label: s.Name })));
+                            const parsedCourseIDs = student.CourseIDs
+                                ? String(student.CourseIDs).split(",").map(Number).filter(Boolean)
+                                : [];
+                            const parsedBatchIDs = student.BatchIDs
+                                ? String(student.BatchIDs).split(",").map(Number).filter(Boolean)
+                                : [];
+                            const hasClass = Boolean(student.ClassID);
+                            const hasCourse = parsedBatchIDs.length > 0 || Boolean(student.CourseSummary);
+                            setEnrollmentMode(
+                                hasClass && hasCourse
+                                    ? "both"
+                                    : !hasClass
+                                        ? "course_only"
+                                        : "regular"
+                            );
+                            setSelectedCourseID(parsedCourseIDs[0] || "");
                             setFormData({
                                 firstName: student.FirstName || "",
                                 lastName: student.LastName || "",
@@ -431,7 +447,7 @@ const Students = () => {
                                 classID: student.ClassID || "",
                                 sectionID: student.SectionID || "",
                                 academicYearID: student.AcademicYearID || "",
-                                courseBatchIDs: [],
+                                courseBatchIDs: parsedBatchIDs,
                                 parentName: student.ParentName || "",
                                 parentPhone: student.ParentPhone || "",
                                 parentEmail: student.ParentEmail || "",
