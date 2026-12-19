@@ -100,7 +100,7 @@ const Layout = () => {
             {/* mobile menu overlay*/}
             {width < breakpoints.xl && mobileMenu && (
                 <div
-                    className="overlay bg-gray-900/50 backdrop-filter backdrop-blur-sm opacity-100 fixed inset-0 z-[999]"
+                    className="overlay bg-white/30 dark:bg-black/60 backdrop-blur-sm opacity-100 fixed inset-0 z-[9998]"
                     onClick={() => setMobileMenu(false)}
                 ></div>
             )}
