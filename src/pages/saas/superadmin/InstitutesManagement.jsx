@@ -610,7 +610,7 @@ const InstitutesManagement = () => {
             <main className="w-full px-5 sm:px-8 py-5 space-y-5">
                 {/* Platform Summary Strip */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div className="rounded-xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-tr from-primary-100/90 via-primary-50/40 to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] px-3.5 py-3">
+                    <div className="rounded-xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -631,7 +631,7 @@ const InstitutesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-secondary-200/70 dark:border-secondary-500/25 bg-gradient-to-tr from-secondary-100/90 via-secondary-50/40 to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] px-3.5 py-3">
+                    <div className="rounded-xl border border-secondary-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-secondary-200/80 via-secondary-100/55 to-secondary-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -652,7 +652,7 @@ const InstitutesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-tr from-amber-100/85 via-amber-50/35 to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] px-3.5 py-3">
+                    <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
@@ -671,7 +671,7 @@ const InstitutesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-tr from-emerald-100/85 via-emerald-50/35 to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] px-3.5 py-3">
+                    <div className="rounded-xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] px-3.5 py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">

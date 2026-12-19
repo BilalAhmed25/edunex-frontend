@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 import Textinput from "@/components/ui/Textinput";
 import Modal from "@/components/ui/Modal";
+import ImageCropModal from "@/components/ui/ImageCropModal";
 import Select from "@/components/ui/Select";
 import { get, post, put } from "@/lib/apiClient";
 import { toast } from "react-toastify";
@@ -22,6 +23,8 @@ const UserProfile = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const [photoHovered, setPhotoHovered] = useState(false);
+    const [cropModalOpen, setCropModalOpen] = useState(false);
+    const [rawPhotoSrc, setRawPhotoSrc] = useState("");
 
     // Edit Profile Form State
     const [editForm, setEditForm] = useState({
@@ -99,12 +102,22 @@ const UserProfile = () => {
     };
 
     const handlePhotoChange = (e) => {
-        const file = e.target.files[0];
+        const file = e.target.files?.[0];
         if (file) {
             const reader = new FileReader();
-            reader.onloadend = () => setEditForm(prev => ({ ...prev, photo: reader.result }));
+            reader.onloadend = () => {
+                setRawPhotoSrc(reader.result);
+                setCropModalOpen(true);
+            };
             reader.readAsDataURL(file);
         }
+        e.target.value = "";
+    };
+
+    const handleApplyCrop = (croppedDataUrl) => {
+        setEditForm((prev) => ({ ...prev, photo: croppedDataUrl }));
+        setCropModalOpen(false);
+        setRawPhotoSrc("");
     };
 
     const handleUpdateProfile = async (e) => {
@@ -516,6 +529,18 @@ const UserProfile = () => {
                     </form>
                 )}
             </Modal>
+
+            <ImageCropModal
+                activeModal={cropModalOpen}
+                imageSrc={rawPhotoSrc}
+                onClose={() => {
+                    setCropModalOpen(false);
+                    setRawPhotoSrc("");
+                }}
+                onCrop={handleApplyCrop}
+                title="Crop Profile Photo"
+                circular
+            />
         </div>
     );
 };

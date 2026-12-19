@@ -91,6 +91,12 @@ const Dashboard = () => {
         user?.Name ||
         "Welcome back";
 
+    const instituteName =
+        data?.school?.Name ||
+        user?.SchoolName ||
+        user?.school?.Name ||
+        "your campus";
+
     const todayLabel = new Date().toLocaleDateString("en-GB", {
         weekday: "long",
         day: "numeric",
@@ -113,7 +119,7 @@ const Dashboard = () => {
                         {greetingName}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
-                        Here&apos;s what&apos;s happening across your campus today.
+                        Here&apos;s what&apos;s happening at {instituteName} today.
                     </p>
                 </div>
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 w-fit shrink-0">
@@ -125,7 +131,7 @@ const Dashboard = () => {
             {/* Top KPI Cards (Live Data) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {/* Total Students */}
-                <div className="rounded-2xl border border-primary-200/70 dark:border-primary-500/25 bg-gradient-to-br from-[#F5F3FF] via-[#FAF8FF] to-white dark:from-primary-500/20 dark:via-primary-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                <div className="rounded-2xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -144,7 +150,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Total Staff */}
-                <div className="rounded-2xl border border-sky-200/70 dark:border-secondary-500/25 bg-gradient-to-br from-[#EFF6FF] via-[#F7FAFF] to-white dark:from-secondary-500/20 dark:via-secondary-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                <div className="rounded-2xl border border-sky-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-sky-200/80 via-sky-100/55 to-sky-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -162,7 +168,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Today's Attendance */}
-                <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-500/25 bg-gradient-to-br from-[#ECFDF5] via-[#F4FBF8] to-white dark:from-emerald-500/20 dark:via-emerald-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -199,7 +205,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Fee Collections */}
-                <div className="rounded-2xl border border-amber-200/70 dark:border-amber-500/25 bg-gradient-to-br from-[#FFFBEB] via-[#FEFDF5] to-white dark:from-amber-500/20 dark:via-amber-500/5 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
+                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -240,7 +246,7 @@ const Dashboard = () => {
                     </div>
                     <div className="h-[250px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data?.attendanceTrend || []} margin={{ top: 20, right: 12, left: -14, bottom: 0 }}>
+                            <AreaChart data={data?.attendanceTrend || []} margin={{ top: 20, right: 12, left: -14, bottom: 4 }}>
                                 <defs>
                                     <linearGradient id="dashPresent" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.25} />
@@ -248,7 +254,7 @@ const Dashboard = () => {
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
-                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} height={26} />
+                                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} tickMargin={10} height={32} />
                                 <YAxis width={36} tick={{ fontSize: 12 }} stroke="#94a3b8" axisLine={false} tickLine={false} allowDecimals={false} />
                                 <Tooltip
                                     contentStyle={{
