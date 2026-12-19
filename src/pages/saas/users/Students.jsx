@@ -111,7 +111,15 @@ const Students = () => {
                 get("/courses/batches/all").catch(() => ({ data: [] })),
                 get("/courses").catch(() => ({ data: [] })),
             ]);
-            if (stdRes?.data) setStudents(stdRes.data);
+            if (stdRes?.data) {
+                const getGrNum = (st) => {
+                    const raw = String(st?.AdmissionNumber || st?.ID || "");
+                    const tail = raw.split("-").pop() || raw;
+                    const digits = tail.replace(/\D/g, "");
+                    return digits ? Number(digits) : Number(st?.ID || 0);
+                };
+                setStudents([...stdRes.data].sort((a, b) => getGrNum(b) - getGrNum(a)));
+            }
             if (clsRes?.data) setClasses(clsRes.data.map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
             if (sessRes?.data) setSessions(sessRes.data.map(s => ({ value: s.ID, label: s.Name })));
             if (schoolRes?.data || schoolRes) setSchoolInfo(schoolRes.data || schoolRes);
@@ -333,7 +341,7 @@ const Students = () => {
                             {row.original.FirstName} {row.original.LastName}
                         </div>
                         <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                            GR No: {row.original.AdmissionNumber || "N/A"}
+                            GR No: {row.original.AdmissionNumber || row.original.ID}
                         </div>
                     </div>
                 </div>

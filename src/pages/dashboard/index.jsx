@@ -386,6 +386,10 @@ const Dashboard = () => {
                                                         <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                                             {assignedLabel}
                                                         </span>
+                                                    ) : st.CourseSummary ? (
+                                                        <span className="text-xs font-medium text-primary-600 dark:text-primary-400 truncate">
+                                                            {st.CourseSummary}
+                                                        </span>
                                                     ) : (
                                                         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                                                             Class not assigned
@@ -395,7 +399,7 @@ const Dashboard = () => {
                                             </div>
                                         </div>
                                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">
-                                            {st.RollNumber ? `Roll #${st.RollNumber}` : `GR #${st.AdmissionNumber || st.ID}`}
+                                            GR #{st.AdmissionNumber || st.ID}
                                         </span>
                                     </div>
                                 );
