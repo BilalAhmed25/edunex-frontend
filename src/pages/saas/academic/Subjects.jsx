@@ -282,13 +282,11 @@ const Subjects = () => {
                 </div>
             ) : filteredSubjects.length === 0 ? (
                 <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-10 text-center">
-                    <div className="h-14 w-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
-                        <Icon icon="ph:books-duotone" className="w-7 h-7" />
-                    </div>
-                    <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                    <Icon icon="ph:books-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                    <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
                         {searchQuery ? "No Matching Subjects" : "No Subjects Created Yet"}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
                         {searchQuery
                             ? "Try adjusting your search keywords."
                             : "Create your first subject to assign it across classes and timetables."}
