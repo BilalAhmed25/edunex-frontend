@@ -74,26 +74,62 @@
 
 .btn-secondary {
     @apply bg-secondary text-white hover:bg-secondary-dark;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-secondary text-white;
+        opacity: 0.55 !important;
+    }
 }
 
 .btn-success {
     @apply bg-green-500 text-white hover:bg-green-600;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-green-500 text-white;
+        opacity: 0.55 !important;
+    }
 }
 
 .btn-info {
     @apply bg-cyan-500 text-white hover:bg-cyan-600;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-cyan-500 text-white;
+        opacity: 0.55 !important;
+    }
 }
 
 .btn-warning {
     @apply bg-yellow-500 text-white hover:bg-yellow-600;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-yellow-500 text-white;
+        opacity: 0.55 !important;
+    }
 }
 
 .btn-danger {
     @apply bg-red-500 text-white hover:bg-red-600;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-red-500 text-white;
+        opacity: 0.55 !important;
+    }
 }
 
 .btn-light {
     @apply bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 hover:text-gray-900;
+
+    &:disabled,
+    &.disabled {
+        @apply bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300;
+        opacity: 0.55 !important;
+    }
 }
 
 // btn outline

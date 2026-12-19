@@ -274,8 +274,8 @@ const Students = () => {
     const handleConfirmDelete = async (e) => {
         e.preventDefault();
         if (!deleteTarget) return;
-        const expectedName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.trim();
-        if (deleteConfirmText.trim().toLowerCase() !== expectedName.toLowerCase()) {
+        const expectedName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.replace(/\s+/g, " ").trim();
+        if (deleteConfirmText.replace(/\s+/g, " ").trim().toLowerCase() !== expectedName.toLowerCase()) {
             toast.warning(`Please type "${expectedName}" to confirm deletion.`);
             return;
         }
@@ -485,8 +485,8 @@ const Students = () => {
                                 ...(nextType === "course_only"
                                     ? { yearID: "", classID: "", sectionID: "" }
                                     : nextType === "regular"
-                                    ? { courseID: "", batchID: "" }
-                                    : {}),
+                                        ? { courseID: "", batchID: "" }
+                                        : {}),
                             }));
                             if (nextType === "course_only") setFilterSections([]);
                         }}
@@ -706,7 +706,7 @@ const Students = () => {
                                     </>
                                 )}
 
-                                {!isEditMode && enrollmentMode !== "regular" && (
+                                {enrollmentMode !== "regular" && (
                                     <>
                                         <div className="md:col-span-2">
                                             <Select
@@ -715,8 +715,8 @@ const Students = () => {
                                                 value={
                                                     selectedCourseID
                                                         ? coursesList
-                                                              .map(c => ({ value: c.ID, label: c.Title }))
-                                                              .find(c => Number(c.value) === Number(selectedCourseID)) || null
+                                                            .map(c => ({ value: c.ID, label: c.Title }))
+                                                            .find(c => Number(c.value) === Number(selectedCourseID)) || null
                                                         : null
                                                 }
                                                 onChange={(opt) => {
@@ -806,7 +806,7 @@ const Students = () => {
                         <Button
                             type="submit"
                             text={submitting ? "Please wait..." : (isEditMode ? "Propagate Changes" : "Confirm Enrollment")}
-                            className="bg-primary-500 hover:bg-primary-600 text-white px-12 text-xs transition-all active:scale-95"
+                            className="btn-primary px-12 text-xs transition-all active:scale-95"
                             disabled={submitting}
                         />
                     </div>
@@ -863,8 +863,8 @@ const Students = () => {
                 className="max-w-xl"
             >
                 {deleteTarget && (() => {
-                    const fullName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.trim();
-                    const isMatch = deleteConfirmText.trim().toLowerCase() === fullName.toLowerCase();
+                    const fullName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.replace(/\s+/g, " ").trim();
+                    const isMatch = deleteConfirmText.replace(/\s+/g, " ").trim().toLowerCase() === fullName.toLowerCase();
                     return (
                         <form onSubmit={handleConfirmDelete} className="space-y-4">
                             <div className="p-3.5 rounded-xl bg-danger-500/10 border border-danger-500/25 flex items-start gap-3">
@@ -930,7 +930,7 @@ const Students = () => {
                                     type="submit"
                                     text={deleting ? "Deleting..." : "Permanently Delete"}
                                     icon="ph:trash-bold"
-                                    className="bg-danger-500 hover:bg-danger-600 text-white disabled:opacity-50"
+                                    className="btn-danger"
                                     disabled={!isMatch || deleting}
                                 />
                             </div>
