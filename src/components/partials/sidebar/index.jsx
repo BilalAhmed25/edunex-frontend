@@ -78,7 +78,22 @@ const Sidebar = () => {
                     className="sidebar-menu h-full pt-3"
                     scrollableNodeProps={{ ref: scrollableNodeRef }}
                 >
-                    {school && (
+                    {user?.SchoolID && !school ? (
+                        <div
+                            className={`mx-4 mb-3 rounded-xl bg-white/95 dark:bg-[#181b22] border border-slate-200/80 dark:border-[#2f3336] p-2.5 flex items-center gap-2.5 animate-pulse ${
+                                collapsed && !menuHover ? "justify-center mx-3 px-2" : ""
+                            }`}
+                            aria-label="Loading institute profile"
+                        >
+                            <div className="h-9 w-9 rounded-lg bg-slate-200 dark:bg-slate-700 shrink-0" />
+                            {(!collapsed || menuHover) && (
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="h-3.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+                                    <div className="h-2.5 w-1/2 rounded bg-slate-200/80 dark:bg-slate-700/70" />
+                                </div>
+                            )}
+                        </div>
+                    ) : school ? (
                         <div
                             className={`mx-4 mb-3 rounded-xl bg-white/95 dark:bg-[#181b22] border border-slate-200/80 dark:border-[#2f3336] p-2.5 flex items-center gap-2.5 ${
                                 collapsed && !menuHover ? "justify-center mx-3 px-2" : ""
@@ -109,7 +124,7 @@ const Sidebar = () => {
                                 </div>
                             )}
                         </div>
-                    )}
+                    ) : null}
 
                     <Navmenu menus={menuItems} />
                 </SimpleBar>
