@@ -60,27 +60,51 @@ const Invoices = () => {
 
     const handleSearchStudent = async () => {
         if (!admNo.trim()) return;
-        if (!selectedYear) return toast.warning("Select academic session first");
 
         setLoading(true);
         try {
-            const res = await get(`/finance/student-lookup/${admNo}`);
-            setStudent(res.data);
+            const res = await get(`/finance/student-lookup/${encodeURIComponent(admNo.trim())}`);
+            const st = res.data;
+            setStudent(st);
 
-            // Fetch fee structures for this student's class and session
-            const yearID = selectedYear?.value ?? selectedYear;
-            const fsRes = await get(`/finance/fee-structures?academicYearID=${yearID}&classID=${res.data.ClassID}`);
-            setClassFeeStructures(fsRes.data);
+            // Auto-detect enrollment type: regular | course_only | both
+            const hasClass = Boolean(st.ClassID);
+            const enrolledCourses = Array.isArray(st.EnrolledCourses) ? st.EnrolledCourses : [];
+
+            let classCharges = [];
+            if (hasClass) {
+                const yearID = st.AcademicYearID || selectedYear?.value || selectedYear;
+                if (yearID) {
+                    const fsRes = await get(`/finance/fee-structures?academicYearID=${yearID}&classID=${st.ClassID}`);
+                    classCharges = (Array.isArray(fsRes.data) ? fsRes.data : []).map((fs) => ({
+                        ...fs,
+                        source: "class",
+                    }));
+                }
+            }
+
+            const courseCharges = enrolledCourses.map((c) => ({
+                ID: `course-${c.CourseID}-${c.BatchID}`,
+                FeeType: `Course Fee: ${c.CourseTitle}`,
+                Amount: Number(c.Fee || 0),
+                source: "course",
+                courseTitle: c.CourseTitle,
+                batchName: c.BatchName,
+            }));
+
+            setClassFeeStructures([...classCharges, ...courseCharges]);
 
             // Fetch already paid fees to filter months
-            const paidRes = await get(`/finance/student-paid-fees/${res.data.ID}`);
-            setPaidFees(paidRes.data);
+            const paidRes = await get(`/finance/student-paid-fees/${st.ID}`);
+            setPaidFees(Array.isArray(paidRes.data) ? paidRes.data : []);
 
             setSelectedFees([]); // Reset previous selection
             toast.success("Student records synchronized");
         } catch (err) {
             toast.error("Student not found or lookup failed");
             setStudent(null);
+            setClassFeeStructures([]);
+            setSelectedFees([]);
         } finally {
             setLoading(false);
         }
@@ -114,7 +138,10 @@ const Invoices = () => {
         ));
     };
 
-    const isMonthlyFee = (feeType) => String(feeType || "").toLowerCase().includes("monthly");
+    const isMonthlyFee = (feeType) => {
+        const lower = String(feeType || "").toLowerCase();
+        return lower.includes("monthly") || lower.startsWith("course fee:");
+    };
 
     const calculation = useMemo(() => {
         let total = 0;
@@ -152,7 +179,9 @@ const Invoices = () => {
 
             const payload = {
                 studentID: student.ID,
-                academicYearID: selectedYear?.value ?? selectedYear,
+                academicYearID: student.EnrollmentType === "course_only"
+                    ? null
+                    : (student.AcademicYearID || selectedYear?.value || selectedYear || null),
                 totalAmount: calculation.total,
                 concessionAmount: calculation.concession,
                 payableAmount: calculation.payable,
@@ -290,11 +319,31 @@ const Invoices = () => {
                                             <Icon icon="ph:student-duotone" className="w-5 h-5" />
                                         </div>
                                         <div className="min-w-0">
-                                            <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate mb-0">
-                                                {student.FirstName} {student.LastName}
-                                            </h4>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
-                                                {student.ClassName || "Course Only"}{student.AcademicYearName ? ` • ${student.AcademicYearName}` : ""}
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate mb-0">
+                                                    {student.FirstName} {student.LastName}
+                                                </h4>
+                                                <span
+                                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${student.EnrollmentType === "both"
+                                                            ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+                                                            : student.EnrollmentType === "course_only"
+                                                                ? "bg-primary-500/10 text-primary-600 dark:text-primary-400"
+                                                                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                        }`}
+                                                >
+                                                    {student.EnrollmentType === "both"
+                                                        ? "Regular + Course"
+                                                        : student.EnrollmentType === "course_only"
+                                                            ? "Course Only"
+                                                            : "Regular Class"}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-0 mt-0.5">
+                                                {student.EnrollmentType === "course_only"
+                                                    ? (student.CourseSummary || "No courses enrolled")
+                                                    : student.EnrollmentType === "both"
+                                                        ? `${student.ClassName}${student.AcademicYearName ? ` • ${student.AcademicYearName}` : ""}${student.CourseSummary ? ` • ${student.CourseSummary}` : ""}`
+                                                        : `${student.ClassName || "—"}${student.AcademicYearName ? ` • ${student.AcademicYearName}` : ""}`}
                                             </p>
                                         </div>
                                     </div>
@@ -332,25 +381,30 @@ const Invoices = () => {
                                                         key={fs.ID}
                                                         type="button"
                                                         onClick={() => handleAddFeeType(fs)}
-                                                        className={`flex items-center justify-between p-3 rounded-xl border transition-all text-left group ${
-                                                            isAdded
+                                                        className={`flex items-center justify-between p-3 rounded-xl border transition-all text-left group ${isAdded
                                                                 ? "border-primary-300 bg-primary-50/50 dark:bg-primary-500/10 dark:border-primary-500/40"
                                                                 : "border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111111] hover:border-primary-400"
-                                                        }`}
+                                                            }`}
                                                     >
                                                         <div className="flex items-center gap-2.5 min-w-0">
                                                             <div
-                                                                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                                                                    isAdded
+                                                                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${isAdded
                                                                         ? "bg-primary-500 text-white"
                                                                         : "bg-slate-100 dark:bg-slate-800 text-slate-400 group-hover:text-primary-600"
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 <Icon icon={isAdded ? "ph:check-bold" : "ph:plus-bold"} className="w-3.5 h-3.5" />
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                                                                    {fs.FeeType}
+                                                                <div className="flex items-center gap-1.5">
+                                                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                                                        {fs.source === "course" ? fs.courseTitle : fs.FeeType}
+                                                                    </span>
+                                                                    {fs.source !== "course" && (
+                                                                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                                                            Class
+                                                                        </span>
+                                                                    )}
                                                                 </div>
                                                                 <div className="text-xs text-slate-400">
                                                                     {isAdded ? "Added to voucher" : "Click to add"}
@@ -365,7 +419,9 @@ const Invoices = () => {
                                             })}
                                             {classFeeStructures.length === 0 && (
                                                 <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-                                                    No fee structures found for this class.
+                                                    {student.EnrollmentType === "course_only"
+                                                        ? "No enrolled courses found for this student. Set course fees under Extra Courses → Course Fees."
+                                                        : "No fee structures found for this class."}
                                                 </div>
                                             )}
                                         </div>
@@ -393,6 +449,9 @@ const Invoices = () => {
                                                         <div className="flex justify-between items-start gap-2">
                                                             <div>
                                                                 <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{f.FeeType}</div>
+                                                                {f.batchName && (
+                                                                    <div className="text-xs text-slate-500 dark:text-slate-400">{f.batchName}</div>
+                                                                )}
                                                                 <div className="text-xs text-slate-500 dark:text-slate-400">
                                                                     {monthly ? (
                                                                         <>
