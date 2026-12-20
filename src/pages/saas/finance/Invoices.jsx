@@ -395,10 +395,10 @@ const Invoices = () => {
                                                 </h4>
                                                 <span
                                                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${student.EnrollmentType === "both"
-                                                            ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                                                            : student.EnrollmentType === "course_only"
-                                                                ? "bg-primary-500/10 text-primary-600 dark:text-primary-400"
-                                                                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+                                                        : student.EnrollmentType === "course_only"
+                                                            ? "bg-primary-500/10 text-primary-600 dark:text-primary-400"
+                                                            : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                                                         }`}
                                                 >
                                                     {student.EnrollmentType === "both"
@@ -462,15 +462,15 @@ const Invoices = () => {
                                                         type="button"
                                                         onClick={() => handleAddFeeType(fs)}
                                                         className={`flex items-center justify-between p-3 rounded-xl border transition-all text-left group ${isAdded
-                                                                ? "border-primary-300 bg-primary-50/50 dark:bg-primary-500/10 dark:border-primary-500/40"
-                                                                : "border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111111] hover:border-primary-400"
+                                                            ? "border-primary-300 bg-primary-50/50 dark:bg-primary-500/10 dark:border-primary-500/40"
+                                                            : "border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-[#111111] hover:border-primary-400"
                                                             }`}
                                                     >
                                                         <div className="flex items-center gap-2.5 min-w-0">
                                                             <div
                                                                 className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${isAdded
-                                                                        ? "bg-primary-500 text-white"
-                                                                        : "bg-slate-100 dark:bg-slate-800 text-slate-400 group-hover:text-primary-600"
+                                                                    ? "bg-primary-500 text-white"
+                                                                    : "bg-slate-100 dark:bg-slate-800 text-slate-400 group-hover:text-primary-600"
                                                                     }`}
                                                             >
                                                                 <Icon icon={isAdded ? "ph:check-bold" : "ph:plus-bold"} className="w-3.5 h-3.5" />
