@@ -28,6 +28,7 @@ const Invoices = () => {
     const [paidFees, setPaidFees] = useState([]); // [{ FeeType, Month }]
     const [studentHistory, setStudentHistory] = useState([]);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+    const [duesSummary, setDuesSummary] = useState(null);
 
     // Voucher Creation State
     const [selectedFees, setSelectedFees] = useState([]); // [{ type, amount, months: [] }]
@@ -57,6 +58,37 @@ const Invoices = () => {
     React.useEffect(() => {
         fetchSessions();
     }, []);
+
+    const getDueMonthsFromDate = (startDateStr, feeType, paidFeeRows) => {
+        if (!startDateStr) return [];
+        const start = moment(startDateStr).startOf("month");
+        const end = moment().startOf("month");
+        if (!start.isValid() || start.isAfter(end)) return [];
+
+        const isMultiYear = start.year() !== end.year();
+        const cursor = start.clone();
+        const due = [];
+        let safety = 0;
+
+        while (cursor.isSameOrBefore(end, "month") && safety < 36) {
+            const monthName = cursor.format("MMMM");
+            const year = cursor.year();
+            const label = isMultiYear ? `${monthName} ${year}` : monthName;
+            const value = label;
+
+            const isPaid = paidFeeRows.some(
+                (pf) =>
+                    pf.FeeType === feeType &&
+                    (pf.Month === value || pf.Month === `${monthName} ${year}` || (!isMultiYear && pf.Month === monthName))
+            );
+            if (!isPaid) {
+                due.push({ value, label });
+            }
+            cursor.add(1, "month");
+            safety += 1;
+        }
+        return due;
+    };
 
     const handleSearchStudent = async () => {
         if (!admNo.trim()) return;
@@ -90,21 +122,53 @@ const Invoices = () => {
                 source: "course",
                 courseTitle: c.CourseTitle,
                 batchName: c.BatchName,
+                enrolledAt: c.EnrolledAt,
             }));
 
-            setClassFeeStructures([...classCharges, ...courseCharges]);
+            const allCharges = [...classCharges, ...courseCharges];
+            setClassFeeStructures(allCharges);
 
             // Fetch already paid fees to filter months
             const paidRes = await get(`/finance/student-paid-fees/${st.ID}`);
-            setPaidFees(Array.isArray(paidRes.data) ? paidRes.data : []);
+            const paidList = Array.isArray(paidRes.data) ? paidRes.data : [];
+            setPaidFees(paidList);
 
-            setSelectedFees([]); // Reset previous selection
-            toast.success("Student records synchronized");
+            // Auto-calculate unpaid monthly dues from AdmissionDate (inclusive of admission month)
+            const autoSelected = [];
+            let totalDueMonths = 0;
+            let totalDueAmount = 0;
+
+            allCharges.forEach((charge) => {
+                if (!isMonthlyFee(charge.FeeType)) return;
+                const startDate = st.AdmissionDate || (charge.source === "course" ? charge.enrolledAt : null);
+                const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList);
+                if (dueMonths.length > 0) {
+                    autoSelected.push({ ...charge, months: dueMonths });
+                    totalDueMonths += dueMonths.length;
+                    totalDueAmount += parseFloat(charge.Amount || 0) * dueMonths.length;
+                }
+            });
+
+            setSelectedFees(autoSelected);
+            setDuesSummary({
+                fromDate: st.AdmissionDate || null,
+                totalMonths: totalDueMonths,
+                totalAmount: totalDueAmount,
+            });
+
+            if (totalDueMonths > 0) {
+                toast.success(
+                    `Synced — ${totalDueMonths} due month${totalDueMonths > 1 ? "s" : ""} auto-loaded (Rs. ${totalDueAmount.toLocaleString()})`
+                );
+            } else {
+                toast.success("Student records synchronized — no pending monthly dues");
+            }
         } catch (err) {
             toast.error("Student not found or lookup failed");
             setStudent(null);
             setClassFeeStructures([]);
             setSelectedFees([]);
+            setDuesSummary(null);
         } finally {
             setLoading(false);
         }
@@ -282,12 +346,18 @@ const Invoices = () => {
                         label="Enter admission #"
                         value={admNo}
                         onChange={(e) => setAdmNo(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && !loading) {
+                                e.preventDefault();
+                                handleSearchStudent();
+                            }
+                        }}
                         icon="ph:identification-card-bold"
                     />
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                     <Button
-                        text={loading ? "..." : "Sync"}
+                        text={loading ? "Syncing..." : "Sync"}
                         className="btn-primary h-[48px] px-5 whitespace-nowrap"
                         onClick={handleSearchStudent}
                         disabled={loading}
@@ -348,16 +418,26 @@ const Invoices = () => {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-5 border-l border-slate-200 dark:border-slate-700/60 pl-4">
-                                        <div>
-                                            <div className="text-xs text-slate-400">Concession</div>
-                                            <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
-                                                Rs. {parseFloat(student.ConcessionValue || 0).toLocaleString()}
+                                        {student.AdmissionDate && (
+                                            <div>
+                                                <div className="text-xs text-slate-400">Admitted</div>
+                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                                                    {moment(student.AdmissionDate).format("DD MMM YYYY")}
+                                                </div>
+                                            </div>
+                                        )}
+                                        <div className={student.AdmissionDate ? "pl-4 border-l border-slate-200 dark:border-slate-700/60" : ""}>
+                                            <div className="text-xs text-slate-400">Auto Dues</div>
+                                            <div className={`text-sm font-semibold whitespace-nowrap ${duesSummary?.totalAmount > 0 ? "text-danger-600 dark:text-danger-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                                                {duesSummary?.totalAmount > 0
+                                                    ? `Rs. ${duesSummary.totalAmount.toLocaleString()}`
+                                                    : "Clear"}
                                             </div>
                                         </div>
                                         <div className="pl-4 border-l border-slate-200 dark:border-slate-700/60">
-                                            <div className="text-xs text-slate-400">Roll No</div>
-                                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                #{student.RollNumber || "—"}
+                                            <div className="text-xs text-slate-400">Concession</div>
+                                            <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                Rs. {parseFloat(student.ConcessionValue || 0).toLocaleString()}
                                             </div>
                                         </div>
                                     </div>
@@ -480,7 +560,10 @@ const Invoices = () => {
                                                             <Select
                                                                 label="Select Month(s)"
                                                                 isMulti
-                                                                options={months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value))}
+                                                                options={[
+                                                                    ...months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value)),
+                                                                    ...f.months.filter(sm => !months.some(m => m.value === sm.value)),
+                                                                ]}
                                                                 value={f.months}
                                                                 onChange={(m) => handleMonthChange(f.FeeType, m)}
                                                                 className="text-xs"
