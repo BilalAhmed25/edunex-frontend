@@ -141,6 +141,24 @@ export const masterNavigation = [
     ],
   },
   {
+    title: "Notifications",
+    icon: "ph:bell-ringing-fill",
+    link: "#",
+    id: 2.6,
+    child: [
+      {
+        childtitle: "Announcements",
+        childlink: "notifications/announcements",
+        id: "2.6.1",
+      },
+      {
+        childtitle: "Notification Logs",
+        childlink: "notifications/logs",
+        id: "2.6.2",
+      },
+    ],
+  },
+  {
     isHeadr: true,
     title: "LMS",
     id: 3,

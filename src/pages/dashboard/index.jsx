@@ -445,7 +445,7 @@ const Dashboard = () => {
                                                     {log.Type} &bull; {log.Recipient}
                                                 </div>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate mb-0 mt-0.5">
-                                                    {log.Message}
+                                                    {log.Subject || String(log.Message || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || "—"}
                                                 </p>
                                                 {formatLogTime(log.Timestamp) && (
                                                     <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
