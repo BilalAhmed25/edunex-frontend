@@ -252,6 +252,12 @@ html[dir="rtl"] {
   box-shadow: none !important;
 }
 
+/* Report / PDF header uses Georgia (overrides global !important reset) */
+.edunex-report-header,
+.edunex-report-header * {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+
 /* Google Sans Flex has a slightly smaller x-height; lift UI sizes & darken washed-out muted text across the CRM */
 body:not(.printing) {
   .text-xs {

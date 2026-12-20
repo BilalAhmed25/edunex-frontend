@@ -32,6 +32,7 @@ const Invoices = () => {
 
     // Voucher Creation State
     const [selectedFees, setSelectedFees] = useState([]); // [{ type, amount, months: [] }]
+    const [voucherDate, setVoucherDate] = useState(moment().format("YYYY-MM-DD"));
 
     // Modal for Voucher Preview
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -249,6 +250,7 @@ const Invoices = () => {
                 totalAmount: calculation.total,
                 concessionAmount: calculation.concession,
                 payableAmount: calculation.payable,
+                voucherDate: voucherDate || undefined,
                 items: items
             };
 
@@ -259,6 +261,8 @@ const Invoices = () => {
             setAdmNo("");
             setStudent(null);
             setSelectedFees([]);
+            setDuesSummary(null);
+            setVoucherDate(moment().format("YYYY-MM-DD"));
 
             // Fetch voucher for preview
             const vRes = await get(`/finance/vouchers/${res.data.voucherID}`);
@@ -379,6 +383,21 @@ const Invoices = () => {
                     <Card
                         title="Voucher Generator"
                         className="border dark:border-[#2f3336] flex-1"
+                        headerslot={
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                    Voucher Date
+                                </span>
+                                <input
+                                    type="date"
+                                    value={voucherDate}
+                                    max={moment().format("YYYY-MM-DD")}
+                                    onChange={(e) => setVoucherDate(e.target.value)}
+                                    className="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#16181c] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 outline-none focus:border-primary-500 transition-colors"
+                                    title="Select voucher date (supports back-dating)"
+                                />
+                            </div>
+                        }
                     >
                         {student ? (
                             <div className="space-y-5 animate-fade-in">
@@ -500,7 +519,7 @@ const Invoices = () => {
                                             {classFeeStructures.length === 0 && (
                                                 <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
                                                     {student.EnrollmentType === "course_only"
-                                                        ? "No enrolled courses found for this student. Set course fees under Extra Courses → Course Fees."
+                                                        ? "No enrolled courses found for this student. Set course fees under Accounts → Course Fees."
                                                         : "No fee structures found for this class."}
                                                 </div>
                                             )}

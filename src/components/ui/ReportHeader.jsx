@@ -27,7 +27,7 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
 
     return (
         <div
-            className={`w-full border-b border-slate-200 flex items-center ${
+            className={`edunex-report-header w-full border-b border-slate-200 flex items-center ${
                 compact ? "pt-3 pb-2.5 gap-3" : "pt-4 pb-3 gap-4"
             } ${className}`}
         >
@@ -39,9 +39,9 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
                     compact ? "w-28 max-h-16" : "w-44 max-h-28"
                 }`}
             />
-            <div className={`min-w-0 flex-1 text-center ${compact ? "space-y-0.5" : "space-y-1"}`}>
+            <div className={`min-w-0 flex-1 text-left ${compact ? "space-y-0.5" : "space-y-1"}`}>
                 <h1
-                    className={`font-bold text-slate-900 leading-tight mb-0 ${
+                    className={`font-bold uppercase tracking-wide text-slate-900 leading-tight mb-0 ${
                         compact ? "text-lg" : "text-3xl"
                     }`}
                 >

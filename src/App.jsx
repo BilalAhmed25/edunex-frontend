@@ -128,7 +128,7 @@ function App() {
           {/* Extra Courses */}
           <Route path="courses/manage" element={<ExtraCourses />} />
           <Route path="courses/timetable" element={<CourseTimetable />} />
-          <Route path="courses/fees" element={<CourseFees />} />
+          <Route path="courses/fees" element={<Navigate to="/finance/course-fees" replace />} />
 
           {/* Users */}
           <Route path="users/staff" element={<Staff />} />
@@ -141,6 +141,7 @@ function App() {
 
           {/* Finance */}
           <Route path="finance/fees" element={<FeeStructures />} />
+          <Route path="finance/course-fees" element={<CourseFees />} />
           <Route path="finance/invoices" element={<Invoices />} />
           <Route path="finance/collections" element={<Collections />} />
           <Route path="finance/payments" element={<Payments />} />
