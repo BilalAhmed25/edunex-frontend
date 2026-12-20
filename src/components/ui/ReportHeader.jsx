@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { get } from "@/lib/apiClient";
 import BrandLogo from "@/assets/images/logo/logo.png";
 
-const ReportHeader = ({ school: schoolProp = null, compact = false, className = "" }) => {
+const ReportHeader = ({ school: schoolProp = null, compact = false, className = "", qrValue = null, qrLabel = "" }) => {
     const [fetchedSchool, setFetchedSchool] = useState(null);
 
     useEffect(() => {
@@ -62,6 +63,22 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
                     </p>
                 )}
             </div>
+            {qrValue && (
+                <div className="shrink-0 flex flex-col items-center justify-center pl-2">
+                    <div className="p-1.5 bg-white border border-slate-200 rounded-md">
+                        <QRCodeSVG
+                            value={qrValue}
+                            size={compact ? 54 : 74}
+                            level="M"
+                        />
+                    </div>
+                    {qrLabel && (
+                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                            {qrLabel}
+                        </span>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

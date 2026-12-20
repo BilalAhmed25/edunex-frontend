@@ -6,10 +6,19 @@ import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
     if (!voucher) return null;
 
+    const qrValue = [
+        `Voucher: ${voucher.VoucherNumber}`,
+        `Student: ${voucher.FirstName || ""} ${voucher.LastName || ""}`.trim(),
+        `GR: ${voucher.AdmissionNumber || voucher.StudentID || "—"}`,
+        `Payable: Rs. ${parseFloat(voucher.PayableAmount || 0).toLocaleString()}`,
+        `Status: ${voucher.Status || "Paid"}`,
+        `Date: ${moment(voucher.CreatedAt).format("DD MMM YYYY")}`,
+    ].join("\n");
+
     return (
         <div className="printable-paper bg-white text-slate-900 w-full sm:w-[794px] min-h-[374px] flex flex-col border border-dashed border-slate-300 last:mb-0 print:border-solid print:rounded-none print:shadow-none print:mb-0 print:w-[210mm] print:min-h-[99mm] print:border-b-2">
             {/* Branding Header (Compact for Voucher) */}
-            <ReportHeader compact className="bg-slate-50/50 px-6" />
+            <ReportHeader compact className="bg-slate-50/50 px-6" qrValue={qrValue} />
 
             {/* Sub Header / Voucher Type */}
             <div className="flex justify-between items-center px-6 py-2 bg-white">

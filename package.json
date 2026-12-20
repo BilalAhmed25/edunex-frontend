@@ -42,6 +42,7 @@
     "lucide-react": "^0.290.0",
     "match-sorter": "^6.3.1",
     "moment": "^2.29.4",
+    "qrcode.react": "^4.2.0",
     "react": "^18.2.0",
     "react-apexcharts": "^1.4.0",
     "react-beautiful-dnd": "^13.1.1",

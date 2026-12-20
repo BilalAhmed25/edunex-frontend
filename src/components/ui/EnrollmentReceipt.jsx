@@ -79,6 +79,15 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
         year: "numeric",
     });
 
+    const qrValue = [
+        `Enrollment Receipt`,
+        `Institute: ${schoolName}`,
+        `Student: ${fullName}`,
+        `GR: ${admissionNo}`,
+        `Type: ${enrollmentMode}`,
+        `Issued: ${issuedOn}`,
+    ].join("\n");
+
     return (
         <div
             className="printable-paper bg-white w-[210mm] min-w-[210mm] min-h-[297mm] text-slate-800 mx-auto border border-slate-200 print:border-0 flex flex-col justify-between overflow-hidden"
@@ -89,7 +98,12 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                 <div className="h-2 w-full bg-gradient-to-r from-primary-600 via-indigo-600 to-secondary-500" />
 
                 {/* ── HEADER: Shared Report Header ── */}
-                <ReportHeader school={school} className="px-8" />
+                <ReportHeader
+                    school={school}
+                    className="px-8"
+                    qrValue={qrValue}
+                    qrLabel={admissionNo !== "N/A" ? `GR #${admissionNo}` : ""}
+                />
 
                 {/* ── BODY: Modern Clean Editorial Print Layout ── */}
                 <div className="px-8 py-6 space-y-6">
