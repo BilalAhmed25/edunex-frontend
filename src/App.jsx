@@ -20,6 +20,7 @@ const TimetableManager = lazy(() => import("./pages/saas/academic/TimetableManag
 // ── Extra Courses ──────────────────────────────────────────────────────────
 const ExtraCourses = lazy(() => import("./pages/saas/academic/ExtraCourses"));
 const CourseTimetable = lazy(() => import("./pages/saas/courses/CourseTimetable"));
+const CourseFees = lazy(() => import("./pages/saas/courses/CourseFees"));
 
 // ── Users ──────────────────────────────────────────────────────────────────
 const Staff = lazy(() => import("./pages/saas/users/Staff"));
@@ -125,6 +126,7 @@ function App() {
           {/* Extra Courses */}
           <Route path="courses/manage" element={<ExtraCourses />} />
           <Route path="courses/timetable" element={<CourseTimetable />} />
+          <Route path="courses/fees" element={<CourseFees />} />
 
           {/* Users */}
           <Route path="users/staff" element={<Staff />} />

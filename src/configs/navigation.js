@@ -54,6 +54,11 @@ export const masterNavigation = [
         childlink: "courses/timetable",
         id: "2.5.2",
       },
+      {
+        childtitle: "Course Fees",
+        childlink: "courses/fees",
+        id: "2.5.3",
+      },
     ],
   },
   {

@@ -103,7 +103,7 @@ const Sidebar = () => {
                                 <img
                                     src={school.LogoUrl}
                                     alt={school.Name || "Institute"}
-                                    className="h-9 w-9 rounded-lg object-contain bg-white border border-slate-100 dark:border-slate-700 p-0.5 shrink-0"
+                                    className="h-9 w-9 object-contain shrink-0"
                                 />
                             ) : (
                                 <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">

@@ -366,7 +366,7 @@ const Dashboard = () => {
                             No students admitted yet.
                         </p>
                     ) : (
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
                             {data.recentStudents.map((st) => {
                                 const assignedLabel = [st.ClassName, st.SectionName].filter(Boolean).join(" — ");
                                 return (
@@ -428,7 +428,7 @@ const Dashboard = () => {
                             No recent communication logs.
                         </p>
                     ) : (
-                        <div className="space-y-2.5">
+                        <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
                             {data.recentCommunications.map((log) => {
                                 const badge = getLogBadgeStyle(log.Status);
                                 return (

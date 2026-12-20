@@ -160,7 +160,6 @@ const emptyCourseForm = {
     code: "",
     category: "Extra-Curricular",
     duration: "",
-    fee: "",
     status: "Announced",
     description: "",
 };
@@ -353,7 +352,6 @@ const ExtraCourses = () => {
             code: course.Code || "",
             category: course.Category || "Extra-Curricular",
             duration: course.Duration || "",
-            fee: course.Fee ?? "",
             status: course.Status || "Active",
             description: course.Description || "",
         });
@@ -1172,24 +1170,14 @@ const ExtraCourses = () => {
                             value={courseForm.duration}
                             onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })}
                         />
-                        <Textinput
-                            name="course-fee"
-                            type="number"
-                            label="Course Fee (0 for Free)"
-                            icon="ph:currency-circle-dollar-duotone"
-                            value={courseForm.fee}
-                            onChange={(e) => setCourseForm({ ...courseForm, fee: e.target.value })}
+                        <Select
+                            label="Status"
+                            icon="ph:flag-duotone"
+                            options={COURSE_STATUSES.map((s) => ({ value: s, label: s }))}
+                            value={{ value: courseForm.status, label: courseForm.status }}
+                            onChange={(opt) => setCourseForm({ ...courseForm, status: opt?.value || "Announced" })}
+                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                         />
-                        <div className="sm:col-span-2">
-                            <Select
-                                label="Status"
-                                icon="ph:flag-duotone"
-                                options={COURSE_STATUSES.map((s) => ({ value: s, label: s }))}
-                                value={{ value: courseForm.status, label: courseForm.status }}
-                                onChange={(opt) => setCourseForm({ ...courseForm, status: opt?.value || "Announced" })}
-                                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-                            />
-                        </div>
                         <div className="sm:col-span-2">
                             <label className="form-label">Description</label>
                             <textarea
