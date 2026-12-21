@@ -71,17 +71,14 @@ const Collections = () => {
 
     const columns = [
         {
-            Header: "Voucher #",
+            Header: "Voucher & Date",
             accessor: "VoucherNumber",
-            Cell: ({ value }) => <span className="font-semibold text-primary-400 text-xs">{value}</span>
-        },
-        {
-            Header: "Issue Date",
-            accessor: "CreatedAt",
-            Cell: ({ value }) => (
+            Cell: ({ value, row }) => (
                 <div className="flex flex-col">
-                    <span className="font-bold text-slate-700 dark:text-slate-200 text-xs mb-1">{moment(value).format('DD MMM YYYY')}</span>
-                    <span className="text-xs text-slate-400 font-bold">{moment(value).format('hh:mm A')}</span>
+                    <span className="font-semibold text-primary-600 dark:text-primary-400 text-xs">{value}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {moment(row.original.CreatedAt).format('DD MMM YYYY')} &bull; {moment(row.original.CreatedAt).format('hh:mm A')}
+                    </span>
                 </div>
             )
         },
@@ -89,12 +86,27 @@ const Collections = () => {
             Header: "Student Identity",
             Cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <div className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                        <Icon icon="ph:user-bold" className="w-3.5 h-3.5" />
+                    <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                        {row.original.Photo ? (
+                            <img src={row.original.Photo} alt={`${row.original.FirstName} ${row.original.LastName}`} className="h-full w-full object-cover" />
+                        ) : (
+                            <Icon icon="ph:user-bold" className="w-4 h-4" />
+                        )}
                     </div>
-                    <div>
-                        <div className="font-semibold text-xs text-slate-800 dark:text-slate-100 mb-1">{row.original.FirstName} {row.original.LastName}</div>
-                        <div className="text-xs text-slate-400 font-bold leading-none">{row.original.AdmissionNumber} • {row.original.ClassName}</div>
+                    <div className="min-w-0">
+                        <div className="font-semibold text-sm text-slate-800 dark:text-slate-100 leading-tight">
+                            {row.original.FirstName} {row.original.LastName}
+                        </div>
+                        {row.original.FatherName && (
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                {row.original.FatherName}
+                            </div>
+                        )}
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">
+                            GR #: <span className="font-semibold text-slate-700 dark:text-slate-200">{row.original.AdmissionNumber || row.original.StudentID}</span>
+                            <span className="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
+                            <span>{row.original.ClassName || "Course Only"}</span>
+                        </div>
                     </div>
                 </div>
             )
@@ -110,10 +122,10 @@ const Collections = () => {
                             value === 'Pending' ? 'badge-soft-warning border-warning-200' : 'badge-soft-danger border-danger-200'
                             }`}
                     />
-                    <div className="flex items-center bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 p-0.5 rounded-lg">
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Paid')} title="Mark Paid" className={`p-1 rounded ${value === 'Paid' ? 'text-success-500 bg-white shadow-sm' : 'text-slate-400 hover:text-success-500'}`}><Icon icon="ph:check-circle-bold" className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Pending')} title="Mark Pending" className={`p-1 rounded ${value === 'Pending' ? 'text-warning-500 bg-white shadow-sm' : 'text-slate-400 hover:text-warning-500'}`}><Icon icon="ph:clock-bold" className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Cancelled')} title="Cancel Voucher" className={`p-1 rounded ${value === 'Cancelled' ? 'text-danger-500 bg-white shadow-sm' : 'text-slate-400 hover:text-danger-500'}`}><Icon icon="ph:prohibit-bold" className="w-3.5 h-3.5" /></button>
+                    <div className="flex items-center bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 p-0.5 rounded-lg gap-0.5">
+                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Paid')} title="Mark Paid" className={`p-1.5 rounded ${value === 'Paid' ? 'text-success-500 bg-white shadow-sm' : 'text-slate-400 hover:text-success-500'}`}><Icon icon="ph:check-circle-bold" className="w-4 h-4" /></button>
+                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Pending')} title="Mark Pending" className={`p-1.5 rounded ${value === 'Pending' ? 'text-warning-500 bg-white shadow-sm' : 'text-slate-400 hover:text-warning-500'}`}><Icon icon="ph:clock-bold" className="w-4 h-4" /></button>
+                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Cancelled')} title="Cancel Voucher" className={`p-1.5 rounded ${value === 'Cancelled' ? 'text-danger-500 bg-white shadow-sm' : 'text-slate-400 hover:text-danger-500'}`}><Icon icon="ph:prohibit-bold" className="w-4 h-4" /></button>
                     </div>
                 </div>
             )
@@ -123,7 +135,7 @@ const Collections = () => {
             Cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <button
-                        className="h-8 w-8 bg-slate-100 hover:bg-primary-500 dark:bg-slate-800 hover:text-white transition-all rounded-lg flex items-center justify-center text-slate-500"
+                        className="h-9 w-9 bg-slate-100 hover:bg-primary-500 dark:bg-slate-800 hover:text-white transition-all rounded-lg flex items-center justify-center text-slate-500"
                         onClick={async () => {
                             setFetchingId(row.original.ID);
                             try {
@@ -140,9 +152,9 @@ const Collections = () => {
                         title="Print Voucher"
                     >
                         {fetchingId === row.original.ID ? (
-                            <Icon icon="ph:spinner-gap-bold" className="w-4 h-4" />
+                            <Icon icon="ph:spinner-gap-bold" className="w-5 h-5" />
                         ) : (
-                            <Icon icon="ph:printer-bold" className="w-4 h-4" />
+                            <Icon icon="ph:printer-bold" className="w-5 h-5" />
                         )}
                     </button>
                 </div>
@@ -226,15 +238,15 @@ const Collections = () => {
                 >
                     <div className="bg-white border px-4 pb-6 w-[210mm] min-h-[297mm] text-slate-900 shadow-sm print:shadow-none flex flex-col justify-between">
                         <div>
-                            <ReportHeader className="mb-8" />
+                            <ReportHeader className="mb-4" />
 
-                        <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
+                        <div className="flex justify-between items-end pb-2 mb-3">
                             <div>
                                 <h4 className="text-xl font-semibold text-slate-900 leading-none mb-1">Financial Audit Ledger</h4>
                                 <p className="text-xs text-slate-500 font-bold">{moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-xs text-slate-400 font-bold leading-none mb-1">Generated On</p>
+                                <p className="text-xs text-slate-400 font-bold leading-none mb-0.5">Generated On</p>
                                 <p className="text-xs font-semibold text-slate-700">{moment().format('DD MMM YYYY - hh:mm A')}</p>
                             </div>
                         </div>
@@ -306,7 +318,7 @@ const Collections = () => {
                                                                 </span>
                                                             </td>
                                                             <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-center align-top whitespace-nowrap">
-                                                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${item.Status === 'Paid' ? 'border-success-200 text-success-600 bg-success-50' : 'border-warning-200 text-warning-600 bg-warning-50'}`}>
+                                                                <span className={`text-[9px] font-bold ${item.Status === 'Paid' ? 'text-success-600' : item.Status === 'Cancelled' ? 'text-danger-600' : 'text-warning-600'}`}>
                                                                     {item.Status}
                                                                 </span>
                                                             </td>

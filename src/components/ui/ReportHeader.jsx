@@ -65,7 +65,7 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
             </div>
             {qrValue && (
                 <div className="shrink-0 flex flex-col items-center justify-center pl-2">
-                    <div className="p-1.5 bg-white border border-slate-200 rounded-md">
+                    <div className="p-1 bg-white">
                         <QRCodeSVG
                             value={qrValue}
                             size={compact ? 54 : 74}

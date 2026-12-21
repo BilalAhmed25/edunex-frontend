@@ -115,11 +115,11 @@ const StaffAttendance = () => {
             id: "staffName",
             Cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold text-xs overflow-hidden">
+                    <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
                         {row.original.Photo ? (
                             <img src={row.original.Photo} alt="" className="w-full h-full object-cover" />
                         ) : (
-                            `${row.original.FirstName?.charAt(0)}${row.original.LastName?.charAt(0)}`
+                            <Icon icon="ph:user-bold" className="w-4 h-4" />
                         )}
                     </div>
                     <div>

@@ -34,6 +34,7 @@ const StaffAttendance = lazy(() => import("./pages/saas/attendance/StaffAttendan
 // ── Finance ────────────────────────────────────────────────────────────────
 const FeeStructures = lazy(() => import("./pages/saas/finance/FeeStructures"));
 const Invoices = lazy(() => import("./pages/saas/finance/Invoices"));
+const FeeDues = lazy(() => import("./pages/saas/finance/FeeDues"));
 const Collections = lazy(() => import("./pages/saas/finance/Collections"));
 const Payments = lazy(() => import("./pages/saas/finance/Payments"));
 const GeneralLedger = lazy(() => import("./pages/saas/finance/GeneralLedger"));
@@ -143,6 +144,7 @@ function App() {
           <Route path="finance/fees" element={<FeeStructures />} />
           <Route path="finance/course-fees" element={<CourseFees />} />
           <Route path="finance/invoices" element={<Invoices />} />
+          <Route path="finance/dues" element={<FeeDues />} />
           <Route path="finance/collections" element={<Collections />} />
           <Route path="finance/payments" element={<Payments />} />
           <Route path="finance/general-ledger" element={<GeneralLedger />} />

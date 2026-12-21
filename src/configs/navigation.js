@@ -119,6 +119,11 @@ export const masterNavigation = [
         id: "2.4.2",
       },
       {
+        childtitle: "Fee Dues & Reminders",
+        childlink: "finance/dues",
+        id: "2.4.8",
+      },
+      {
         childtitle: "Collections",
         childlink: "finance/collections",
         id: "2.4.3",

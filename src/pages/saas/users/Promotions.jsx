@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get, post } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -93,8 +93,12 @@ const Promotions = () => {
             accessor: "name",
             Cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-primary-500 font-bold text-xs">
-                        {row.original.FirstName?.charAt(0)}{row.original.LastName?.charAt(0)}
+                    <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                        {row.original.Photo ? (
+                            <img src={row.original.Photo} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                            <Icon icon="ph:user-bold" className="w-4 h-4" />
+                        )}
                     </div>
                     <div>
                         <div className="text-sm font-bold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</div>

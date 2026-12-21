@@ -546,8 +546,8 @@ const StudentAttendance = () => {
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">
                                                         <div className="flex items-center space-x-3">
-                                                            <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-primary-500 overflow-hidden border dark:border-slate-700 shrink-0">
-                                                                {a.photo ? <img src={a.photo} className="h-full w-full object-cover" /> : (a.firstName[0] + a.lastName[0])}
+                                                            <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                                                                {a.photo ? <img src={a.photo} alt="" className="h-full w-full object-cover" /> : <Icon icon="ph:user-bold" className="w-4 h-4" />}
                                                             </div>
                                                             <div className="min-w-0">
                                                                 <div className="font-semibold text-slate-800 dark:text-slate-100 text-sm leading-tight">

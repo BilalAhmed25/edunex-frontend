@@ -735,11 +735,11 @@ const Staff = () => {
             accessor: "ID",
             Cell: ({ row }) => (
                 <div className="flex items-center space-x-3">
-                    <div className="h-9 w-9 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden flex items-center justify-center text-xs font-semibold text-primary-600 shrink-0">
+                    <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0">
                         {row.original.Photo ? (
                             <img src={row.original.Photo} alt={row.original.FirstName} className="h-full w-full object-cover" />
                         ) : (
-                            <>{row.original.FirstName?.[0]}{row.original.LastName?.[0]}</>
+                            <Icon icon="ph:user-bold" className="w-4 h-4" />
                         )}
                     </div>
                     <div>
@@ -1058,13 +1058,11 @@ const Staff = () => {
                             </div>
 
                             <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40">
-                                <div className="h-11 w-11 rounded-lg bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+                                <div className="h-11 w-11 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0">
                                     {deleteTarget.Photo ? (
                                         <img src={deleteTarget.Photo} alt={fullName} className="h-full w-full object-cover" />
                                     ) : (
-                                        <div className="h-full w-full flex items-center justify-center font-bold text-primary-500 text-sm">
-                                            {deleteTarget.FirstName?.[0]}{deleteTarget.LastName?.[0]}
-                                        </div>
+                                        <Icon icon="ph:user-bold" className="w-5 h-5" />
                                     )}
                                 </div>
                                 <div className="min-w-0">

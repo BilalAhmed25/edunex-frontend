@@ -121,8 +121,12 @@ const Payments = () => {
                 const name = row.original.FirstName ? `${row.original.FirstName} ${row.original.LastName}` : "System Admin";
                 return (
                     <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 text-xs font-semibold">
-                            {name.charAt(0)}
+                        <div className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                            {row.original.Photo ? (
+                                <img src={row.original.Photo} alt={name} className="h-full w-full object-cover" />
+                            ) : (
+                                <Icon icon="ph:user-bold" className="w-3.5 h-3.5" />
+                            )}
                         </div>
                         <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{name}</span>
                     </div>
@@ -276,15 +280,15 @@ const Payments = () => {
                     onClose={() => setIsReportOpen(false)}
                 >
                     <div className="bg-white border px-4 w-[210mm] min-h-[297mm] text-slate-900 shadow-sm print:shadow-none">
-                        <ReportHeader className="mb-8" />
+                        <ReportHeader className="mb-4" />
 
-                        <div className="flex justify-between items-end border-b-2 border-slate-800 pb-4 mb-6">
+                        <div className="flex justify-between items-end pb-2 mb-3">
                             <div>
-                                <h4 className="text-xl font-semibold text-slate-900 leading-none mb-2">Operational Expenditure Ledger</h4>
+                                <h4 className="text-xl font-semibold text-slate-900 leading-none mb-1">Operational Expenditure Ledger</h4>
                                 <p className="text-xs text-slate-500 font-bold">{moment(dateRange.start).format('DD MMM YYYY')} — {moment(dateRange.end).format('DD MMM YYYY')}</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-xs text-slate-400 font-bold leading-none mb-1">Generated On</p>
+                                <p className="text-xs text-slate-400 font-bold leading-none mb-0.5">Generated On</p>
                                 <p className="text-xs font-semibold text-slate-700">{moment().format('DD MMM YYYY - hh:mm A')}</p>
                             </div>
                         </div>
@@ -293,21 +297,21 @@ const Payments = () => {
                             <table className="w-full text-left text-xs border-collapse border border-slate-300 text-slate-800">
                                 <thead className="bg-slate-50 border-b border-slate-300">
                                     <tr className="text-slate-700 font-semibold text-xs">
-                                        <th className="px-3 py-2 border border-slate-300">Date</th>
-                                        <th className="px-3 py-2 border border-slate-300">Classification</th>
-                                        <th className="px-3 py-2 border border-slate-300">Description / Memo</th>
-                                        <th className="px-3 py-2 border border-slate-300">Authorized By</th>
-                                        <th className="px-3 py-2 border border-slate-300 text-right">Amount (Rs.)</th>
+                                        <th className="px-3 py-1.5 border border-slate-300">Date</th>
+                                        <th className="px-3 py-1.5 border border-slate-300">Classification</th>
+                                        <th className="px-3 py-1.5 border border-slate-300">Description / Memo</th>
+                                        <th className="px-3 py-1.5 border border-slate-300">Authorized By</th>
+                                        <th className="px-3 py-1.5 border border-slate-300 text-right">Amount (Rs.)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {expenses.map((item, id) => (
                                         <tr key={id} className="border-b border-slate-200">
-                                            <td className="px-3 py-2 border border-slate-300 whitespace-nowrap">{moment(item.ExpenseDate).format('DD MMM YYYY')}</td>
-                                            <td className="px-3 py-2 border border-slate-300 font-bold text-xs">{item.Category}</td>
-                                            <td className="px-3 py-2 border border-slate-300 italic text-slate-600 line-clamp-2">{item.Description || "—"}</td>
-                                            <td className="px-3 py-2 border border-slate-300">{item.FirstName ? `${item.FirstName} ${item.LastName}` : "System Admin"}</td>
-                                            <td className="px-3 py-2 border border-slate-300 text-right font-semibold text-slate-900">
+                                            <td className="px-3 py-1.5 border border-slate-300 whitespace-nowrap">{moment(item.ExpenseDate).format('DD MMM YYYY')}</td>
+                                            <td className="px-3 py-1.5 border border-slate-300 font-bold text-xs">{item.Category}</td>
+                                            <td className="px-3 py-1.5 border border-slate-300 italic text-slate-600 line-clamp-2">{item.Description || "—"}</td>
+                                            <td className="px-3 py-1.5 border border-slate-300">{item.FirstName ? `${item.FirstName} ${item.LastName}` : "System Admin"}</td>
+                                            <td className="px-3 py-1.5 border border-slate-300 text-right font-semibold text-slate-900">
                                                 Rs. {parseFloat(item.Amount).toLocaleString()}
                                             </td>
                                         </tr>
@@ -315,8 +319,8 @@ const Payments = () => {
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-slate-100 font-semibold">
-                                        <td colSpan={4} className="px-3 py-2 border border-slate-300 text-right text-xs">Total Operational Outflow</td>
-                                        <td className="px-3 py-2 border border-slate-300 text-right text-lg text-rose-600 italic">
+                                        <td colSpan={4} className="px-3 py-1.5 border border-slate-300 text-right text-xs">Total Operational Outflow</td>
+                                        <td className="px-3 py-1.5 border border-slate-300 text-right text-lg text-rose-600 italic">
                                             Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
                                         </td>
                                     </tr>

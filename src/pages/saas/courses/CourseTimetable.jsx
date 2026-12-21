@@ -110,26 +110,20 @@ const InstructorChip = ({ staff, fallbackName }) => {
         ? `${staff.FirstName || ""} ${staff.LastName || ""}`.trim()
         : fallbackName || "";
     if (!name) return null;
-    const initials = name
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0])
-        .join("");
 
     return (
         <div className="flex items-center gap-1.5 min-w-0">
-            {staff?.Photo ? (
-                <img
-                    src={staff.Photo}
-                    alt={name}
-                    className="h-5 w-5 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
-                />
-            ) : (
-                <span className="h-5 w-5 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                    {initials || "T"}
-                </span>
-            )}
+            <div className="h-5 w-5 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                {staff?.Photo ? (
+                    <img
+                        src={staff.Photo}
+                        alt={name}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <Icon icon="ph:user-bold" className="w-3 h-3" />
+                )}
+            </div>
             <span className="text-xs text-slate-600 dark:text-slate-300 truncate">
                 {name}
             </span>
