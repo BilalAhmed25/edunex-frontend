@@ -167,9 +167,26 @@ const Payroll = () => {
             Header: "Staff Detail",
             accessor: "FirstName",
             Cell: ({ row }) => (
-                <div className="flex flex-col">
-                    <span className="font-semibold text-slate-700 dark:text-slate-200">{row.original.FirstName} {row.original.LastName}</span>
-                    <span className="text-xs text-primary-500">{row.original.Role}</span>
+                <div className="flex items-center gap-3 min-w-[180px]">
+                    <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                        {row.original.Photo ? (
+                            <img
+                                src={row.original.Photo}
+                                alt={`${row.original.FirstName} ${row.original.LastName}`}
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            <Icon icon="ph:user-bold" className="w-4 h-4" />
+                        )}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                        <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm truncate">
+                            {row.original.FirstName} {row.original.LastName}
+                        </span>
+                        <span className="text-xs text-primary-500 truncate">
+                            {row.original.Designation || row.original.Role}
+                        </span>
+                    </div>
                 </div>
             )
         },
@@ -183,27 +200,75 @@ const Payroll = () => {
             accessor: "attendance",
             Cell: ({ value }) => {
                 const effective = value.Present + value.Late + (value.HalfDay * 0.5);
-                const percentage = Math.min(100, Math.round((effective / monthDays) * 100));
+                const percentage = monthDays > 0 ? Math.min(100, Math.round((effective / monthDays) * 100)) : 0;
+                const presentPct = monthDays > 0 ? (value.Present / monthDays) * 100 : 0;
+                const latePct = monthDays > 0 ? (value.Late / monthDays) * 100 : 0;
+                const halfPct = monthDays > 0 ? ((value.HalfDay * 0.5) / monthDays) * 100 : 0;
+                const absentPct = monthDays > 0 ? (value.Absent / monthDays) * 100 : 0;
 
                 return (
-                    <div className="flex flex-col min-w-[120px] py-1">
-                        <div className="flex justify-between items-end mb-1">
-                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{effective} <small className="text-xs font-bold text-slate-400 not-italic">Days</small></span>
-                            <span className={`text-xs font-semibold ${percentage > 89 ? 'text-success-600' : percentage > 74 ? 'text-amber-500' : 'text-rose-500'}`}>{percentage}%</span>
+                    <div className="min-w-[200px] py-1">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                {effective} <span className="font-normal text-slate-400">/ {monthDays} days</span>
+                            </span>
+                            <span
+                                className={`text-xs font-bold ${
+                                    percentage >= 90
+                                        ? "text-emerald-600 dark:text-emerald-400"
+                                        : percentage >= 75
+                                            ? "text-amber-600 dark:text-amber-400"
+                                            : "text-rose-600 dark:text-rose-400"
+                                }`}
+                            >
+                                {percentage}%
+                            </span>
                         </div>
-                        {/* Progress Bar */}
-                        <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2">
-                            <div
-                                className={`h-full transition-all duration-1000 ${percentage > 89 ? 'bg-success-500' : percentage > 74 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                                style={{ width: `${percentage}%` }}
-                            />
+                        {/* Segmented Progress Bar */}
+                        <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2">
+                            {presentPct > 0 && (
+                                <div className="h-full bg-emerald-500" style={{ width: `${presentPct}%` }} title={`Present: ${value.Present}`} />
+                            )}
+                            {latePct > 0 && (
+                                <div className="h-full bg-amber-400" style={{ width: `${latePct}%` }} title={`Late: ${value.Late}`} />
+                            )}
+                            {halfPct > 0 && (
+                                <div className="h-full bg-violet-500" style={{ width: `${halfPct}%` }} title={`Half Day: ${value.HalfDay}`} />
+                            )}
+                            {absentPct > 0 && (
+                                <div className="h-full bg-rose-500" style={{ width: `${absentPct}%` }} title={`Absent: ${value.Absent}`} />
+                            )}
                         </div>
-                        {/* Breakdown Tags */}
-                        <div className="flex flex-wrap gap-1">
-                            <span className="px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-500/10 text-success-600 text-xs font-semibold tracking-tighter">P: {value.Present}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-600 text-xs font-semibold tracking-tighter">L: {value.Late}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/10 text-primary-600 text-xs font-semibold tracking-tighter">H: {value.HalfDay}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-xs font-semibold tracking-tighter">A: {value.Absent}</span>
+                        {/* Clean Readable Breakdown */}
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                                    Present
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-100">{value.Present}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                                    Absent
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-100">{value.Absent}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                                    Late
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-100">{value.Late}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-violet-500 shrink-0" />
+                                    Half Day
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-100">{value.HalfDay}</span>
+                            </div>
                         </div>
                     </div>
                 );
