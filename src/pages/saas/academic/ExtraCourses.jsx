@@ -1017,8 +1017,8 @@ const ExtraCourses = () => {
                                             </div>
                                         ) : (
                                             <>
-                                                <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                                                    <Icon icon="ph:folders" className="text-sm" />
+                                                <span className="inline-flex items-center gap-2.5 text-xs text-slate-400">
+                                                    <Icon icon="ph:folders" className="text-lg shrink-0" />
                                                     No batches added
                                                 </span>
                                                 <button

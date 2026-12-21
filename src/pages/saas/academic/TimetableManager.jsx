@@ -264,6 +264,7 @@ const TimetableManager = () => {
             return {
                 ...d,
                 status: cfg?.status || (d.value === 7 ? "off" : "working"),
+                halfDayShift: cfg?.halfDayShift || null,
                 startTime: cfg?.startTime || "08:00",
                 endTime: cfg?.endTime || "14:00",
                 afternoonStart: cfg?.afternoonStart || "14:00",
@@ -348,6 +349,14 @@ const TimetableManager = () => {
                 return { ok: false, short: "Day Off", reason: `School is marked Off on ${currentDayObj.name}.` };
             }
             const isAfternoon = activeShift === "Afternoon";
+            if (currentDayObj.status === "half" && shiftsEnabled && currentDayObj.halfDayShift) {
+                if (currentDayObj.halfDayShift === "morning" && isAfternoon) {
+                    return { ok: false, short: "Shift Off", reason: `${currentDayObj.name} Afternoon shift is Off (Half Day — Morning only).` };
+                }
+                if (currentDayObj.halfDayShift === "afternoon" && !isAfternoon) {
+                    return { ok: false, short: "Shift Off", reason: `${currentDayObj.name} Morning shift is Off (Half Day — Afternoon only).` };
+                }
+            }
             const dayStart = toMinutes(isAfternoon ? currentDayObj.afternoonStart : currentDayObj.startTime);
             const dayEnd = toMinutes(isAfternoon ? currentDayObj.afternoonEnd : currentDayObj.endTime);
             const sStart = toMinutes(slot.StartTime);
@@ -885,8 +894,15 @@ const TimetableManager = () => {
                         const isActive = d.value === activeDay;
                         const isOff = d.status === "off";
                         const isHalf = d.status === "half";
-                        const dayHours =
-                            activeShift === "Afternoon"
+                        const isHalfShiftOff =
+                            isHalf &&
+                            shiftsEnabled &&
+                            d.halfDayShift &&
+                            ((d.halfDayShift === "morning" && activeShift === "Afternoon") ||
+                                (d.halfDayShift === "afternoon" && activeShift === "Morning"));
+                        const dayHours = isHalfShiftOff
+                            ? "Shift Off"
+                            : activeShift === "Afternoon"
                                 ? `${formatTime12(d.afternoonStart)} – ${formatTime12(d.afternoonEnd)}`
                                 : `${formatTime12(d.startTime)} – ${formatTime12(d.endTime)}`;
 
@@ -1063,12 +1079,12 @@ const TimetableManager = () => {
                         </p>
                     </div>
                 ) : columns.length === 0 ? (
-                    <div className="text-center p-14">
-                        <Icon icon="ph:graduation-cap-duotone" className="mx-auto text-5xl text-slate-300 dark:text-slate-600 mb-3" />
-                        <p className="text-base font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                    <div className="p-10 text-center">
+                        <Icon icon="ph:graduation-cap-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                        <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
                             No Classes Available Yet
-                        </p>
-                        <p className="text-xs text-slate-400 mb-0">
+                        </h4>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
                             Add classes and sections in Academic Setup to build your timetable matrix.
                         </p>
                     </div>

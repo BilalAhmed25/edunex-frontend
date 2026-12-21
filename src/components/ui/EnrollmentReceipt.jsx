@@ -25,14 +25,16 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
     if (!student) return null;
 
     const fullName = `${student.FirstName || student.firstName || ""} ${student.LastName || student.lastName || ""}`.trim() || "Student";
-    const admissionNo = student.AdmissionNumber || student.admissionNumber || "N/A";
+    const admissionNo = student.AdmissionNumber || student.admissionNumber || student.ID || student.StudentID || student.id || "N/A";
     const rollNo = student.RollNumber || student.rollNumber || "N/A";
     const admissionDate = student.AdmissionDate || student.admissionDate || student.EnrolledAt || new Date().toISOString();
     const dob = student.Dob || student.dob || "";
+    const placeOfBirth = student.PlaceOfBirth || student.placeOfBirth || "";
     const gender = student.Gender || student.gender || "";
     const bloodGroup = student.BloodGroup || student.bloodGroup || "";
     const religion = student.Religion || student.religion || "";
     const phone = student.Phone || student.phone || "";
+    const studentEmail = student.Email || student.email || "";
     const address = student.Address || student.address || "";
     const photo = student.Photo || student.photo || "";
 
@@ -41,6 +43,7 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
     const academicYear = student.AcademicYear || student.academicYear || "";
 
     const parentName = student.ParentName || student.parentName || "";
+    const parentCNIC = student.ParentCNIC || student.parentCNIC || "";
     const parentRelation = student.ParentRelation || student.parentRelation || "Guardian";
     const parentPhone = student.ParentPhone || student.parentPhone || "";
     const parentEmail = student.ParentEmail || student.parentEmail || "";
@@ -212,10 +215,12 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                             </h3>
                             <div className="divide-y divide-slate-100">
                                 <DetailRow label="Date of Birth" value={dob ? formatDate(dob) : "—"} />
+                                {placeOfBirth && <DetailRow label="Place of Birth" value={placeOfBirth} />}
                                 <DetailRow label="Gender" value={gender || "—"} />
                                 <DetailRow label="Blood Group" value={bloodGroup || "—"} />
                                 {religion && <DetailRow label="Religion" value={religion} />}
                                 <DetailRow label="Personal Phone" value={phone || "—"} />
+                                {studentEmail && <DetailRow label="Student Email" value={studentEmail} />}
                                 <DetailRow label="Home Address" value={address || "—"} />
                             </div>
                         </div>
@@ -226,9 +231,10 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                             </h3>
                             <div className="divide-y divide-slate-100">
                                 <DetailRow label="Guardian Name" value={parentName || "—"} />
+                                {parentCNIC && <DetailRow label="Guardian CNIC" value={parentCNIC} />}
                                 <DetailRow label="Relation" value={parentRelation || "—"} />
                                 <DetailRow label="Primary Contact" value={parentPhone || "—"} />
-                                <DetailRow label="Email" value={parentEmail || "—"} />
+                                <DetailRow label="Guardian Email" value={parentEmail || "—"} />
                                 <DetailRow label="Occupation" value={parentOccupation || "—"} />
                                 {concessionValue > 0 && (
                                     <DetailRow

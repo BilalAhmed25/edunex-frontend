@@ -134,7 +134,7 @@ const Announcements = () => {
                 icon="ph:megaphone-duotone"
             />
 
-            <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-5 sm:p-6">
+            <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-4">
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Audience Selection */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

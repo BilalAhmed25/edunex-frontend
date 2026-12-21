@@ -349,8 +349,11 @@ const SchoolProfile = () => {
                                                     onClick={() =>
                                                         updateDaySchedule(day, {
                                                             status: opt.id,
-                                                            ...(opt.id === "half" && cfg.endTime === formData.endTime
+                                                            ...(opt.id === "half" && !sc.shiftsEnabled && cfg.endTime === formData.endTime
                                                                 ? { endTime: "12:30" }
+                                                                : {}),
+                                                            ...(opt.id === "half" && sc.shiftsEnabled && !cfg.halfDayShift
+                                                                ? { halfDayShift: "morning" }
                                                                 : {}),
                                                         })
                                                     }
@@ -364,6 +367,31 @@ const SchoolProfile = () => {
                                                 </button>
                                             ))}
                                         </div>
+
+                                        {sc.shiftsEnabled && cfg.status === "half" && (
+                                            <div className="inline-flex shrink-0 rounded-lg border border-amber-200 dark:border-amber-500/30 overflow-hidden bg-amber-50/70 dark:bg-amber-500/10 p-0.5">
+                                                {[
+                                                    { id: "morning", label: "Morning Only" },
+                                                    { id: "afternoon", label: "Afternoon Only" },
+                                                ].map((shiftOpt) => {
+                                                    const selectedHalfShift = cfg.halfDayShift || "morning";
+                                                    return (
+                                                        <button
+                                                            key={shiftOpt.id}
+                                                            type="button"
+                                                            onClick={() => updateDaySchedule(day, { halfDayShift: shiftOpt.id })}
+                                                            className={`px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                                                                selectedHalfShift === shiftOpt.id
+                                                                    ? "bg-amber-500 text-white"
+                                                                    : "text-amber-700 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-500/20"
+                                                            }`}
+                                                        >
+                                                            {shiftOpt.label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
                                     </div>
 
                                     {isOff ? (
@@ -372,44 +400,66 @@ const SchoolProfile = () => {
                                         </span>
                                     ) : (
                                         <div className="flex flex-wrap items-center gap-3 flex-1 lg:justify-end">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xs font-medium text-slate-500">
-                                                    {sc.shiftsEnabled ? "Morning:" : "Hours:"}
-                                                </span>
-                                                <input
-                                                    type="time"
-                                                    value={cfg.startTime || "08:00"}
-                                                    onChange={(e) => updateDaySchedule(day, { startTime: e.target.value })}
-                                                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                />
-                                                <span className="text-xs text-slate-400">to</span>
-                                                <input
-                                                    type="time"
-                                                    value={cfg.endTime || "14:00"}
-                                                    onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
-                                                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                />
-                                            </div>
-
-                                            {sc.shiftsEnabled && (
-                                                <div className="flex items-center gap-2 pl-2 lg:border-l border-slate-200 dark:border-slate-700">
-                                                    <span className="text-xs font-medium text-secondary-600 dark:text-secondary-400">
-                                                        Afternoon:
+                                            {sc.shiftsEnabled && cfg.status === "half" && (cfg.halfDayShift || "morning") === "afternoon" ? (
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xs font-medium text-slate-400 line-through">
+                                                        Morning:
+                                                    </span>
+                                                    <span className="text-xs text-slate-400 italic px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800/70">
+                                                        Off
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xs font-medium text-slate-500">
+                                                        {sc.shiftsEnabled ? "Morning:" : "Hours:"}
                                                     </span>
                                                     <input
                                                         type="time"
-                                                        value={cfg.afternoonStart || "14:00"}
-                                                        onChange={(e) => updateDaySchedule(day, { afternoonStart: e.target.value })}
+                                                        value={cfg.startTime || "08:00"}
+                                                        onChange={(e) => updateDaySchedule(day, { startTime: e.target.value })}
                                                         className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
                                                     />
                                                     <span className="text-xs text-slate-400">to</span>
                                                     <input
                                                         type="time"
-                                                        value={cfg.afternoonEnd || "19:00"}
-                                                        onChange={(e) => updateDaySchedule(day, { afternoonEnd: e.target.value })}
+                                                        value={cfg.endTime || "14:00"}
+                                                        onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
                                                         className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
                                                     />
                                                 </div>
+                                            )}
+
+                                            {sc.shiftsEnabled && (
+                                                cfg.status === "half" && (cfg.halfDayShift || "morning") === "morning" ? (
+                                                    <div className="flex items-center gap-2 pl-2 lg:border-l border-slate-200 dark:border-slate-700">
+                                                        <span className="text-xs font-medium text-slate-400 line-through">
+                                                            Afternoon:
+                                                        </span>
+                                                        <span className="text-xs text-slate-400 italic px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800/70">
+                                                            Off
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center gap-2 pl-2 lg:border-l border-slate-200 dark:border-slate-700">
+                                                        <span className="text-xs font-medium text-secondary-600 dark:text-secondary-400">
+                                                            Afternoon:
+                                                        </span>
+                                                        <input
+                                                            type="time"
+                                                            value={cfg.afternoonStart || "14:00"}
+                                                            onChange={(e) => updateDaySchedule(day, { afternoonStart: e.target.value })}
+                                                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                        />
+                                                        <span className="text-xs text-slate-400">to</span>
+                                                        <input
+                                                            type="time"
+                                                            value={cfg.afternoonEnd || "19:00"}
+                                                            onChange={(e) => updateDaySchedule(day, { afternoonEnd: e.target.value })}
+                                                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                        />
+                                                    </div>
+                                                )
                                             )}
                                         </div>
                                     )}

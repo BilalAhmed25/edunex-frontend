@@ -348,12 +348,12 @@ const ClassesSections = () => {
             {loading ? (
                 <GridSkeleton count={6} />
             ) : filteredClasses.length === 0 ? (
-                <div className="text-center bg-white dark:bg-[#14161F] p-14 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <Icon icon="ph:graduation-cap-duotone" className="mx-auto text-5xl text-slate-300 dark:text-slate-600 mb-3" />
-                    <p className="text-base font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-10 text-center">
+                    <Icon icon="ph:graduation-cap-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                    <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
                         {classes.length === 0 ? "No Classes Setup Yet" : "No Matching Classes"}
-                    </p>
-                    <p className="text-xs text-slate-400 mb-0">
+                    </h4>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
                         {classes.length === 0
                             ? "Create your first class to organize sections and subjects."
                             : "Try adjusting your search query."}

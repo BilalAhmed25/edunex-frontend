@@ -6,11 +6,23 @@ import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
     if (!voucher) return null;
 
+    const payable = parseFloat(voucher.PayableAmount || 0);
+    const isPaid = String(voucher.Status || "").toLowerCase() === "paid";
+    const paidAmount =
+        voucher.PaidAmount !== undefined && voucher.PaidAmount !== null
+            ? parseFloat(voucher.PaidAmount || 0)
+            : isPaid
+                ? payable
+                : 0;
+    const remainingBalance = Math.max(0, payable - paidAmount);
+
     const qrValue = [
         `Voucher: ${voucher.VoucherNumber}`,
         `Student: ${voucher.FirstName || ""} ${voucher.LastName || ""}`.trim(),
         `GR: ${voucher.AdmissionNumber || voucher.StudentID || "—"}`,
-        `Payable: Rs. ${parseFloat(voucher.PayableAmount || 0).toLocaleString()}`,
+        `Payable: Rs. ${payable.toLocaleString()}`,
+        `Paid: Rs. ${paidAmount.toLocaleString()}`,
+        `Balance: Rs. ${remainingBalance.toLocaleString()}`,
         `Status: ${voucher.Status || "Paid"}`,
         `Date: ${moment(voucher.CreatedAt).format("DD MMM YYYY")}`,
     ].join("\n");
@@ -48,7 +60,7 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                                 {voucher.FirstName} {voucher.LastName}
                             </h4>
                             <div className="text-[11px] text-slate-600 mt-0.5">
-                                GR #: <strong className="text-slate-900">{voucher.AdmissionNumber}</strong>
+                                GR #: <strong className="text-slate-900">{voucher.AdmissionNumber || voucher.StudentID || "—"}</strong>
                             </div>
                         </div>
                     </div>
@@ -103,8 +115,18 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                             <span className="font-semibold text-emerald-600">- Rs. {parseFloat(voucher.ConcessionAmount || 0).toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center pt-2 mt-1 border-t border-dashed border-slate-300">
-                            <span className="text-xs font-bold text-slate-900">Gross Payable</span>
-                            <span className="text-base font-bold text-primary-600">Rs. {parseFloat(voucher.PayableAmount || 0).toLocaleString()}</span>
+                            <span className="text-xs font-bold text-slate-900">Net Payable</span>
+                            <span className="text-base font-bold text-primary-600">Rs. {payable.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-xs pt-1">
+                            <span className="font-medium text-slate-600">Paid Amount</span>
+                            <span className="font-semibold text-emerald-600">Rs. {paidAmount.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-xs">
+                            <span className="font-medium text-slate-600">Remaining Balance</span>
+                            <span className={`font-bold ${remainingBalance > 0 ? "text-danger-600" : "text-slate-800"}`}>
+                                Rs. {remainingBalance.toLocaleString()}
+                            </span>
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { get, post } from "@/lib/apiClient";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -34,7 +34,10 @@ const StudentAttendance = () => {
     const [classes, setClasses] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [sections, setSections] = useState([]);
+    const [courses, setCourses] = useState([]);
+    const [batches, setBatches] = useState([]);
     const [myAssignments, setMyAssignments] = useState([]); // Array of {ClassID, SectionID}
+    const [mode, setMode] = useState("class"); // "class" | "course"
 
     // Register Modal
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -52,21 +55,30 @@ const StudentAttendance = () => {
         yearID: "",
         classID: "",
         sectionID: "",
+        courseID: "",
+        batchID: "",
         date: new Date().toISOString().split("T")[0]
     });
 
     const fetchMetadata = async () => {
         try {
             setLoading(true);
-            const [clsRes, sessRes] = await Promise.all([
+            const [clsRes, sessRes, coursesRes] = await Promise.all([
                 get("/academic/classes"),
-                get("/academic/years")
+                get("/academic/years"),
+                get("/courses").catch(() => ({ data: [] }))
             ]);
 
             let fetchedClasses = clsRes?.data || [];
             let fetchedYears = sessRes?.data || [];
+            const fetchedCourses = Array.isArray(coursesRes?.data) ? coursesRes.data : [];
 
             setSessions(fetchedYears.map(s => ({ value: s.ID, label: s.Name })));
+            setCourses(fetchedCourses.map(c => ({
+                value: c.ID,
+                label: c.Title,
+                batches: Array.isArray(c.batches) ? c.batches : []
+            })));
 
             // Role-based filtering
             if (!isAdmin) {
@@ -88,6 +100,11 @@ const StudentAttendance = () => {
             }
 
             setClasses(fetchedClasses.map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
+
+            // Default to Extra Course mode automatically if no regular classes exist
+            if (fetchedClasses.length === 0 && fetchedCourses.length > 0) {
+                setMode("course");
+            }
         } catch (err) {
             toast.error("Failed to load metadata");
         } finally {
@@ -99,16 +116,28 @@ const StudentAttendance = () => {
         fetchMetadata();
     }, []);
 
+    const isBoardReady = mode === "course"
+        ? Boolean(filters.courseID && filters.batchID)
+        : Boolean(filters.yearID && filters.classID && filters.sectionID);
+
     const fetchStudentsAndAttendance = async () => {
-        if (!filters.yearID || !filters.classID || !filters.sectionID) return;
+        if (!isBoardReady) {
+            setAttendanceData([]);
+            return;
+        }
 
         try {
             setLoading(true);
-            const queryParams = new URLSearchParams({
-                yearID: filters.yearID,
-                classID: filters.classID,
-                sectionID: filters.sectionID
-            });
+            const queryParams = mode === "course"
+                ? new URLSearchParams({
+                    courseID: filters.courseID,
+                    batchID: filters.batchID
+                })
+                : new URLSearchParams({
+                    yearID: filters.yearID,
+                    classID: filters.classID,
+                    sectionID: filters.sectionID
+                });
 
             // Get students and current attendance
             const [studentsRes, attendRes] = await Promise.all([
@@ -153,7 +182,7 @@ const StudentAttendance = () => {
 
     useEffect(() => {
         fetchStudentsAndAttendance();
-    }, [filters]);
+    }, [filters, mode]);
 
     const fetchStudentHistory = async (student) => {
         try {
@@ -218,51 +247,105 @@ const StudentAttendance = () => {
                 <div className="lg:col-span-1 space-y-4">
                     <Card title="Attendance Settings" className="border-t-4 border-primary-500 shadow-sm rounded-xl">
                         <div className="space-y-4">
-                            <Select
-                                label="Session"
-                                options={sessions}
-                                value={sessions.find(s => s.value === filters.yearID)}
-                                onChange={(s) => setFilters(p => ({ ...p, yearID: s?.value || "" }))}
-                                placeholder="Select session..."
-                                icon="ph:calendar-bold"
-                            />
-                            <Select
-                                label="Class"
-                                options={classes}
-                                value={classes.find(c => c.value === filters.classID)}
-                                onChange={(s) => {
-                                    setFilters(p => ({ ...p, classID: s?.value || "", sectionID: "" }));
-                                    const cls = classes.find(c => c.value === s?.value);
-                                    let classSections = cls?.sections ? (typeof cls.sections === 'string' ? JSON.parse(cls.sections) : cls.sections) : [];
+                            <div className="inline-flex w-full rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900 p-0.5">
+                                {[
+                                    { id: "class", label: "Regular Class" },
+                                    { id: "course", label: "Extra Course" },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setMode(opt.id);
+                                            setAttendanceData([]);
+                                            setRegisterData([]);
+                                        }}
+                                        className={`flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                                            mode === opt.id
+                                                ? "bg-primary-500 text-white"
+                                                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
 
-                                    if (!isAdmin) {
-                                        // Get sections specifically assigned for this ClassID
-                                        const assignedSectionsForThisClass = myAssignments
-                                            .filter(a => a.ClassID === s?.value)
-                                            .map(a => a.SectionID);
+                            {mode === "class" ? (
+                                <>
+                                    <Select
+                                        label="Session"
+                                        options={sessions}
+                                        value={sessions.find(s => s.value === filters.yearID) || null}
+                                        onChange={(s) => setFilters(p => ({ ...p, yearID: s?.value || "" }))}
+                                        placeholder="Select session..."
+                                        icon="ph:calendar-bold"
+                                    />
+                                    <Select
+                                        label="Class"
+                                        options={classes}
+                                        value={classes.find(c => c.value === filters.classID) || null}
+                                        onChange={(s) => {
+                                            setFilters(p => ({ ...p, classID: s?.value || "", sectionID: "" }));
+                                            const cls = classes.find(c => c.value === s?.value);
+                                            let classSections = cls?.sections ? (typeof cls.sections === 'string' ? JSON.parse(cls.sections) : cls.sections) : [];
 
-                                        // If any assignment for this class has SectionID null, allow all sections. 
-                                        // Otherwise, filter to only assigned section IDs.
-                                        const hasAllSectionAccess = assignedSectionsForThisClass.includes(null);
-                                        if (!hasAllSectionAccess) {
-                                            const assignedSet = new Set(assignedSectionsForThisClass);
-                                            classSections = classSections.filter(sec => assignedSet.has(sec.ID));
-                                        }
-                                    }
+                                            if (!isAdmin) {
+                                                // Get sections specifically assigned for this ClassID
+                                                const assignedSectionsForThisClass = myAssignments
+                                                    .filter(a => a.ClassID === s?.value)
+                                                    .map(a => a.SectionID);
 
-                                    setSections(classSections.map(sec => ({ value: sec.ID, label: sec.Name })));
-                                }}
-                                placeholder="Select class..."
-                                icon="ph:chalkboard-bold"
-                            />
-                            <Select
-                                label="Section"
-                                options={sections}
-                                value={sections.find(s => s.value === filters.sectionID)}
-                                onChange={(s) => setFilters(p => ({ ...p, sectionID: s?.value || "" }))}
-                                placeholder="Select section..."
-                                icon="ph:layout-bold"
-                            />
+                                                // If any assignment for this class has SectionID null, allow all sections. 
+                                                // Otherwise, filter to only assigned section IDs.
+                                                const hasAllSectionAccess = assignedSectionsForThisClass.includes(null);
+                                                if (!hasAllSectionAccess) {
+                                                    const assignedSet = new Set(assignedSectionsForThisClass);
+                                                    classSections = classSections.filter(sec => assignedSet.has(sec.ID));
+                                                }
+                                            }
+
+                                            setSections(classSections.map(sec => ({ value: sec.ID, label: sec.Name })));
+                                        }}
+                                        placeholder="Select class..."
+                                        icon="ph:chalkboard-bold"
+                                    />
+                                    <Select
+                                        label="Section"
+                                        options={sections}
+                                        value={sections.find(s => s.value === filters.sectionID) || null}
+                                        onChange={(s) => setFilters(p => ({ ...p, sectionID: s?.value || "" }))}
+                                        placeholder="Select section..."
+                                        icon="ph:layout-bold"
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <Select
+                                        label="Course"
+                                        options={courses}
+                                        value={courses.find(c => Number(c.value) === Number(filters.courseID)) || null}
+                                        onChange={(opt) => {
+                                            setFilters(p => ({ ...p, courseID: opt?.value || "", batchID: "" }));
+                                            const courseObj = courses.find(c => Number(c.value) === Number(opt?.value));
+                                            setBatches((courseObj?.batches || []).map(b => ({ value: b.ID, label: b.BatchName })));
+                                        }}
+                                        placeholder="Select course..."
+                                        icon="ph:certificate-bold"
+                                        isSearchable
+                                    />
+                                    <Select
+                                        label="Batch"
+                                        options={batches}
+                                        value={batches.find(b => Number(b.value) === Number(filters.batchID)) || null}
+                                        onChange={(opt) => setFilters(p => ({ ...p, batchID: opt?.value || "" }))}
+                                        placeholder={filters.courseID ? "Select batch..." : "Select course first"}
+                                        isDisabled={!filters.courseID}
+                                        icon="ph:clock-bold"
+                                        isSearchable
+                                    />
+                                </>
+                            )}
                             <Textinput
                                 type="date"
                                 label="Attendance Date"
@@ -286,12 +369,16 @@ const StudentAttendance = () => {
 
                 {/* Main Content Board */}
                 <div className="lg:col-span-3 space-y-6">
-                    {!filters.sectionID ? (
+                    {!isBoardReady ? (
                         <div className="flex flex-col items-center justify-center p-20 text-center space-y-4 bg-white dark:bg-[#111111] rounded-xl border dark:border-[#2f3336]">
                             <Icon icon="ph:users-three-duotone" className="text-6xl text-primary-500/30" />
                             <div>
                                 <h3 className="text-xl font-semibold text-slate-800 dark:text-white">Board Initialization</h3>
-                                <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Please select Class and Section from the panel to initialize the student attendance ledger.</p>
+                                <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">
+                                    {mode === "course"
+                                        ? "Please select a Course and Batch from the panel to mark attendance for enrolled students."
+                                        : "Please select Session, Class, and Section from the panel to initialize the student attendance ledger."}
+                                </p>
                             </div>
                         </div>
                     ) : (
@@ -538,12 +625,18 @@ const StudentAttendance = () => {
                             onClick={async () => {
                                 try {
                                     setLoadingRegister(true);
-                                    const params = new URLSearchParams({
-                                        classID: filters.classID,
-                                        sectionID: filters.sectionID,
-                                        startDate: registerRange.startDate,
-                                        endDate: registerRange.endDate
-                                    });
+                                    const params = mode === "course"
+                                        ? new URLSearchParams({
+                                            batchID: filters.batchID,
+                                            startDate: registerRange.startDate,
+                                            endDate: registerRange.endDate
+                                        })
+                                        : new URLSearchParams({
+                                            classID: filters.classID,
+                                            sectionID: filters.sectionID,
+                                            startDate: registerRange.startDate,
+                                            endDate: registerRange.endDate
+                                        });
                                     const res = await get(`/activity/attendance-register?${params.toString()}`);
                                     setRegisterData(res?.data || res || []);
                                 } catch (err) {
@@ -552,7 +645,7 @@ const StudentAttendance = () => {
                                     setLoadingRegister(false);
                                 }
                             }}
-                            disabled={loadingRegister || !filters.classID || !filters.sectionID}
+                            disabled={loadingRegister || !isBoardReady}
                         />
                     </div>
 

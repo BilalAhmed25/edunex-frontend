@@ -256,9 +256,8 @@ const UserProfile = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-0 lg:divide-x divide-slate-100 dark:divide-slate-800 pb-6 border-b border-slate-100 dark:border-slate-800">
                         {/* Column 1: Academic & Experience */}
                         <div className="lg:pr-6 space-y-4">
-                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:graduation-cap" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
-                                <span>Academic &amp; Experience</span>
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-0">
+                                Academic &amp; Experience
                             </h4>
 
                             <div className="flex items-center gap-3">
@@ -284,9 +283,8 @@ const UserProfile = () => {
 
                         {/* Column 2: Personal Identity */}
                         <div className="lg:px-6 space-y-4">
-                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:user" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
-                                <span>Personal Identity</span>
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-0">
+                                Personal Identity
                             </h4>
 
                             <div className="flex items-center gap-3">
@@ -312,9 +310,8 @@ const UserProfile = () => {
 
                         {/* Column 3: Contact & Location */}
                         <div className="lg:pl-6 space-y-4">
-                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-0">
-                                <Icon icon="ph:map-pin" className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" />
-                                <span>Contact &amp; Location</span>
+                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-0">
+                                Contact &amp; Location
                             </h4>
 
                             <div className="flex items-center gap-3">
@@ -354,7 +351,7 @@ const UserProfile = () => {
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
                             Quick Security
                         </h4>
-                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-4">
+                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3.5 min-w-0">
                                 <Icon icon="ph:shield-check-duotone" className="w-8 h-8 text-amber-500 shrink-0" />
                                 <div className="min-w-0">
@@ -369,7 +366,7 @@ const UserProfile = () => {
                             <button
                                 type="button"
                                 onClick={() => { setIsPasswordModalOpen(true); setPasswordStep(1); }}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0"
+                                className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0"
                             >
                                 <span>Manage</span>
                                 <Icon icon="ph:arrow-right-bold" className="text-xs" />

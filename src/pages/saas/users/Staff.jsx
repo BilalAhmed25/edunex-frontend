@@ -752,7 +752,7 @@ const Staff = () => {
             Header: "Department",
             accessor: "Department",
             Cell: ({ value }) => (
-                <Badge label={value || "N/A"} className="badge-soft-slate font-medium text-xs" />
+                <Badge label={value || "N/A"} className="badge-soft-slate font-medium text-xs tracking-normal" />
             )
         },
         {

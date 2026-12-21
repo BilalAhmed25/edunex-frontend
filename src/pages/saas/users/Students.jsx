@@ -39,7 +39,46 @@ const Students = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
     const [enrollmentMode, setEnrollmentMode] = useState("regular"); // 'regular' | 'course_only' | 'both'
-    const [selectedCourseID, setSelectedCourseID] = useState("");
+    const [courseRows, setCourseRows] = useState([{ courseID: "", batchID: "" }]);
+
+    const toMins = (t) => {
+        if (!t) return null;
+        const parts = String(t).slice(0, 5).split(":").map(Number);
+        if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+        return parts[0] * 60 + parts[1];
+    };
+
+    const formatBatchTime12 = (t) => {
+        if (!t) return "";
+        const parts = String(t).slice(0, 5).split(":").map(Number);
+        if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return "";
+        const period = parts[0] >= 12 ? "PM" : "AM";
+        const h12 = parts[0] % 12 === 0 ? 12 : parts[0] % 12;
+        return `${h12}:${String(parts[1]).padStart(2, "0")} ${period}`;
+    };
+
+    const getBatchTimingConflict = (candidate, otherBatchIDs) => {
+        if (!candidate) return null;
+        const cs = toMins(candidate.startTime);
+        const ce = toMins(candidate.endTime);
+        if (cs === null || ce === null) return null;
+        for (const otherId of otherBatchIDs) {
+            const other = courseBatches.find((b) => Number(b.value) === Number(otherId));
+            if (!other) continue;
+            const os = toMins(other.startTime);
+            const oe = toMins(other.endTime);
+            if (os !== null && oe !== null && cs < oe && os < ce) {
+                return other;
+            }
+        }
+        return null;
+    };
+
+    const syncCourseRows = (rows) => {
+        setCourseRows(rows);
+        const batchIDs = rows.map((r) => Number(r.batchID)).filter((n) => Number.isFinite(n) && n > 0);
+        setFormData((p) => ({ ...p, courseBatchIDs: [...new Set(batchIDs)] }));
+    };
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -48,6 +87,7 @@ const Students = () => {
         admissionNumber: "",
         rollNumber: "",
         dob: "",
+        placeOfBirth: "",
         gender: "",
         bloodGroup: "",
         admissionDate: new Date().toISOString().split('T')[0],
@@ -57,6 +97,7 @@ const Students = () => {
         academicYearID: "",
         courseBatchIDs: [],
         parentName: "",
+        parentCNIC: "",
         parentPhone: "",
         parentEmail: "",
         parentOccupation: "",
@@ -126,17 +167,22 @@ const Students = () => {
             if (Array.isArray(coursesRes?.data)) setCoursesList(coursesRes.data);
             if (batchRes?.data) {
                 setCourseBatches(
-                    batchRes.data.map(b => ({
-                        value: b.ID,
-                        label: `${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
-                        fullLabel: `${b.CourseTitle} — ${b.BatchName || b.Name}${b.Schedule ? ` (${b.Schedule})` : ""}`,
-                        courseID: b.CourseID,
-                        courseTitle: b.CourseTitle,
-                        batchName: b.BatchName || b.Name,
-                        startTime: b.StartTime || null,
-                        endTime: b.EndTime || null,
-                        schedule: b.Schedule || "",
-                    }))
+                    batchRes.data.map(b => {
+                        const timingLabel = b.StartTime && b.EndTime
+                            ? `${formatBatchTime12(b.StartTime)} – ${formatBatchTime12(b.EndTime)}`
+                            : (b.Schedule || "");
+                        return {
+                            value: b.ID,
+                            label: `${b.BatchName || b.Name}${timingLabel ? ` (${timingLabel})` : ""}`,
+                            fullLabel: `${b.CourseTitle} — ${b.BatchName || b.Name}${timingLabel ? ` (${timingLabel})` : ""}`,
+                            courseID: b.CourseID,
+                            courseTitle: b.CourseTitle,
+                            batchName: b.BatchName || b.Name,
+                            startTime: b.StartTime || null,
+                            endTime: b.EndTime || null,
+                            schedule: b.Schedule || "",
+                        };
+                    })
                 );
             }
         } catch (err) {
@@ -208,6 +254,23 @@ const Students = () => {
         if (formData.classID && !formData.academicYearID) {
             return toast.error("Admission Year is required when assigning a regular class");
         }
+        if (enrollmentMode !== "regular") {
+            const incompleteRow = courseRows.find((r) => r.courseID && !r.batchID);
+            if (incompleteRow) {
+                return toast.error("Please select a batch for each chosen course");
+            }
+            const selectedBatchIDs = (formData.courseBatchIDs || []).map(Number).filter(Boolean);
+            for (let i = 0; i < selectedBatchIDs.length; i++) {
+                const candidate = courseBatches.find((b) => Number(b.value) === selectedBatchIDs[i]);
+                const otherIDs = selectedBatchIDs.slice(i + 1);
+                const conflict = getBatchTimingConflict(candidate, otherIDs);
+                if (conflict) {
+                    return toast.error(
+                        `Batch timing conflict between "${candidate.courseTitle} (${candidate.batchName})" and "${conflict.courseTitle} (${conflict.batchName})".`
+                    );
+                }
+            }
+        }
         if (!formData.parentName?.trim()) return toast.error("Guardian Name is required");
         if (!formData.parentPhone?.trim()) return toast.error("Guardian contact number is required");
 
@@ -236,16 +299,19 @@ const Students = () => {
                         RollNumber: res?.data?.rollNumber || formData.rollNumber,
                         AdmissionDate: formData.admissionDate,
                         Dob: formData.dob,
+                        PlaceOfBirth: formData.placeOfBirth,
                         Gender: formData.gender,
                         BloodGroup: formData.bloodGroup,
                         Religion: formData.religion,
                         Phone: formData.phone,
+                        Email: formData.email,
                         Address: formData.address,
                         Photo: formData.photo,
                         ClassName: matchedClass?.label || "",
                         SectionName: matchedSection?.label || "",
                         AcademicYear: matchedSession?.label || "",
                         ParentName: formData.parentName,
+                        ParentCNIC: formData.parentCNIC,
                         ParentPhone: formData.parentPhone,
                         ParentEmail: formData.parentEmail,
                         ParentOccupation: formData.parentOccupation,
@@ -309,16 +375,16 @@ const Students = () => {
     const resetForm = () => {
         setFormData({
             firstName: "", lastName: "", email: "", password: "", admissionNumber: "", rollNumber: "",
-            dob: "", gender: "", bloodGroup: "", admissionDate: new Date().toISOString().split('T')[0],
+            dob: "", placeOfBirth: "", gender: "", bloodGroup: "", admissionDate: new Date().toISOString().split('T')[0],
             religion: "", classID: "", sectionID: "", academicYearID: "", courseBatchIDs: [],
-            parentName: "", parentPhone: "", parentEmail: "", parentOccupation: "", parentRelation: "Father",
+            parentName: "", parentCNIC: "", parentPhone: "", parentEmail: "", parentOccupation: "", parentRelation: "Father",
             address: "", phone: "", photo: null
         });
         setSections([]);
         setIsEditMode(false);
         setEditId(null);
         setEnrollmentMode("regular");
-        setSelectedCourseID("");
+        setCourseRows([{ courseID: "", batchID: "" }]);
     };
 
     const columns = useMemo(() => [
@@ -441,14 +507,33 @@ const Students = () => {
                                         ? "course_only"
                                         : "regular"
                             );
-                            setSelectedCourseID(parsedCourseIDs[0] || "");
+                            const pairRows = student.CourseBatchPairs
+                                ? String(student.CourseBatchPairs)
+                                    .split(",")
+                                    .map((pair) => {
+                                        const [cId, bId, rollNo] = pair.split(":");
+                                        const courseID = Number(cId);
+                                        const batchID = Number(bId);
+                                        return courseID && batchID
+                                            ? { courseID, batchID, rollNumber: rollNo || "" }
+                                            : null;
+                                    })
+                                    .filter(Boolean)
+                                : parsedCourseIDs.map((cId, idx) => ({
+                                    courseID: cId,
+                                    batchID: parsedBatchIDs[idx] || "",
+                                    rollNumber: "",
+                                }));
+                            setCourseRows(pairRows.length > 0 ? pairRows : [{ courseID: "", batchID: "" }]);
                             setFormData({
                                 firstName: student.FirstName || "",
                                 lastName: student.LastName || "",
+                                email: student.Email || "",
                                 dob: student.Dob ? student.Dob.split('T')[0] : "",
+                                placeOfBirth: student.PlaceOfBirth || "",
                                 gender: student.Gender || "",
                                 bloodGroup: student.BloodGroup || "",
-                                admissionNumber: student.AdmissionNumber || "",
+                                admissionNumber: student.AdmissionNumber || (student.ID ? String(student.ID) : ""),
                                 rollNumber: student.RollNumber || "",
                                 admissionDate: student.AdmissionDate ? student.AdmissionDate.split('T')[0] : "",
                                 religion: student.Religion || "",
@@ -457,6 +542,7 @@ const Students = () => {
                                 academicYearID: student.AcademicYearID || "",
                                 courseBatchIDs: parsedBatchIDs,
                                 parentName: student.ParentName || "",
+                                parentCNIC: student.ParentCNIC || "",
                                 parentPhone: student.ParentPhone || "",
                                 parentEmail: student.ParentEmail || "",
                                 parentOccupation: student.ParentOccupation || "",
@@ -645,9 +731,11 @@ const Students = () => {
                                     <Textinput name="firstName" label="First Name *" placeholder="Student's legal first name" value={formData.firstName} onChange={handleChange} required className="" icon="ph:user-bold" />
                                     <Textinput name="lastName" label="Last Name *" placeholder="Legal last name" value={formData.lastName} onChange={handleChange} required className="" icon="ph:user-bold" />
                                     <Textinput type="date" name="dob" label="Date of Birth" value={formData.dob} onChange={handleChange} className="" icon="ph:calendar-bold" />
+                                    <Textinput name="placeOfBirth" label="Place of Birth" placeholder="City / District" value={formData.placeOfBirth} onChange={handleChange} className="" icon="ph:map-pin-area-bold" />
                                     <Select label="Gender" options={[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }, { value: 'Other', label: 'Other' }]} value={formData.gender ? { value: formData.gender, label: formData.gender } : null} onChange={(s) => setFormData(p => ({ ...p, gender: s.value }))} className="" icon="ph:gender-intersex-bold" />
                                     <Select label="Blood Group" options={['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map(b => ({ value: b, label: b }))} value={formData.bloodGroup ? { value: formData.bloodGroup, label: formData.bloodGroup } : null} onChange={(s) => setFormData(p => ({ ...p, bloodGroup: s.value }))} className="" icon="ph:drop-bold" />
                                     <Textinput name="phone" label="Contact (Personal)" placeholder="Personal contact if any" value={formData.phone} onChange={handleChange} className="" icon="ph:phone-bold" />
+                                    <Textinput type="email" name="email" label="Student Email" placeholder="student@example.com" value={formData.email} onChange={handleChange} className="" icon="ph:envelope-simple-bold" />
                                 </div>
                             </div>
                         </div>
@@ -687,7 +775,7 @@ const Students = () => {
                                             if (mode === "course_only") {
                                                 setFormData((p) => ({ ...p, academicYearID: "", classID: "", sectionID: "" }));
                                             } else if (mode === "regular") {
-                                                setSelectedCourseID("");
+                                                setCourseRows([{ courseID: "", batchID: "" }]);
                                                 setFormData((p) => ({ ...p, courseBatchIDs: [] }));
                                             }
                                         }}
@@ -731,49 +819,125 @@ const Students = () => {
                                 )}
 
                                 {enrollmentMode !== "regular" && (
-                                    <>
-                                        <div className="md:col-span-2">
-                                            <Select
-                                                label="Extra-Curricular Course *"
-                                                options={coursesList.map(c => ({ value: c.ID, label: c.Title }))}
-                                                value={
-                                                    selectedCourseID
-                                                        ? coursesList
-                                                            .map(c => ({ value: c.ID, label: c.Title }))
-                                                            .find(c => Number(c.value) === Number(selectedCourseID)) || null
-                                                        : null
-                                                }
-                                                onChange={(opt) => {
-                                                    setSelectedCourseID(opt?.value || "");
-                                                    setFormData(p => ({ ...p, courseBatchIDs: [] }));
-                                                }}
-                                                isSearchable
-                                                isClearable
-                                                placeholder="Select an extra-curricular course..."
-                                                icon="ph:certificate-bold"
-                                            />
+                                    <div className="md:col-span-3 space-y-3">
+                                        {courseRows.map((row, idx) => {
+                                            const otherCourseIDs = new Set(
+                                                courseRows
+                                                    .filter((_, i) => i !== idx)
+                                                    .map((r) => Number(r.courseID))
+                                                    .filter(Boolean)
+                                            );
+                                            const otherBatchIDs = courseRows
+                                                .filter((_, i) => i !== idx)
+                                                .map((r) => Number(r.batchID))
+                                                .filter(Boolean);
+
+                                            const courseOptions = coursesList
+                                                .filter((c) => !otherCourseIDs.has(Number(c.ID)) || Number(c.ID) === Number(row.courseID))
+                                                .map((c) => ({ value: c.ID, label: c.Title }));
+
+                                            const batchOptions = courseBatches
+                                                .filter((b) => Number(b.courseID) === Number(row.courseID))
+                                                .map((b) => {
+                                                    const conflict = getBatchTimingConflict(b, otherBatchIDs);
+                                                    return {
+                                                        ...b,
+                                                        isDisabled: Boolean(conflict),
+                                                        label: conflict
+                                                            ? `${b.label} — Conflicts with ${conflict.batchName}`
+                                                            : b.label,
+                                                    };
+                                                });
+
+                                            const selectedBatchObj = batchOptions.find((b) => Number(b.value) === Number(row.batchID)) || null;
+                                            const activeConflict = selectedBatchObj ? getBatchTimingConflict(selectedBatchObj, otherBatchIDs) : null;
+
+                                            return (
+                                                <div key={idx} className="space-y-1.5">
+                                                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                                                        <div className="md:col-span-6">
+                                                            <Select
+                                                                label={`Extra-Curricular Course ${courseRows.length > 1 ? `#${idx + 1} ` : ""}*`}
+                                                                options={courseOptions}
+                                                                value={courseOptions.find((c) => Number(c.value) === Number(row.courseID)) || null}
+                                                                onChange={(opt) => {
+                                                                    const next = [...courseRows];
+                                                                    next[idx] = { courseID: opt?.value || "", batchID: "" };
+                                                                    syncCourseRows(next);
+                                                                }}
+                                                                isSearchable
+                                                                isClearable
+                                                                placeholder="Select an extra-curricular course..."
+                                                                icon="ph:certificate-bold"
+                                                            />
+                                                        </div>
+                                                        <div className={courseRows.length > 1 ? "md:col-span-5" : "md:col-span-6"}>
+                                                            <Select
+                                                                label="Course Batch *"
+                                                                options={batchOptions}
+                                                                value={selectedBatchObj}
+                                                                onChange={(opt) => {
+                                                                    if (opt?.isDisabled) {
+                                                                        toast.error("This batch conflicts with another selected course timing.");
+                                                                        return;
+                                                                    }
+                                                                    const next = [...courseRows];
+                                                                    next[idx] = { ...next[idx], batchID: opt?.value || "" };
+                                                                    syncCourseRows(next);
+                                                                }}
+                                                                isDisabled={!row.courseID}
+                                                                isSearchable
+                                                                isClearable
+                                                                placeholder={row.courseID ? "Select batch..." : "Select course first"}
+                                                                icon="ph:clock-bold"
+                                                            />
+                                                        </div>
+                                                        {courseRows.length > 1 && (
+                                                            <div className="md:col-span-1 flex justify-end">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const next = courseRows.filter((_, i) => i !== idx);
+                                                                        syncCourseRows(next.length > 0 ? next : [{ courseID: "", batchID: "" }]);
+                                                                    }}
+                                                                    className="h-[46px] w-[46px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-danger-500 hover:border-danger-300 flex items-center justify-center transition-colors"
+                                                                    title="Remove course"
+                                                                >
+                                                                    <Icon icon="ph:trash-bold" className="w-4 h-4" />
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    {activeConflict && (
+                                                        <p className="text-xs text-danger-600 dark:text-danger-400 mb-0 flex items-center gap-1.5">
+                                                            <Icon icon="ph:warning-circle-bold" className="w-3.5 h-3.5 shrink-0" />
+                                                            Conflicts with {activeConflict.courseTitle} ({activeConflict.batchName})
+                                                        </p>
+                                                    )}
+                                                    {row.courseID && row.batchID && (
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0 pl-1">
+                                                            Course Roll #:{" "}
+                                                            <strong className="text-slate-700 dark:text-slate-200">
+                                                                {row.rollNumber || "Auto-assigned on save"}
+                                                            </strong>
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+
+                                        <div className="flex justify-start">
+                                            <button
+                                                type="button"
+                                                onClick={() => syncCourseRows([...courseRows, { courseID: "", batchID: "" }])}
+                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                                                disabled={courseRows.length >= coursesList.length && coursesList.length > 0}
+                                            >
+                                                <Icon icon="ph:plus-circle-bold" className="w-4 h-4" />
+                                                Add Another Course
+                                            </button>
                                         </div>
-                                        <div>
-                                            <Select
-                                                label="Course Batch *"
-                                                options={courseBatches.filter(b => Number(b.courseID) === Number(selectedCourseID))}
-                                                value={
-                                                    courseBatches.find(b => (formData.courseBatchIDs || []).includes(b.value)) || null
-                                                }
-                                                onChange={(opt) =>
-                                                    setFormData(p => ({
-                                                        ...p,
-                                                        courseBatchIDs: opt?.value ? [opt.value] : [],
-                                                    }))
-                                                }
-                                                isDisabled={!selectedCourseID}
-                                                isSearchable
-                                                isClearable
-                                                placeholder={selectedCourseID ? "Select batch..." : "Select course first"}
-                                                icon="ph:clock-bold"
-                                            />
-                                        </div>
-                                    </>
+                                    </div>
                                 )}
                                 <div className="space-y-1">
                                     <Textinput
@@ -789,15 +953,17 @@ const Students = () => {
                                         icon="ph:identification-card-bold"
                                     />
                                 </div>
-                                <Textinput
-                                    name="rollNumber"
-                                    label="Roll Number"
-                                    placeholder="Auto-calculated"
-                                    value={formData.rollNumber}
-                                    onChange={handleChange}
-                                    className="font-bold"
-                                    icon="ph:hash-bold"
-                                />
+                                {enrollmentMode !== "course_only" && (
+                                    <Textinput
+                                        name="rollNumber"
+                                        label={enrollmentMode === "both" ? "Class Roll Number" : "Roll Number"}
+                                        placeholder="Auto-calculated"
+                                        value={formData.rollNumber}
+                                        onChange={handleChange}
+                                        className="font-bold"
+                                        icon="ph:hash-bold"
+                                    />
+                                )}
                                 <Textinput type="date" name="admissionDate" label="Admission Date" value={formData.admissionDate} onChange={handleChange} className="" icon="ph:calendar-plus-bold" />
                             </div>
                         </div>
@@ -815,6 +981,7 @@ const Students = () => {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3">
                                 <Textinput name="parentName" label="Guardian Name *" placeholder="Full name as per ID card" value={formData.parentName} onChange={handleChange} required className="" icon="ph:user-circle-gear-bold" />
+                                <Textinput name="parentCNIC" label="Guardian CNIC" placeholder="XXXXX-XXXXXXX-X" value={formData.parentCNIC} onChange={handleChange} className="" icon="ph:identification-badge-bold" />
                                 <Select label="Relation" options={['Father', 'Mother', 'Brother', 'Sister', 'Uncle', 'Other'].map(r => ({ value: r, label: r }))} value={formData.parentRelation ? { value: formData.parentRelation, label: formData.parentRelation } : null} onChange={(s) => setFormData(p => ({ ...p, parentRelation: s.value }))} className="" icon="ph:users-three-bold" />
                                 <Textinput name="parentPhone" label="Primary Contact *" placeholder="+92 XXX XXXXXXX" value={formData.parentPhone} onChange={handleChange} required className="" icon="ph:phone-bold" />
                                 <Textinput type="email" name="parentEmail" label="Guardian Email" placeholder="parent@institution.edu" value={formData.parentEmail} onChange={handleChange} className="" icon="ph:envelope-bold" />
@@ -898,7 +1065,7 @@ const Students = () => {
                                         This action is permanent and cannot be undone.
                                     </p>
                                     <p className="mb-0 leading-relaxed">
-                                        Deleting <strong>{fullName}</strong> (GR: {deleteTarget.AdmissionNumber || "N/A"}) will permanently erase their profile, login account, attendance, fee vouchers &amp; payments, assignments, assessments, extra-curricular enrollments, and all associated Cloudinary files (profile photo &amp; uploads).
+                                        Deleting <strong>{fullName}</strong> (GR: {deleteTarget.AdmissionNumber || deleteTarget.ID || "N/A"}) will permanently erase their profile, login account, attendance, fee vouchers &amp; payments, assignments, assessments, extra-curricular enrollments, and all associated Cloudinary files (profile photo &amp; uploads).
                                     </p>
                                 </div>
                             </div>
