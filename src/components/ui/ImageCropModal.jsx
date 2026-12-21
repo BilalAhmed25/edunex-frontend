@@ -3,7 +3,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 
-const VIEWPORT_SIZE = 280;
+const DEFAULT_VIEWPORT_SIZE = 280;
 const OUTPUT_SIZE = 512;
 
 const ImageCropModal = ({
@@ -12,7 +12,12 @@ const ImageCropModal = ({
     onClose,
     onCrop,
     title = "Crop Profile Photo",
+    subtitle = "Drag to reposition and scroll or slide to zoom.",
     circular = true,
+    aspect = 1,
+    outputWidth = OUTPUT_SIZE,
+    outputType = "image/jpeg",
+    transparentBg = false,
 }) => {
     const imgRef = useRef(null);
     const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 });
@@ -20,6 +25,12 @@ const ImageCropModal = ({
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [dragging, setDragging] = useState(false);
     const dragStartRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
+
+    const safeAspect = Number(aspect) > 0 ? Number(aspect) : 1;
+    const viewportW = safeAspect > 1 ? 330 : Math.round(DEFAULT_VIEWPORT_SIZE * safeAspect);
+    const viewportH = safeAspect > 1 ? Math.round(330 / safeAspect) : DEFAULT_VIEWPORT_SIZE;
+    const outW = outputWidth;
+    const outH = Math.round(outputWidth / safeAspect);
 
     useEffect(() => {
         if (activeModal) {
@@ -30,7 +41,7 @@ const ImageCropModal = ({
 
     const getBaseScale = (natW, natH) => {
         if (!natW || !natH) return 1;
-        return Math.max(VIEWPORT_SIZE / natW, VIEWPORT_SIZE / natH);
+        return Math.max(viewportW / natW, viewportH / natH);
     };
 
     const clampOffset = (nextX, nextY, nextZoom, nat = naturalSize) => {
@@ -38,8 +49,8 @@ const ImageCropModal = ({
         const scale = getBaseScale(nat.width, nat.height) * nextZoom;
         const scaledW = nat.width * scale;
         const scaledH = nat.height * scale;
-        const maxX = Math.max(0, (scaledW - VIEWPORT_SIZE) / 2);
-        const maxY = Math.max(0, (scaledH - VIEWPORT_SIZE) / 2);
+        const maxX = Math.max(0, (scaledW - viewportW) / 2);
+        const maxY = Math.max(0, (scaledH - viewportH) / 2);
         return {
             x: Math.min(maxX, Math.max(-maxX, nextX)),
             y: Math.min(maxY, Math.max(-maxY, nextY)),
@@ -77,7 +88,8 @@ const ImageCropModal = ({
     };
 
     const handleZoomChange = (nextZoom) => {
-        const clamped = Math.min(3, Math.max(1, Number(nextZoom)));
+        const minZoom = circular ? 1 : 0.4;
+        const clamped = Math.min(3, Math.max(minZoom, Number(nextZoom)));
         setZoom(clamped);
         setOffset((prev) => clampOffset(prev.x, prev.y, clamped));
     };
@@ -98,20 +110,22 @@ const ImageCropModal = ({
         if (!img || !naturalSize.width || !naturalSize.height) return;
 
         const canvas = document.createElement("canvas");
-        canvas.width = OUTPUT_SIZE;
-        canvas.height = OUTPUT_SIZE;
+        canvas.width = outW;
+        canvas.height = outH;
         const ctx = canvas.getContext("2d");
 
         const scale = getBaseScale(naturalSize.width, naturalSize.height) * zoom;
         const displayW = naturalSize.width * scale;
         const displayH = naturalSize.height * scale;
 
-        const imgLeftInViewport = VIEWPORT_SIZE / 2 - displayW / 2 + offset.x;
-        const imgTopInViewport = VIEWPORT_SIZE / 2 - displayH / 2 + offset.y;
+        const imgLeftInViewport = viewportW / 2 - displayW / 2 + offset.x;
+        const imgTopInViewport = viewportH / 2 - displayH / 2 + offset.y;
 
-        const ratio = OUTPUT_SIZE / VIEWPORT_SIZE;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+        const ratio = outW / viewportW;
+        if (!transparentBg || outputType === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, outW, outH);
+        }
         ctx.drawImage(
             img,
             imgLeftInViewport * ratio,
@@ -120,7 +134,9 @@ const ImageCropModal = ({
             displayH * ratio
         );
 
-        const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        const croppedDataUrl = outputType === "image/png"
+            ? canvas.toDataURL("image/png")
+            : canvas.toDataURL(outputType, 0.92);
         onCrop?.(croppedDataUrl);
     };
 
@@ -137,15 +153,15 @@ const ImageCropModal = ({
         >
             <div className="space-y-5">
                 <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-0">
-                    Drag to reposition and scroll or slide to zoom.
+                    {subtitle}
                 </p>
 
                 <div className="flex justify-center">
                     <div
-                        className="relative overflow-hidden bg-slate-900 select-none touch-none rounded-2xl border border-slate-200 dark:border-slate-700"
+                        className="relative overflow-hidden bg-white dark:bg-slate-900 select-none touch-none rounded-2xl border border-slate-200 dark:border-slate-700"
                         style={{
-                            width: VIEWPORT_SIZE,
-                            height: VIEWPORT_SIZE,
+                            width: viewportW,
+                            height: viewportH,
                             cursor: dragging ? "grabbing" : "grab",
                         }}
                         onPointerDown={handlePointerDown}
@@ -174,36 +190,36 @@ const ImageCropModal = ({
 
                         {/* Crop guide overlay (SVG mask so it is unaffected by global box-shadow reset) */}
                         <svg
-                            viewBox={`0 0 ${VIEWPORT_SIZE} ${VIEWPORT_SIZE}`}
+                            viewBox={`0 0 ${viewportW} ${viewportH}`}
                             className="absolute inset-0 w-full h-full pointer-events-none"
                             aria-hidden="true"
                         >
                             <defs>
                                 <mask id="edunex-crop-mask">
-                                    <rect width={VIEWPORT_SIZE} height={VIEWPORT_SIZE} fill="#ffffff" />
+                                    <rect width={viewportW} height={viewportH} fill="#ffffff" />
                                     {circular ? (
                                         <circle
-                                            cx={VIEWPORT_SIZE / 2}
-                                            cy={VIEWPORT_SIZE / 2}
-                                            r={VIEWPORT_SIZE / 2 - 2}
+                                            cx={viewportW / 2}
+                                            cy={viewportH / 2}
+                                            r={Math.min(viewportW, viewportH) / 2 - 2}
                                             fill="#000000"
                                         />
                                     ) : (
-                                        <rect x="2" y="2" width={VIEWPORT_SIZE - 4} height={VIEWPORT_SIZE - 4} fill="#000000" />
+                                        <rect x="2" y="2" width={viewportW - 4} height={viewportH - 4} fill="#000000" />
                                     )}
                                 </mask>
                             </defs>
                             <rect
-                                width={VIEWPORT_SIZE}
-                                height={VIEWPORT_SIZE}
+                                width={viewportW}
+                                height={viewportH}
                                 fill="rgba(15, 23, 42, 0.55)"
                                 mask="url(#edunex-crop-mask)"
                             />
                             {circular ? (
                                 <circle
-                                    cx={VIEWPORT_SIZE / 2}
-                                    cy={VIEWPORT_SIZE / 2}
-                                    r={VIEWPORT_SIZE / 2 - 2}
+                                    cx={viewportW / 2}
+                                    cy={viewportH / 2}
+                                    r={Math.min(viewportW, viewportH) / 2 - 2}
                                     fill="none"
                                     stroke="rgba(255,255,255,0.9)"
                                     strokeWidth="2"
@@ -212,8 +228,8 @@ const ImageCropModal = ({
                                 <rect
                                     x="2"
                                     y="2"
-                                    width={VIEWPORT_SIZE - 4}
-                                    height={VIEWPORT_SIZE - 4}
+                                    width={viewportW - 4}
+                                    height={viewportH - 4}
                                     fill="none"
                                     stroke="rgba(255,255,255,0.9)"
                                     strokeWidth="2"
@@ -228,7 +244,7 @@ const ImageCropModal = ({
                     <Icon icon="ph:magnifying-glass-minus" className="w-5 h-5 text-slate-500 shrink-0" />
                     <input
                         type="range"
-                        min={1}
+                        min={circular ? 1 : 0.4}
                         max={3}
                         step={0.01}
                         value={zoom}
@@ -252,11 +268,13 @@ const ImageCropModal = ({
                     </button>
                     <div className="flex items-center gap-2.5">
                         <Button
+                            type="button"
                             text="Cancel"
                             className="btn-outline-secondary"
                             onClick={onClose}
                         />
                         <Button
+                            type="button"
                             text="Apply Crop"
                             icon="ph:crop-bold"
                             className="btn-primary"

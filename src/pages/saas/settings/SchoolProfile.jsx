@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import SchoolPlaceholder from "@/assets/images/logo/logo.png";
 import PageHeader from "@/components/ui/PageHeader";
+import ImageCropModal from "@/components/ui/ImageCropModal";
 
 const WEEK_DAYS = [
     "Monday",
@@ -41,6 +42,8 @@ const SchoolProfile = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [logoHovered, setLogoHovered] = useState(false);
+    const [cropModalOpen, setCropModalOpen] = useState(false);
+    const [rawLogoSrc, setRawLogoSrc] = useState(null);
     const [formData, setFormData] = useState({
         name: "",
         logoUrl: "",
@@ -100,12 +103,21 @@ const SchoolProfile = () => {
     };
 
     const handleLogoChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => setFormData((prev) => ({ ...prev, logoUrl: reader.result }));
-            reader.readAsDataURL(file);
-        }
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setRawLogoSrc(reader.result);
+            setCropModalOpen(true);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+    };
+
+    const handleLogoCropped = (croppedDataUrl) => {
+        setFormData((prev) => ({ ...prev, logoUrl: croppedDataUrl }));
+        setCropModalOpen(false);
+        setRawLogoSrc(null);
     };
 
     const toggleShiftsMode = (twoShifts) => {
@@ -188,8 +200,8 @@ const SchoolProfile = () => {
                             <label
                                 onMouseEnter={() => setLogoHovered(true)}
                                 onMouseLeave={() => setLogoHovered(false)}
-                                className="relative block h-36 w-36 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
-                                title="Change Logo"
+                                className="relative block h-28 w-44 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
+                                title="Change Logo (PDF Header Ratio 11:7)"
                             >
                                 <img
                                     src={formData.logoUrl || SchoolPlaceholder}
@@ -491,6 +503,22 @@ const SchoolProfile = () => {
                     </div>
                 </div>
             </form>
+
+            <ImageCropModal
+                activeModal={cropModalOpen}
+                imageSrc={rawLogoSrc}
+                onClose={() => {
+                    setCropModalOpen(false);
+                    setRawLogoSrc(null);
+                }}
+                onCrop={handleLogoCropped}
+                title="Crop Institute Logo"
+                subtitle="Matched to the PDF header logo ratio (11:7). Drag to reposition and zoom to fit."
+                circular={false}
+                aspect={11 / 7}
+                outputWidth={660}
+                outputType="image/png"
+            />
         </div>
     );
 };

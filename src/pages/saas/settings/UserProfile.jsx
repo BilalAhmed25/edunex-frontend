@@ -378,8 +378,10 @@ const UserProfile = () => {
 
             {/* Edit Profile Modal */}
             <Modal
-                activeModal={isEditModalOpen}
-                onClose={() => setIsEditModalOpen(false)}
+                activeModal={isEditModalOpen && !cropModalOpen}
+                onClose={() => {
+                    if (!cropModalOpen) setIsEditModalOpen(false);
+                }}
                 title="Update Personal Identity"
                 className="max-w-3xl"
             >
