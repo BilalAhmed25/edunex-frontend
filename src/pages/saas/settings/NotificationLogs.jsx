@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import Icon from "@/components/ui/Icon";
 import SkeletonTable from "@/components/skeleton/Table";
+import AutoNotificationsModal from "@/components/notifications/AutoNotificationsModal";
 import { get, post } from "@/lib/apiClient";
 
 const TYPE_OPTIONS = [
@@ -67,6 +68,7 @@ const NotificationLogs = () => {
     const [typeFilter, setTypeFilter] = useState("all");
     const [statusFilter, setStatusFilter] = useState("all");
     const [selectedLog, setSelectedLog] = useState(null);
+    const [autoModalOpen, setAutoModalOpen] = useState(false);
     const [retryingId, setRetryingId] = useState(null);
 
     const fetchLogs = useCallback(async () => {
@@ -273,7 +275,14 @@ const NotificationLogs = () => {
                         onChange={(opt) => setStatusFilter(opt?.value || "all")}
                     />
                 </div>
-                <div className="sm:ml-auto">
+                <div className="sm:ml-auto flex items-center gap-2.5">
+                    <Button
+                        type="button"
+                        text="Auto Notifications"
+                        icon="ph:bell-simple-ringing-bold"
+                        className="btn-light h-[54px] px-4 whitespace-nowrap"
+                        onClick={() => setAutoModalOpen(true)}
+                    />
                     <Button
                         text="Refresh"
                         icon="ph:arrow-clockwise-bold"
@@ -357,6 +366,11 @@ const NotificationLogs = () => {
                     </div>
                 )}
             </Modal>
+
+            <AutoNotificationsModal
+                activeModal={autoModalOpen}
+                onClose={() => setAutoModalOpen(false)}
+            />
         </div>
     );
 };

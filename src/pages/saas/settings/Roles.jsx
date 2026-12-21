@@ -138,7 +138,7 @@ const RolesManagement = () => {
     };
 
     const allSelectableIds = masterNavigation
-        .filter((item) => !item.isHeadr && !item.superAdminOnly && !item.studentOnly)
+        .filter((item) => !item.isHeadr && !item.superAdminOnly && !item.studentOnly && !item.parentOnly)
         .flatMap((item) => [
             String(item.id),
             ...(item.child ? item.child.map((c) => String(c.id)) : []),
@@ -470,7 +470,7 @@ const RolesManagement = () => {
 
                         <div className="max-h-[460px] overflow-y-auto pr-1 custom-scrollbar space-y-2.5">
                             {masterNavigation
-                                .filter((item) => !item.superAdminOnly && !item.studentOnly)
+                                .filter((item) => !item.superAdminOnly && !item.studentOnly && !item.parentOnly)
                                 .map((item) => renderPermissionSection(item))}
                         </div>
                     </div>

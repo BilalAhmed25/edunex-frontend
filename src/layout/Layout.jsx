@@ -37,7 +37,13 @@ const Layout = () => {
 
     useEffect(() => {
         if (!isAuth || !user) {
-            navigate("/", { state: { from: location.pathname }, replace: true });
+            const isPortalPath =
+                location.pathname.startsWith("/student") ||
+                location.pathname.startsWith("/parent");
+            navigate(isPortalPath ? "/portal/login" : "/", {
+                state: { from: location.pathname },
+                replace: true,
+            });
         }
     }, [isAuth, user, navigate, location.pathname]);
 

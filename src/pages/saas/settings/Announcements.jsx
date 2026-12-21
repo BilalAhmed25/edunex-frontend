@@ -6,6 +6,7 @@ import Textinput from "@/components/ui/Textinput";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Icon from "@/components/ui/Icon";
+import AutoNotificationsModal from "@/components/notifications/AutoNotificationsModal";
 import { get, post } from "@/lib/apiClient";
 
 const TARGET_OPTIONS = [
@@ -33,6 +34,7 @@ const Announcements = () => {
     const [message, setMessage] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [lastResult, setLastResult] = useState(null);
+    const [autoModalOpen, setAutoModalOpen] = useState(false);
 
     useEffect(() => {
         const loadMeta = async () => {
@@ -132,7 +134,15 @@ const Announcements = () => {
                 title="Announcements"
                 description="Send announcements to classes, courses, batches, teachers, or all students."
                 icon="ph:megaphone-duotone"
-            />
+            >
+                <Button
+                    type="button"
+                    text="Auto Notifications"
+                    icon="ph:bell-simple-ringing-bold"
+                    className="btn-light h-10 px-4 text-xs whitespace-nowrap"
+                    onClick={() => setAutoModalOpen(true)}
+                />
+            </PageHeader>
 
             <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-4">
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -199,11 +209,11 @@ const Announcements = () => {
                     </div>
 
                     {/* Channels Selection */}
-                    <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/70">
-                        <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-3">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/70 flex flex-wrap items-center gap-x-5 gap-y-2 w-fit">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                             Delivery Channels *
-                        </div>
-                        <div className="flex flex-wrap items-center gap-6">
+                        </span>
+                        <div className="flex flex-wrap items-center gap-4">
                             <Checkbox
                                 label="Email"
                                 value={sendEmailChannel}
@@ -211,7 +221,7 @@ const Announcements = () => {
                                 activeClass="ring-primary-500 bg-primary-500"
                             />
                             <Checkbox
-                                label="SMS (queued as Pending for mobile app)"
+                                label="SMS"
                                 value={sendSmsChannel}
                                 onChange={() => setSendSmsChannel((v) => !v)}
                                 activeClass="ring-primary-500 bg-primary-500"
@@ -271,6 +281,11 @@ const Announcements = () => {
                     </div>
                 </form>
             </div>
+
+            <AutoNotificationsModal
+                activeModal={autoModalOpen}
+                onClose={() => setAutoModalOpen(false)}
+            />
         </div>
     );
 };

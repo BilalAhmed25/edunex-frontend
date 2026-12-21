@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 // ── Auth Pages ─────────────────────────────────────────────────────────────
 const Login = lazy(() => import("./pages/auth/login2"));
+const PortalLogin = lazy(() => import("./pages/auth/PortalLogin"));
 const ForgotPass = lazy(() => import("./pages/auth/forgot-password2"));
 const TermsPage = lazy(() => import("./pages/auth/Terms"));
 const PrivacyPage = lazy(() => import("./pages/auth/Privacy"));
@@ -65,6 +66,13 @@ const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"))
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
 const StudentDiary = lazy(() => import("./pages/saas/student/StudentDiary"));
 
+// ── Parent ─────────────────────────────────────────────────────────────────
+const ParentAttendance = lazy(() => import("./pages/saas/parent/ParentAttendance"));
+const ParentDiary = lazy(() => import("./pages/saas/parent/ParentDiary"));
+const ParentAcademics = lazy(() => import("./pages/saas/parent/ParentAcademics"));
+const ParentFees = lazy(() => import("./pages/saas/parent/ParentFees"));
+const ParentSchedule = lazy(() => import("./pages/saas/parent/ParentSchedule"));
+
 // ── Master Admin (Standalone — No Sidebar) ─────────────────────────────────
 const SuperAdminLogin = lazy(() => import("./pages/saas/superadmin/SuperAdminLogin"));
 const InstitutesManagement = lazy(() => import("./pages/saas/superadmin/InstitutesManagement"));
@@ -74,9 +82,11 @@ import Layout from "./layout/Layout";
 import Loading from "@/components/Loading";
 import AuthLayout from "./layout/AuthLayout";
 import NotificationCenter from "@/components/ui/NotificationCenter";
+import { ParentPortalProvider } from "@/context/ParentPortalContext";
 
 function App() {
   return (
+    <ParentPortalProvider>
     <main className="App relative">
       <NotificationCenter />
       <Routes>
@@ -84,6 +94,7 @@ function App() {
         {/* ── Auth (redirect away if already logged in) ── */}
         <Route path="/" element={<AuthLayout />}>
           <Route index element={<Login />} />
+          <Route path="portal/login" element={<PortalLogin />} />
           <Route path="forgot-password" element={<ForgotPass />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
@@ -180,6 +191,13 @@ function App() {
           <Route path="student/timetable" element={<StudentTimetable />} />
           <Route path="student/diary" element={<StudentDiary />} />
 
+          {/* Parent */}
+          <Route path="parent/attendance" element={<ParentAttendance />} />
+          <Route path="parent/diary" element={<ParentDiary />} />
+          <Route path="parent/results" element={<ParentAcademics />} />
+          <Route path="parent/fees" element={<ParentFees />} />
+          <Route path="parent/schedule" element={<ParentSchedule />} />
+
           {/* Catch-all → 404 */}
           <Route path="*" element={<Navigate to="/404" replace />} />
         </Route>
@@ -196,6 +214,7 @@ function App() {
 
       </Routes>
     </main>
+    </ParentPortalProvider>
   );
 }
 

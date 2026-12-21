@@ -57,6 +57,7 @@ const LoginForm = () => {
             const response = await post("/auth/login", {
                 email: formData.email.trim(),
                 password: formData.password,
+                portal: "staff",
             });
             const data = response.data || response;
 

@@ -66,10 +66,10 @@ const ForgotPass2 = () => {
                     <div className="w-full space-y-6">
                         <div>
                             <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-1">
-                                Forgot Your Password?
+                                Reset Your Password
                             </h1>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
-                                Enter your email below to receive password reset instructions.
+                                Enter your Email, Phone Number, or GR Number to receive a verification code on your registered email.
                             </p>
                         </div>
 

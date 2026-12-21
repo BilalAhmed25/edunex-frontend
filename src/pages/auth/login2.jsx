@@ -66,14 +66,23 @@ const LoginPage = () => {
                     <div className="w-full space-y-6">
                         <div>
                             <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-1">
-                                Log in to Edunex
+                                Staff &amp; Admin Login
                             </h1>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
-                                Enter your credentials to access your campus portal.
+                                Enter your institutional credentials to access your campus workspace.
                             </p>
                         </div>
 
                         <LoginForm />
+
+                        <div className="pt-2">
+                            <Link
+                                to="/portal/login"
+                                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#2a2d34] bg-white/80 dark:bg-[#16181f] hover:border-primary-400 dark:hover:border-primary-500 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400 transition-all"
+                            >
+                                <span>Student or Parent? Sign in to the Student &amp; Parent Portal &rarr;</span>
+                            </Link>
+                        </div>
                     </div>
                 </div>
 

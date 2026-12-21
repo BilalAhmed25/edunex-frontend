@@ -26,6 +26,10 @@ const Students = () => {
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [deleting, setDeleting] = useState(false);
     const [receiptData, setReceiptData] = useState(null);
+    const [credTarget, setCredTarget] = useState(null);
+    const [credResult, setCredResult] = useState(null);
+    const [credResetParent, setCredResetParent] = useState(false);
+    const [credSending, setCredSending] = useState(false);
 
     // Metadata
     const [classes, setClasses] = useState([]);
@@ -476,6 +480,17 @@ const Students = () => {
             Header: "Actions",
             Cell: ({ row }) => (
                 <div className="flex space-x-2">
+                    <button
+                        onClick={() => {
+                            setCredTarget(row.original);
+                            setCredResult(null);
+                            setCredResetParent(false);
+                        }}
+                        className="text-slate-400 hover:text-violet-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
+                        title="Student & Parent Portal Login Credentials"
+                    >
+                        <Icon icon="ph:key-bold" className="w-5 h-5" />
+                    </button>
                     <button
                         onClick={() => setReceiptData({ student: row.original, courses: [] })}
                         className="text-slate-400 hover:text-emerald-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
@@ -1153,6 +1168,104 @@ const Students = () => {
                     </div>
                 </div>
             </Modal>
+            {/* Student & Parent Portal Credentials Modal */}
+            <Modal
+                title={credTarget ? `Portal Access — ${credTarget.FirstName} ${credTarget.LastName}` : "Portal Access"}
+                activeModal={Boolean(credTarget)}
+                onClose={() => !credSending && setCredTarget(null)}
+                className="max-w-lg"
+            >
+                {credTarget && (
+                    <div className="space-y-4">
+                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                            <div><span className="text-slate-400">Student GR #:</span> <strong className="text-slate-800 dark:text-slate-100">{credTarget.AdmissionNumber || credTarget.ID}</strong></div>
+                            <div><span className="text-slate-400">Parent Email:</span> <strong className="text-slate-800 dark:text-slate-100">{credTarget.ParentEmail || "Not registered"}</strong></div>
+                            <div><span className="text-slate-400">Parent Phone:</span> <strong className="text-slate-800 dark:text-slate-100">{credTarget.ParentPhone || credTarget.Phone || "Not registered"}</strong></div>
+                        </div>
+
+                        {!credResult ? (
+                            <div className="space-y-3">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 mb-0 leading-relaxed">
+                                    This generates a fresh Student Portal password (GR # login), ensures the Parent Portal account is linked for all siblings under the same phone/email, emails the detailed login guide to the parent&apos;s email, and queues an SMS.
+                                </p>
+                                <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={credResetParent}
+                                        onChange={(e) => setCredResetParent(e.target.checked)}
+                                        className="rounded border-slate-300 text-primary-600"
+                                    />
+                                    <span>Also reset existing Parent Portal password (if parent account already exists)</span>
+                                </label>
+                                <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+                                    <Button
+                                        type="button"
+                                        text="Cancel"
+                                        className="btn-light px-5 text-xs"
+                                        onClick={() => setCredTarget(null)}
+                                        disabled={credSending}
+                                    />
+                                    <Button
+                                        type="button"
+                                        text={credSending ? "Sending..." : "Generate & Send Guide"}
+                                        icon="ph:paper-plane-tilt-bold"
+                                        className="btn-primary px-5 text-xs"
+                                        disabled={credSending}
+                                        onClick={async () => {
+                                            try {
+                                                setCredSending(true);
+                                                const res = await post(`/users/students/${credTarget.ID}/portal-credentials`, {
+                                                    resetStudentPassword: true,
+                                                    resetParentPassword: credResetParent,
+                                                });
+                                                setCredResult(res.data || res);
+                                                toast.success(res.data?.message || "Portal credentials ready");
+                                            } catch (err) {
+                                                toast.error(err?.response?.data || "Failed to generate credentials");
+                                            } finally {
+                                                setCredSending(false);
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                                    {credResult.message}
+                                </div>
+                                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+                                    <div className="font-semibold text-primary-600 dark:text-primary-400">Student Login (/portal/login &rarr; Student)</div>
+                                    <div>GR Number: <strong>{credResult.studentGR}</strong></div>
+                                    <div>Password: <strong>{credResult.studentPassword || "Unchanged"}</strong></div>
+                                    <hr className="border-slate-200 dark:border-slate-700 my-1.5" />
+                                    <div className="font-semibold text-secondary-600 dark:text-secondary-400">Parent Login (/portal/login &rarr; Parent)</div>
+                                    <div>Phone / Email: <strong>{credResult.parentLogin || "Not set"}</strong></div>
+                                    <div>
+                                        Password:{" "}
+                                        <strong>
+                                            {credResult.parentPassword
+                                                ? credResult.parentPassword
+                                                : credResult.parentExistingAccount
+                                                    ? "Existing parent password kept"
+                                                    : "No parent phone/email on file"}
+                                        </strong>
+                                    </div>
+                                </div>
+                                <div className="flex justify-end pt-1">
+                                    <Button
+                                        type="button"
+                                        text="Done"
+                                        className="btn-primary px-6 text-xs"
+                                        onClick={() => setCredTarget(null)}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
             {/* Enrollment Receipt Viewer */}
             {receiptData && (
                 <ReportViewer

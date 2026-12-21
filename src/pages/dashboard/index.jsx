@@ -17,6 +17,9 @@ import Icon from "@/components/ui/Icon";
 import PageHeader from "@/components/ui/PageHeader";
 import { get } from "@/lib/apiClient";
 import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
+import { isStudentUser, isParentUser } from "@/configs/navigation";
+import StudentDashboard from "@/pages/saas/student/StudentDashboard";
+import ParentDashboard from "@/pages/saas/parent/ParentDashboard";
 
 const formatCurrency = (val) =>
     Number(val || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -61,10 +64,16 @@ const getLogBadgeStyle = (status) => {
 
 const Dashboard = () => {
     const { user } = useSelector((state) => state.auth);
+    const isStudent = isStudentUser(user);
+    const isParent = isParentUser(user);
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        if (isStudent || isParent) {
+            setLoading(false);
+            return;
+        }
         const load = async () => {
             try {
                 setLoading(true);
@@ -77,7 +86,10 @@ const Dashboard = () => {
             }
         };
         load();
-    }, []);
+    }, [isStudent, isParent]);
+
+    if (isStudent) return <StudentDashboard />;
+    if (isParent) return <ParentDashboard />;
 
     const counts = data?.counts || { students: 0, staff: 0, classes: 0, sections: 0, subjects: 0 };
     const att = data?.attendanceToday || { present: 0, absent: 0, late: 0, totalMarked: 0, staffPresent: 0 };

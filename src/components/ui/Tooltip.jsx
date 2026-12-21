@@ -50,6 +50,8 @@ const Tooltip = ({
           allowHTML={allowHTML}
           maxWidth={maxWidth}
           duration={duration}
+          appendTo={() => document.body}
+          zIndex={99999}
         >
           {children ? children : <div className={className}>{title}</div>}
         </Tippy>
@@ -67,6 +69,8 @@ const Tooltip = ({
             allowHTML={allowHTML}
             maxWidth={maxWidth}
             duration={duration}
+            appendTo={() => document.body}
+            zIndex={99999}
           >
             <span className="text-xl inline-block ">
               <Icon icon="heroicons:information-circle" />

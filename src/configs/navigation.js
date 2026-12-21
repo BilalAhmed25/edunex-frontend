@@ -238,6 +238,45 @@ export const masterNavigation = [
         childlink: "student/diary",
         id: "3.2.6",
       },
+      {
+        childtitle: "My Timetable",
+        childlink: "student/timetable",
+        id: "3.2.7",
+      },
+    ],
+  },
+  {
+    title: "Parent Portal",
+    icon: "ph:users-three-fill",
+    link: "#",
+    id: 3.3,
+    parentOnly: true,
+    child: [
+      {
+        childtitle: "Child Attendance",
+        childlink: "parent/attendance",
+        id: "3.3.1",
+      },
+      {
+        childtitle: "Daily Diary",
+        childlink: "parent/diary",
+        id: "3.3.2",
+      },
+      {
+        childtitle: "Academic Progress",
+        childlink: "parent/results",
+        id: "3.3.3",
+      },
+      {
+        childtitle: "Fee Vouchers & Dues",
+        childlink: "parent/fees",
+        id: "3.3.4",
+      },
+      {
+        childtitle: "Class & Course Schedule",
+        childlink: "parent/schedule",
+        id: "3.3.5",
+      },
     ],
   },
   {
@@ -280,12 +319,19 @@ export const isStudentUser = (user) =>
       String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "student"
   );
 
+export const isParentUser = (user) =>
+  Boolean(
+    user &&
+      String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "parent"
+  );
+
 export const getNavigationByAccess = (access, user = null) => {
   const isSuper = isSuperAdminUser(user);
   const isSchoolAdmin = isSchoolAdminUser(user);
   const isStudent = isStudentUser(user);
+  const isParent = isParentUser(user);
   const accessList = Array.isArray(access) ? access.map(String) : [];
-  if (!isSuper && !isSchoolAdmin && !isStudent && accessList.length === 0) return [];
+  if (!isSuper && !isSchoolAdmin && !isStudent && !isParent && accessList.length === 0) return [];
 
   const filterMenu = (menu) => {
     return menu.reduce((acc, item) => {
@@ -298,6 +344,13 @@ export const getNavigationByAccess = (access, user = null) => {
 
       if (item.studentOnly) {
         if (isStudent) {
+          acc.push({ ...item });
+        }
+        return acc;
+      }
+
+      if (item.parentOnly) {
+        if (isParent) {
           acc.push({ ...item });
         }
         return acc;
@@ -347,6 +400,9 @@ export const checkAccess = (moduleId, accessList, user = null) => {
   }
   if (found?.item?.studentOnly || found?.parent?.studentOnly) {
     return isStudentUser(user);
+  }
+  if (found?.item?.parentOnly || found?.parent?.parentOnly) {
+    return isParentUser(user);
   }
   if (isSchoolAdminUser(user)) {
     return true;

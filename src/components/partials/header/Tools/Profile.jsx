@@ -8,6 +8,7 @@ import { logOut, setUser } from "@/store/api/auth/authSlice";
 import { get } from "@/lib/apiClient";
 import useDarkMode from "@/hooks/useDarkMode";
 import UserAvatar from "@/assets/images/placeholder/blank-profile.png";
+import { isStudentUser, isParentUser } from "@/configs/navigation";
 
 const getDisplayName = (user) => {
     const full = `${user?.FirstName || ""} ${user?.LastName || ""}`.trim();
@@ -87,30 +88,42 @@ const Profile = () => {
         }
     };
 
+    const isPortalAccount = isStudentUser(user) || isParentUser(user);
+
     const ProfileMenu = [
-        {
-            label: "Update Profile",
-            icon: "ph:user-circle-bold",
-            color: "text-primary-600 dark:text-primary-400",
-            action: () => navigate("/user-profile"),
-        },
-        {
-            label: "Customize Dashboard",
-            icon: "ph:squares-four-bold",
-            color: "text-secondary-600 dark:text-secondary-400",
-            action: () => navigate("/settings/dashboard"),
-        },
+        ...(!isParentUser(user)
+            ? [
+                  {
+                      label: "Update Profile",
+                      icon: "ph:user-circle-bold",
+                      color: "text-primary-600 dark:text-primary-400",
+                      action: () => navigate("/user-profile"),
+                  },
+              ]
+            : []),
+        ...(!isPortalAccount
+            ? [
+                  {
+                      label: "Customize Dashboard",
+                      icon: "ph:squares-four-bold",
+                      color: "text-secondary-600 dark:text-secondary-400",
+                      action: () => navigate("/settings/dashboard"),
+                  },
+              ]
+            : []),
         {
             label: "Update Password",
             icon: "ph:lock-key-bold",
             color: "text-amber-600 dark:text-amber-400",
-            action: () => navigate("/user-profile?tab=password"),
+            action: () => navigate(isParentUser(user) ? "/forgot-password" : "/user-profile?tab=password"),
         },
     ];
 
     const handleLogout = () => {
+        const goPortal = isPortalAccount;
         dispatch(logOut());
-        navigate("/");
+        localStorage.removeItem("parent_selected_child");
+        navigate(goPortal ? "/portal/login" : "/");
     };
 
     return (
