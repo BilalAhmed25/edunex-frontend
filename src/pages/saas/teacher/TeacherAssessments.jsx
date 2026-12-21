@@ -271,21 +271,41 @@ const TeacherAssessments = () => {
  
             {/* Stats Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                    { label: "Total Assessments", value: stats.total, icon: "ph:exam-bold", color: "text-primary-500 bg-primary-50 dark:bg-primary-900/10" },
-                    { label: "Active", value: stats.active, icon: "ph:check-circle-bold", color: "text-success-500 bg-success-50 dark:bg-success-900/10" },
-                    { label: "Total Submissions", value: stats.totalSubmissions, icon: "ph:upload-simple-bold", color: "text-warning-500 bg-warning-50 dark:bg-warning-900/10" },
-                ].map((s) => (
-                    <div key={s.label} className="card p-4 flex-row items-center gap-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${s.color}`}>
-                            <Icon icon={s.icon} className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <div className="text-2xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
-                        </div>
+                <div className="rounded-2xl border border-violet-300/70 dark:border-primary-500/35 bg-gradient-to-br from-violet-200/80 via-violet-100/55 to-violet-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Total Assessments
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {stats.total}
+                        </h3>
                     </div>
-                ))}
+                    <Icon icon="ph:exam-duotone" className="w-14 h-14 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Active
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {stats.active}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:check-circle-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Total Submissions
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {stats.totalSubmissions}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:upload-simple-duotone" className="w-14 h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                </div>
             </div>
 
             {loading ? (

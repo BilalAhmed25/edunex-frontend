@@ -194,6 +194,11 @@ export const masterNavigation = [
         childlink: "teacher/gradebook",
         id: "3.1.4",
       },
+      {
+        childtitle: "Daily Diary",
+        childlink: "teacher/diary",
+        id: "3.1.5",
+      },
     ],
   },
   {
@@ -227,6 +232,11 @@ export const masterNavigation = [
         childtitle: "Performance View",
         childlink: "student/results",
         id: "3.2.5",
+      },
+      {
+        childtitle: "Daily Diary",
+        childlink: "student/diary",
+        id: "3.2.6",
       },
     ],
   },

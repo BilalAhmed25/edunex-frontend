@@ -54,6 +54,7 @@ const TeacherAttendance = lazy(() => import("./pages/saas/teacher/TeacherAttenda
 const TeacherAssignments = lazy(() => import("./pages/saas/teacher/TeacherAssignments"));
 const TeacherAssessments = lazy(() => import("./pages/saas/teacher/TeacherAssessments"));
 const TeacherGradebook = lazy(() => import("./pages/saas/teacher/TeacherGradebook"));
+const DailyDiary = lazy(() => import("./pages/saas/teacher/DailyDiary"));
 
 // ── Student ────────────────────────────────────────────────────────────────
 const StudentSubjects = lazy(() => import("./pages/saas/student/StudentSubjects"));
@@ -62,6 +63,7 @@ const StudentAssessments = lazy(() => import("./pages/saas/student/StudentAssess
 const StudentAttend = lazy(() => import("./pages/saas/student/StudentAttendance"));
 const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"));
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
+const StudentDiary = lazy(() => import("./pages/saas/student/StudentDiary"));
 
 // ── Master Admin (Standalone — No Sidebar) ─────────────────────────────────
 const SuperAdminLogin = lazy(() => import("./pages/saas/superadmin/SuperAdminLogin"));
@@ -167,6 +169,7 @@ function App() {
           <Route path="teacher/assignments" element={<TeacherAssignments />} />
           <Route path="teacher/assessments" element={<TeacherAssessments />} />
           <Route path="teacher/gradebook" element={<TeacherGradebook />} />
+          <Route path="teacher/diary" element={<DailyDiary />} />
 
           {/* Student */}
           <Route path="student/subjects" element={<StudentSubjects />} />
@@ -175,6 +178,7 @@ function App() {
           <Route path="student/attendance" element={<StudentAttend />} />
           <Route path="student/results" element={<StudentResults />} />
           <Route path="student/timetable" element={<StudentTimetable />} />
+          <Route path="student/diary" element={<StudentDiary />} />
 
           {/* Catch-all → 404 */}
           <Route path="*" element={<Navigate to="/404" replace />} />

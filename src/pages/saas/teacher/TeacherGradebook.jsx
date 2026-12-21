@@ -281,11 +281,14 @@ const TeacherGradebook = () => {
                     pageSize={10}
                 />
             ) : !loadingList && (
-                <div className="card p-12 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none flex flex-col items-center gap-3 text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                        <Icon icon="ph:chart-bar-bold" className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                    </div>
-                    <div className="text-slate-500 dark:text-slate-400 font-medium">Select an assignment or assessment above to view grades</div>
+                <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-10 text-center">
+                    <Icon icon="ph:chart-bar-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                    <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                        No Grades Selected
+                    </h4>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
+                        Select an assignment or assessment above to view grades.
+                    </p>
                 </div>
             )}
 

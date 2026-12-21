@@ -87,10 +87,14 @@ const TeacherClasses = () => {
             {loading ? (
                 <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={4} /></div>
             ) : filteredSchedule.length === 0 ? (
-                <div className="card p-20 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl flex flex-col items-center justify-center text-center opacity-30">
-                    <Icon icon="ph:calendar-x-light" className="text-7xl mb-4" />
-                    <h3 className="text-xl font-semibold">No Sessions Found</h3>
-                    <p className="text-sm font-medium max-w-xs mx-auto mt-2">There are no classes scheduled for the selected day or faculty member.</p>
+                <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-10 text-center">
+                    <Icon icon="ph:calendar-x-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                    <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                        No Sessions Found
+                    </h4>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
+                        There are no classes scheduled for the selected day or faculty member.
+                    </p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
