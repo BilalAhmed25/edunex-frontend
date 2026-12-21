@@ -4,6 +4,8 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textinput from "@/components/ui/Textinput";
+import Textarea from "@/components/ui/Textarea";
+import Tooltip from "@/components/ui/Tooltip";
 import Select from "@/components/ui/Select";
 import { toast } from "@/components/ui/NotificationCenter";
 import DataTable from "@/components/ui/DataTable";
@@ -30,6 +32,10 @@ const Students = () => {
     const [credResult, setCredResult] = useState(null);
     const [credResetParent, setCredResetParent] = useState(false);
     const [credSending, setCredSending] = useState(false);
+    const [cancelTarget, setCancelTarget] = useState(null);
+    const [cancelDate, setCancelDate] = useState(() => new Date().toISOString().split("T")[0]);
+    const [cancelReason, setCancelReason] = useState("");
+    const [cancelling, setCancelling] = useState(false);
 
     // Metadata
     const [classes, setClasses] = useState([]);
@@ -407,11 +413,30 @@ const Students = () => {
                         )}
                     </div>
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                            {row.original.FirstName} {row.original.LastName}
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                                {row.original.FirstName} {row.original.LastName}
+                            </span>
+                            {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && (
+                                <Tooltip
+                                    content={`Cancelled on ${formatDate(row.original.CancelledAt)}${row.original.CancellationReason ? ` — ${row.original.CancellationReason}` : ""}`}
+                                    placement="top"
+                                    theme="dark"
+                                >
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-help">
+                                        <Icon icon="ph:prohibit-bold" className="w-3 h-3" />
+                                        Cancelled
+                                    </span>
+                                </Tooltip>
+                            )}
                         </div>
                         <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             GR No: {row.original.AdmissionNumber || row.original.ID}
+                            {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && row.original.CancelledAt && (
+                                <span className="text-rose-500 dark:text-rose-400 ml-1.5">
+                                    &bull; Left {formatDate(row.original.CancelledAt)}
+                                </span>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -480,6 +505,36 @@ const Students = () => {
             Header: "Actions",
             Cell: ({ row }) => (
                 <div className="flex space-x-2">
+                    {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" ? (
+                        <button
+                            onClick={async () => {
+                                if (!window.confirm(`Reactivate enrollment for ${row.original.FirstName} ${row.original.LastName}?`)) return;
+                                try {
+                                    await post(`/users/students/${row.original.ID}/reactivate-enrollment`, {});
+                                    toast.success("Enrollment reactivated");
+                                    fetchData();
+                                } catch (err) {
+                                    toast.error(err?.response?.data || "Failed to reactivate enrollment");
+                                }
+                            }}
+                            className="text-emerald-600 hover:text-emerald-700 p-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg transition-transform hover:scale-110 active:scale-95"
+                            title="Reactivate Enrollment"
+                        >
+                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-5 h-5" />
+                        </button>
+                    ) : (
+                        <button
+                            onClick={() => {
+                                setCancelTarget(row.original);
+                                setCancelDate(new Date().toISOString().split("T")[0]);
+                                setCancelReason("");
+                            }}
+                            className="text-slate-400 hover:text-amber-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
+                            title="Cancel Enrollment"
+                        >
+                            <Icon icon="ph:user-minus-bold" className="w-5 h-5" />
+                        </button>
+                    )}
                     <button
                         onClick={() => {
                             setCredTarget(row.original);
@@ -1168,6 +1223,82 @@ const Students = () => {
                     </div>
                 </div>
             </Modal>
+            {/* Cancel Enrollment Modal */}
+            <Modal
+                title={cancelTarget ? `Cancel Enrollment — ${cancelTarget.FirstName} ${cancelTarget.LastName}` : "Cancel Enrollment"}
+                activeModal={Boolean(cancelTarget)}
+                onClose={() => !cancelling && setCancelTarget(null)}
+                className="max-w-lg"
+            >
+                {cancelTarget && (
+                    <form
+                        onSubmit={async (e) => {
+                            e.preventDefault();
+                            if (!cancelReason.trim()) {
+                                return toast.error("Please enter a cancellation reason");
+                            }
+                            try {
+                                setCancelling(true);
+                                await post(`/users/students/${cancelTarget.ID}/cancel-enrollment`, {
+                                    cancelledAt: cancelDate,
+                                    reason: cancelReason.trim(),
+                                });
+                                toast.success("Student enrollment cancelled");
+                                setCancelTarget(null);
+                                fetchData();
+                            } catch (err) {
+                                toast.error(err?.response?.data || "Failed to cancel enrollment");
+                            } finally {
+                                setCancelling(false);
+                            }
+                        }}
+                        className="space-y-4"
+                    >
+                        <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
+                            <Icon icon="ph:warning-circle-bold" className="w-4 h-4 shrink-0 mt-0.5" />
+                            <span>
+                                Cancelling enrollment marks this student as <strong>Cancelled</strong> as of the selected date. Any unpaid fee dues up to the cancellation date will continue to appear in the <strong>Fee Dues</strong> list with a Cancelled indicator.
+                            </span>
+                        </div>
+
+                        <Textinput
+                            type="date"
+                            label="Cancellation Date *"
+                            value={cancelDate}
+                            onChange={(e) => setCancelDate(e.target.value)}
+                            icon="ph:calendar-blank-bold"
+                            required
+                        />
+
+                        <Textarea
+                            label="Cancellation Reason *"
+                            placeholder="e.g. Left mid-course, relocated to another city, personal reasons..."
+                            row={3}
+                            value={cancelReason}
+                            onChange={(e) => setCancelReason(e.target.value)}
+                            required
+                        />
+
+                        <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+                            <Button
+                                type="button"
+                                text="Keep Active"
+                                className="btn-light px-5 text-xs"
+                                onClick={() => setCancelTarget(null)}
+                                disabled={cancelling}
+                            />
+                            <Button
+                                type="submit"
+                                text={cancelling ? "Cancelling..." : "Confirm Cancellation"}
+                                icon="ph:prohibit-bold"
+                                className="btn-danger px-5 text-xs"
+                                disabled={cancelling}
+                            />
+                        </div>
+                    </form>
+                )}
+            </Modal>
+
             {/* Student & Parent Portal Credentials Modal */}
             <Modal
                 title={credTarget ? `Portal Access — ${credTarget.FirstName} ${credTarget.LastName}` : "Portal Access"}

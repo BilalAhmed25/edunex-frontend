@@ -763,7 +763,7 @@ const ExtraCourses = () => {
         <div className="space-y-4 pb-10">
             <PageHeader
                 icon="ph:certificate-duotone"
-                title="Extra Courses"
+                title="Training & Courses"
             />
 
             {/* KPI Summary Cards */}
@@ -871,9 +871,16 @@ const ExtraCourses = () => {
                         const batches = Array.isArray(course.Batches) ? course.Batches : [];
                         const badges = Array.isArray(course.Badges) ? course.Badges : [];
                         const enrolledCount = Number(course.EnrolledCount ?? 0);
+                        const batchFees = batches
+                            .map((b) => Number(b.Fee ?? 0))
+                            .filter((n) => !Number.isNaN(n) && n > 0);
+                        const minFee = batchFees.length > 0 ? Math.min(...batchFees) : Number(course.Fee || 0);
+                        const maxFee = batchFees.length > 0 ? Math.max(...batchFees) : Number(course.Fee || 0);
                         const feeLabel =
-                            Number(course.Fee || 0) > 0
-                                ? `PKR ${Number(course.Fee).toLocaleString()}`
+                            maxFee > 0
+                                ? minFee !== maxFee
+                                    ? `PKR ${minFee.toLocaleString()} – ${maxFee.toLocaleString()}`
+                                    : `PKR ${maxFee.toLocaleString()}`
                                 : "Free";
 
                         return (

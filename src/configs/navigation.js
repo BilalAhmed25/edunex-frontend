@@ -11,7 +11,7 @@ export const masterNavigation = [
     id: 2,
   },
   {
-    title: "Academic",
+    title: "Academics",
     icon: "ph:books-fill",
     link: "#",
     id: 2.1,
@@ -39,7 +39,7 @@ export const masterNavigation = [
     ],
   },
   {
-    title: "Extra Courses",
+    title: "Training & Courses",
     icon: "ph:certificate-fill",
     link: "#",
     id: 2.5,
@@ -53,6 +53,11 @@ export const masterNavigation = [
         childtitle: "Course Datesheet",
         childlink: "courses/timetable",
         id: "2.5.2",
+      },
+      {
+        childtitle: "Certificates",
+        childlink: "courses/certificates",
+        id: "2.5.3",
       },
     ],
   },
@@ -98,10 +103,10 @@ export const masterNavigation = [
     ],
   },
   {
-    title: "Accounts",
-    icon: "ph:wallet-fill",
+    title: "Fee Setup",
+    icon: "ph:coins-fill",
     link: "#",
-    id: 2.4,
+    id: 2.7,
     child: [
       {
         childtitle: "Fee Structures",
@@ -113,6 +118,14 @@ export const masterNavigation = [
         childlink: "finance/course-fees",
         id: "2.4.7",
       },
+    ],
+  },
+  {
+    title: "Accounts",
+    icon: "ph:wallet-fill",
+    link: "#",
+    id: 2.4,
+    child: [
       {
         childtitle: "Invoices",
         childlink: "finance/invoices",
@@ -243,6 +256,11 @@ export const masterNavigation = [
         childlink: "student/timetable",
         id: "3.2.7",
       },
+      {
+        childtitle: "My Certificates",
+        childlink: "student/certificates",
+        id: "3.2.8",
+      },
     ],
   },
   {
@@ -276,6 +294,11 @@ export const masterNavigation = [
         childtitle: "Class & Course Schedule",
         childlink: "parent/schedule",
         id: "3.3.5",
+      },
+      {
+        childtitle: "Child Certificates",
+        childlink: "parent/certificates",
+        id: "3.3.6",
       },
     ],
   },

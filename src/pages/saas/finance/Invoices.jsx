@@ -126,7 +126,21 @@ const Invoices = () => {
                 enrolledAt: c.EnrolledAt,
             }));
 
-            const allCharges = [...classCharges, ...courseCharges];
+            const enrolledBatchFees = Array.isArray(st.EnrolledBatchFees) ? st.EnrolledBatchFees : [];
+            const extraBatchCharges = enrolledBatchFees.map((bf) => ({
+                ID: `batchfee-${bf.ID}`,
+                FeeType: `${bf.FeeType}: ${bf.CourseTitle}`,
+                Amount: Number(bf.Amount || 0),
+                IsOneTime: Boolean(bf.IsOneTime),
+                SubmissionFrom: bf.SubmissionFrom,
+                SubmissionTill: bf.SubmissionTill,
+                source: "course",
+                courseTitle: `${bf.FeeType} — ${bf.CourseTitle}`,
+                batchName: bf.BatchName,
+                enrolledAt: st.AdmissionDate,
+            }));
+
+            const allCharges = [...classCharges, ...courseCharges, ...extraBatchCharges];
             setClassFeeStructures(allCharges);
 
             // Fetch already paid fees to filter months
@@ -134,19 +148,33 @@ const Invoices = () => {
             const paidList = Array.isArray(paidRes.data) ? paidRes.data : [];
             setPaidFees(paidList);
 
-            // Auto-calculate unpaid monthly dues from AdmissionDate (inclusive of admission month)
+            // Auto-calculate unpaid monthly dues + overdue one-time fees
             const autoSelected = [];
             let totalDueMonths = 0;
             let totalDueAmount = 0;
+            const todayEnd = new Date();
+            todayEnd.setHours(0, 0, 0, 0);
 
             allCharges.forEach((charge) => {
-                if (!isMonthlyFee(charge.FeeType)) return;
-                const startDate = st.AdmissionDate || (charge.source === "course" ? charge.enrolledAt : null);
-                const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList);
-                if (dueMonths.length > 0) {
-                    autoSelected.push({ ...charge, months: dueMonths });
-                    totalDueMonths += dueMonths.length;
-                    totalDueAmount += parseFloat(charge.Amount || 0) * dueMonths.length;
+                if (isMonthlyCharge(charge)) {
+                    const startDate = st.AdmissionDate || (charge.source === "course" ? charge.enrolledAt : null);
+                    const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList);
+                    if (dueMonths.length > 0) {
+                        autoSelected.push({ ...charge, months: dueMonths });
+                        totalDueMonths += dueMonths.length;
+                        totalDueAmount += parseFloat(charge.Amount || 0) * dueMonths.length;
+                    }
+                } else if (charge.IsOneTime && charge.SubmissionTill) {
+                    const tillDate = new Date(charge.SubmissionTill);
+                    tillDate.setHours(23, 59, 59, 999);
+                    const alreadyPaid = paidList.some(
+                        (pf) => String(pf.FeeType || "").toLowerCase() === String(charge.FeeType || "").toLowerCase()
+                    );
+                    if (!alreadyPaid && todayEnd > tillDate) {
+                        autoSelected.push({ ...charge, months: [] });
+                        totalDueMonths += 1;
+                        totalDueAmount += parseFloat(charge.Amount || 0);
+                    }
                 }
             });
 
@@ -203,6 +231,13 @@ const Invoices = () => {
         ));
     };
 
+    const isMonthlyCharge = (feeObj) => {
+        if (feeObj && feeObj.IsOneTime !== undefined && feeObj.IsOneTime !== null) {
+            return !Boolean(feeObj.IsOneTime);
+        }
+        return isMonthlyFee(feeObj?.FeeType);
+    };
+
     const isMonthlyFee = (feeType) => {
         const lower = String(feeType || "").toLowerCase();
         return lower.includes("monthly") || lower.startsWith("course fee:");
@@ -211,7 +246,7 @@ const Invoices = () => {
     const calculation = useMemo(() => {
         let total = 0;
         selectedFees.forEach(f => {
-            if (isMonthlyFee(f.FeeType)) {
+            if (isMonthlyCharge(f)) {
                 const count = f.months?.length || 0;
                 total += parseFloat(f.Amount || 0) * count;
             } else {
@@ -225,7 +260,7 @@ const Invoices = () => {
 
     const handleGenerateVoucher = async () => {
         if (selectedFees.length === 0) return toast.warning("Select at least one fee type");
-        if (selectedFees.some(f => isMonthlyFee(f.FeeType) && f.months.length === 0)) {
+        if (selectedFees.some(f => isMonthlyCharge(f) && f.months.length === 0)) {
             return toast.warning("Select month(s) for Monthly Fee");
         }
 
@@ -233,7 +268,7 @@ const Invoices = () => {
             setLoading(true);
             const items = [];
             selectedFees.forEach(f => {
-                if (isMonthlyFee(f.FeeType)) {
+                if (isMonthlyCharge(f)) {
                     f.months.forEach(m => {
                         items.push({ feeType: f.FeeType, month: m.value, amount: f.Amount });
                     });
@@ -495,18 +530,31 @@ const Invoices = () => {
                                                                 <Icon icon={isAdded ? "ph:check-bold" : "ph:plus-bold"} className="w-3.5 h-3.5" />
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <div className="flex items-center gap-1.5">
+                                                                <div className="flex items-center gap-1.5 flex-wrap">
                                                                     <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
                                                                         {fs.source === "course" ? fs.courseTitle : fs.FeeType}
                                                                     </span>
-                                                                    {fs.source !== "course" && (
+                                                                    {fs.source === "course_fee" ? (
+                                                                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                                                                            Batch
+                                                                        </span>
+                                                                    ) : fs.source !== "course" && (
                                                                         <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                                                             Class
                                                                         </span>
                                                                     )}
+                                                                    {Boolean(fs.IsOneTime) && (
+                                                                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                                                                            One-Time
+                                                                        </span>
+                                                                    )}
                                                                 </div>
                                                                 <div className="text-xs text-slate-400">
-                                                                    {isAdded ? "Added to voucher" : "Click to add"}
+                                                                    {isAdded
+                                                                        ? "Added to voucher"
+                                                                        : Boolean(fs.IsOneTime) && fs.SubmissionTill
+                                                                            ? `Submit till ${moment(fs.SubmissionTill).format("DD MMM YYYY")}`
+                                                                            : "Click to add"}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -542,7 +590,7 @@ const Invoices = () => {
                                                 </div>
                                             )}
                                             {selectedFees.map((f) => {
-                                                const monthly = isMonthlyFee(f.FeeType);
+                                                const monthly = isMonthlyCharge(f);
                                                 return (
                                                     <div key={f.FeeType} className="bg-white dark:bg-[#111111] rounded-xl border border-slate-200/80 dark:border-slate-700/70 p-3 space-y-2.5">
                                                         <div className="flex justify-between items-start gap-2">
@@ -597,14 +645,12 @@ const Invoices = () => {
                                 </div>
                             </div>
                         ) : (
-                            <div className="py-24 flex flex-col items-center justify-center text-slate-400">
-                                <div className="h-14 w-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
-                                    <Icon icon="ph:user-focus-duotone" className="w-7 h-7 text-slate-400" />
-                                </div>
-                                <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            <div className="py-20 text-center">
+                                <Icon icon="ph:user-focus-duotone" className="w-14 h-14 mx-auto mb-3 text-slate-400 opacity-70" />
+                                <h4 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
                                     No Student Loaded
-                                </p>
-                                <p className="text-xs text-slate-400 text-center mb-0">
+                                </h4>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-0">
                                     Enter an admission number above and click Sync to generate a fee voucher.
                                 </p>
                             </div>

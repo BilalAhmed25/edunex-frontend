@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
@@ -42,8 +42,12 @@ const SchoolProfile = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [logoHovered, setLogoHovered] = useState(false);
+    const [logoMenuOpen, setLogoMenuOpen] = useState(false);
+    const [loadingCurrentLogo, setLoadingCurrentLogo] = useState(false);
     const [cropModalOpen, setCropModalOpen] = useState(false);
     const [rawLogoSrc, setRawLogoSrc] = useState(null);
+    const logoFileInputRef = useRef(null);
+    const logoMenuRef = useRef(null);
     const [formData, setFormData] = useState({
         name: "",
         logoUrl: "",
@@ -102,6 +106,17 @@ const SchoolProfile = () => {
         }
     };
 
+    useEffect(() => {
+        if (!logoMenuOpen) return;
+        const handleClickOutside = (event) => {
+            if (logoMenuRef.current && !logoMenuRef.current.contains(event.target)) {
+                setLogoMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [logoMenuOpen]);
+
     const handleLogoChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -112,6 +127,49 @@ const SchoolProfile = () => {
         };
         reader.readAsDataURL(file);
         e.target.value = "";
+    };
+
+    const handleEditCurrentLogo = async () => {
+        const currentUrl = formData.logoUrl;
+        setLogoMenuOpen(false);
+        if (!currentUrl) {
+            logoFileInputRef.current?.click();
+            return;
+        }
+        if (currentUrl.startsWith("data:")) {
+            setRawLogoSrc(currentUrl);
+            setCropModalOpen(true);
+            return;
+        }
+        try {
+            setLoadingCurrentLogo(true);
+            const res = await fetch(currentUrl, { mode: "cors", cache: "no-store" });
+            if (!res.ok) throw new Error("Fetch failed");
+            const blob = await res.blob();
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+            setRawLogoSrc(dataUrl);
+            setCropModalOpen(true);
+        } catch {
+            const sep = currentUrl.includes("?") ? "&" : "?";
+            setRawLogoSrc(`${currentUrl}${sep}cors=${Date.now()}`);
+            setCropModalOpen(true);
+        } finally {
+            setLoadingCurrentLogo(false);
+        }
+    };
+
+    const handleLogoClick = () => {
+        if (submitting || loadingCurrentLogo) return;
+        if (formData.logoUrl) {
+            setLogoMenuOpen((prev) => !prev);
+        } else {
+            logoFileInputRef.current?.click();
+        }
     };
 
     const handleLogoCropped = (croppedDataUrl) => {
@@ -159,6 +217,7 @@ const SchoolProfile = () => {
             setSubmitting(true);
             await put("/users/school/profile", formData);
             toast.success("Institutional settings updated successfully");
+            window.dispatchEvent(new Event("school-profile-updated"));
             fetchSchoolProfile();
         } catch (error) {
             toast.error(error.response?.data || "Update failed");
@@ -195,11 +254,22 @@ const SchoolProfile = () => {
                 {/* Identity Card */}
                 <Card className="border border-slate-100 dark:border-slate-800 shadow-sm rounded-2xl">
                     <div className="flex flex-col md:flex-row gap-6 items-start">
-                        {/* Institute Logo (No padding, border line only, hover overlay) */}
-                        <div className="shrink-0">
-                            <label
+                        {/* Institute Logo (No padding, border line only, hover overlay + dropdown) */}
+                        <div className="shrink-0 relative" ref={logoMenuRef}>
+                            <input
+                                ref={logoFileInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleLogoChange}
+                                className="hidden"
+                                disabled={submitting}
+                            />
+                            <button
+                                type="button"
+                                onClick={handleLogoClick}
                                 onMouseEnter={() => setLogoHovered(true)}
                                 onMouseLeave={() => setLogoHovered(false)}
+                                disabled={submitting || loadingCurrentLogo}
                                 className="relative block h-28 w-44 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
                                 title="Change Logo (PDF Header Ratio 11:7)"
                             >
@@ -208,21 +278,46 @@ const SchoolProfile = () => {
                                     alt="Institute Logo"
                                     className="h-full w-full object-contain block"
                                 />
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleLogoChange}
-                                    className="hidden"
-                                    disabled={submitting}
-                                />
                                 <div
-                                    style={{ opacity: logoHovered ? 1 : 0 }}
+                                    style={{ opacity: logoHovered || logoMenuOpen || loadingCurrentLogo ? 1 : 0 }}
                                     className="absolute inset-0 z-10 bg-black/60 transition-opacity duration-200 flex flex-col items-center justify-center pointer-events-none"
                                 >
-                                    <Icon icon="ph:upload-simple-bold" className="text-white text-2xl mb-1" />
-                                    <span className="text-xs text-white font-semibold">Change Logo</span>
+                                    <Icon
+                                        icon={loadingCurrentLogo ? "ph:spinner-gap-bold" : "ph:camera-bold"}
+                                        className={`text-white text-2xl mb-1 ${loadingCurrentLogo ? "animate-spin" : ""}`}
+                                    />
+                                    <span className="text-xs text-white font-semibold flex items-center gap-1">
+                                        {loadingCurrentLogo ? "Loading..." : "Change Logo"}
+                                        {!loadingCurrentLogo && formData.logoUrl && (
+                                            <Icon icon="ph:caret-down-bold" className="w-3 h-3" />
+                                        )}
+                                    </span>
                                 </div>
-                            </label>
+                            </button>
+
+                            {logoMenuOpen && (
+                                <div className="absolute left-0 top-full mt-2 w-48 rounded-xl bg-white dark:bg-[#1a1d24] border border-slate-200 dark:border-slate-700 shadow-lg py-1.5 z-30">
+                                    <button
+                                        type="button"
+                                        onClick={handleEditCurrentLogo}
+                                        className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
+                                    >
+                                        <Icon icon="ph:crop-bold" className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0" />
+                                        <span>Edit Current Logo</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setLogoMenuOpen(false);
+                                            logoFileInputRef.current?.click();
+                                        }}
+                                        className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
+                                    >
+                                        <Icon icon="ph:upload-simple-bold" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                        <span>Upload New Logo</span>
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         {/* Identity Form Fields */}

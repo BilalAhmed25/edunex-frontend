@@ -8,6 +8,7 @@ import useDarkMode from "@/hooks/useDarkMode";
 import { Link } from "react-router-dom";
 import useMobileMenu from "@/hooks/useMobileMenu";
 import Icon from "@/components/ui/Icon";
+import { get } from "@/lib/apiClient";
 
 // import images
 import BrandLogo from "@/assets/images/logo/logo.png";
@@ -15,11 +16,41 @@ import BrandLogo from "@/assets/images/logo/logo.png";
 const MobileMenu = ({ className = "custom-class" }) => {
   const scrollableNodeRef = useRef();
   const [scroll, setScroll] = useState(false);
+  const [school, setSchool] = useState(null);
+  const [schoolLoaded, setSchoolLoaded] = useState(false);
 
   // Get user from auth slice
   const { user } = useSelector((state) => state.auth);
   // Get navigation array based on access, fallback to empty array if no access defined
   const menuItems = getNavigationByAccess(user?.Access || [], user);
+
+  useEffect(() => {
+    if (!user?.SchoolID) {
+      setSchool(null);
+      setSchoolLoaded(true);
+      return;
+    }
+    let mounted = true;
+    const loadSchool = () => {
+      get("/users/school/profile")
+        .then((res) => {
+          if (mounted) {
+            setSchool(res?.data || res || null);
+            setSchoolLoaded(true);
+          }
+        })
+        .catch(() => {
+          if (mounted) setSchoolLoaded(true);
+        });
+    };
+    setSchoolLoaded(false);
+    loadSchool();
+    window.addEventListener("school-profile-updated", loadSchool);
+    return () => {
+      mounted = false;
+      window.removeEventListener("school-profile-updated", loadSchool);
+    };
+  }, [user?.SchoolID]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -49,11 +80,32 @@ const MobileMenu = ({ className = "custom-class" }) => {
         className={`${className} fixed top-0 bg-white dark:bg-[#111111] border-r dark:border-[#2f3336] shadow-lg h-full w-[280px] z-[9999] transition-all duration-300 ease-in-out`}
       >
         <div className="logo-segment flex justify-between items-center bg-white dark:bg-[#111111] z-[9] py-3 px-4 mb-2">
-          <Link to="/dashboard">
+          <Link to="/dashboard" className="min-w-0 flex-1 pr-2">
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
-              <div className={`logo-icon rounded-lg overflow-hidden ${isDark || isSemiDark ? "bg-white px-1.5 py-1" : ""}`}>
-                <img src={BrandLogo} alt="Edunex" className="h-[38px] w-auto object-contain" />
-              </div>
+              {user?.SchoolID ? (
+                !schoolLoaded ? (
+                  <div className="h-9 w-32 rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+                ) : school?.LogoUrl ? (
+                  <img
+                    src={school.LogoUrl}
+                    alt={school.Name || "Institute"}
+                    className="h-[38px] max-w-[190px] w-auto object-contain"
+                  />
+                ) : (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
+                      <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
+                    </div>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      {school?.Name || "Institute"}
+                    </span>
+                  </div>
+                )
+              ) : (
+                <div className={`logo-icon rounded-lg overflow-hidden ${isDark || isSemiDark ? "bg-white px-1.5 py-1" : ""}`}>
+                  <img src={BrandLogo} alt="Edunex" className="h-[38px] w-auto object-contain" />
+                </div>
+              )}
             </div>
           </Link>
           <button

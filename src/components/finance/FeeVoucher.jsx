@@ -54,11 +54,11 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                             crossOrigin="anonymous"
                             className="h-14 w-12 rounded-lg object-cover ring-1 ring-slate-200 bg-slate-50 shrink-0"
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                             <div className="text-[10px] font-medium text-slate-500 mb-0.5">Student</div>
-                            <h4 className="text-sm font-bold text-slate-900 leading-tight truncate mb-0">
+                            <div className="text-sm font-bold text-slate-900 leading-snug break-words pb-0.5">
                                 {voucher.FirstName} {voucher.LastName}
-                            </h4>
+                            </div>
                             <div className="text-[11px] text-slate-600 mt-0.5">
                                 GR #: <strong className="text-slate-900">{voucher.AdmissionNumber || voucher.StudentID || "—"}</strong>
                             </div>

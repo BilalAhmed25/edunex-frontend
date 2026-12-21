@@ -28,12 +28,12 @@ const Textarea = ({
         }  ${validate ? "is-valid" : ""} `}
     >
       <div className={`relative w-full ${horizontal ? "flex-1" : ""}`}>
-        {name && (
+        {name && register && (
           <textarea
             {...register(name)}
             {...rest}
             className={`${error ? " is-error" : " "
-              } text-control py-2 peer ${className}  `}
+              } text-control w-full block py-2 peer ${className}  `}
             placeholder={label ? " " : placeholder}
             readOnly={readonly}
             disabled={disabled}
@@ -43,10 +43,12 @@ const Textarea = ({
             onChange={onChange}
           ></textarea>
         )}
-        {!name && (
+        {(!name || !register) && (
           <textarea
+            {...rest}
+            name={name}
             className={`${error ? " is-error" : " "
-              } text-control p-3 peer ${className}  `}
+              } text-control w-full block p-3 peer ${className}  `}
             placeholder={label ? " " : placeholder}
             readOnly={readonly}
             disabled={disabled}

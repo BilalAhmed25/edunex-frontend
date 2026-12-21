@@ -684,7 +684,7 @@ const CourseTimetable = () => {
                         No Course Batches Available
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-0">
-                        Create a course and at least one batch in Extra Courses first to schedule its weekly sessions here.
+                        Create a course and at least one batch in Training &amp; Courses first to schedule its weekly sessions here.
                     </p>
                 </div>
             ) : viewMode === "grid" ? (
@@ -1048,7 +1048,7 @@ const CourseTimetable = () => {
 
             {/* Add / Edit Schedule Session Modal */}
             <Modal
-                title={editingSession ? "Edit Course Session" : "Schedule Extra Course Session"}
+                title={editingSession ? "Edit Course Session" : "Schedule Course Session"}
                 activeModal={modalOpen}
                 onClose={() => !saving && setModalOpen(false)}
                 className="max-w-2xl"

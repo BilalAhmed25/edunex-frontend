@@ -30,7 +30,10 @@ const FeeStructures = () => {
         academicYearID: "",
         classID: "",
         feeType: "",
-        amount: ""
+        amount: "",
+        isOneTime: false,
+        submissionFrom: "",
+        submissionTill: "",
     });
 
     // PIVOT Logic: Group flat data by Class and Year
@@ -87,6 +90,11 @@ const FeeStructures = () => {
                             <span className="text-xs text-slate-400 font-medium">Rs. </span>
                             {parseFloat(value.Amount).toLocaleString()}
                         </div>
+                        {Boolean(value.IsOneTime) && (
+                            <div className="text-[10px] text-amber-600 dark:text-amber-400 font-medium leading-tight mt-0.5 whitespace-nowrap">
+                                One-Time{value.SubmissionTill ? ` • Till ${new Date(value.SubmissionTill).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}` : ""}
+                            </div>
+                        )}
                         <div className="absolute -top-8 left-0 invisible group-hover:visible bg-slate-900 border border-slate-700 text-white text-xs px-2 py-1 rounded-md  whitespace-nowrap z-50 shadow-2xl opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0">
                             <span className="flex items-center gap-1">
                                 <Icon icon="heroicons-outline:pencil" className="w-3 h-3" /> Click to Edit
@@ -197,7 +205,10 @@ const FeeStructures = () => {
             academicYearID: item.AcademicYearID,
             classID: item.ClassID,
             feeType: item.FeeType,
-            amount: item.Amount
+            amount: item.Amount,
+            isOneTime: Boolean(item.IsOneTime),
+            submissionFrom: item.SubmissionFrom ? String(item.SubmissionFrom).slice(0, 10) : "",
+            submissionTill: item.SubmissionTill ? String(item.SubmissionTill).slice(0, 10) : "",
         });
         setIsEditMode(true);
         setIsOpen(true);
@@ -247,7 +258,10 @@ const FeeStructures = () => {
         setFormData(prev => ({
             ...prev,
             feeType: "",
-            amount: ""
+            amount: "",
+            isOneTime: false,
+            submissionFrom: "",
+            submissionTill: "",
         }));
         setIsEditMode(false);
         setEditId(null);
@@ -367,6 +381,65 @@ const FeeStructures = () => {
                         className="text-lg"
                         icon="ph:money-bold"
                     />
+
+                    {/* Frequency Toggle: Recurring vs One-Time */}
+                    <div className="space-y-3">
+                        <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Billing Frequency *
+                        </div>
+                        <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+                            <button
+                                type="button"
+                                onClick={() => setFormData((p) => ({ ...p, isOneTime: false, submissionFrom: "", submissionTill: "" }))}
+                                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                                    !formData.isOneTime
+                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                        : "text-slate-500"
+                                }`}
+                            >
+                                Recurring (Monthly)
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFormData((p) => ({ ...p, isOneTime: true }))}
+                                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                                    formData.isOneTime
+                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                        : "text-slate-500"
+                                }`}
+                            >
+                                One-Time Fee
+                            </button>
+                        </div>
+
+                        {formData.isOneTime && (
+                            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <Textinput
+                                        type="date"
+                                        name="submissionFrom"
+                                        label="Submission From *"
+                                        value={formData.submissionFrom}
+                                        onChange={handleChange}
+                                        icon="ph:calendar-blank-bold"
+                                        required
+                                    />
+                                    <Textinput
+                                        type="date"
+                                        name="submissionTill"
+                                        label="Submission Till *"
+                                        value={formData.submissionTill}
+                                        onChange={handleChange}
+                                        icon="ph:calendar-check-bold"
+                                        required
+                                    />
+                                </div>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
+                                    Students can pay during this window. After the <strong>Submission Till</strong> date passes, unpaid students are automatically counted in <strong>Fee Dues &amp; Reminders</strong>.
+                                </p>
+                            </div>
+                        )}
+                    </div>
 
                     <div className="pt-4 flex items-center justify-end space-x-3 border-t dark:border-slate-800">
                         <Button

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Icon from "@/components/ui/Icon";
 import Profile from "./Tools/Profile";
 import useWidth from "@/hooks/useWidth";
@@ -7,6 +8,7 @@ import useSidebar from "@/hooks/useSidebar";
 import useMobileMenu from "@/hooks/useMobileMenu";
 import useDarkMode from "@/hooks/useDarkMode";
 import { usePageHeader } from "@/context/HeaderContext";
+import { get } from "@/lib/apiClient";
 import BrandLogo from "@/assets/images/logo/logo.png";
 import BrandLogoLight from "@/assets/images/logo/logo-light.png";
 
@@ -17,6 +19,37 @@ const Header = () => {
     const [isDark] = useDarkMode();
     const { headerConfig } = usePageHeader();
     const location = useLocation();
+    const { user } = useSelector((state) => state.auth);
+    const [school, setSchool] = useState(null);
+    const [schoolLoaded, setSchoolLoaded] = useState(false);
+
+    useEffect(() => {
+        if (!user?.SchoolID) {
+            setSchool(null);
+            setSchoolLoaded(true);
+            return;
+        }
+        let mounted = true;
+        const loadSchool = () => {
+            get("/users/school/profile")
+                .then((res) => {
+                    if (mounted) {
+                        setSchool(res?.data || res || null);
+                        setSchoolLoaded(true);
+                    }
+                })
+                .catch(() => {
+                    if (mounted) setSchoolLoaded(true);
+                });
+        };
+        setSchoolLoaded(false);
+        loadSchool();
+        window.addEventListener("school-profile-updated", loadSchool);
+        return () => {
+            mounted = false;
+            window.removeEventListener("school-profile-updated", loadSchool);
+        };
+    }, [user?.SchoolID]);
 
     const fallbackTitle =
         location.pathname === "/dashboard"
@@ -33,6 +66,7 @@ const Header = () => {
         headerConfig?.description ||
         (location.pathname === "/dashboard" ? "Overview & real-time insights" : "");
     const pageIcon = headerConfig?.icon || "ph:chart-pie-slice-duotone";
+    const isCollapsedDesktop = width >= breakpoints.xl && collapsed;
 
     return (
         <header className="fixed top-0 left-0 right-0 z-[1001] h-[68px] w-full bg-[#F5F3FC] dark:bg-[#111111]/85 backdrop-blur-xl transition-all duration-200">
@@ -47,16 +81,47 @@ const Header = () => {
                             : "px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
-                    <Link to="/dashboard" className="flex items-center shrink-0">
-                        <img
-                            src={isDark ? BrandLogoLight : BrandLogo}
-                            alt="Edunex"
-                            className={
-                                width >= breakpoints.xl && collapsed
-                                    ? "h-9 w-9 object-cover object-left"
-                                    : "h-11 sm:h-12 w-auto object-contain"
-                            }
-                        />
+                    <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0 max-w-full shrink-0">
+                        {user?.SchoolID ? (
+                            !schoolLoaded ? (
+                                <div
+                                    className={`rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse ${
+                                        isCollapsedDesktop ? "h-9 w-9" : "h-10 w-36"
+                                    }`}
+                                />
+                            ) : school?.LogoUrl ? (
+                                <img
+                                    src={school.LogoUrl}
+                                    alt={school.Name || "Institute"}
+                                    className={
+                                        isCollapsedDesktop
+                                            ? "h-9 w-9 object-contain"
+                                            : "h-11 sm:h-12 max-w-[220px] w-auto object-contain"
+                                    }
+                                />
+                            ) : (
+                                <>
+                                    <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
+                                        <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
+                                    </div>
+                                    {!isCollapsedDesktop && (
+                                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[175px]">
+                                            {school?.Name || "Institute"}
+                                        </span>
+                                    )}
+                                </>
+                            )
+                        ) : (
+                            <img
+                                src={isDark ? BrandLogoLight : BrandLogo}
+                                alt="Edunex"
+                                className={
+                                    isCollapsedDesktop
+                                        ? "h-9 w-9 object-cover object-left"
+                                        : "h-11 sm:h-12 w-auto object-contain"
+                                }
+                            />
+                        )}
                     </Link>
                 </div>
 

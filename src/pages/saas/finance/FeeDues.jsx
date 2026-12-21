@@ -9,6 +9,7 @@ import Textinput from "@/components/ui/Textinput";
 import Textarea from "@/components/ui/Textarea";
 import Checkbox from "@/components/ui/Checkbox";
 import Modal from "@/components/ui/Modal";
+import Tooltip from "@/components/ui/Tooltip";
 import SkeletonTable from "@/components/skeleton/Table";
 import ReportHeader from "@/components/ui/ReportHeader";
 import ReportViewer from "@/components/ui/ReportViewer";
@@ -311,8 +312,25 @@ const FeeDues = () => {
                                                         )}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                                                            {fullName}
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                                                {fullName}
+                                                            </span>
+                                                            {String(st.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && (
+                                                                <Tooltip
+                                                                    content={`Enrollment cancelled${st.CancelledAt ? ` on ${moment(st.CancelledAt).format("DD MMM YYYY")}` : ""}${st.CancellationReason ? ` — ${st.CancellationReason}` : ""}`}
+                                                                    placement="top"
+                                                                    theme="dark"
+                                                                >
+                                                                    <span
+                                                                        tabIndex={0}
+                                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-help whitespace-nowrap"
+                                                                    >
+                                                                        <Icon icon="ph:prohibit-bold" className="w-3 h-3" />
+                                                                        Enrollment Cancelled
+                                                                    </span>
+                                                                </Tooltip>
+                                                            )}
                                                         </div>
                                                         {st.FatherName && (
                                                             <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
@@ -321,6 +339,11 @@ const FeeDues = () => {
                                                         )}
                                                         <div className="text-xs text-slate-400 whitespace-nowrap">
                                                             GR #: {st.AdmissionNumber}
+                                                            {String(st.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && st.CancelledAt && (
+                                                                <span className="text-rose-500 dark:text-rose-400 ml-1.5">
+                                                                    &bull; Cancelled {moment(st.CancelledAt).format("DD MMM YYYY")}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -450,10 +473,21 @@ const FeeDues = () => {
                                         </div>
                                     </div>
                                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                                        Rs. {Number(item.monthlyAmount || 0).toLocaleString()} × {item.dueMonths.length} month(s):{" "}
-                                        <strong className="text-slate-700 dark:text-slate-200">
-                                            {item.dueMonths.join(", ")}
-                                        </strong>
+                                        {item.isOneTime ? (
+                                            <>
+                                                One-Time Fee •{" "}
+                                                <strong className="text-slate-700 dark:text-slate-200">
+                                                    {item.dueMonths.join(", ")}
+                                                </strong>
+                                            </>
+                                        ) : (
+                                            <>
+                                                Rs. {Number(item.monthlyAmount || 0).toLocaleString()} × {item.dueMonths.length} month(s):{" "}
+                                                <strong className="text-slate-700 dark:text-slate-200">
+                                                    {item.dueMonths.join(", ")}
+                                                </strong>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -620,6 +654,11 @@ const FeeDues = () => {
                                                     <div className="text-[11px] text-slate-500 leading-tight">
                                                         GR #: {st.AdmissionNumber || st.ID}
                                                     </div>
+                                                    {String(st.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && (
+                                                        <div className="text-[10px] font-semibold text-rose-600 leading-tight mt-0.5">
+                                                            Enrollment Cancelled{st.CancelledAt ? ` (${moment(st.CancelledAt).format("DD MMM YYYY")})` : ""}
+                                                        </div>
+                                                    )}
                                                 </td>
                                                 <td className="px-2.5 py-1.5 border border-slate-300 align-top text-slate-700">
                                                     {enrollmentDetail || "—"}

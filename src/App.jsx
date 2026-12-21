@@ -22,6 +22,7 @@ const TimetableManager = lazy(() => import("./pages/saas/academic/TimetableManag
 const ExtraCourses = lazy(() => import("./pages/saas/academic/ExtraCourses"));
 const CourseTimetable = lazy(() => import("./pages/saas/courses/CourseTimetable"));
 const CourseFees = lazy(() => import("./pages/saas/courses/CourseFees"));
+const CourseCertificates = lazy(() => import("./pages/saas/courses/CourseCertificates"));
 
 // ── Users ──────────────────────────────────────────────────────────────────
 const Staff = lazy(() => import("./pages/saas/users/Staff"));
@@ -65,6 +66,7 @@ const StudentAttend = lazy(() => import("./pages/saas/student/StudentAttendance"
 const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"));
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
 const StudentDiary = lazy(() => import("./pages/saas/student/StudentDiary"));
+const StudentCertificates = lazy(() => import("./pages/saas/student/StudentCertificates"));
 
 // ── Parent ─────────────────────────────────────────────────────────────────
 const ParentAttendance = lazy(() => import("./pages/saas/parent/ParentAttendance"));
@@ -72,6 +74,7 @@ const ParentDiary = lazy(() => import("./pages/saas/parent/ParentDiary"));
 const ParentAcademics = lazy(() => import("./pages/saas/parent/ParentAcademics"));
 const ParentFees = lazy(() => import("./pages/saas/parent/ParentFees"));
 const ParentSchedule = lazy(() => import("./pages/saas/parent/ParentSchedule"));
+const ParentCertificates = lazy(() => import("./pages/saas/parent/ParentCertificates"));
 
 // ── Master Admin (Standalone — No Sidebar) ─────────────────────────────────
 const SuperAdminLogin = lazy(() => import("./pages/saas/superadmin/SuperAdminLogin"));
@@ -142,6 +145,7 @@ function App() {
           {/* Extra Courses */}
           <Route path="courses/manage" element={<ExtraCourses />} />
           <Route path="courses/timetable" element={<CourseTimetable />} />
+          <Route path="courses/certificates" element={<CourseCertificates />} />
           <Route path="courses/fees" element={<Navigate to="/finance/course-fees" replace />} />
 
           {/* Users */}
@@ -190,6 +194,7 @@ function App() {
           <Route path="student/results" element={<StudentResults />} />
           <Route path="student/timetable" element={<StudentTimetable />} />
           <Route path="student/diary" element={<StudentDiary />} />
+          <Route path="student/certificates" element={<StudentCertificates />} />
 
           {/* Parent */}
           <Route path="parent/attendance" element={<ParentAttendance />} />
@@ -197,6 +202,7 @@ function App() {
           <Route path="parent/results" element={<ParentAcademics />} />
           <Route path="parent/fees" element={<ParentFees />} />
           <Route path="parent/schedule" element={<ParentSchedule />} />
+          <Route path="parent/certificates" element={<ParentCertificates />} />
 
           {/* Catch-all → 404 */}
           <Route path="*" element={<Navigate to="/404" replace />} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
@@ -23,8 +23,12 @@ const UserProfile = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const [photoHovered, setPhotoHovered] = useState(false);
+    const [photoMenuOpen, setPhotoMenuOpen] = useState(false);
+    const [loadingCurrentPhoto, setLoadingCurrentPhoto] = useState(false);
     const [cropModalOpen, setCropModalOpen] = useState(false);
     const [rawPhotoSrc, setRawPhotoSrc] = useState("");
+    const photoFileInputRef = useRef(null);
+    const photoMenuRef = useRef(null);
 
     // Edit Profile Form State
     const [editForm, setEditForm] = useState({
@@ -101,6 +105,17 @@ const UserProfile = () => {
         });
     };
 
+    useEffect(() => {
+        if (!photoMenuOpen) return;
+        const handleClickOutside = (event) => {
+            if (photoMenuRef.current && !photoMenuRef.current.contains(event.target)) {
+                setPhotoMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [photoMenuOpen]);
+
     const handlePhotoChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -112,6 +127,49 @@ const UserProfile = () => {
             reader.readAsDataURL(file);
         }
         e.target.value = "";
+    };
+
+    const handleEditCurrentPhoto = async () => {
+        const currentUrl = editForm.photo || profileData?.Photo;
+        setPhotoMenuOpen(false);
+        if (!currentUrl) {
+            photoFileInputRef.current?.click();
+            return;
+        }
+        if (currentUrl.startsWith("data:")) {
+            setRawPhotoSrc(currentUrl);
+            setCropModalOpen(true);
+            return;
+        }
+        try {
+            setLoadingCurrentPhoto(true);
+            const res = await fetch(currentUrl, { mode: "cors", cache: "no-store" });
+            if (!res.ok) throw new Error("Fetch failed");
+            const blob = await res.blob();
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+            setRawPhotoSrc(dataUrl);
+            setCropModalOpen(true);
+        } catch {
+            const sep = currentUrl.includes("?") ? "&" : "?";
+            setRawPhotoSrc(`${currentUrl}${sep}cors=${Date.now()}`);
+            setCropModalOpen(true);
+        } finally {
+            setLoadingCurrentPhoto(false);
+        }
+    };
+
+    const handlePhotoClick = () => {
+        if (isSubmitting || loadingCurrentPhoto) return;
+        if (editForm.photo || profileData?.Photo) {
+            setPhotoMenuOpen((prev) => !prev);
+        } else {
+            photoFileInputRef.current?.click();
+        }
     };
 
     const handleApplyCrop = (croppedDataUrl) => {
@@ -387,32 +445,70 @@ const UserProfile = () => {
             >
                 <form onSubmit={handleUpdateProfile} className="space-y-6">
                     <div className="flex flex-col items-center mb-4">
-                        <label
-                            onMouseEnter={() => setPhotoHovered(true)}
-                            onMouseLeave={() => setPhotoHovered(false)}
-                            className="relative block h-32 w-32 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 cursor-pointer"
-                            title="Upload New"
-                        >
-                            <img
-                                src={editForm.photo || profileData?.Photo || UserAvatar}
-                                alt="Preview"
-                                className="h-full w-full object-cover block"
-                            />
+                        <div className="relative" ref={photoMenuRef}>
                             <input
+                                ref={photoFileInputRef}
                                 type="file"
                                 accept="image/*"
                                 onChange={handlePhotoChange}
                                 className="hidden"
                                 disabled={isSubmitting}
                             />
-                            <div
-                                style={{ opacity: photoHovered ? 1 : 0 }}
-                                className="absolute inset-0 z-10 bg-black/55 transition-opacity duration-200 flex flex-col items-center justify-center pointer-events-none"
+                            <button
+                                type="button"
+                                onClick={handlePhotoClick}
+                                onMouseEnter={() => setPhotoHovered(true)}
+                                onMouseLeave={() => setPhotoHovered(false)}
+                                disabled={isSubmitting || loadingCurrentPhoto}
+                                className="relative block h-32 w-32 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 cursor-pointer"
+                                title="Change Photo"
                             >
-                                <Icon icon="ph:camera-plus-bold" className="text-white text-2xl" />
-                                <span className="text-xs text-white font-semibold mt-1">Upload New</span>
-                            </div>
-                        </label>
+                                <img
+                                    src={editForm.photo || profileData?.Photo || UserAvatar}
+                                    alt="Preview"
+                                    className="h-full w-full object-cover block"
+                                />
+                                <div
+                                    style={{ opacity: photoHovered || photoMenuOpen || loadingCurrentPhoto ? 1 : 0 }}
+                                    className="absolute inset-0 z-10 bg-black/55 transition-opacity duration-200 flex flex-col items-center justify-center pointer-events-none"
+                                >
+                                    <Icon
+                                        icon={loadingCurrentPhoto ? "ph:spinner-gap-bold" : "ph:camera-bold"}
+                                        className={`text-white text-2xl ${loadingCurrentPhoto ? "animate-spin" : ""}`}
+                                    />
+                                    <span className="text-xs text-white font-semibold mt-1 flex items-center gap-1">
+                                        {loadingCurrentPhoto ? "Loading..." : "Change Photo"}
+                                        {!loadingCurrentPhoto && (editForm.photo || profileData?.Photo) && (
+                                            <Icon icon="ph:caret-down-bold" className="w-3 h-3" />
+                                        )}
+                                    </span>
+                                </div>
+                            </button>
+
+                            {photoMenuOpen && (
+                                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-48 rounded-xl bg-white dark:bg-[#1a1d24] border border-slate-200 dark:border-slate-700 shadow-lg py-1.5 z-30">
+                                    <button
+                                        type="button"
+                                        onClick={handleEditCurrentPhoto}
+                                        className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
+                                    >
+                                        <Icon icon="ph:crop-bold" className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0" />
+                                        <span>Edit Current Photo</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setPhotoMenuOpen(false);
+                                            photoFileInputRef.current?.click();
+                                        }}
+                                        className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition-colors"
+                                    >
+                                        <Icon icon="ph:upload-simple-bold" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                        <span>Upload New Photo</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

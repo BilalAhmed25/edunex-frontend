@@ -282,8 +282,12 @@ const StudentAttendance = () => {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {/* Filtration Controls */}
                 <div className="lg:col-span-1 min-w-0 max-w-full space-y-4 lg:sticky lg:top-20 lg:self-start">
-                    <Card title="Attendance Settings" className="border-t-4 border-primary-500 shadow-sm rounded-xl">
-                        <div className="space-y-4">
+                    <Card
+                        title="Attendance Settings"
+                        className="border-t-4 border-primary-500 shadow-sm rounded-xl"
+                        bodyClass="px-4 py-3.5"
+                    >
+                        <div className="space-y-3">
                             <div className="inline-flex w-full rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900 p-0.5">
                                 {[
                                     { id: "class", label: "Regular Class" },
@@ -391,15 +395,13 @@ const StudentAttendance = () => {
                                 icon="ph:calendar-plus-bold"
                             />
 
-                            <div className="pt-2 flex flex-col gap-2">
-                                <Button
-                                    text="Mark All Present"
-                                    icon="ph:checks-bold"
-                                    className="bg-primary-500 text-white btn-sm w-full"
-                                    onClick={() => handleMarkAll("Present")}
-                                    disabled={loading || attendanceData.length === 0}
-                                />
-                            </div>
+                            <Button
+                                text="Mark All Present"
+                                icon="ph:checks-bold"
+                                className="bg-primary-500 text-white btn-sm w-full"
+                                onClick={() => handleMarkAll("Present")}
+                                disabled={loading || attendanceData.length === 0}
+                            />
                         </div>
                     </Card>
                 </div>
@@ -597,8 +599,13 @@ const StudentAttendance = () => {
                                                         />
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800 text-center">
-                                                        <button onClick={() => fetchStudentHistory(a)} className="p-2 rounded-lg bg-primary-50 dark:bg-primary-500/10 text-primary-500 hover:bg-primary-500 hover:text-white transition-all">
-                                                            <Icon icon="ph:clock-counter-clockwise-fill" className="w-4 h-4" />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => fetchStudentHistory(a)}
+                                                            title="View Attendance History"
+                                                            className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500 hover:text-white transition-all"
+                                                        >
+                                                            <Icon icon="ph:clock-counter-clockwise-fill" className="w-5 h-5" />
                                                         </button>
                                                     </td>
                                                 </tr>

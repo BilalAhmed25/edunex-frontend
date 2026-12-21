@@ -88,7 +88,7 @@ const ImageCropModal = ({
     };
 
     const handleZoomChange = (nextZoom) => {
-        const minZoom = circular ? 1 : 0.4;
+        const minZoom = 0.4;
         const clamped = Math.min(3, Math.max(minZoom, Number(nextZoom)));
         setZoom(clamped);
         setOffset((prev) => clampOffset(prev.x, prev.y, clamped));
@@ -174,6 +174,7 @@ const ImageCropModal = ({
                             <img
                                 ref={imgRef}
                                 src={imageSrc}
+                                crossOrigin={typeof imageSrc === "string" && imageSrc.startsWith("http") ? "anonymous" : undefined}
                                 alt="Crop preview"
                                 onLoad={handleImageLoad}
                                 draggable={false}
@@ -244,7 +245,7 @@ const ImageCropModal = ({
                     <Icon icon="ph:magnifying-glass-minus" className="w-5 h-5 text-slate-500 shrink-0" />
                     <input
                         type="range"
-                        min={circular ? 1 : 0.4}
+                        min={0.4}
                         max={3}
                         step={0.01}
                         value={zoom}
