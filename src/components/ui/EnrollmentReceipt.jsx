@@ -25,6 +25,7 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
     if (!student) return null;
 
     const fullName = `${student.FirstName || student.firstName || ""} ${student.LastName || student.lastName || ""}`.trim() || "Student";
+    const fatherName = student.FatherName || student.fatherName || "";
     const admissionNo = student.AdmissionNumber || student.admissionNumber || student.ID || student.StudentID || student.id || "N/A";
     const rollNo = student.RollNumber || student.rollNumber || "N/A";
     const admissionDate = student.AdmissionDate || student.admissionDate || student.EnrolledAt || new Date().toISOString();
@@ -214,6 +215,7 @@ const EnrollmentReceipt = ({ student, school, courses = [] }) => {
                                 Personal Information
                             </h3>
                             <div className="divide-y divide-slate-100">
+                                {fatherName && <DetailRow label="Father's Name" value={fatherName} />}
                                 <DetailRow label="Date of Birth" value={dob ? formatDate(dob) : "—"} />
                                 {placeOfBirth && <DetailRow label="Place of Birth" value={placeOfBirth} />}
                                 <DetailRow label="Gender" value={gender || "—"} />

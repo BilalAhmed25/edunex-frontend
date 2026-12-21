@@ -196,6 +196,11 @@ const ExtraCourses = () => {
     const [courseForm, setCourseForm] = useState(emptyCourseForm);
     const [savingCourse, setSavingCourse] = useState(false);
 
+    // Delete Course Confirmation Modal state
+    const [deleteCourseTarget, setDeleteCourseTarget] = useState(null);
+    const [deleteCourseConfirmText, setDeleteCourseConfirmText] = useState("");
+    const [deletingCourse, setDeletingCourse] = useState(false);
+
     // Separate Preview & Form Modals (No cramped side-by-side preview + edit)
     const [activeCourseId, setActiveCourseId] = useState(null);
     const [batchesModalOpen, setBatchesModalOpen] = useState(false);
@@ -379,19 +384,35 @@ const ExtraCourses = () => {
         }
     };
 
-    const handleDeleteCourse = async (course) => {
-        if (!window.confirm(`Delete "${course.Title}" along with its batches, badges, and enrollments?`)) return;
+    const handleDeleteCourse = (course) => {
+        setDeleteCourseTarget(course);
+        setDeleteCourseConfirmText("");
+    };
+
+    const handleConfirmDeleteCourse = async (e) => {
+        e.preventDefault();
+        if (!deleteCourseTarget) return;
+        const targetTitle = String(deleteCourseTarget.Title || "").replace(/\s+/g, " ").trim();
+        const isMatch = deleteCourseConfirmText.replace(/\s+/g, " ").trim().toLowerCase() === targetTitle.toLowerCase();
+        if (!isMatch) {
+            return toast.error(`Please type "${targetTitle}" to confirm deletion.`);
+        }
         try {
-            await del(`/courses/${course.ID}`);
+            setDeletingCourse(true);
+            await del(`/courses/${deleteCourseTarget.ID}`);
             toast.success("Course deleted");
-            if (activeCourseId === course.ID) {
+            if (activeCourseId === deleteCourseTarget.ID) {
                 setBatchesModalOpen(false);
                 setStudentsModalOpen(false);
                 setBadgesModalOpen(false);
             }
+            setDeleteCourseTarget(null);
+            setDeleteCourseConfirmText("");
             fetchAll();
         } catch (err) {
             toast.error(err.response?.data || "Failed to delete course");
+        } finally {
+            setDeletingCourse(false);
         }
     };
 
@@ -1888,6 +1909,89 @@ const ExtraCourses = () => {
                         />
                     </div>
                 </form>
+            </Modal>
+
+            {/* Permanently Delete Course Confirmation Modal */}
+            <Modal
+                title="Permanently Delete Course"
+                activeModal={Boolean(deleteCourseTarget)}
+                onClose={() => {
+                    if (!deletingCourse) {
+                        setDeleteCourseTarget(null);
+                        setDeleteCourseConfirmText("");
+                    }
+                }}
+                className="max-w-xl"
+            >
+                {deleteCourseTarget && (() => {
+                    const courseTitle = String(deleteCourseTarget.Title || "").replace(/\s+/g, " ").trim();
+                    const isMatch = deleteCourseConfirmText.replace(/\s+/g, " ").trim().toLowerCase() === courseTitle.toLowerCase();
+                    const batchCount = Array.isArray(deleteCourseTarget.batches) ? deleteCourseTarget.batches.length : (deleteCourseTarget.BatchCount || 0);
+                    const enrolledCount = deleteCourseTarget.EnrolledCount || 0;
+                    return (
+                        <form onSubmit={handleConfirmDeleteCourse} className="space-y-4">
+                            <div className="p-3.5 rounded-xl bg-danger-500/10 border border-danger-500/25 flex items-start gap-3">
+                                <Icon icon="ph:warning-octagon-duotone" className="text-2xl text-danger-500 shrink-0 mt-0.5" />
+                                <div className="text-xs text-slate-700 dark:text-slate-200 space-y-1">
+                                    <p className="font-semibold text-danger-600 dark:text-danger-400 mb-0">
+                                        This action is permanent and cannot be undone.
+                                    </p>
+                                    <p className="mb-0 leading-relaxed">
+                                        Deleting <strong>{courseTitle}</strong> will permanently erase all of its batches, schedules, badges, fee history, and student enrollments.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40">
+                                <div className="h-11 w-11 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                                    <Icon icon="ph:certificate-duotone" className="text-2xl" />
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                        {courseTitle}
+                                    </div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                        {deleteCourseTarget.Category || "Extra-Curricular"} &middot; {batchCount} {batchCount === 1 ? "Batch" : "Batches"} &middot; {enrolledCount} {enrolledCount === 1 ? "Student" : "Students"}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 mb-0">
+                                    Type <span className="font-semibold text-danger-600 dark:text-danger-400 select-all">{courseTitle}</span> below to confirm:
+                                </p>
+                                <Textinput
+                                    label="Confirm Course Title"
+                                    placeholder={courseTitle}
+                                    value={deleteCourseConfirmText}
+                                    onChange={(e) => setDeleteCourseConfirmText(e.target.value)}
+                                    icon="ph:shield-warning-bold"
+                                    autoFocus
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                                <Button
+                                    type="button"
+                                    text="Cancel"
+                                    className="btn-light px-6 text-xs"
+                                    onClick={() => {
+                                        setDeleteCourseTarget(null);
+                                        setDeleteCourseConfirmText("");
+                                    }}
+                                    disabled={deletingCourse}
+                                />
+                                <Button
+                                    type="submit"
+                                    text={deletingCourse ? "Deleting..." : "Permanently Delete"}
+                                    className="btn-danger px-6 text-xs"
+                                    disabled={!isMatch || deletingCourse}
+                                    icon="ph:trash-bold"
+                                />
+                            </div>
+                        </form>
+                    );
+                })()}
             </Modal>
 
             {/* Enrollment Receipt Viewer */}

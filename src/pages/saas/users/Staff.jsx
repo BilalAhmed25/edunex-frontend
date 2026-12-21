@@ -588,6 +588,9 @@ const Staff = () => {
 
     const [selectedRole, setSelectedRole] = useState(null);
     const [submitting, setSubmitting] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+    const [deleting, setDeleting] = useState(false);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -699,14 +702,30 @@ const Staff = () => {
         setIsOpen(true);
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this staff member? This will also remove their login account.")) return;
+    const handleDelete = (staff) => {
+        setDeleteTarget(staff);
+        setDeleteConfirmText("");
+    };
+
+    const handleConfirmDelete = async (e) => {
+        e.preventDefault();
+        if (!deleteTarget) return;
+        const fullName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.replace(/\s+/g, " ").trim();
+        const isMatch = deleteConfirmText.replace(/\s+/g, " ").trim().toLowerCase() === fullName.toLowerCase();
+        if (!isMatch) {
+            return toast.error(`Please type "${fullName}" to confirm deletion.`);
+        }
         try {
-            await del(`/users/staff/${id}`);
+            setDeleting(true);
+            await del(`/users/staff/${deleteTarget.ID}`);
             toast.success("Staff member deleted");
+            setDeleteTarget(null);
+            setDeleteConfirmText("");
             fetchData();
         } catch (err) {
-            toast.error("Delete failed");
+            toast.error(err.response?.data || "Delete failed");
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -798,8 +817,9 @@ const Staff = () => {
                         <Icon icon="heroicons-outline:pencil-alt" className="w-5 h-5" />
                     </button>
                     <button
-                        onClick={() => handleDelete(row.original.ID)}
+                        onClick={() => handleDelete(row.original)}
                         className="text-slate-400 hover:text-danger-500 transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+                        title="Permanently Delete Staff"
                     >
                         <Icon icon="heroicons-outline:trash" className="w-5 h-5" />
                     </button>
@@ -1006,6 +1026,93 @@ const Staff = () => {
                         />
                     </div>
                 </form>
+            </Modal>
+
+            {/* Permanently Delete Staff Confirmation Modal */}
+            <Modal
+                title="Permanently Delete Staff"
+                activeModal={Boolean(deleteTarget)}
+                onClose={() => {
+                    if (!deleting) {
+                        setDeleteTarget(null);
+                        setDeleteConfirmText("");
+                    }
+                }}
+                className="max-w-xl"
+            >
+                {deleteTarget && (() => {
+                    const fullName = `${deleteTarget.FirstName || ""} ${deleteTarget.LastName || ""}`.replace(/\s+/g, " ").trim();
+                    const isMatch = deleteConfirmText.replace(/\s+/g, " ").trim().toLowerCase() === fullName.toLowerCase();
+                    return (
+                        <form onSubmit={handleConfirmDelete} className="space-y-4">
+                            <div className="p-3.5 rounded-xl bg-danger-500/10 border border-danger-500/25 flex items-start gap-3">
+                                <Icon icon="ph:warning-octagon-duotone" className="text-2xl text-danger-500 shrink-0 mt-0.5" />
+                                <div className="text-xs text-slate-700 dark:text-slate-200 space-y-1">
+                                    <p className="font-semibold text-danger-600 dark:text-danger-400 mb-0">
+                                        This action is permanent and cannot be undone.
+                                    </p>
+                                    <p className="mb-0 leading-relaxed">
+                                        Deleting <strong>{fullName}</strong> ({deleteTarget.EmployeeID || "No ID"}) will permanently erase their staff profile, login account, and associated assignments.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40">
+                                <div className="h-11 w-11 rounded-lg bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+                                    {deleteTarget.Photo ? (
+                                        <img src={deleteTarget.Photo} alt={fullName} className="h-full w-full object-cover" />
+                                    ) : (
+                                        <div className="h-full w-full flex items-center justify-center font-bold text-primary-500 text-sm">
+                                            {deleteTarget.FirstName?.[0]}{deleteTarget.LastName?.[0]}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                        {fullName}
+                                    </div>
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                        {deleteTarget.RoleName || "Staff"}{deleteTarget.Department ? ` · ${deleteTarget.Department}` : ""}{deleteTarget.EmployeeID ? ` · ${deleteTarget.EmployeeID}` : ""}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 mb-0">
+                                    Type <span className="font-semibold text-danger-600 dark:text-danger-400 select-all">{fullName}</span> below to confirm:
+                                </p>
+                                <Textinput
+                                    label="Confirm Staff Name"
+                                    placeholder={fullName}
+                                    value={deleteConfirmText}
+                                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                    icon="ph:shield-warning-bold"
+                                    autoFocus
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                                <Button
+                                    type="button"
+                                    text="Cancel"
+                                    className="btn-light px-6 text-xs"
+                                    onClick={() => {
+                                        setDeleteTarget(null);
+                                        setDeleteConfirmText("");
+                                    }}
+                                    disabled={deleting}
+                                />
+                                <Button
+                                    type="submit"
+                                    text={deleting ? "Deleting..." : "Permanently Delete"}
+                                    className="btn-danger px-6 text-xs"
+                                    disabled={!isMatch || deleting}
+                                    icon="ph:trash-bold"
+                                />
+                            </div>
+                        </form>
+                    );
+                })()}
             </Modal>
         </div>
     );

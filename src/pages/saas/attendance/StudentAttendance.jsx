@@ -77,7 +77,7 @@ const StudentAttendance = () => {
             setCourses(fetchedCourses.map(c => ({
                 value: c.ID,
                 label: c.Title,
-                batches: Array.isArray(c.batches) ? c.batches : []
+                batches: Array.isArray(c.Batches) ? c.Batches : (Array.isArray(c.batches) ? c.batches : [])
             })));
 
             // Role-based filtering
@@ -160,12 +160,25 @@ const StudentAttendance = () => {
             const initialData = students.map(s => {
                 const sID = s.StudentID || s.ID;
                 const existing = attendanceMap[sID];
+                let displayRoll = s.RollNumber;
+                if (mode === "course" && s.CourseBatchPairs) {
+                    const pairs = String(s.CourseBatchPairs).split(",");
+                    const match = pairs.find((p) => {
+                        const [cId, bId] = p.split(":");
+                        return Number(cId) === Number(filters.courseID) && Number(bId) === Number(filters.batchID);
+                    });
+                    if (match) {
+                        const [, , cRoll] = match.split(":");
+                        if (cRoll) displayRoll = cRoll;
+                    }
+                }
                 return {
                     studentID: sID,
                     firstName: s.FirstName,
                     lastName: s.LastName,
-                    admissionNumber: s.AdmissionNumber,
-                    rollNumber: s.RollNumber,
+                    fatherName: s.FatherName || "",
+                    admissionNumber: s.AdmissionNumber || sID,
+                    rollNumber: displayRoll,
                     photo: s.Photo,
                     status: existing ? existing.Status : "Present",
                     remarks: existing ? existing.Remarks : ""
@@ -228,10 +241,34 @@ const StudentAttendance = () => {
     };
 
     const statusOptions = [
-        { value: "Present", label: "P", className: "bg-success-500 text-white" },
-        { value: "Absent", label: "A", className: "bg-danger-500 text-white" },
-        { value: "Late", label: "L", className: "bg-warning-500 text-white" },
-        { value: "Leave", label: "LV", className: "bg-info-500 text-white" }
+        {
+            value: "Present",
+            label: "Present",
+            icon: "ph:check-circle-fill",
+            activeClass: "bg-emerald-500 text-white border-emerald-500",
+            idleClass: "text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300",
+        },
+        {
+            value: "Absent",
+            label: "Absent",
+            icon: "ph:x-circle-fill",
+            activeClass: "bg-rose-500 text-white border-rose-500",
+            idleClass: "text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300",
+        },
+        {
+            value: "Late",
+            label: "Late",
+            icon: "ph:clock-fill",
+            activeClass: "bg-amber-500 text-white border-amber-500",
+            idleClass: "text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300",
+        },
+        {
+            value: "Leave",
+            label: "Leave",
+            icon: "ph:calendar-minus-fill",
+            activeClass: "bg-sky-500 text-white border-sky-500",
+            idleClass: "text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300",
+        },
     ];
 
     return (
@@ -244,7 +281,7 @@ const StudentAttendance = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {/* Filtration Controls */}
-                <div className="lg:col-span-1 space-y-4">
+                <div className="lg:col-span-1 min-w-0 max-w-full space-y-4 lg:sticky lg:top-20 lg:self-start">
                     <Card title="Attendance Settings" className="border-t-4 border-primary-500 shadow-sm rounded-xl">
                         <div className="space-y-4">
                             <div className="inline-flex w-full rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900 p-0.5">
@@ -368,7 +405,7 @@ const StudentAttendance = () => {
                 </div>
 
                 {/* Main Content Board */}
-                <div className="lg:col-span-3 space-y-6">
+                <div className="lg:col-span-3 min-w-0 space-y-6">
                     {!isBoardReady ? (
                         <div className="flex flex-col items-center justify-center p-20 text-center space-y-4 bg-white dark:bg-[#111111] rounded-xl border dark:border-[#2f3336]">
                             <Icon icon="ph:users-three-duotone" className="text-6xl text-primary-500/30" />
@@ -385,41 +422,49 @@ const StudentAttendance = () => {
                         <div className="space-y-6">
                             {/* Live Statistics at the top */}
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3">
-                                    <div className="h-10 w-10 flex items-center justify-center bg-blue-500/10 text-blue-500 rounded-lg">
-                                        <Icon icon="ph:users-bold" className="text-xl" />
-                                    </div>
+                                <div className="rounded-2xl border border-sky-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-sky-200/80 via-sky-100/55 to-sky-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                                     <div>
-                                        <div className="text-xs text-slate-400 font-bold">Total</div>
-                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.length}</div>
+                                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                            Total
+                                        </p>
+                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                            {attendanceData.length}
+                                        </h3>
                                     </div>
+                                    <Icon icon="ph:users-duotone" className="w-14 h-14 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
                                 </div>
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-success-500">
-                                    <div className="h-10 w-10 flex items-center justify-center bg-success-500/10 text-success-500 rounded-lg">
-                                        <Icon icon="ph:user-circle-check-bold" className="text-xl" />
-                                    </div>
+                                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                                     <div>
-                                        <div className="text-xs text-slate-400 font-bold">Present</div>
-                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Present').length}</div>
+                                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                            Present
+                                        </p>
+                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                            {attendanceData.filter(a => a.status === 'Present').length}
+                                        </h3>
                                     </div>
+                                    <Icon icon="ph:user-circle-check-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
                                 </div>
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-danger-500">
-                                    <div className="h-10 w-10 flex items-center justify-center bg-danger-500/10 text-danger-500 rounded-lg">
-                                        <Icon icon="ph:user-circle-minus-bold" className="text-xl" />
-                                    </div>
+                                <div className="rounded-2xl border border-rose-300/70 dark:border-rose-500/35 bg-gradient-to-br from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                                     <div>
-                                        <div className="text-xs text-slate-400 font-bold">Absent</div>
-                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Absent').length}</div>
+                                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                            Absent
+                                        </p>
+                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                            {attendanceData.filter(a => a.status === 'Absent').length}
+                                        </h3>
                                     </div>
+                                    <Icon icon="ph:user-circle-minus-duotone" className="w-14 h-14 text-rose-600/80 dark:text-rose-400 shrink-0" />
                                 </div>
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-xl border dark:border-[#2f3336] shadow-sm flex items-center space-x-3 border-b-2 border-b-warning-500">
-                                    <div className="h-10 w-10 flex items-center justify-center bg-warning-500/10 text-warning-500 rounded-lg">
-                                        <Icon icon="ph:user-gear-bold" className="text-xl" />
-                                    </div>
+                                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                                     <div>
-                                        <div className="text-xs text-slate-400 font-bold">Late / Leave</div>
-                                        <div className="text-xl font-semibold text-slate-800 dark:text-white">{attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}</div>
+                                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                            Late / Leave
+                                        </p>
+                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                            {attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}
+                                        </h3>
                                     </div>
+                                    <Icon icon="ph:clock-countdown-duotone" className="w-14 h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between px-2">
@@ -478,9 +523,7 @@ const StudentAttendance = () => {
                                                         }}
                                                     />
                                                 </th>
-                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800">Student Info</th>
-                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Roll #</th>
-                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Admission #</th>
+                                                <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800">Student</th>
                                                 <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">Status</th>
                                                 <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800">Remarks</th>
                                                 <th className="p-4 text-xs font-semibold text-slate-400 border-b dark:border-slate-800 text-center">History</th>
@@ -503,25 +546,45 @@ const StudentAttendance = () => {
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">
                                                         <div className="flex items-center space-x-3">
-                                                            <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-primary-500 overflow-hidden border dark:border-slate-700">
+                                                            <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-semibold text-primary-500 overflow-hidden border dark:border-slate-700 shrink-0">
                                                                 {a.photo ? <img src={a.photo} className="h-full w-full object-cover" /> : (a.firstName[0] + a.lastName[0])}
                                                             </div>
-                                                            <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">{a.firstName} {a.lastName}</div>
+                                                            <div className="min-w-0">
+                                                                <div className="font-semibold text-slate-800 dark:text-slate-100 text-sm leading-tight">
+                                                                    {a.firstName} {a.lastName}
+                                                                </div>
+                                                                {a.fatherName && (
+                                                                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                                                        {a.fatherName}
+                                                                    </div>
+                                                                )}
+                                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">
+                                                                    GR #: <span className="font-semibold text-slate-700 dark:text-slate-200">{a.admissionNumber || a.studentID}</span>
+                                                                    <span className="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
+                                                                    Roll #: <span className="font-semibold text-slate-700 dark:text-slate-200">{a.rollNumber || "—"}</span>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </td>
-                                                    <td className="p-4 border-b dark:border-slate-800 text-center font-mono text-xs text-slate-500 font-bold">{a.rollNumber}</td>
-                                                    <td className="p-4 border-b dark:border-slate-800 text-center font-mono text-xs text-slate-500 font-bold">{a.admissionNumber}</td>
                                                     <td className="p-4 border-b dark:border-slate-800">
-                                                        <div className="flex items-center justify-center p-1 bg-slate-100 dark:bg-slate-900 rounded-lg max-w-[200px] mx-auto border dark:border-slate-800">
-                                                            {statusOptions.map((opt) => (
-                                                                <button
-                                                                    key={opt.value}
-                                                                    onClick={() => handleStatusChange(a.studentID, opt.value)}
-                                                                    className={`flex-1 py-1 text-xs font-semibold transition-all rounded ${a.status === opt.value ? opt.className : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
-                                                                >
-                                                                    {opt.label}
-                                                                </button>
-                                                            ))}
+                                                        <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                                            {statusOptions.map((opt) => {
+                                                                const isActive = a.status === opt.value;
+                                                                return (
+                                                                    <button
+                                                                        key={opt.value}
+                                                                        type="button"
+                                                                        title={`Mark ${opt.label}`}
+                                                                        onClick={() => handleStatusChange(a.studentID, opt.value)}
+                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all whitespace-nowrap ${
+                                                                            isActive ? opt.activeClass : `bg-white dark:bg-[#16181c] ${opt.idleClass}`
+                                                                        }`}
+                                                                    >
+                                                                        <Icon icon={opt.icon} className="w-3.5 h-3.5 shrink-0" />
+                                                                        <span>{opt.label}</span>
+                                                                    </button>
+                                                                );
+                                                            })}
                                                         </div>
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">

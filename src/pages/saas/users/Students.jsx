@@ -82,6 +82,7 @@ const Students = () => {
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
+        fatherName: "",
         email: "",
         password: "",
         admissionNumber: "",
@@ -295,6 +296,7 @@ const Students = () => {
                     student: {
                         FirstName: formData.firstName,
                         LastName: formData.lastName,
+                        FatherName: formData.fatherName,
                         AdmissionNumber: res?.data?.admissionNumber || formData.admissionNumber,
                         RollNumber: res?.data?.rollNumber || formData.rollNumber,
                         AdmissionDate: formData.admissionDate,
@@ -374,7 +376,7 @@ const Students = () => {
 
     const resetForm = () => {
         setFormData({
-            firstName: "", lastName: "", email: "", password: "", admissionNumber: "", rollNumber: "",
+            firstName: "", lastName: "", fatherName: "", email: "", password: "", admissionNumber: "", rollNumber: "",
             dob: "", placeOfBirth: "", gender: "", bloodGroup: "", admissionDate: new Date().toISOString().split('T')[0],
             religion: "", classID: "", sectionID: "", academicYearID: "", courseBatchIDs: [],
             parentName: "", parentCNIC: "", parentPhone: "", parentEmail: "", parentOccupation: "", parentRelation: "Father",
@@ -528,6 +530,7 @@ const Students = () => {
                             setFormData({
                                 firstName: student.FirstName || "",
                                 lastName: student.LastName || "",
+                                fatherName: student.FatherName || "",
                                 email: student.Email || "",
                                 dob: student.Dob ? student.Dob.split('T')[0] : "",
                                 placeOfBirth: student.PlaceOfBirth || "",
@@ -730,6 +733,7 @@ const Students = () => {
                                 <div className="flex-grow grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
                                     <Textinput name="firstName" label="First Name *" placeholder="Student's legal first name" value={formData.firstName} onChange={handleChange} required className="" icon="ph:user-bold" />
                                     <Textinput name="lastName" label="Last Name *" placeholder="Legal last name" value={formData.lastName} onChange={handleChange} required className="" icon="ph:user-bold" />
+                                    <Textinput name="fatherName" label="Father's Name" placeholder="Father's full name" value={formData.fatherName} onChange={handleChange} className="" icon="ph:user-circle-bold" />
                                     <Textinput type="date" name="dob" label="Date of Birth" value={formData.dob} onChange={handleChange} className="" icon="ph:calendar-bold" />
                                     <Textinput name="placeOfBirth" label="Place of Birth" placeholder="City / District" value={formData.placeOfBirth} onChange={handleChange} className="" icon="ph:map-pin-area-bold" />
                                     <Select label="Gender" options={[{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }, { value: 'Other', label: 'Other' }]} value={formData.gender ? { value: formData.gender, label: formData.gender } : null} onChange={(s) => setFormData(p => ({ ...p, gender: s.value }))} className="" icon="ph:gender-intersex-bold" />

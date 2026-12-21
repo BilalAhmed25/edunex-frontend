@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import DataTable from "@/components/ui/DataTable";
 import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
+import Textinput from "@/components/ui/Textinput";
 import SkeletonTable from "@/components/skeleton/Table";
 
 const StaffAttendance = () => {
@@ -184,18 +185,14 @@ const StaffAttendance = () => {
 
             {/* Controls */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-[#111111] p-4 rounded-2xl border dark:border-[#2f3336] shadow-sm">
-                <div className="flex items-center gap-4 w-full md:w-auto">
-                    <div className="space-y-1">
-                        <label className="text-xs font-bold text-slate-400 px-1">Select Attendance Date</label>
-                        <div className="relative group">
-                            <input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
-                                className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all w-full md:w-64"
-                            />
-                        </div>
-                    </div>
+                <div className="w-full md:w-64">
+                    <Textinput
+                        type="date"
+                        label="Select Attendance Date"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        icon="ph:calendar-plus-bold"
+                    />
                 </div>
 
                 <div className="flex items-center gap-3 w-full md:w-auto">
