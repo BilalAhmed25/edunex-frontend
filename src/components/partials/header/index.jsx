@@ -73,39 +73,45 @@ const Header = () => {
             <div className="h-full w-full flex items-center justify-between">
                 {/* Brand Logo Segment — exact same width & right border as Sidebar on xl+ */}
                 <div
-                    className={`h-full flex items-center shrink-0 transition-all duration-200 border-r ${
+                    className={`h-full flex items-center shrink-0 transition-all duration-200 border-r overflow-hidden ${
                         width >= breakpoints.xl
                             ? collapsed
                                 ? "w-[72px] justify-center px-2 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                                : "w-[280px] px-6 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                            : "px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
+                                : "w-[280px] px-5 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
+                            : "max-w-[230px] sm:max-w-[260px] px-3 sm:px-5 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
-                    <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0 max-w-full shrink-0">
+                    <Link
+                        to="/dashboard"
+                        className="flex items-center gap-2.5 w-full min-w-0 overflow-hidden"
+                        title={user?.SchoolID ? (school?.Name || "Institute") : "Edunex"}
+                    >
                         {user?.SchoolID ? (
                             !schoolLoaded ? (
                                 <div
                                     className={`rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse ${
-                                        isCollapsedDesktop ? "h-9 w-9" : "h-10 w-36"
+                                        isCollapsedDesktop ? "h-9 w-9" : "h-10 w-44"
                                     }`}
-                                />
-                            ) : school?.LogoUrl ? (
-                                <img
-                                    src={school.LogoUrl}
-                                    alt={school.Name || "Institute"}
-                                    className={
-                                        isCollapsedDesktop
-                                            ? "h-9 w-9 object-contain"
-                                            : "h-11 sm:h-12 max-w-[220px] w-auto object-contain"
-                                    }
                                 />
                             ) : (
                                 <>
-                                    <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
-                                        <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
-                                    </div>
+                                    {school?.LogoUrl ? (
+                                        <img
+                                            src={school.LogoUrl}
+                                            alt={school.Name || "Institute"}
+                                            className={
+                                                isCollapsedDesktop
+                                                    ? "h-9 w-9 object-contain shrink-0"
+                                                    : "h-10 max-w-[68px] w-auto object-contain shrink-0"
+                                            }
+                                        />
+                                    ) : (
+                                        <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
+                                            <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
+                                        </div>
+                                    )}
                                     {!isCollapsedDesktop && (
-                                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[175px]">
+                                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate min-w-0 flex-1">
                                             {school?.Name || "Institute"}
                                         </span>
                                     )}

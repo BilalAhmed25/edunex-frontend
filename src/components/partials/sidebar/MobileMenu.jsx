@@ -80,26 +80,32 @@ const MobileMenu = ({ className = "custom-class" }) => {
         className={`${className} fixed top-0 bg-white dark:bg-[#111111] border-r dark:border-[#2f3336] shadow-lg h-full w-[280px] z-[9999] transition-all duration-300 ease-in-out`}
       >
         <div className="logo-segment flex justify-between items-center bg-white dark:bg-[#111111] z-[9] py-3 px-4 mb-2">
-          <Link to="/dashboard" className="min-w-0 flex-1 pr-2">
-            <div className="flex items-center space-x-2 rtl:space-x-reverse">
+          <Link
+            to="/dashboard"
+            className="min-w-0 flex-1 pr-2 overflow-hidden"
+            title={user?.SchoolID ? (school?.Name || "Institute") : "Edunex"}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
               {user?.SchoolID ? (
                 !schoolLoaded ? (
-                  <div className="h-9 w-32 rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
-                ) : school?.LogoUrl ? (
-                  <img
-                    src={school.LogoUrl}
-                    alt={school.Name || "Institute"}
-                    className="h-[38px] max-w-[190px] w-auto object-contain"
-                  />
+                  <div className="h-9 w-40 rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
                 ) : (
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
-                      <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
-                    </div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <>
+                    {school?.LogoUrl ? (
+                      <img
+                        src={school.LogoUrl}
+                        alt={school.Name || "Institute"}
+                        className="h-9 max-w-[60px] w-auto object-contain shrink-0"
+                      />
+                    ) : (
+                      <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
+                        <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
+                      </div>
+                    )}
+                    <span className="text-sm font-bold text-slate-900 dark:text-white truncate min-w-0 flex-1">
                       {school?.Name || "Institute"}
                     </span>
-                  </div>
+                  </>
                 )
               ) : (
                 <div className={`logo-icon rounded-lg overflow-hidden ${isDark || isSemiDark ? "bg-white px-1.5 py-1" : ""}`}>
