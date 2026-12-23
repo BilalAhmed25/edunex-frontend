@@ -190,29 +190,29 @@ const CourseCertificates = () => {
             label: "Completed Batches",
             value: summary.completedBatchesCount,
             icon: "ph:check-circle-duotone",
-            cardClass: "from-indigo-50/90 to-white dark:from-indigo-950/30 dark:to-[#111111] border-indigo-100/80 dark:border-indigo-900/40",
-            iconClass: "text-indigo-600 dark:text-indigo-400",
+            cardClass: "border-violet-300/70 dark:border-primary-500/35 from-violet-200/80 via-violet-100/55 to-violet-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F]",
+            iconClass: "text-primary-600/80 dark:text-primary-400",
         },
         {
             label: "Eligible to Publish",
             value: summary.eligibleCount,
             icon: "ph:seal-check-duotone",
-            cardClass: "from-emerald-50/90 to-white dark:from-emerald-950/30 dark:to-[#111111] border-emerald-100/80 dark:border-emerald-900/40",
-            iconClass: "text-emerald-600 dark:text-emerald-400",
+            cardClass: "border-emerald-300/70 dark:border-emerald-500/35 from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F]",
+            iconClass: "text-emerald-600/80 dark:text-emerald-400",
         },
         {
             label: "Blocked (Pending Dues)",
             value: summary.pendingDuesCount,
             icon: "ph:warning-circle-duotone",
-            cardClass: "from-rose-50/90 to-white dark:from-rose-950/30 dark:to-[#111111] border-rose-100/80 dark:border-rose-900/40",
-            iconClass: "text-rose-600 dark:text-rose-400",
+            cardClass: "border-rose-300/70 dark:border-rose-500/35 from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F]",
+            iconClass: "text-rose-600/80 dark:text-rose-400",
         },
         {
             label: "Published Certificates",
             value: summary.publishedCount,
             icon: "ph:certificate-duotone",
-            cardClass: "from-amber-50/90 to-white dark:from-amber-950/30 dark:to-[#111111] border-amber-100/80 dark:border-amber-900/40",
-            iconClass: "text-amber-600 dark:text-amber-400",
+            cardClass: "border-amber-300/70 dark:border-amber-500/35 from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F]",
+            iconClass: "text-amber-600/80 dark:text-amber-400",
         },
     ];
 
@@ -229,17 +229,17 @@ const CourseCertificates = () => {
                 {statsCards.map((card) => (
                     <div
                         key={card.label}
-                        className={`rounded-2xl bg-gradient-to-br border p-4 flex items-center justify-between gap-3 ${card.cardClass}`}
+                        className={`rounded-2xl bg-gradient-to-br border p-4 flex items-start justify-between gap-3 ${card.cardClass}`}
                     >
                         <div className="min-w-0">
-                            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
                                 {card.label}
                             </div>
-                            <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                            <div className="text-3xl font-bold text-slate-900 dark:text-white mt-1 leading-none tabular-nums">
                                 {card.value}
                             </div>
                         </div>
-                        <Icon icon={card.icon} className={`w-12 h-12 shrink-0 opacity-85 ${card.iconClass}`} />
+                        <Icon icon={card.icon} className={`w-14 h-14 shrink-0 ${card.iconClass}`} />
                     </div>
                 ))}
             </div>
