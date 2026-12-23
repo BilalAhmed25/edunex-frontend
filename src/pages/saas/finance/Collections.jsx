@@ -252,93 +252,142 @@ const Collections = () => {
                         </div>
 
                         <div className="overflow-visible">
-                            <table className="w-full text-left text-[10px] border-collapse border border-slate-300">
-                                <thead className="bg-slate-50 border-b border-slate-300">
-                                    <tr className="text-slate-700 font-bold text-[10px]">
-                                        <th className="px-2 py-1.5 border border-slate-300">Date</th>
-                                        <th className="px-2 py-1.5 border border-slate-300">Voucher #</th>
-                                        <th className="px-2 py-1.5 border border-slate-300">Student Info</th>
-                                        <th className="px-2 py-1.5 border border-slate-300">Fee Description</th>
-                                        <th className="px-2 py-1.5 border border-slate-300 text-right">Fee Amount</th>
-                                        <th className="px-2 py-1.5 border border-slate-300 text-right">Voucher Total</th>
-                                        <th className="px-2 py-1.5 border border-slate-300 text-center">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {(() => {
-                                        const renderedRows = [];
-                                        for (let i = 0; i < ledgerData.length; i++) {
-                                            const item = ledgerData[i];
-                                            const isFirst = i === 0 || item.VoucherNumber !== ledgerData[i - 1].VoucherNumber;
+                            {(() => {
+                                const uniqueVouchers = [];
+                                const seen = new Set();
+                                ledgerData.forEach((row) => {
+                                    if (!seen.has(row.VoucherNumber)) {
+                                        seen.add(row.VoucherNumber);
+                                        uniqueVouchers.push(row);
+                                    }
+                                });
+                                const activeVouchers = uniqueVouchers.filter(
+                                    (v) => String(v.Status || '').toLowerCase() !== 'cancelled'
+                                );
+                                const grandConcession = activeVouchers.reduce(
+                                    (acc, v) => acc + parseFloat(v.ConcessionAmount || 0),
+                                    0
+                                );
+                                const grandNetPayable = activeVouchers.reduce(
+                                    (acc, v) =>
+                                        acc +
+                                        (v.PayableAmount !== undefined && v.PayableAmount !== null
+                                            ? parseFloat(v.PayableAmount)
+                                            : parseFloat(v.TotalAmount || 0) - parseFloat(v.ConcessionAmount || 0)),
+                                    0
+                                );
 
-                                            let rowSpan = 1;
-                                            let voucherTotal = 0;
+                                return (
+                                    <table className="w-full text-left text-[10px] border-collapse border border-slate-300">
+                                        <thead className="bg-slate-50 border-b border-slate-300">
+                                            <tr className="text-slate-700 font-bold text-[10px]">
+                                                <th className="px-2 py-1.5 border border-slate-300">Date</th>
+                                                <th className="px-2 py-1.5 border border-slate-300">Voucher #</th>
+                                                <th className="px-2 py-1.5 border border-slate-300">Student Info</th>
+                                                <th className="px-2 py-1.5 border border-slate-300">Fee Description</th>
+                                                <th className="px-2 py-1.5 border border-slate-300 text-right">Fee Amount</th>
+                                                <th className="px-2 py-1.5 border border-slate-300 text-right">Concession</th>
+                                                <th className="px-2 py-1.5 border border-slate-300 text-right">Net Payable</th>
+                                                <th className="px-2 py-1.5 border border-slate-300 text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {(() => {
+                                                const renderedRows = [];
+                                                for (let i = 0; i < ledgerData.length; i++) {
+                                                    const item = ledgerData[i];
+                                                    const isFirst = i === 0 || item.VoucherNumber !== ledgerData[i - 1].VoucherNumber;
 
-                                            if (isFirst) {
-                                                for (let j = i; j < ledgerData.length; j++) {
-                                                    if (ledgerData[j].VoucherNumber === item.VoucherNumber) {
-                                                        voucherTotal += parseFloat(ledgerData[j].Amount);
-                                                        if (j > i) rowSpan++;
-                                                    } else break;
+                                                    let rowSpan = 1;
+                                                    let voucherSubtotal = 0;
+
+                                                    if (isFirst) {
+                                                        for (let j = i; j < ledgerData.length; j++) {
+                                                            if (ledgerData[j].VoucherNumber === item.VoucherNumber) {
+                                                                voucherSubtotal += parseFloat(ledgerData[j].Amount || 0);
+                                                                if (j > i) rowSpan++;
+                                                            } else break;
+                                                        }
+                                                    }
+
+                                                    const voucherConcession = parseFloat(item.ConcessionAmount || 0);
+                                                    const voucherNetPayable =
+                                                        item.PayableAmount !== undefined && item.PayableAmount !== null
+                                                            ? parseFloat(item.PayableAmount)
+                                                            : Math.max(0, voucherSubtotal - voucherConcession);
+
+                                                    renderedRows.push(
+                                                        <tr key={i} className={`${isFirst ? 'bg-slate-50/20' : ''}`}>
+                                                            {isFirst && (
+                                                                <>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap align-top text-slate-600">
+                                                                        {moment(item.CreatedAt).format('DD MMM YY')}
+                                                                    </td>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-bold text-primary-600 whitespace-nowrap align-top">
+                                                                        {item.VoucherNumber}
+                                                                    </td>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 align-top">
+                                                                        <div className="font-semibold text-slate-800 leading-tight">{item.FirstName} {item.LastName}</div>
+                                                                        <div className="text-[9px] text-slate-500 font-medium mt-0.5">GR: {item.AdmissionNumber}</div>
+                                                                    </td>
+                                                                </>
+                                                            )}
+                                                            <td className="px-2 py-1.5 border border-slate-300 text-slate-700 align-top">
+                                                                <div className="font-medium text-slate-800 leading-tight">{item.FeeType}</div>
+                                                                {item.Month && (
+                                                                    <div className="text-[9px] font-bold text-slate-500 leading-tight mt-0.5 capitalize">
+                                                                        {item.Month}
+                                                                    </div>
+                                                                )}
+                                                            </td>
+                                                            <td className="px-2 py-1.5 border border-slate-300 text-right font-semibold text-slate-600 whitespace-nowrap align-top">
+                                                                Rs. {parseFloat(item.Amount || 0).toLocaleString()}
+                                                            </td>
+                                                            {isFirst && (
+                                                                <>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top whitespace-nowrap">
+                                                                        {voucherConcession > 0 ? (
+                                                                            <span className="font-semibold text-emerald-600">
+                                                                                - Rs. {voucherConcession.toLocaleString()}
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="text-slate-400">—</span>
+                                                                        )}
+                                                                    </td>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top whitespace-nowrap">
+                                                                        <span className="font-bold text-slate-900">
+                                                                            Rs. {voucherNetPayable.toLocaleString()}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-center align-top whitespace-nowrap">
+                                                                        <span className={`text-[9px] font-bold ${item.Status === 'Paid' ? 'text-success-600' : item.Status === 'Cancelled' ? 'text-danger-600' : 'text-warning-600'}`}>
+                                                                            {item.Status}
+                                                                        </span>
+                                                                    </td>
+                                                                </>
+                                                            )}
+                                                        </tr>
+                                                    );
                                                 }
-                                            }
-
-                                            renderedRows.push(
-                                                <tr key={i} className={`${isFirst ? 'bg-slate-50/20' : ''}`}>
-                                                    {isFirst && (
-                                                        <>
-                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap align-top text-slate-600">
-                                                                {moment(item.CreatedAt).format('DD MMM YY')}
-                                                            </td>
-                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 font-bold text-primary-600 whitespace-nowrap align-top">
-                                                                {item.VoucherNumber}
-                                                            </td>
-                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 align-top">
-                                                                <div className="font-semibold text-slate-800 leading-tight">{item.FirstName} {item.LastName}</div>
-                                                                <div className="text-[9px] text-slate-500 font-medium mt-0.5">GR: {item.AdmissionNumber}</div>
-                                                            </td>
-                                                        </>
-                                                    )}
-                                                    <td className="px-2 py-1.5 border border-slate-300 text-slate-700 align-top">
-                                                        <div className="font-medium text-slate-800 leading-tight">{item.FeeType}</div>
-                                                        {item.Month && (
-                                                            <div className="text-[9px] font-bold text-slate-500 leading-tight mt-0.5 capitalize">
-                                                                {item.Month}
-                                                            </div>
-                                                        )}
-                                                    </td>
-                                                    <td className="px-2 py-1.5 border border-slate-300 text-right font-semibold text-slate-600 whitespace-nowrap align-top">
-                                                        Rs. {parseFloat(item.Amount || 0).toLocaleString()}
-                                                    </td>
-                                                    {isFirst && (
-                                                        <>
-                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top whitespace-nowrap">
-                                                                <span className="font-bold text-slate-900">
-                                                                    Rs. {voucherTotal.toLocaleString()}
-                                                                </span>
-                                                            </td>
-                                                            <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-center align-top whitespace-nowrap">
-                                                                <span className={`text-[9px] font-bold ${item.Status === 'Paid' ? 'text-success-600' : item.Status === 'Cancelled' ? 'text-danger-600' : 'text-warning-600'}`}>
-                                                                    {item.Status}
-                                                                </span>
-                                                            </td>
-                                                        </>
-                                                    )}
-                                                </tr>
-                                            );
-                                        }
-                                        return renderedRows;
-                                    })()}
-                                </tbody>
-                                <tfoot>
-                                    <tr className="bg-slate-100 font-bold">
-                                        <td colSpan={5} className="px-2 py-1.5 border border-slate-300 text-right text-[11px]">Grand Total</td>
-                                        <td colSpan={2} className="px-2 py-1.5 border border-slate-300 text-right text-sm text-primary-600 whitespace-nowrap">
-                                            Rs. {ledgerData.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                                return renderedRows;
+                                            })()}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr className="bg-slate-100 font-bold">
+                                                <td colSpan={5} className="px-2 py-1.5 border border-slate-300 text-right text-[11px]">
+                                                    Grand Total
+                                                </td>
+                                                <td className="px-2 py-1.5 border border-slate-300 text-right text-[11px] text-emerald-700 whitespace-nowrap">
+                                                    {grandConcession > 0 ? `- Rs. ${grandConcession.toLocaleString()}` : "—"}
+                                                </td>
+                                                <td colSpan={2} className="px-2 py-1.5 border border-slate-300 text-right text-sm text-primary-600 whitespace-nowrap">
+                                                    Rs. {grandNetPayable.toLocaleString()}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                );
+                            })()}
                         </div>
 
                         </div>
