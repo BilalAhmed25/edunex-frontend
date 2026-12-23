@@ -77,8 +77,8 @@ const Header = () => {
                         width >= breakpoints.xl
                             ? collapsed
                                 ? "w-[72px] justify-center px-2 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                                : "w-[280px] px-5 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                            : "max-w-[230px] sm:max-w-[260px] px-3 sm:px-5 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
+                                : "w-[280px] px-6 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
+                            : "max-w-[230px] sm:max-w-[260px] px-4 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
                     <Link
@@ -102,7 +102,7 @@ const Header = () => {
                                             className={
                                                 isCollapsedDesktop
                                                     ? "h-9 w-9 object-contain shrink-0"
-                                                    : "h-10 max-w-[68px] w-auto object-contain shrink-0"
+                                                    : "h-10 max-w-[68px] w-auto object-contain object-left shrink-0"
                                             }
                                         />
                                     ) : (

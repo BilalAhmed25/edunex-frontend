@@ -44,11 +44,11 @@ const Submenu = ({ activeSubmenu, item, i }) => {
                         {subItem?.submenu ? (
                             <div>
                                 <div
-                                    className="has-multilevel-menu text-sm flex space-x-3 items-center transition-all duration-150  cursor-pointer"
+                                    className="has-multilevel-menu text-sm flex space-x-3 items-center transition-all duration-150 cursor-pointer text-gray-600 dark:text-gray-300 hover:text-[#7C3AED] dark:hover:text-[#A78BFA]"
                                     onClick={() => toggleMultiMenu(j)}
                                 >
                                     <span className="flex-none h-2 w-2 rounded-full border  inline-block bg-gray-600 dark:bg-white"></span>
-                                    <span className="flex-1 text-gray-600 dark:text-gray-300">
+                                    <span className="flex-1">
                                         {subItem.childtitle}
                                     </span>
                                     <span className="flex-none">
@@ -73,7 +73,7 @@ const Submenu = ({ activeSubmenu, item, i }) => {
                                         <div
                                             className={`${isActive
                                                 ? " active-child dark:text-white "
-                                                : "text-gray-600 dark:text-gray-300"
+                                                : "text-gray-600 dark:text-gray-300 hover:text-[#7C3AED] dark:hover:text-[#A78BFA]"
                                                 } text-sm flex space-x-3 items-center transition-all duration-150`}
                                         >
                                             {/* <span
