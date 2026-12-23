@@ -78,7 +78,7 @@ const Header = () => {
                             ? collapsed
                                 ? "w-[72px] justify-center px-2 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
                                 : "w-[280px] px-6 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                            : "max-w-[230px] sm:max-w-[260px] px-4 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
+                            : "max-w-[230px] sm:max-w-[260px] px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
                     <Link
@@ -111,9 +111,14 @@ const Header = () => {
                                         </div>
                                     )}
                                     {!isCollapsedDesktop && (
-                                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate min-w-0 flex-1">
-                                            {school?.Name || "Institute"}
-                                        </span>
+                                        <div className="min-w-0 flex-1 flex flex-col">
+                                            <span className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                                                {school?.Name || "Institute"}
+                                            </span>
+                                            <span className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500 leading-tight truncate mt-0.5">
+                                                Powered by edunex
+                                            </span>
+                                        </div>
                                     )}
                                 </>
                             )
@@ -157,9 +162,9 @@ const Header = () => {
                                 type="button"
                                 onClick={() => setMobileMenu(!mobileMenu)}
                                 title="Menu"
-                                className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors shrink-0"
+                                className="inline-flex items-center justify-end h-10 pl-2 pr-0 rounded-xl text-slate-700 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors shrink-0"
                             >
-                                <Icon icon="ph:list-bold" className="text-xl" />
+                                <Icon icon="heroicons:bars-3-bottom-right-20-solid" className="w-7 h-7" />
                             </button>
                         )}
                     </div>

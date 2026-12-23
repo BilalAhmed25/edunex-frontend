@@ -21,8 +21,8 @@ const getDisplayName = (user) => {
 const ProfileLabel = ({ user }) => {
     const displayName = getDisplayName(user);
     return (
-        <div className="flex items-center gap-2.5 cursor-pointer rounded-full border border-slate-200/90 dark:border-[#2f3336] bg-white/75 dark:bg-[#16181c] pl-1 pr-3 py-1 hover:bg-white dark:hover:bg-slate-800/80 transition-colors">
-            <div className="h-9 w-9 rounded-full p-[1.5px] bg-gradient-to-br from-primary-500 to-secondary-500 shadow-sm shrink-0">
+        <div className="flex items-center md:gap-2.5 cursor-pointer rounded-full md:border md:border-slate-200/90 md:dark:border-[#2f3336] md:bg-white/75 md:dark:bg-[#16181c] md:pl-1 md:pr-3 md:py-1 md:hover:bg-white md:dark:hover:bg-slate-800/80 transition-colors">
+            <div className="h-11 w-11 rounded-full p-[1.5px] bg-gradient-to-br from-primary-500 to-secondary-500 shadow-sm shrink-0">
                 <div className="h-full w-full rounded-full overflow-hidden bg-gradient-to-br from-primary-50 via-white to-secondary-50 dark:from-primary-500/15 dark:via-slate-900 dark:to-secondary-500/15">
                     <img
                         src={user?.Photo || UserAvatar}

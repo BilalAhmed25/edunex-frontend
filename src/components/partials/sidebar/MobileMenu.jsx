@@ -102,9 +102,14 @@ const MobileMenu = ({ className = "custom-class" }) => {
                         <Icon icon="ph:buildings-duotone" className="w-5 h-5" />
                       </div>
                     )}
-                    <span className="text-sm font-bold text-slate-900 dark:text-white truncate min-w-0 flex-1">
-                      {school?.Name || "Institute"}
-                    </span>
+                    <div className="min-w-0 flex-1 flex flex-col">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                        {school?.Name || "Institute"}
+                      </span>
+                      <span className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500 leading-tight truncate mt-0.5">
+                        Powered by edunex
+                      </span>
+                    </div>
                   </>
                 )
               ) : (
