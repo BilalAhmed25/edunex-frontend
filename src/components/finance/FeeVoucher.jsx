@@ -114,6 +114,19 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                             <span className="font-medium text-slate-600">Concession</span>
                             <span className="font-semibold text-emerald-600">- Rs. {parseFloat(voucher.ConcessionAmount || 0).toLocaleString()}</span>
                         </div>
+                        {parseFloat(voucher.SpotDiscount || 0) > 0 && (
+                            <div className="flex justify-between items-start gap-2 text-xs">
+                                <span className="font-medium text-slate-600">
+                                    On-the-Spot Discount
+                                    {voucher.DiscountReason ? (
+                                        <span className="text-[10px] text-slate-500 font-normal"> ({voucher.DiscountReason})</span>
+                                    ) : null}
+                                </span>
+                                <span className="font-semibold text-emerald-600 whitespace-nowrap">
+                                    - Rs. {parseFloat(voucher.SpotDiscount || 0).toLocaleString()}
+                                </span>
+                            </div>
+                        )}
                         <div className="flex justify-between items-center pt-2 mt-1 border-t border-dashed border-slate-300">
                             <span className="text-xs font-bold text-slate-900">Net Payable</span>
                             <span className="text-base font-bold text-primary-600">Rs. {payable.toLocaleString()}</span>

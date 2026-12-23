@@ -28,9 +28,64 @@ axiosApi.interceptors.request.use((config) => {
     return config;
 });
 
+let isHandlingExpiredSession = false;
+
+const PUBLIC_AUTH_ENDPOINTS = [
+    "/auth/login",
+    "/auth/portal-login",
+    "/auth/super-admin-login",
+    "/auth/mobile-login",
+    "/auth/forgot-password",
+    "/auth/reset-password",
+    "/auth/change-password",
+];
+
+const getLoginPathForStoredUser = () => {
+    try {
+        const rawUser = localStorage.getItem("user");
+        const parsed = rawUser ? JSON.parse(rawUser) : null;
+        const normRole = String(parsed?.RoleName || "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, "");
+        if (normRole === "student" || normRole === "parent") return "/portal/login";
+        if (normRole === "superadmin" || Number(parsed?.RoleID) === 1) return "/super-admin/login";
+    } catch (_) {
+        // fallback to default login
+    }
+    return "/";
+};
+
 axiosApi.interceptors.response.use(
     (response) => response,
-    (error) => { throw error; } //Promise.reject(error)
+    (error) => {
+        const status = error?.response?.status;
+        const reqUrl = String(error?.config?.url || "").toLowerCase();
+        const isPublicAuthCall = PUBLIC_AUTH_ENDPOINTS.some((ep) => reqUrl.includes(ep));
+        const errData = typeof error?.response?.data === "string" ? error.response.data.toLowerCase() : "";
+        const isMissingAuthHeader =
+            status === 403 &&
+            (errData.includes("authorization header missing") || errData.includes("token missing"));
+
+        if ((status === 401 || isMissingAuthHeader) && !isPublicAuthCall && typeof window !== "undefined") {
+            const currentPath = window.location.pathname || "/";
+            const alreadyOnLogin =
+                currentPath === "/" ||
+                currentPath === "/portal/login" ||
+                currentPath === "/super-admin/login" ||
+                currentPath === "/forgot-password";
+
+            if (!alreadyOnLogin && !isHandlingExpiredSession) {
+                isHandlingExpiredSession = true;
+                const targetLogin = getLoginPathForStoredUser();
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                window.location.replace(targetLogin);
+            }
+        }
+
+        return Promise.reject(error);
+    }
 );
 
 export async function get(url, config = {}) {

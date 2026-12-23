@@ -595,18 +595,26 @@ const Students = () => {
                                     rollNumber: "",
                                 }));
                             setCourseRows(pairRows.length > 0 ? pairRows : [{ courseID: "", batchID: "" }]);
+                            const toLocalDateInput = (val) => {
+                                if (!val) return "";
+                                const s = String(val).trim();
+                                if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+                                const d = new Date(s);
+                                if (Number.isNaN(d.getTime())) return s.split('T')[0] || "";
+                                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                            };
                             setFormData({
                                 firstName: student.FirstName || "",
                                 lastName: student.LastName || "",
                                 fatherName: student.FatherName || "",
                                 email: student.Email || "",
-                                dob: student.Dob ? student.Dob.split('T')[0] : "",
+                                dob: toLocalDateInput(student.Dob),
                                 placeOfBirth: student.PlaceOfBirth || "",
                                 gender: student.Gender || "",
                                 bloodGroup: student.BloodGroup || "",
                                 admissionNumber: student.AdmissionNumber || (student.ID ? String(student.ID) : ""),
                                 rollNumber: student.RollNumber || "",
-                                admissionDate: student.AdmissionDate ? student.AdmissionDate.split('T')[0] : "",
+                                admissionDate: toLocalDateInput(student.AdmissionDate),
                                 religion: student.Religion || "",
                                 classID: student.ClassID || "",
                                 sectionID: student.SectionID || "",

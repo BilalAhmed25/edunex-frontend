@@ -114,21 +114,32 @@ const Collections = () => {
         {
             Header: "Fiscal Summary",
             accessor: "Status",
-            Cell: ({ value, row }) => (
-                <div className="flex items-center gap-2 group">
-                    <Badge
-                        label={`${row.original.PayableAmount.toLocaleString()} ${value}`}
-                        className={`px-3 py-1 rounded ${value === 'Paid' ? 'badge-soft-success border-success-200' :
-                            value === 'Pending' ? 'badge-soft-warning border-warning-200' : 'badge-soft-danger border-danger-200'
-                            }`}
-                    />
-                    <div className="flex items-center bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 p-0.5 rounded-lg gap-0.5">
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Paid')} title="Mark Paid" className={`p-1.5 rounded ${value === 'Paid' ? 'text-success-500 bg-white shadow-sm' : 'text-slate-400 hover:text-success-500'}`}><Icon icon="ph:check-circle-bold" className="w-4 h-4" /></button>
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Pending')} title="Mark Pending" className={`p-1.5 rounded ${value === 'Pending' ? 'text-warning-500 bg-white shadow-sm' : 'text-slate-400 hover:text-warning-500'}`}><Icon icon="ph:clock-bold" className="w-4 h-4" /></button>
-                        <button onClick={() => handleUpdateStatus(row.original.ID, 'Cancelled')} title="Cancel Voucher" className={`p-1.5 rounded ${value === 'Cancelled' ? 'text-danger-500 bg-white shadow-sm' : 'text-slate-400 hover:text-danger-500'}`}><Icon icon="ph:prohibit-bold" className="w-4 h-4" /></button>
+            Cell: ({ value, row }) => {
+                const spotDisc = parseFloat(row.original.SpotDiscount || 0);
+                return (
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2 group">
+                            <Badge
+                                label={`Rs. ${parseFloat(row.original.PayableAmount || 0).toLocaleString()} ${value}`}
+                                className={`px-3 py-1 rounded ${value === 'Paid' ? 'badge-soft-success border-success-200' :
+                                    value === 'Pending' ? 'badge-soft-warning border-warning-200' : 'badge-soft-danger border-danger-200'
+                                    }`}
+                            />
+                            <div className="flex items-center bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 p-0.5 rounded-lg gap-0.5">
+                                <button onClick={() => handleUpdateStatus(row.original.ID, 'Paid')} title="Mark Paid" className={`p-1.5 rounded ${value === 'Paid' ? 'text-success-500 bg-white shadow-sm' : 'text-slate-400 hover:text-success-500'}`}><Icon icon="ph:check-circle-bold" className="w-4 h-4" /></button>
+                                <button onClick={() => handleUpdateStatus(row.original.ID, 'Pending')} title="Mark Pending" className={`p-1.5 rounded ${value === 'Pending' ? 'text-warning-500 bg-white shadow-sm' : 'text-slate-400 hover:text-warning-500'}`}><Icon icon="ph:clock-bold" className="w-4 h-4" /></button>
+                                <button onClick={() => handleUpdateStatus(row.original.ID, 'Cancelled')} title="Cancel Voucher" className={`p-1.5 rounded ${value === 'Cancelled' ? 'text-danger-500 bg-white shadow-sm' : 'text-slate-400 hover:text-danger-500'}`}><Icon icon="ph:prohibit-bold" className="w-4 h-4" /></button>
+                            </div>
+                        </div>
+                        {spotDisc > 0 && (
+                            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 leading-tight">
+                                Spot Discount: -Rs. {spotDisc.toLocaleString()}
+                                {row.original.DiscountReason ? ` • ${row.original.DiscountReason}` : ""}
+                            </div>
+                        )}
                     </div>
-                </div>
-            )
+                );
+            }
         },
         {
             Header: "Actions",
@@ -265,7 +276,10 @@ const Collections = () => {
                                     (v) => String(v.Status || '').toLowerCase() !== 'cancelled'
                                 );
                                 const grandConcession = activeVouchers.reduce(
-                                    (acc, v) => acc + parseFloat(v.ConcessionAmount || 0),
+                                    (acc, v) =>
+                                        acc +
+                                        parseFloat(v.ConcessionAmount || 0) +
+                                        parseFloat(v.SpotDiscount || 0),
                                     0
                                 );
                                 const grandNetPayable = activeVouchers.reduce(
@@ -273,7 +287,12 @@ const Collections = () => {
                                         acc +
                                         (v.PayableAmount !== undefined && v.PayableAmount !== null
                                             ? parseFloat(v.PayableAmount)
-                                            : parseFloat(v.TotalAmount || 0) - parseFloat(v.ConcessionAmount || 0)),
+                                            : Math.max(
+                                                  0,
+                                                  parseFloat(v.TotalAmount || 0) -
+                                                      parseFloat(v.ConcessionAmount || 0) -
+                                                      parseFloat(v.SpotDiscount || 0)
+                                              )),
                                     0
                                 );
 
@@ -311,10 +330,12 @@ const Collections = () => {
                                                     }
 
                                                     const voucherConcession = parseFloat(item.ConcessionAmount || 0);
+                                                    const voucherSpotDiscount = parseFloat(item.SpotDiscount || 0);
+                                                    const totalDiscount = voucherConcession + voucherSpotDiscount;
                                                     const voucherNetPayable =
                                                         item.PayableAmount !== undefined && item.PayableAmount !== null
                                                             ? parseFloat(item.PayableAmount)
-                                                            : Math.max(0, voucherSubtotal - voucherConcession);
+                                                            : Math.max(0, voucherSubtotal - totalDiscount);
 
                                                     renderedRows.push(
                                                         <tr key={i} className={`${isFirst ? 'bg-slate-50/20' : ''}`}>
@@ -345,11 +366,18 @@ const Collections = () => {
                                                             </td>
                                                             {isFirst && (
                                                                 <>
-                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top whitespace-nowrap">
-                                                                        {voucherConcession > 0 ? (
-                                                                            <span className="font-semibold text-emerald-600">
-                                                                                - Rs. {voucherConcession.toLocaleString()}
-                                                                            </span>
+                                                                    <td rowSpan={rowSpan} className="px-2 py-1.5 border border-slate-300 text-right align-top">
+                                                                        {totalDiscount > 0 ? (
+                                                                            <div>
+                                                                                <span className="font-semibold text-emerald-600 whitespace-nowrap">
+                                                                                    - Rs. {totalDiscount.toLocaleString()}
+                                                                                </span>
+                                                                                {voucherSpotDiscount > 0 && item.DiscountReason && (
+                                                                                    <div className="text-[8.5px] text-slate-500 leading-tight mt-0.5">
+                                                                                        {item.DiscountReason}
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
                                                                         ) : (
                                                                             <span className="text-slate-400">—</span>
                                                                         )}

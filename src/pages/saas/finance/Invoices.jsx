@@ -33,6 +33,8 @@ const Invoices = () => {
     // Voucher Creation State
     const [selectedFees, setSelectedFees] = useState([]); // [{ type, amount, months: [] }]
     const [voucherDate, setVoucherDate] = useState(moment().format("YYYY-MM-DD"));
+    const [spotDiscount, setSpotDiscount] = useState("");
+    const [discountReason, setDiscountReason] = useState("");
 
     // Modal for Voucher Preview
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -60,10 +62,30 @@ const Invoices = () => {
         fetchSessions();
     }, []);
 
-    const getDueMonthsFromDate = (startDateStr, feeType, paidFeeRows) => {
+    const getEarliestDateCap = (...dateCandidates) => {
+        let earliest = null;
+        for (const d of dateCandidates) {
+            if (!d) continue;
+            const m = moment(d);
+            if (!m.isValid()) continue;
+            if (!earliest || m.isBefore(earliest, "day")) {
+                earliest = m;
+            }
+        }
+        return earliest ? earliest.format("YYYY-MM-DD") : null;
+    };
+
+    const getDueMonthsFromDate = (startDateStr, feeType, paidFeeRows, endDateStr = null) => {
         if (!startDateStr) return [];
         const start = moment(startDateStr).startOf("month");
-        const end = moment().startOf("month");
+        const todayMonth = moment().startOf("month");
+        let end = todayMonth;
+        if (endDateStr) {
+            const capMonth = moment(endDateStr).startOf("month");
+            if (capMonth.isValid() && capMonth.isBefore(todayMonth, "month")) {
+                end = capMonth;
+            }
+        }
         if (!start.isValid() || start.isAfter(end)) return [];
 
         const isMultiYear = start.year() !== end.year();
@@ -89,6 +111,43 @@ const Invoices = () => {
             safety += 1;
         }
         return due;
+    };
+
+    const getSelectableMonthsForCharge = (charge) => {
+        const isCourseBased = charge?.source === "course" || charge?.source === "course_fee";
+        if (isCourseBased && charge.batchStartDate && charge.batchEndDate) {
+            const start = moment(charge.batchStartDate).startOf("month");
+            const end = moment(charge.batchEndDate).startOf("month");
+            if (start.isValid() && end.isValid() && !start.isAfter(end, "month")) {
+                const isMultiYear = start.year() !== end.year();
+                const cursor = start.clone();
+                const opts = [];
+                let safety = 0;
+                while (cursor.isSameOrBefore(end, "month") && safety < 36) {
+                    const monthName = cursor.format("MMMM");
+                    const year = cursor.year();
+                    const label = isMultiYear ? `${monthName} ${year}` : monthName;
+                    const alreadyPaid = paidFees.some(
+                        (pf) =>
+                            pf.FeeType === charge.FeeType &&
+                            (pf.Month === label || pf.Month === `${monthName} ${year}` || (!isMultiYear && pf.Month === monthName))
+                    );
+                    if (!alreadyPaid) {
+                        opts.push({ value: label, label });
+                    }
+                    cursor.add(1, "month");
+                    safety += 1;
+                }
+                const extraSelected = (charge.months || []).filter(
+                    (sm) => !opts.some((o) => o.value === sm.value)
+                );
+                return [...opts, ...extraSelected];
+            }
+        }
+        return [
+            ...months.filter((m) => !paidFees.some((pf) => pf.FeeType === charge.FeeType && pf.Month === m.value)),
+            ...(charge.months || []).filter((sm) => !months.some((m) => m.value === sm.value)),
+        ];
     };
 
     const handleSearchStudent = async () => {
@@ -123,6 +182,8 @@ const Invoices = () => {
                 source: "course",
                 courseTitle: c.CourseTitle,
                 batchName: c.BatchName,
+                batchStartDate: c.BatchStartDate || null,
+                batchEndDate: c.BatchEndDate || null,
                 enrolledAt: c.EnrolledAt,
             }));
 
@@ -134,9 +195,11 @@ const Invoices = () => {
                 IsOneTime: Boolean(bf.IsOneTime),
                 SubmissionFrom: bf.SubmissionFrom,
                 SubmissionTill: bf.SubmissionTill,
-                source: "course",
+                source: "course_fee",
                 courseTitle: `${bf.FeeType} — ${bf.CourseTitle}`,
                 batchName: bf.BatchName,
+                batchStartDate: bf.BatchStartDate || null,
+                batchEndDate: bf.BatchEndDate || null,
                 enrolledAt: st.AdmissionDate,
             }));
 
@@ -154,11 +217,19 @@ const Invoices = () => {
             let totalDueAmount = 0;
             const todayEnd = new Date();
             todayEnd.setHours(0, 0, 0, 0);
+            const isCancelled = String(st.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+            const cancelledCap = isCancelled && st.CancelledAt ? st.CancelledAt : null;
 
             allCharges.forEach((charge) => {
+                const isCourseBased = charge.source === "course" || charge.source === "course_fee";
                 if (isMonthlyCharge(charge)) {
-                    const startDate = st.AdmissionDate || (charge.source === "course" ? charge.enrolledAt : null);
-                    const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList);
+                    const startDate = isCourseBased
+                        ? (charge.batchStartDate || charge.enrolledAt || st.AdmissionDate)
+                        : st.AdmissionDate;
+                    const endCap = isCourseBased
+                        ? getEarliestDateCap(charge.batchEndDate, cancelledCap)
+                        : cancelledCap;
+                    const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList, endCap);
                     if (dueMonths.length > 0) {
                         autoSelected.push({ ...charge, months: dueMonths });
                         totalDueMonths += dueMonths.length;
@@ -243,6 +314,16 @@ const Invoices = () => {
         return lower.includes("monthly") || lower.startsWith("course fee:");
     };
 
+    const availableCharges = useMemo(() => {
+        const paidTypeSet = new Set(
+            (paidFees || []).map((pf) => String(pf.FeeType || "").toLowerCase()).filter(Boolean)
+        );
+        return (classFeeStructures || []).filter((fs) => {
+            if (isMonthlyCharge(fs)) return true;
+            return !paidTypeSet.has(String(fs.FeeType || "").toLowerCase());
+        });
+    }, [classFeeStructures, paidFees]);
+
     const calculation = useMemo(() => {
         let total = 0;
         selectedFees.forEach(f => {
@@ -254,14 +335,20 @@ const Invoices = () => {
             }
         });
         const concession = parseFloat(student?.ConcessionValue || 0);
-        const payable = Math.max(0, total - concession);
-        return { total, concession, payable };
-    }, [selectedFees, student]);
+        const afterConcession = Math.max(0, total - concession);
+        const parsedSpot = Math.max(0, parseFloat(spotDiscount || 0) || 0);
+        const appliedSpot = Math.min(afterConcession, parsedSpot);
+        const payable = Math.max(0, afterConcession - appliedSpot);
+        return { total, concession, spotDiscount: appliedSpot, maxSpotDiscount: afterConcession, payable };
+    }, [selectedFees, student, spotDiscount]);
 
     const handleGenerateVoucher = async () => {
         if (selectedFees.length === 0) return toast.warning("Select at least one fee type");
         if (selectedFees.some(f => isMonthlyCharge(f) && f.months.length === 0)) {
             return toast.warning("Select month(s) for Monthly Fee");
+        }
+        if (calculation.spotDiscount > 0 && !discountReason.trim()) {
+            return toast.warning("Please enter a reason for the on-the-spot discount");
         }
 
         try {
@@ -284,6 +371,8 @@ const Invoices = () => {
                     : (student.AcademicYearID || selectedYear?.value || selectedYear || null),
                 totalAmount: calculation.total,
                 concessionAmount: calculation.concession,
+                spotDiscount: calculation.spotDiscount,
+                discountReason: calculation.spotDiscount > 0 ? discountReason.trim() : null,
                 payableAmount: calculation.payable,
                 voucherDate: voucherDate || undefined,
                 items: items
@@ -297,6 +386,8 @@ const Invoices = () => {
             setStudent(null);
             setSelectedFees([]);
             setDuesSummary(null);
+            setSpotDiscount("");
+            setDiscountReason("");
             setVoucherDate(moment().format("YYYY-MM-DD"));
 
             // Fetch voucher for preview
@@ -353,9 +444,9 @@ const Invoices = () => {
                         setIsPreviewOpen(true);
                     }}
                     title="Print Voucher"
-                    className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-primary-600 hover:border-primary-300 transition-colors"
+                    className="h-10 w-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-300 hover:bg-primary-50/60 dark:hover:bg-primary-500/10 transition-colors"
                 >
-                    <Icon icon="ph:printer-bold" className="w-4 h-4" />
+                    <Icon icon="ph:printer-bold" className="w-5 h-5" />
                 </button>
             ),
         },
@@ -505,10 +596,10 @@ const Invoices = () => {
                                                 <Icon icon="ph:plus-circle-bold" className="text-emerald-500 w-4 h-4" />
                                                 Available Charges
                                             </h5>
-                                            <span className="text-xs text-slate-400">{classFeeStructures.length} items</span>
+                                            <span className="text-xs text-slate-400">{availableCharges.length} items</span>
                                         </div>
                                         <div className="grid grid-cols-1 gap-2 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
-                                            {classFeeStructures.map((fs) => {
+                                            {availableCharges.map((fs) => {
                                                 const isAdded = selectedFees.some((f) => f.FeeType === fs.FeeType);
                                                 return (
                                                     <button
@@ -532,13 +623,17 @@ const Invoices = () => {
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-1.5 flex-wrap">
                                                                     <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                                                                        {fs.source === "course" ? fs.courseTitle : fs.FeeType}
+                                                                        {fs.source === "course" || fs.source === "course_fee" ? fs.courseTitle : fs.FeeType}
                                                                     </span>
                                                                     {fs.source === "course_fee" ? (
                                                                         <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
                                                                             Batch
                                                                         </span>
-                                                                    ) : fs.source !== "course" && (
+                                                                    ) : fs.source === "course" ? (
+                                                                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300">
+                                                                            Course
+                                                                        </span>
+                                                                    ) : (
                                                                         <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                                                             Class
                                                                         </span>
@@ -554,7 +649,9 @@ const Invoices = () => {
                                                                         ? "Added to voucher"
                                                                         : Boolean(fs.IsOneTime) && fs.SubmissionTill
                                                                             ? `Submit till ${moment(fs.SubmissionTill).format("DD MMM YYYY")}`
-                                                                            : "Click to add"}
+                                                                            : (fs.source === "course" || fs.source === "course_fee") && fs.batchStartDate
+                                                                                ? `${fs.batchName ? `${fs.batchName} · ` : ""}${moment(fs.batchStartDate).format("DD MMM YYYY")}${fs.batchEndDate ? ` – ${moment(fs.batchEndDate).format("DD MMM YYYY")}` : ""}`
+                                                                                : "Click to add"}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -564,11 +661,13 @@ const Invoices = () => {
                                                     </button>
                                                 );
                                             })}
-                                            {classFeeStructures.length === 0 && (
+                                            {availableCharges.length === 0 && (
                                                 <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-                                                    {student.EnrollmentType === "course_only"
-                                                        ? "No enrolled courses found for this student. Set course fees under Accounts → Course Fees."
-                                                        : "No fee structures found for this class."}
+                                                    {classFeeStructures.length > 0
+                                                        ? "All one-time charges have already been paid."
+                                                        : student.EnrollmentType === "course_only"
+                                                            ? "No enrolled courses found for this student. Set course fees under Fee Setup → Course Fees."
+                                                            : "No fee structures found for this class."}
                                                 </div>
                                             )}
                                         </div>
@@ -597,7 +696,16 @@ const Invoices = () => {
                                                             <div>
                                                                 <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{f.FeeType}</div>
                                                                 {f.batchName && (
-                                                                    <div className="text-xs text-slate-500 dark:text-slate-400">{f.batchName}</div>
+                                                                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                                                                        {f.batchName}
+                                                                        {f.batchStartDate && (
+                                                                            <span className="text-slate-400">
+                                                                                {" · "}
+                                                                                {moment(f.batchStartDate).format("DD MMM YYYY")}
+                                                                                {f.batchEndDate ? ` – ${moment(f.batchEndDate).format("DD MMM YYYY")}` : ""}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
                                                                 )}
                                                                 <div className="text-xs text-slate-500 dark:text-slate-400">
                                                                     {monthly ? (
@@ -627,10 +735,7 @@ const Invoices = () => {
                                                             <Select
                                                                 label="Select Month(s)"
                                                                 isMulti
-                                                                options={[
-                                                                    ...months.filter(m => !paidFees.some(pf => pf.FeeType === f.FeeType && pf.Month === m.value)),
-                                                                    ...f.months.filter(sm => !months.some(m => m.value === sm.value)),
-                                                                ]}
+                                                                options={getSelectableMonthsForCharge(f)}
                                                                 value={f.months}
                                                                 onChange={(m) => handleMonthChange(f.FeeType, m)}
                                                                 className="text-xs"
@@ -676,7 +781,7 @@ const Invoices = () => {
                                         </span>
                                     </div>
                                     {selectedFees.map((f) => {
-                                        const monthly = isMonthlyFee(f.FeeType);
+                                        const monthly = isMonthlyCharge(f);
                                         const itemTotal = monthly ? parseFloat(f.Amount || 0) * f.months.length : parseFloat(f.Amount || 0);
                                         return (
                                             <div key={f.FeeType} className="flex justify-between items-start gap-3">
@@ -714,6 +819,51 @@ const Invoices = () => {
                                         - Rs. {calculation.concession.toLocaleString()}
                                     </span>
                                 </div>
+
+                                {/* On-the-Spot Discount (Voucher-only) */}
+                                {student && selectedFees.length > 0 && (
+                                    <div className="pt-2.5 mt-1 border-t border-dashed border-slate-200 dark:border-slate-800 space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                                <Icon icon="ph:tag-bold" className="w-3.5 h-3.5 text-amber-500" />
+                                                On-the-Spot Discount
+                                            </span>
+                                            {calculation.spotDiscount > 0 && (
+                                                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                                    - Rs. {calculation.spotDiscount.toLocaleString()}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <Textinput
+                                            type="number"
+                                            min="0"
+                                            max={calculation.maxSpotDiscount}
+                                            label="Discount Amount (Rs.)"
+                                            placeholder="0"
+                                            value={spotDiscount}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                if (val === "") {
+                                                    setSpotDiscount("");
+                                                    return;
+                                                }
+                                                const num = Math.max(0, parseFloat(val) || 0);
+                                                setSpotDiscount(String(Math.min(calculation.maxSpotDiscount, num)));
+                                            }}
+                                            icon="ph:currency-circle-dollar-bold"
+                                        />
+                                        {calculation.spotDiscount > 0 && (
+                                            <Textinput
+                                                label="Discount Reason *"
+                                                placeholder="e.g. Paid Rs. 1,300 on request"
+                                                value={discountReason}
+                                                onChange={(e) => setDiscountReason(e.target.value)}
+                                                icon="ph:note-pencil-bold"
+                                                required
+                                            />
+                                        )}
+                                    </div>
+                                )}
 
                                 <div className="pt-3 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
                                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Net Payable</span>

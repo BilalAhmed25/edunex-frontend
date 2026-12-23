@@ -14,6 +14,26 @@ import ReportViewer from "@/components/ui/ReportViewer";
 import EnrollmentReceipt from "@/components/ui/EnrollmentReceipt";
 import { toast } from "@/components/ui/NotificationCenter";
 
+const toDateInputValue = (val) => {
+    if (!val) return "";
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s.split("T")[0] || "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+};
+
+const formatBatchDate = (val) => {
+    const ymd = toDateInputValue(val);
+    if (!ymd) return "";
+    const [y, m, d] = ymd.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
 const toMinutes = (t) => {
     if (!t) return null;
     const parts = String(t).slice(0, 5).split(":").map(Number);
@@ -438,8 +458,8 @@ const ExtraCourses = () => {
         setBatchForm({
             batchName: batch.BatchName || "",
             instructorID: batch.InstructorID ? String(batch.InstructorID) : "",
-            startDate: batch.StartDate ? String(batch.StartDate).split("T")[0] : "",
-            endDate: batch.EndDate ? String(batch.EndDate).split("T")[0] : "",
+            startDate: toDateInputValue(batch.StartDate),
+            endDate: toDateInputValue(batch.EndDate),
             startTime: batch.StartTime ? String(batch.StartTime).slice(0, 5) : "",
             endTime: batch.EndTime ? String(batch.EndTime).slice(0, 5) : "",
             schedule: batch.Schedule || "",
@@ -1271,19 +1291,68 @@ const ExtraCourses = () => {
                                                 <h4 className="text-base font-bold text-slate-900 dark:text-white mb-0">
                                                     {b.BatchName}
                                                 </h4>
-                                                <Badge label={b.Status} className={statusBadgeStyle(b.Status)} />
+                                                <Badge
+                                                    label={b.Status}
+                                                    className={`${statusBadgeStyle(b.Status)} tracking-normal font-semibold`}
+                                                />
                                             </div>
-                                            <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
-                                                {b.InstructorName && <span>Instructor: {b.InstructorName}</span>}
-                                                {b.StartTime && b.EndTime && (
-                                                    <span>
-                                                        Timing:{" "}
-                                                        <strong>
-                                                            {formatTime12(b.StartTime)} – {formatTime12(b.EndTime)}
-                                                        </strong>
-                                                    </span>
-                                                )}
-                                                {b.Schedule && <span>Schedule: {b.Schedule}</span>}
+                                            {(() => {
+                                                const line1 = [];
+                                                if (b.InstructorName) {
+                                                    line1.push(<span key="inst">Instructor: {b.InstructorName}</span>);
+                                                }
+                                                if (b.StartDate || b.EndDate) {
+                                                    line1.push(
+                                                        <span key="dur">
+                                                            Duration:{" "}
+                                                            <strong>
+                                                                {b.StartDate ? formatBatchDate(b.StartDate) : "—"}
+                                                                {" – "}
+                                                                {b.EndDate ? formatBatchDate(b.EndDate) : "—"}
+                                                            </strong>
+                                                        </span>
+                                                    );
+                                                }
+                                                const line2 = [];
+                                                if (b.StartTime && b.EndTime) {
+                                                    line2.push(
+                                                        <span key="time">
+                                                            Timing:{" "}
+                                                            <strong>
+                                                                {formatTime12(b.StartTime)} – {formatTime12(b.EndTime)}
+                                                            </strong>
+                                                        </span>
+                                                    );
+                                                }
+                                                if (b.Schedule) {
+                                                    line2.push(<span key="sched">Schedule: {b.Schedule}</span>);
+                                                }
+                                                return (
+                                                    <>
+                                                        {line1.length > 0 && (
+                                                            <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                                {line1.map((item, idx) => (
+                                                                    <React.Fragment key={item.key}>
+                                                                        {idx > 0 && <span className="text-slate-300 dark:text-slate-600">•</span>}
+                                                                        {item}
+                                                                    </React.Fragment>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                        {line2.length > 0 && (
+                                                            <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                                {line2.map((item, idx) => (
+                                                                    <React.Fragment key={item.key}>
+                                                                        {idx > 0 && <span className="text-slate-300 dark:text-slate-600">•</span>}
+                                                                        {item}
+                                                                    </React.Fragment>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                );
+                                            })()}
+                                            <div className="text-xs text-slate-500">
                                                 {Number(b.EnrolledCount || 0) > 0 ? (
                                                     <button
                                                         type="button"
@@ -1302,13 +1371,15 @@ const ExtraCourses = () => {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEnrollStudent(activeCourse, b.ID, "batches")}
-                                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
-                                            >
-                                                Enroll Student
-                                            </button>
+                                            {String(b.Status || "").toLowerCase() !== "completed" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEnrollStudent(activeCourse, b.ID, "batches")}
+                                                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                                >
+                                                    Enroll Student
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
                                                 onClick={() => openEditBatch(b)}
@@ -1368,17 +1439,6 @@ const ExtraCourses = () => {
                             onChange={(e) => setBatchForm({ ...batchForm, endTime: e.target.value })}
                         />
                     </div>
-                    {batchForm.startTime && batchForm.endTime && toMinutes(batchForm.endTime) > toMinutes(batchForm.startTime) && (
-                        <div className="text-xs text-slate-500 flex items-center gap-1.5 -mt-2 pl-1">
-                            <Icon icon="ph:timer-bold" className="text-primary-500" />
-                            <span>
-                                Batch Timing:{" "}
-                                <strong className="text-slate-700 dark:text-slate-200">
-                                    {formatTime12(batchForm.startTime)} – {formatTime12(batchForm.endTime)}
-                                </strong>
-                            </span>
-                        </div>
-                    )}
                     <div>
                         <Select
                             label="Instructor (optional)"

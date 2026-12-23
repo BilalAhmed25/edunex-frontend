@@ -23,7 +23,9 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
             : isLandscape
                 ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
                 : "w-[210mm] min-w-[210mm] min-h-[297mm]";
-    const formatLabel = `${format.toUpperCase()} ${isLandscape ? "Landscape" : "Portrait"} (${isLandscape ? `${dims.mmH} × ${dims.mmW}` : `${dims.mmW} × ${dims.mmH}`})`;
+    const printWidthMm = isLandscape ? dims.mmH : dims.mmW;
+    const printHeightMm = isLandscape ? dims.mmW : dims.mmH;
+    const formatLabel = `${format.toUpperCase()} ${isLandscape ? "Landscape" : "Portrait"} (${printWidthMm} × ${printHeightMm})`;
 
     const reportRef = useRef(null);
     const previewContainerRef = useRef(null);
@@ -61,9 +63,9 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
             if (ro) ro.disconnect();
             window.removeEventListener("resize", updateScale);
         };
-    }, [children]);
+    }, [children, pageWidthPx, pageHeightPx]);
 
-    // High-quality print handler (exact A4)
+    // High-quality print handler (exact page format & orientation)
     const handlePrint = useReactToPrint({
         contentRef: reportRef,
         documentTitle: title,
@@ -77,13 +79,13 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
         },
         pageStyle: `
             @page {
-                size: A4 portrait;
+                size: ${format.toUpperCase()} ${isLandscape ? "landscape" : "portrait"};
                 margin: 0;
             }
             @media print {
                 html, body {
-                    width: 210mm;
-                    height: 297mm;
+                    width: ${printWidthMm};
+                    height: ${printHeightMm};
                     margin: 0 !important;
                     padding: 0 !important;
                     -webkit-print-color-adjust: exact !important;
