@@ -35,16 +35,26 @@ const Payroll = () => {
 
             const initialized = data.map(s => {
                 const basic = parseFloat(s.BasicSalary) || 0;
-                const pres = parseInt(s.attendance?.Present || 0);
-                const late = parseInt(s.attendance?.Late || 0);
-                const half = parseInt(s.attendance?.HalfDay || 0);
+                const scheduledDays = parseInt(s.ScheduledDays || s.attendance?.ScheduledDays || monthDays, 10) || monthDays;
+                const pres = parseInt(s.attendance?.Present || 0, 10);
+                const late = parseInt(s.attendance?.Late || 0, 10);
+                const half = parseInt(s.attendance?.HalfDay || 0, 10);
+                const holiday = parseInt(s.HolidayDays || s.attendance?.Holiday || 0, 10);
 
-                const attendanceSalary = monthDays > 0 ?
-                    Math.round((basic / monthDays) * (pres + late + (half * 0.5))) : 0;
+                const effectivePaid = Math.min(scheduledDays, pres + late + half * 0.5 + holiday);
+                const attendanceSalary =
+                    s.CalculatedAttendanceSalary !== undefined
+                        ? parseFloat(s.CalculatedAttendanceSalary) || 0
+                        : scheduledDays > 0
+                            ? Math.round((basic / scheduledDays) * effectivePaid)
+                            : 0;
 
                 return {
                     ...s,
                     BasicSalary: basic,
+                    ScheduledDays: scheduledDays,
+                    HolidayDays: holiday,
+                    EffectivePaidDays: effectivePaid,
                     AttendanceSalary: attendanceSalary,
                 };
             });
@@ -156,7 +166,11 @@ const Payroll = () => {
             NetSalary: record.Status === 'Paid' ? record.SavedNetSalary : (record.AttendanceSalary + record.Bonus - record.Deductions),
             PresentDays: record.attendance.Present,
             LateDays: record.attendance.Late,
-            HalfDays: record.attendance.HalfDay
+            HalfDays: record.attendance.HalfDay,
+            AbsentDays: record.attendance.Absent,
+            HolidayDays: record.HolidayDays || record.attendance.Holiday || 0,
+            ScheduledDays: record.ScheduledDays || record.attendance.ScheduledDays || monthDays,
+            EffectivePaidDays: record.EffectivePaidDays || record.attendance.EffectivePaidDays || 0,
         };
         setActiveReceipt(receiptData);
         setIsReceiptOpen(true);
@@ -199,18 +213,23 @@ const Payroll = () => {
             Header: "Attendance Summary",
             accessor: "attendance",
             Cell: ({ value }) => {
-                const effective = value.Present + value.Late + (value.HalfDay * 0.5);
-                const percentage = monthDays > 0 ? Math.min(100, Math.round((effective / monthDays) * 100)) : 0;
-                const presentPct = monthDays > 0 ? (value.Present / monthDays) * 100 : 0;
-                const latePct = monthDays > 0 ? (value.Late / monthDays) * 100 : 0;
-                const halfPct = monthDays > 0 ? ((value.HalfDay * 0.5) / monthDays) * 100 : 0;
-                const absentPct = monthDays > 0 ? (value.Absent / monthDays) * 100 : 0;
+                const scheduled = value.ScheduledDays || monthDays;
+                const holiday = value.Holiday || 0;
+                const effective = value.EffectivePaidDays !== undefined
+                    ? value.EffectivePaidDays
+                    : Math.min(scheduled, value.Present + value.Late + (value.HalfDay * 0.5) + holiday);
+                const percentage = scheduled > 0 ? Math.min(100, Math.round((effective / scheduled) * 100)) : 0;
+                const presentPct = scheduled > 0 ? (value.Present / scheduled) * 100 : 0;
+                const holidayPct = scheduled > 0 ? (holiday / scheduled) * 100 : 0;
+                const latePct = scheduled > 0 ? (value.Late / scheduled) * 100 : 0;
+                const halfPct = scheduled > 0 ? ((value.HalfDay * 0.5) / scheduled) * 100 : 0;
+                const absentPct = scheduled > 0 ? (value.Absent / scheduled) * 100 : 0;
 
                 return (
-                    <div className="min-w-[200px] py-1">
+                    <div className="min-w-[215px] py-1">
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-                                {effective} <span className="font-normal text-slate-400">/ {monthDays} days</span>
+                                {effective} <span className="font-normal text-slate-400">/ {scheduled} sched. days</span>
                             </span>
                             <span
                                 className={`text-xs font-bold ${
@@ -228,6 +247,9 @@ const Payroll = () => {
                         <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-2">
                             {presentPct > 0 && (
                                 <div className="h-full bg-emerald-500" style={{ width: `${presentPct}%` }} title={`Present: ${value.Present}`} />
+                            )}
+                            {holidayPct > 0 && (
+                                <div className="h-full bg-sky-400" style={{ width: `${holidayPct}%` }} title={`Paid Holidays: ${holiday}`} />
                             )}
                             {latePct > 0 && (
                                 <div className="h-full bg-amber-400" style={{ width: `${latePct}%` }} title={`Late: ${value.Late}`} />
@@ -269,6 +291,15 @@ const Payroll = () => {
                                 </span>
                                 <span className="font-semibold text-slate-800 dark:text-slate-100">{value.HalfDay}</span>
                             </div>
+                            {holiday > 0 && (
+                                <div className="col-span-2 flex items-center justify-between gap-1 pt-0.5 border-t border-slate-100 dark:border-slate-800 mt-0.5">
+                                    <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
+                                        <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
+                                        Paid Holidays
+                                    </span>
+                                    <span className="font-semibold text-sky-700 dark:text-sky-300">{holiday}</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 );

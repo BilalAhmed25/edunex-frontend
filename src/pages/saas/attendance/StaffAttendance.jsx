@@ -7,6 +7,21 @@ import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
 import Textinput from "@/components/ui/Textinput";
 import SkeletonTable from "@/components/skeleton/Table";
+import moment from "moment";
+
+const parseAvailabilityDays = (raw) => {
+    if (!raw) return [];
+    let list = raw;
+    if (typeof raw === "string") {
+        try {
+            list = JSON.parse(raw);
+        } catch {
+            return [];
+        }
+    }
+    if (!Array.isArray(list)) return [];
+    return list.map((slot) => slot?.day).filter(Boolean);
+};
 
 const StaffAttendance = () => {
     const [staffList, setStaffList] = useState([]);
@@ -14,6 +29,24 @@ const StaffAttendance = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
+    const [dayHolidays, setDayHolidays] = useState([]);
+    const [scheduleConfig, setScheduleConfig] = useState(null);
+    const [hiddenUnavailableCount, setHiddenUnavailableCount] = useState(0);
+
+    const selectedWeekday = useMemo(
+        () => (selectedDate ? moment(selectedDate, "YYYY-MM-DD").format("dddd") : ""),
+        [selectedDate]
+    );
+
+    const isOffDay = useMemo(() => {
+        if (!selectedWeekday) return false;
+        if (scheduleConfig?.days) {
+            return scheduleConfig.days[selectedWeekday]?.status === "off";
+        }
+        return selectedWeekday === "Sunday";
+    }, [scheduleConfig, selectedWeekday]);
+
+    const isBlockedDate = isOffDay || dayHolidays.length > 0;
 
     const statusOptions = [
         { label: "Present", value: "Present", color: "bg-success-500", text: "text-success-500" },
@@ -25,12 +58,25 @@ const StaffAttendance = () => {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [staffRes, attRes] = await Promise.all([
+            const [staffRes, attRes, holRes, schRes] = await Promise.all([
                 get("/users/staff"),
-                get(`/activity/staff-attendance?date=${selectedDate}`)
+                get(`/activity/staff-attendance?date=${selectedDate}`),
+                get(`/activity/holidays?date=${selectedDate}`).catch(() => ({ data: [] })),
+                get("/users/school/profile").catch(() => ({ data: null })),
             ]);
 
-            setStaffList(staffRes.data || []);
+            if (schRes?.data?.ScheduleConfig) {
+                let parsed = schRes.data.ScheduleConfig;
+                if (typeof parsed === "string") {
+                    try { parsed = JSON.parse(parsed); } catch { parsed = null; }
+                }
+                setScheduleConfig(parsed);
+            }
+
+            const relevantHolidays = (Array.isArray(holRes?.data) ? holRes.data : []).filter((h) =>
+                ["all", "teachers"].includes(h.TargetType)
+            );
+            setDayHolidays(relevantHolidays);
 
             // Map existing attendance
             const attMap = {};
@@ -38,9 +84,31 @@ const StaffAttendance = () => {
                 attMap[record.StaffID] = { status: record.Status, remarks: record.Remarks };
             });
 
+            const weekday = moment(selectedDate, "YYYY-MM-DD").format("dddd");
+            let unavailableHidden = 0;
+
+            // Exclude Left/Terminated staff AND staff not available on the selected weekday
+            // (unless they already have an attendance record on this date)
+            const activeAndAvailable = (staffRes.data || []).filter((s) => {
+                const empStatus = s.EmploymentStatus || "Active";
+                if (empStatus === "Left" || empStatus === "Terminated") {
+                    return Boolean(attMap[s.ID]);
+                }
+                const availDays = parseAvailabilityDays(s.Availability);
+                if (availDays.length > 0 && !availDays.includes(weekday)) {
+                    if (attMap[s.ID]) return true;
+                    unavailableHidden += 1;
+                    return false;
+                }
+                return true;
+            });
+
+            setHiddenUnavailableCount(unavailableHidden);
+            setStaffList(activeAndAvailable);
+
             // Default to null (Unmarked) for new ones if not specified
             const finalData = {};
-            staffRes?.data?.forEach(s => {
+            activeAndAvailable.forEach(s => {
                 finalData[s.ID] = attMap[s.ID] || { status: null, remarks: "" };
             });
 
@@ -217,7 +285,8 @@ const StaffAttendance = () => {
 
                     <button
                         onClick={handleMarkAllPresent}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 border border-primary-500 text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/5 px-6 py-2.5 rounded-lg text-sm transition-all"
+                        disabled={isBlockedDate || loading || staffList.length === 0}
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 border border-primary-500 text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/5 disabled:opacity-40 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg text-sm transition-all"
                     >
                         <Icon icon="ph:check-all-bold" className="w-5 h-5" />
                         Mark All Present
@@ -225,8 +294,8 @@ const StaffAttendance = () => {
 
                     <button
                         onClick={handleSave}
-                        disabled={saving}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-600 disabled:bg-slate-300 text-white px-8 py-2.5 rounded-lg text-sm shadow-lg shadow-primary-500/25 transition-all active:scale-95"
+                        disabled={saving || isBlockedDate || staffList.length === 0}
+                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-8 py-2.5 rounded-lg text-sm shadow-lg shadow-primary-500/25 transition-all active:scale-95"
                     >
                         {saving ? (
                             <Icon icon="ph:spinner-gap-bold" className="w-5 h-5 animate-spin" />
@@ -240,9 +309,35 @@ const StaffAttendance = () => {
                 </div>
             </div>
 
-            {/* Table */}
+            {/* Availability Filter Info */}
+            {!isBlockedDate && !loading && hiddenUnavailableCount > 0 && (
+                <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <Icon icon="ph:calendar-check-duotone" className="w-4 h-4 text-primary-500 shrink-0" />
+                    <span>
+                        Showing <strong>{staffList.length}</strong> staff scheduled for <strong>{selectedWeekday}</strong> ({hiddenUnavailableCount} staff member{hiddenUnavailableCount > 1 ? "s" : ""} not available on {selectedWeekday} hidden).
+                    </span>
+                </div>
+            )}
+
+            {/* Table or Blocked Notice */}
             {loading ? (
                 <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-2xl"><SkeletonTable count={8} /></div>
+            ) : isBlockedDate ? (
+                <div className="p-12 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/35 text-center space-y-2.5">
+                    <div className="h-14 w-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <Icon icon={isOffDay ? "ph:calendar-x-duotone" : "ph:calendar-star-duotone"} className="w-8 h-8" />
+                    </div>
+                    <h4 className="text-base font-bold text-amber-900 dark:text-amber-200 mb-0">
+                        {isOffDay
+                            ? `Institute Off Day (${selectedWeekday})`
+                            : `Declared Holiday: ${dayHolidays.map((h) => h.Title).join(" • ")}`}
+                    </h4>
+                    <p className="text-xs text-amber-800/80 dark:text-amber-300/80 max-w-md mx-auto mb-0">
+                        {isOffDay
+                            ? `Attendance cannot be marked on ${selectedWeekday} because it is configured as an institute off day. Please select a working date.`
+                            : "Attendance cannot be marked on a declared holiday. Payroll automatically counts this as a paid holiday for scheduled staff."}
+                    </p>
+                </div>
             ) : (
                 <div className="overflow-hidden border dark:border-[#2f3336] rounded-2xl bg-white dark:bg-[#111111] shadow-sm">
                     <DataTable

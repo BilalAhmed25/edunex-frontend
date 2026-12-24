@@ -41,6 +41,7 @@ const Collections = lazy(() => import("./pages/saas/finance/Collections"));
 const Payments = lazy(() => import("./pages/saas/finance/Payments"));
 const GeneralLedger = lazy(() => import("./pages/saas/finance/GeneralLedger"));
 const Payroll = lazy(() => import("./pages/saas/finance/Payroll"));
+const SalaryManagement = lazy(() => import("./pages/saas/finance/SalaryManagement"));
 
 // ── Settings ───────────────────────────────────────────────────────────────
 const SchoolProfile = lazy(() => import("./pages/saas/settings/SchoolProfile"));
@@ -165,6 +166,7 @@ function App() {
           <Route path="finance/collections" element={<Collections />} />
           <Route path="finance/payments" element={<Payments />} />
           <Route path="finance/general-ledger" element={<GeneralLedger />} />
+          <Route path="finance/salaries" element={<SalaryManagement />} />
           <Route path="finance/payroll" element={<Payroll />} />
 
           {/* Settings */}

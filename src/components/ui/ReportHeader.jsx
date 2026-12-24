@@ -3,7 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { get } from "@/lib/apiClient";
 import BrandLogo from "@/assets/images/logo/logo.png";
 
-const ReportHeader = ({ school: schoolProp = null, compact = false, className = "", qrValue = null, qrLabel = "" }) => {
+const ReportHeader = ({ school: schoolProp = null, compact = false, className = "", logoClassName = "", qrValue = null, qrLabel = "" }) => {
     const [fetchedSchool, setFetchedSchool] = useState(null);
 
     useEffect(() => {
@@ -37,7 +37,7 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
                 alt={schoolName}
                 crossOrigin="anonymous"
                 className={`h-auto object-contain object-left shrink-0 ${
-                    compact ? "w-28 max-h-16" : "w-44 max-h-28"
+                    logoClassName || (compact ? "w-28 max-h-16" : "w-44 max-h-28")
                 }`}
             />
             <div className={`min-w-0 flex-1 text-left ${compact ? "space-y-0.5" : "space-y-1"}`}>

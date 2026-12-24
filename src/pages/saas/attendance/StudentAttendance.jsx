@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/utils";
 import Modal from "@/components/ui/Modal";
 import Checkbox from "@/components/ui/Checkbox";
 import Tooltip from "@/components/ui/Tooltip";
+import moment from "moment";
 
 import { useSelector } from "react-redux";
 
@@ -49,6 +50,8 @@ const StudentAttendance = () => {
     });
 
     const [selectedStudents, setSelectedStudents] = useState(new Set());
+    const [dayHolidays, setDayHolidays] = useState([]);
+    const [scheduleConfig, setScheduleConfig] = useState(null);
 
     // Filters
     const [filters, setFilters] = useState({
@@ -63,11 +66,20 @@ const StudentAttendance = () => {
     const fetchMetadata = async () => {
         try {
             setLoading(true);
-            const [clsRes, sessRes, coursesRes] = await Promise.all([
+            const [clsRes, sessRes, coursesRes, schRes] = await Promise.all([
                 get("/academic/classes"),
                 get("/academic/years"),
-                get("/courses").catch(() => ({ data: [] }))
+                get("/courses").catch(() => ({ data: [] })),
+                get("/users/school/profile").catch(() => ({ data: null })),
             ]);
+
+            if (schRes?.data?.ScheduleConfig) {
+                let parsed = schRes.data.ScheduleConfig;
+                if (typeof parsed === "string") {
+                    try { parsed = JSON.parse(parsed); } catch { parsed = null; }
+                }
+                setScheduleConfig(parsed);
+            }
 
             let fetchedClasses = clsRes?.data || [];
             let fetchedYears = sessRes?.data || [];
@@ -115,6 +127,41 @@ const StudentAttendance = () => {
     useEffect(() => {
         fetchMetadata();
     }, []);
+
+    useEffect(() => {
+        if (!filters.date) {
+            setDayHolidays([]);
+            return;
+        }
+        get(`/activity/holidays?date=${filters.date}`)
+            .then((res) => {
+                const list = Array.isArray(res?.data) ? res.data : [];
+                const relevant = list.filter((h) => {
+                    if (h.TargetType === "all" || h.TargetType === "all_students") return true;
+                    if (mode === "class" && h.TargetType === "class" && Number(h.ClassID) === Number(filters.classID)) return true;
+                    if (mode === "course" && h.TargetType === "course" && Number(h.CourseID) === Number(filters.courseID)) return true;
+                    if (mode === "course" && h.TargetType === "batch" && Number(h.BatchID) === Number(filters.batchID)) return true;
+                    return false;
+                });
+                setDayHolidays(relevant);
+            })
+            .catch(() => setDayHolidays([]));
+    }, [filters.date, filters.classID, filters.courseID, filters.batchID, mode]);
+
+    const selectedWeekday = useMemo(
+        () => (filters.date ? moment(filters.date, "YYYY-MM-DD").format("dddd") : ""),
+        [filters.date]
+    );
+
+    const isOffDay = useMemo(() => {
+        if (!selectedWeekday) return false;
+        if (scheduleConfig?.days) {
+            return scheduleConfig.days[selectedWeekday]?.status === "off";
+        }
+        return selectedWeekday === "Sunday";
+    }, [scheduleConfig, selectedWeekday]);
+
+    const isBlockedDate = isOffDay || dayHolidays.length > 0;
 
     const isBoardReady = mode === "course"
         ? Boolean(filters.courseID && filters.batchID)
@@ -400,7 +447,7 @@ const StudentAttendance = () => {
                                 icon="ph:checks-bold"
                                 className="bg-primary-500 text-white btn-sm w-full"
                                 onClick={() => handleMarkAll("Present")}
-                                disabled={loading || attendanceData.length === 0}
+                                disabled={loading || isBlockedDate || attendanceData.length === 0}
                             />
                         </div>
                     </Card>
@@ -408,7 +455,25 @@ const StudentAttendance = () => {
 
                 {/* Main Content Board */}
                 <div className="lg:col-span-3 min-w-0 space-y-6">
-                    {!isBoardReady ? (
+                    {isBlockedDate ? (
+                        <div className="flex flex-col items-center justify-center p-16 text-center space-y-3 bg-amber-50/70 dark:bg-amber-500/10 rounded-2xl border border-amber-300/80 dark:border-amber-500/35">
+                            <div className="h-14 w-14 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <Icon icon={isOffDay ? "ph:calendar-x-duotone" : "ph:calendar-star-duotone"} className="w-8 h-8" />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-amber-900 dark:text-amber-200 mb-1">
+                                    {isOffDay
+                                        ? `Institute Off Day (${selectedWeekday})`
+                                        : `Declared Holiday: ${dayHolidays.map((h) => h.Title).join(" • ")}`}
+                                </h3>
+                                <p className="text-xs text-amber-800/80 dark:text-amber-300/80 max-w-md mx-auto mb-0">
+                                    {isOffDay
+                                        ? `Attendance cannot be marked on ${selectedWeekday} because it is an institute off day. Please select a working date.`
+                                        : "Attendance cannot be marked on a declared holiday. Please select a working date."}
+                                </p>
+                            </div>
+                        </div>
+                    ) : !isBoardReady ? (
                         <div className="flex flex-col items-center justify-center p-20 text-center space-y-4 bg-white dark:bg-[#111111] rounded-xl border dark:border-[#2f3336]">
                             <Icon icon="ph:users-three-duotone" className="text-6xl text-primary-500/30" />
                             <div>

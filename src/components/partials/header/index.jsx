@@ -101,8 +101,8 @@ const Header = () => {
                                             alt={school.Name || "Institute"}
                                             className={
                                                 isCollapsedDesktop
-                                                    ? "h-9 w-9 object-contain shrink-0"
-                                                    : "h-10 max-w-[68px] w-auto object-contain object-left shrink-0"
+                                                    ? "h-9 w-9 object-contain shrink-0 mix-blend-multiply dark:mix-blend-normal"
+                                                    : "h-10 max-w-[68px] w-auto object-contain object-left shrink-0 mix-blend-multiply dark:mix-blend-normal"
                                             }
                                         />
                                     ) : (

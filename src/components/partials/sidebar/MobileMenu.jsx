@@ -95,7 +95,7 @@ const MobileMenu = ({ className = "custom-class" }) => {
                       <img
                         src={school.LogoUrl}
                         alt={school.Name || "Institute"}
-                        className="h-9 max-w-[60px] w-auto object-contain shrink-0"
+                        className="h-9 max-w-[60px] w-auto object-contain shrink-0 mix-blend-multiply dark:mix-blend-normal"
                       />
                     ) : (
                       <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">
@@ -113,8 +113,8 @@ const MobileMenu = ({ className = "custom-class" }) => {
                   </>
                 )
               ) : (
-                <div className={`logo-icon rounded-lg overflow-hidden ${isDark || isSemiDark ? "bg-white px-1.5 py-1" : ""}`}>
-                  <img src={BrandLogo} alt="Edunex" className="h-[38px] w-auto object-contain" />
+                <div className="logo-icon overflow-hidden">
+                  <img src={BrandLogo} alt="Edunex" className="h-[38px] w-auto object-contain mix-blend-multiply dark:mix-blend-normal" />
                 </div>
               )}
             </div>

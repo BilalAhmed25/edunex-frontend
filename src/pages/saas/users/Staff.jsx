@@ -577,9 +577,6 @@ const Staff = () => {
     const [roles, setRoles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isOpen, setIsOpen] = useState(false);
-    const [isSalaryOpen, setIsSalaryOpen] = useState(false);
-    const [selectedStaff, setSelectedStaff] = useState(null);
-    const [salaryHistory, setSalaryHistory] = useState([]);
     const [schoolInfo, setSchoolInfo] = useState({ startTime: "08:00", endTime: "14:00", scheduleConfig: null });
 
     // Form States
@@ -591,6 +588,14 @@ const Staff = () => {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [deleting, setDeleting] = useState(false);
+    const [empStatusModalOpen, setEmpStatusModalOpen] = useState(false);
+    const [empStatusTarget, setEmpStatusTarget] = useState(null);
+    const [empStatusForm, setEmpStatusForm] = useState({
+        employmentStatus: "Left",
+        statusDate: new Date().toISOString().split("T")[0],
+        reason: "",
+    });
+    const [savingEmpStatus, setSavingEmpStatus] = useState(false);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -601,11 +606,6 @@ const Staff = () => {
         designation: "",
         joiningDate: new Date().toISOString().split('T')[0],
         availability: []
-    });
-
-    const [salaryData, setSalaryData] = useState({
-        amount: "",
-        notes: ""
     });
 
     const handleChange = (e) => {
@@ -646,42 +646,60 @@ const Staff = () => {
         fetchData();
     }, []);
 
-    const handleSalaryClick = async (staff) => {
-        setSelectedStaff(staff);
-        setIsSalaryOpen(true);
-        try {
-            const res = await get(`/users/staff/salaries/${staff.ID}`);
-            if (res?.data) setSalaryHistory(res.data);
-        } catch (err) {
-            toast.error("Failed to load salary history");
-        }
+    const openEmploymentStatusModal = (staff) => {
+        const currentEmp = staff.EmploymentStatus || "Active";
+        setEmpStatusTarget(staff);
+        setEmpStatusForm({
+            employmentStatus: currentEmp === "Active" ? "Left" : "Active",
+            statusDate: staff.EmploymentStatusDate
+                ? String(staff.EmploymentStatusDate).slice(0, 10)
+                : new Date().toISOString().split("T")[0],
+            reason: currentEmp === "Active" ? "" : (staff.EmploymentStatusReason || ""),
+        });
+        setEmpStatusModalOpen(true);
     };
 
-    const onSalarySubmit = async (e) => {
+    const handleSaveEmploymentStatus = async (e) => {
         e.preventDefault();
+        if (!empStatusTarget) return;
+        if (empStatusForm.employmentStatus !== "Active" && !empStatusForm.reason.trim()) {
+            return toast.warning(`Please enter a reason for marking as ${empStatusForm.employmentStatus}`);
+        }
         try {
-            await post("/users/staff/salaries", {
-                staffID: selectedStaff.ID,
-                amount: salaryData.amount,
-                notes: salaryData.notes
+            setSavingEmpStatus(true);
+            await put(`/users/staff/${empStatusTarget.ID}/employment-status`, {
+                employmentStatus: empStatusForm.employmentStatus,
+                statusDate: empStatusForm.statusDate,
+                reason: empStatusForm.reason.trim(),
             });
-            toast.success("Salary updated");
-            setIsSalaryOpen(false);
-            setSalaryData({ amount: "", notes: "" });
+            toast.success(
+                empStatusForm.employmentStatus === "Active"
+                    ? `${empStatusTarget.FirstName} reactivated`
+                    : `${empStatusTarget.FirstName} marked as ${empStatusForm.employmentStatus}`
+            );
+            setEmpStatusModalOpen(false);
+            setEmpStatusTarget(null);
             fetchData();
         } catch (err) {
-            toast.error("Failed to update salary");
+            toast.error(err?.response?.data || "Failed to update employment status");
+        } finally {
+            setSavingEmpStatus(false);
         }
     };
 
     const toggleStaffStatus = async (staff) => {
+        const empStatus = staff.EmploymentStatus || "Active";
+        if (empStatus === "Left" || empStatus === "Terminated") {
+            toast.info(`This staff member is marked as ${empStatus}. Reactivate employment status first.`);
+            return;
+        }
         const newStatus = staff.Status === 'active' ? 'inactive' : 'active';
         try {
             await post("/users/update-employee-status", { empID: staff.UserID, status: newStatus });
             toast.success(`Staff ${newStatus}d`);
             fetchData();
         } catch (err) {
-            toast.error("Status update failed");
+            toast.error(err?.response?.data || "Status update failed");
         }
     };
 
@@ -775,56 +793,86 @@ const Staff = () => {
             )
         },
         {
-            Header: "Salary",
-            accessor: "Salary",
-            Cell: ({ value, row }) => (
-                <div
-                    onClick={() => handleSalaryClick(row.original)}
-                    className="cursor-pointer group flex flex-col"
-                >
-                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        PKR {value?.toLocaleString() || "0.00"}
-                    </span>
-                    <span className="text-xs font-normal text-primary-600 dark:text-primary-400 group-hover:underline flex items-center gap-1">
-                        <Icon icon="heroicons-outline:clock" className="w-3.5 h-3.5" /> History
-                    </span>
-                </div>
-            )
-        },
-        {
             Header: "Status",
             accessor: "Status",
-            Cell: ({ value, row }) => (
-                <button
-                    onClick={() => toggleStaffStatus(row.original)}
-                    className="cursor-pointer hover:opacity-80 transition-all active:scale-95"
-                >
-                    <Badge
-                        label={value}
-                        className={`text-xs font-medium ${value === 'active' ? "badge-soft-success" : "badge-soft-danger"}`}
-                    />
-                </button>
-            )
+            Cell: ({ value, row }) => {
+                const empStatus = row.original.EmploymentStatus || "Active";
+                const isLocked = empStatus === "Left" || empStatus === "Terminated";
+                return (
+                    <div className="flex flex-col items-start gap-1">
+                        {isLocked ? (
+                            <Badge
+                                label={empStatus}
+                                className={`text-xs font-semibold tracking-normal ${
+                                    empStatus === "Terminated" ? "badge-soft-danger" : "badge-soft-warning"
+                                }`}
+                            />
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => toggleStaffStatus(row.original)}
+                                className="cursor-pointer hover:opacity-80 transition-all active:scale-95"
+                                title="Click to toggle login access"
+                            >
+                                <Badge
+                                    label={value}
+                                    className={`text-xs font-medium tracking-normal ${value === 'active' ? "badge-soft-success" : "badge-soft-danger"}`}
+                                />
+                            </button>
+                        )}
+                        {isLocked && row.original.EmploymentStatusDate && (
+                            <span
+                                className="text-[11px] text-slate-400 leading-tight max-w-[160px] truncate"
+                                title={row.original.EmploymentStatusReason || ""}
+                            >
+                                {formatDate(row.original.EmploymentStatusDate)}
+                            </span>
+                        )}
+                    </div>
+                );
+            }
         },
         {
             Header: "Actions",
-            Cell: ({ row }) => (
-                <div className="flex space-x-2">
-                    <button
-                        onClick={() => handleEdit(row.original)}
-                        className="text-slate-400 hover:text-primary-500 transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
-                    >
-                        <Icon icon="heroicons-outline:pencil-alt" className="w-5 h-5" />
-                    </button>
-                    <button
-                        onClick={() => handleDelete(row.original)}
-                        className="text-slate-400 hover:text-danger-500 transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
-                        title="Permanently Delete Staff"
-                    >
-                        <Icon icon="heroicons-outline:trash" className="w-5 h-5" />
-                    </button>
-                </div>
-            )
+            Cell: ({ row }) => {
+                const empStatus = row.original.EmploymentStatus || "Active";
+                const isLocked = empStatus === "Left" || empStatus === "Terminated";
+                return (
+                    <div className="flex space-x-2">
+                        <button
+                            type="button"
+                            onClick={() => handleEdit(row.original)}
+                            className="text-slate-400 hover:text-primary-500 transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+                            title="Edit Profile"
+                        >
+                            <Icon icon="heroicons-outline:pencil-alt" className="w-5 h-5" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openEmploymentStatusModal(row.original)}
+                            className={`transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg ${
+                                isLocked
+                                    ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
+                                    : "text-amber-600 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            }`}
+                            title={isLocked ? "Reactivate Employee" : "Mark as Left / Terminated"}
+                        >
+                            <Icon
+                                icon={isLocked ? "ph:arrow-counter-clockwise-bold" : "ph:user-minus-bold"}
+                                className="w-5 h-5"
+                            />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleDelete(row.original)}
+                            className="text-slate-400 hover:text-danger-500 transition-colors p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+                            title="Permanently Delete Staff"
+                        >
+                            <Icon icon="heroicons-outline:trash" className="w-5 h-5" />
+                        </button>
+                    </div>
+                );
+            }
         }
     ], [roles]);
 
@@ -910,55 +958,117 @@ const Staff = () => {
             </div>
 
             <Modal
-                title={selectedStaff ? `Salary: ${selectedStaff.FirstName}` : "Manage Salary"}
-                activeModal={isSalaryOpen}
-                onClose={() => setIsSalaryOpen(false)}
-                className="max-w-xl"
+                title={
+                    empStatusTarget
+                        ? (empStatusTarget.EmploymentStatus || "Active") === "Active"
+                            ? `Update Employment Status — ${empStatusTarget.FirstName} ${empStatusTarget.LastName || ""}`.trim()
+                            : `Reactivate Employee — ${empStatusTarget.FirstName} ${empStatusTarget.LastName || ""}`.trim()
+                        : "Employment Status"
+                }
+                activeModal={empStatusModalOpen}
+                onClose={() => setEmpStatusModalOpen(false)}
+                className="max-w-2xl"
             >
-                <div className="space-y-4 py-2">
-                    <form onSubmit={onSalarySubmit} className="dark:bg-slate-800/20 p-4 rounded-xl border dark:border-slate-700 space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <Textinput
-                                type="number"
-                                label="Update Amount (PKR)"
-                                placeholder="e.g. 50000"
-                                classGroup="mb-0"
-                                value={salaryData.amount}
-                                onChange={(e) => setSalaryData({ ...salaryData, amount: e.target.value })}
-                                required
-                                icon="ph:money-bold"
-                            />
-                            <Textinput
-                                label="History Notes"
-                                placeholder="Reason..."
-                                classGroup="mb-0"
-                                value={salaryData.notes}
-                                onChange={(e) => setSalaryData({ ...salaryData, notes: e.target.value })}
-                                icon="ph:note-pencil-bold"
-                            />
-                        </div>
-                        <Button type="submit" text="Confirm Salary Update" className="btn-primary w-full btn-sm font-bold" />
-                    </form>
-
-                    <div className="border-t dark:border-slate-700 pt-4">
-                        <div className="text-xs font-bold text-slate-400 mb-3 pl-1">Salary Log</div>
-                        <div className="max-h-64 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                            {salaryHistory.length === 0 ? (
-                                <div className="text-center py-6 border-2 border-dashed dark:border-slate-800 rounded-xl opacity-40 text-xs ">No previous salary updates found.</div>
-                            ) : salaryHistory.map((h, i) => (
-                                <div key={i} className="flex justify-between items-center p-3 rounded-lg border dark:border-[#2f3336] bg-white dark:bg-[#16181c]">
-                                    <div>
-                                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100">PKR {h.Amount.toLocaleString()}</div>
-                                        <div className="text-xs text-slate-400 font-bold">{formatDate(h.ChangeDate)}</div>
-                                    </div>
-                                    <div className="text-xs text-slate-500 italic max-w-[200px] text-right truncate">
-                                        {h.Notes}
-                                    </div>
+                {empStatusTarget && (
+                    <form onSubmit={handleSaveEmploymentStatus} className="space-y-4">
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                            <div>
+                                Employee: <strong className="text-slate-900 dark:text-white">{empStatusTarget.FirstName} {empStatusTarget.LastName}</strong>
+                                {empStatusTarget.Designation ? ` · ${empStatusTarget.Designation}` : ""}
+                            </div>
+                            <div>
+                                Current Status: <strong className="text-slate-900 dark:text-white">{empStatusTarget.EmploymentStatus || "Active"}</strong>
+                            </div>
+                            {empStatusForm.employmentStatus !== "Active" && (
+                                <div className="text-amber-700 dark:text-amber-400 pt-1 flex items-center gap-1.5">
+                                    <Icon icon="ph:lock-simple-bold" className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Account login will be disabled and salary cannot be modified while {empStatusForm.employmentStatus}.</span>
                                 </div>
-                            ))}
+                            )}
                         </div>
-                    </div>
-                </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Select
+                                label="Employment Status"
+                                icon="ph:user-switch-bold"
+                                options={[
+                                    { value: "Left", label: "Left (Resigned)" },
+                                    { value: "Terminated", label: "Terminated" },
+                                    { value: "Active", label: "Active (Reactivate)" },
+                                ]}
+                                value={
+                                    [
+                                        { value: "Left", label: "Left (Resigned)" },
+                                        { value: "Terminated", label: "Terminated" },
+                                        { value: "Active", label: "Active (Reactivate)" },
+                                    ].find((o) => o.value === empStatusForm.employmentStatus) || null
+                                }
+                                onChange={(opt) =>
+                                    setEmpStatusForm((prev) => ({ ...prev, employmentStatus: opt?.value || "Left" }))
+                                }
+                                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                            />
+                            {empStatusForm.employmentStatus !== "Active" && (
+                                <Textinput
+                                    type="date"
+                                    label="Effective Date"
+                                    icon="ph:calendar-blank-bold"
+                                    value={empStatusForm.statusDate}
+                                    onChange={(e) =>
+                                        setEmpStatusForm((prev) => ({ ...prev, statusDate: e.target.value }))
+                                    }
+                                    required
+                                />
+                            )}
+                        </div>
+
+                        {empStatusForm.employmentStatus !== "Active" && (
+                            <div className="w-full">
+                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                                    Reason *
+                                </label>
+                                <textarea
+                                    rows={3}
+                                    required
+                                    placeholder={`Enter reason why employee is marked as ${empStatusForm.employmentStatus}...`}
+                                    value={empStatusForm.reason}
+                                    onChange={(e) =>
+                                        setEmpStatusForm((prev) => ({ ...prev, reason: e.target.value }))
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111111] px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                                />
+                            </div>
+                        )}
+
+                        <div className="flex justify-end gap-2.5 pt-2">
+                            <Button
+                                type="button"
+                                text="Cancel"
+                                className="btn-light"
+                                onClick={() => setEmpStatusModalOpen(false)}
+                            />
+                            <Button
+                                type="submit"
+                                text={
+                                    savingEmpStatus
+                                        ? "Saving..."
+                                        : empStatusForm.employmentStatus === "Active"
+                                            ? "Reactivate Employee"
+                                            : `Mark as ${empStatusForm.employmentStatus}`
+                                }
+                                className={
+                                    empStatusForm.employmentStatus === "Terminated"
+                                        ? "btn-danger"
+                                        : empStatusForm.employmentStatus === "Left"
+                                            ? "btn-warning"
+                                            : "btn-primary"
+                                }
+                                isLoading={savingEmpStatus}
+                                disabled={savingEmpStatus}
+                            />
+                        </div>
+                    </form>
+                )}
             </Modal>
 
             <Modal title={isEditMode ? `Edit Profile: ${formData.firstName}` : "Onboard New Staff Member"} activeModal={isOpen} onClose={() => { setIsOpen(false); resetForm(); }} className="max-w-7xl">

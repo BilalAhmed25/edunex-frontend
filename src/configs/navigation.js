@@ -152,6 +152,11 @@ export const masterNavigation = [
         id: "2.4.5",
       },
       {
+        childtitle: "Salary Management",
+        childlink: "finance/salaries",
+        id: "2.4.9",
+      },
+      {
         childtitle: "Payroll Management",
         childlink: "finance/payroll",
         id: "2.4.6",

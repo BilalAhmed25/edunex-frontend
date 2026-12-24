@@ -121,7 +121,7 @@ const Collections = () => {
                         <div className="flex items-center gap-2 group">
                             <Badge
                                 label={`Rs. ${parseFloat(row.original.PayableAmount || 0).toLocaleString()} ${value}`}
-                                className={`px-3 py-1 rounded ${value === 'Paid' ? 'badge-soft-success border-success-200' :
+                                className={`px-3 py-1 rounded tracking-normal font-semibold ${value === 'Paid' ? 'badge-soft-success border-success-200' :
                                     value === 'Pending' ? 'badge-soft-warning border-warning-200' : 'badge-soft-danger border-danger-200'
                                     }`}
                             />

@@ -6,164 +6,217 @@ const SalaryReceipt = ({ data }) => {
     if (!data) return null;
 
     const formatCurrency = (val) => {
-        return "Rs. " + (parseFloat(val) || 0).toLocaleString();
+        return "Rs. " + Math.round(parseFloat(val) || 0).toLocaleString();
     };
 
     const toWords = (amount) => {
-        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
         const convert = (num) => {
             if (num < 20) return ones[num];
-            if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? ' ' + ones[num % 10] : '');
-            if (num < 1000) return ones[Math.floor(num / 100)] + ' Hundred' + (num % 100 !== 0 ? ' and ' + convert(num % 100) : '');
-            if (num < 100000) return convert(Math.floor(num / 1000)) + ' Thousand' + (num % 1000 !== 0 ? ' ' + convert(num % 1000) : '');
-            if (num < 10000000) return convert(Math.floor(num / 100000)) + ' Lakh' + (num % 100000 !== 0 ? ' ' + convert(num % 100000) : '');
-            return convert(Math.floor(num / 10000000)) + ' Crore' + (num % 10000000 !== 0 ? ' ' + convert(num % 10000000) : '');
+            if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? " " + ones[num % 10] : "");
+            if (num < 1000) return ones[Math.floor(num / 100)] + " Hundred" + (num % 100 !== 0 ? " and " + convert(num % 100) : "");
+            if (num < 100000) return convert(Math.floor(num / 1000)) + " Thousand" + (num % 1000 !== 0 ? " " + convert(num % 1000) : "");
+            if (num < 10000000) return convert(Math.floor(num / 100000)) + " Lakh" + (num % 100000 !== 0 ? " " + convert(num % 100000) : "");
+            return convert(Math.floor(num / 10000000)) + " Crore" + (num % 10000000 !== 0 ? " " + convert(num % 10000000) : "");
         };
 
-        const result = convert(Math.floor(amount));
-        return "Amount In Words: Pakistani Rupee " + (result || 'Zero') + " Only";
+        const whole = Math.max(0, Math.floor(parseFloat(amount) || 0));
+        return `Pakistani Rupee ${convert(whole) || "Zero"} Only`;
     };
 
-    const effectiveDays = (parseInt(data.PresentDays) || 0) + (parseInt(data.LateDays) || 0) + ((parseInt(data.HalfDays) || 0) * 0.5);
+    const attendanceSalary = parseFloat(data.AttendanceSalary) || 0;
+    const bonus = parseFloat(data.Bonus) || 0;
+    const grossEarnings = attendanceSalary + bonus;
+    const deductions = parseFloat(data.Deductions) || 0;
+    const netSalary = parseFloat(data.NetSalary) || 0;
+    const holidayDays = parseInt(data.HolidayDays, 10) || 0;
+    const effectiveDays =
+        data.EffectivePaidDays !== undefined
+            ? parseFloat(data.EffectivePaidDays) || 0
+            : (parseInt(data.PresentDays, 10) || 0) +
+              (parseInt(data.LateDays, 10) || 0) +
+              (parseInt(data.HalfDays, 10) || 0) * 0.5 +
+              holidayDays;
+    const payDateLabel = data.PaymentDate
+        ? moment(data.PaymentDate).format("DD MMM YYYY")
+        : "Pending";
+    const isPaid = String(data.Status || "").toLowerCase() === "paid";
+
+    const earningsRows = [
+        { label: "Basic Salary (Pro-rated)", amount: attendanceSalary },
+        ...(bonus > 0 ? [{ label: "Bonus / Allowance", amount: bonus }] : []),
+    ];
+    const deductionRows =
+        deductions > 0
+            ? [{ label: "Deductions / Adjustments", amount: deductions }]
+            : [];
+    const maxRows = Math.max(earningsRows.length, deductionRows.length, 3);
 
     return (
-        <div className="bg-white px-8 w-[210mm] min-h-[297mm] text-slate-800 font-sans shadow-sm print:shadow-none mx-auto border border-slate-100">
-            {/* Header Section */}
-            <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-200">
-                <ReportHeader hideLogo={false} className="!mb-0" />
-                <div className="text-right">
-                    <p className="text-[10px] font-bold text-slate-400 mb-1">Payslip For the Month</p>
-                    <h1 className="text-lg font-bold text-slate-900">
-                        {data.Month} {data.Year}
-                    </h1>
-                </div>
-            </div>
+        <div className="bg-white px-10 py-6 w-[210mm] min-h-[297mm] text-slate-900 font-sans mx-auto flex flex-col justify-between box-border">
+            <div>
+                {/* Institutional Header (Clean, full-width, no payslip title inside header) */}
+                <ReportHeader logoClassName="w-28 max-h-16" className="!pt-2 !pb-4" />
 
-            {/* Employee Summary & Summary Box */}
-            <div className="grid grid-cols-12 gap-6 mb-6">
-                <div className="col-span-8">
-                    <h3 className="text-[11px] font-bold text-slate-400 border-b pb-1 mb-3">Employee Summary</h3>
-                    <div className="grid grid-cols-12 gap-y-2 text-[11px]">
-                        <div className="col-span-4 font-semibold text-slate-500">Employee Name:</div>
-                        <div className="col-span-8 font-bold text-slate-900">{data.FirstName} {data.LastName}</div>
-
-                        <div className="col-span-4 font-semibold text-slate-500">Designation:</div>
-                        <div className="col-span-8 font-bold text-slate-900">{data.Designation || 'N/A'}</div>
-
-                        <div className="col-span-4 font-semibold text-slate-500">Employee ID</div>
-                        <div className="col-span-8 font-bold text-slate-900">{data.EmployeeID || 'N/A'}</div>
-
-                        <div className="col-span-4 font-semibold text-slate-500">Pay Period:</div>
-                        <div className="col-span-8 font-bold text-slate-900">{data.Month} {data.Year}</div>
-
-                        <div className="col-span-4 font-semibold text-slate-500">Pay Date:</div>
-                        <div className="col-span-8 font-bold text-slate-900">{data.PaymentDate ? moment(data.PaymentDate).format('dddd, DD MMM YYYY') : 'Pending'}</div>
+                {/* Document Title Bar */}
+                <div className="mt-5 mb-6 flex items-end justify-between border-b-2 border-slate-900 pb-2.5">
+                    <div>
+                        <h1 className="text-lg font-bold tracking-wider uppercase text-slate-900 mb-0">
+                            Salary Payment Advice
+                        </h1>
+                        <p className="text-xs text-slate-600 mt-0.5 mb-0">
+                            Pay Period: <strong className="text-slate-900">{data.Month} {data.Year}</strong>
+                        </p>
                     </div>
-                </div>
-
-                <div className="col-span-4">
-                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col items-center">
-                        <div className="text-xl font-bold text-slate-900 mb-1">
-                            {formatCurrency(data.NetSalary)}
+                    <div className="text-right text-xs space-y-0.5">
+                        <div className="text-slate-600">
+                            Ref / Voucher #:{" "}
+                            <strong className="text-slate-900 font-semibold">
+                                {data.VoucherNumber || "PENDING"}
+                            </strong>
                         </div>
-                        <p className="text-[9px] font-bold text-slate-500 border-b border-slate-200 pb-1 mb-2 w-full text-center">Net Pay</p>
-                        <div className="w-full space-y-1 text-[10px]">
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Paid Days:</span>
-                                <span className="text-slate-900 font-bold">{effectiveDays}</span>
-                            </div>
-                            <div className="flex justify-between border-t border-slate-100 pt-1">
-                                <span className="text-slate-500">LOP Days:</span>
-                                <span className="text-slate-900 font-bold">{data.AbsentDays || 0}</span>
-                            </div>
+                        <div className="text-slate-600">
+                            Payment Status:{" "}
+                            <strong className={isPaid ? "text-emerald-700" : "text-amber-700"}>
+                                {data.Status || "Pending"}
+                            </strong>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Account Info */}
-            <div className="border-t border-b border-slate-200 py-2 mb-6 flex gap-8 text-[10px] font-bold text-slate-500 tracking-tight">
-                <p>Voucher: <span className="text-slate-900">#{data.VoucherNumber || 'PENDING'}</span></p>
-                <p>Status: <span className={data.Status === 'Paid' ? 'text-green-600' : 'text-amber-500'}>{data.Status}</span></p>
-            </div>
+                {/* Employee & Attendance Particulars (Clean open 2-column layout, no table borders) */}
+                <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-xs pb-6 mb-6 border-b border-slate-200">
+                    <div className="space-y-2">
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Employee Name</span>
+                            <span className="font-semibold text-slate-900 text-right">{data.FirstName} {data.LastName}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Employee ID</span>
+                            <span className="font-medium text-slate-800 text-right">{data.EmployeeID || "—"}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Designation</span>
+                            <span className="font-medium text-slate-800 text-right">{data.Designation || "—"}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Department</span>
+                            <span className="font-medium text-slate-800 text-right">{data.Department || "General"}</span>
+                        </div>
+                    </div>
 
-            {/* Tables Section */}
-            <div className="grid grid-cols-2 gap-6 mb-6">
-                <div>
-                    <table className="w-full text-left text-[11px] border border-slate-200">
-                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400">
-                            <tr className="border-b">
-                                <th className="px-3 py-2">Earnings</th>
-                                <th className="px-3 py-2 text-right">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            <tr>
-                                <td className="px-3 py-2">Basic (Pro-rated)</td>
-                                <td className="px-3 py-2 text-right font-semibold">{formatCurrency(data.AttendanceSalary)}</td>
-                            </tr>
-                            {parseFloat(data.Bonus) > 0 && (
-                                <tr>
-                                    <td className="px-3 py-2 text-green-600">Institutional Bonus</td>
-                                    <td className="px-3 py-2 text-right font-semibold text-green-600">{formatCurrency(data.Bonus)}</td>
-                                </tr>
-                            )}
-                            <tr className="bg-slate-50 font-bold">
-                                <td className="px-3 py-2 text-[10px]">Gross Earnings</td>
-                                <td className="px-3 py-2 text-right">{formatCurrency(parseFloat(data.AttendanceSalary) + parseFloat(data.Bonus || 0))}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div className="space-y-2">
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Pay Period</span>
+                            <span className="font-semibold text-slate-900 text-right">{data.Month} {data.Year}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Payment Date</span>
+                            <span className="font-medium text-slate-800 text-right">{payDateLabel}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">Paid Days</span>
+                            <span className="font-medium text-slate-800 tabular-nums text-right">{effectiveDays}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-slate-500">LOP / Absent Days</span>
+                            <span className="font-medium text-slate-800 tabular-nums text-right">{data.AbsentDays || 0}</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div>
-                    <table className="w-full text-left text-[11px] border border-slate-200">
-                        <thead className="bg-slate-50 text-[9px] font-bold text-slate-400">
-                            <tr className="border-b">
-                                <th className="px-3 py-2">Deductions</th>
-                                <th className="px-3 py-2 text-right">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {parseFloat(data.Deductions) > 0 ? (
-                                <tr>
-                                    <td className="px-3 py-2 text-rose-600">Adjustments / Dues</td>
-                                    <td className="px-3 py-2 text-right font-semibold text-rose-600">{formatCurrency(data.Deductions)}</td>
-                                </tr>
+                {/* Earnings & Deductions Statement (Minimal horizontal-rule layout) */}
+                <div className="grid grid-cols-2 gap-10 mb-7 text-xs">
+                    {/* Earnings Column */}
+                    <div>
+                        <div className="flex justify-between pb-2 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                            <span>Earnings</span>
+                            <span>Amount</span>
+                        </div>
+                        <div className="divide-y divide-slate-100">
+                            {earningsRows.map((earn, idx) => (
+                                <div key={idx} className="flex justify-between py-2.5 text-slate-800">
+                                    <span>{earn.label}</span>
+                                    <span className="font-medium text-slate-900 tabular-nums">
+                                        {formatCurrency(earn.amount)}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex justify-between pt-2.5 mt-1 border-t border-slate-300 font-bold text-slate-900">
+                            <span>Gross Earnings</span>
+                            <span className="tabular-nums">{formatCurrency(grossEarnings)}</span>
+                        </div>
+                    </div>
+
+                    {/* Deductions Column */}
+                    <div>
+                        <div className="flex justify-between pb-2 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                            <span>Deductions</span>
+                            <span>Amount</span>
+                        </div>
+                        <div className="divide-y divide-slate-100">
+                            {deductionRows.length > 0 ? (
+                                deductionRows.map((ded, idx) => (
+                                    <div key={idx} className="flex justify-between py-2.5 text-slate-800">
+                                        <span>{ded.label}</span>
+                                        <span className="font-medium text-slate-900 tabular-nums">
+                                            {formatCurrency(ded.amount)}
+                                        </span>
+                                    </div>
+                                ))
                             ) : (
-                                <tr>
-                                    <td className="px-3 py-8 text-slate-300 text-center" colSpan="2">No Deductions</td>
-                                </tr>
+                                <div className="flex justify-between py-2.5 text-slate-400">
+                                    <span>No Deductions</span>
+                                    <span className="tabular-nums">{formatCurrency(0)}</span>
+                                </div>
                             )}
-                            <tr className="bg-slate-50 font-bold">
-                                <td className="px-3 py-2 text-[10px]">Total Deductions</td>
-                                <td className="px-3 py-2 text-right">{formatCurrency(data.Deductions)}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        </div>
+                        <div className="flex justify-between pt-2.5 mt-1 border-t border-slate-300 font-bold text-slate-900">
+                            <span>Total Deductions</span>
+                            <span className="tabular-nums">{formatCurrency(deductions)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Net Pay Summary Strip */}
+                <div className="border-y-2 border-slate-900 bg-slate-50/80 px-4 py-3.5 flex items-center justify-between mb-3">
+                    <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                            Net Salary Payable
+                        </div>
+                        <div className="text-[11px] text-slate-600 mt-0.5">
+                            In Words: <span className="font-medium text-slate-800">{toWords(netSalary)}</span>
+                        </div>
+                    </div>
+                    <div className="text-xl font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                        {formatCurrency(netSalary)}
+                    </div>
                 </div>
             </div>
 
-            {/* Total Balance */}
-            <div className="border border-slate-900 flex justify-between items-center mb-4 p-3 bg-slate-900 text-white rounded">
-                <span className="text-[11px] font-bold">Total Net Payable</span>
-                <span className="text-lg font-bold">{formatCurrency(data.NetSalary)}</span>
-            </div>
+            {/* Footer Signatures & Note */}
+            <div className="pt-12">
+                <div className="grid grid-cols-2 gap-24 text-center text-xs text-slate-600 mb-8 px-10">
+                    <div>
+                        <div className="border-t border-slate-400 pt-1.5 font-medium text-slate-700">
+                            Prepared By
+                        </div>
+                        <div className="text-[10px] text-slate-400">Accounts Department</div>
+                    </div>
+                    <div>
+                        <div className="border-t border-slate-400 pt-1.5 font-medium text-slate-700">
+                            Authorized Signatory
+                        </div>
+                        <div className="text-[10px] text-slate-400">Principal / Director</div>
+                    </div>
+                </div>
 
-            <div className="mb-10 font-bold text-slate-500 text-[10px] text-right">
-                {toWords(data.NetSalary)}
-            </div>
-
-            {/* Disclaimer */}
-            <div className="border-t border-slate-200 pt-6 text-center opacity-70 grayscale">
-                <p className="text-[8px] font-bold text-slate-400 mb-2">
-                    Edunex ERP Cloud Generated Document • Signature Not Required
-                </p>
-                <div className="flex justify-center gap-8 text-[8px] text-slate-300 font-medium">
-                    <span>Audit: {moment().format('YYYYMMDDHHmmss')}</span>
-                    <span>System ID: {data.PayrollID}</span>
+                <div className="border-t border-slate-200 pt-3 flex items-center justify-between text-[10px] text-slate-400">
+                    <span>This is a computer-generated salary payment advice.</span>
+                    <span>Printed on {moment().format("DD MMM YYYY")}</span>
                 </div>
             </div>
         </div>
