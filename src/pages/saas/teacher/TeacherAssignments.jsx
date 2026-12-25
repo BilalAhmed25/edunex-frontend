@@ -30,9 +30,12 @@ const TeacherAssignments = () => {
     const [classes, setClasses] = useState([]);
     const [subjects, setSubjects] = useState([]);
     const [sections, setSections] = useState([]);
+    const [courses, setCourses] = useState([]);
 
     const [formData, setFormData] = useState({
+        targetType: "class",
         classID: "", sectionID: "", subjectID: "",
+        courseID: "", batchID: "",
         title: "", description: "", fileURL: "",
         dueDate: "", maxMarks: "100", status: "active",
     });
@@ -50,13 +53,29 @@ const TeacherAssignments = () => {
 
     const fetchDropdowns = async () => {
         try {
-            const [classRes, subRes] = await Promise.all([
-                get("/academic/classes"), get("/academic/subjects"),
+            const [classRes, subRes, courseRes] = await Promise.all([
+                get("/academic/classes").catch(() => ({ data: [] })),
+                get("/academic/subjects").catch(() => ({ data: [] })),
+                get("/courses").catch(() => ({ data: [] })),
             ]);
             setClasses((classRes.data || []).map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
             setSubjects((subRes.data || []).map(s => ({ value: s.ID, label: s.Name })));
-        } catch { toast.error("Failed to load class/subject data"); }
+            setCourses((courseRes.data || []).filter(c => c.Status !== "Archived"));
+        } catch { toast.error("Failed to load class/course data"); }
     };
+
+    const courseOptions = useMemo(
+        () => courses.map(c => ({ value: c.ID, label: c.Title })),
+        [courses]
+    );
+
+    const batchOptions = useMemo(() => {
+        const selectedCourse = courses.find(c => Number(c.ID) === Number(formData.courseID));
+        const rawBatches = selectedCourse?.Batches || selectedCourse?.batches || [];
+        return rawBatches
+            .filter(b => String(b.Status || "").toLowerCase() !== "completed")
+            .map(b => ({ value: b.ID, label: b.BatchName }));
+    }, [courses, formData.courseID]);
 
     useEffect(() => { fetchAssignments(); fetchDropdowns(); }, []);
 
@@ -91,8 +110,10 @@ const TeacherAssignments = () => {
     const handleEdit = (item) => {
         setEditId(item.ID);
         setFormData({
-            classID: item.ClassID, sectionID: item.SectionID || "",
-            subjectID: item.SubjectID,
+            targetType: item.TargetType === "course" || (!item.ClassID && item.CourseID) ? "course" : "class",
+            classID: item.ClassID || "", sectionID: item.SectionID || "",
+            subjectID: item.SubjectID || "",
+            courseID: item.CourseID || "", batchID: item.BatchID || "",
             title: item.Title, description: item.Description || "",
             fileURL: item.FileURL || "", dueDate: item.DueDate?.slice(0, 16) || "",
             maxMarks: String(item.MaxMarks), status: item.Status,
@@ -103,7 +124,13 @@ const TeacherAssignments = () => {
     };
 
     const resetForm = () => {
-        setFormData({ classID: "", sectionID: "", subjectID: "", title: "", description: "", fileURL: "", dueDate: "", maxMarks: "100", status: "active" });
+        setFormData({
+            targetType: "class",
+            classID: "", sectionID: "", subjectID: "",
+            courseID: "", batchID: "",
+            title: "", description: "", fileURL: "",
+            dueDate: "", maxMarks: "100", status: "active",
+        });
         setFilePreview(null);
         setIsEditMode(false);
         setEditId(null);
@@ -112,6 +139,12 @@ const TeacherAssignments = () => {
 
     const onSubmit = async (e) => {
         e.preventDefault();
+        if (formData.targetType === "class" && (!formData.classID || !formData.subjectID)) {
+            return toast.warning("Please select both Class and Subject");
+        }
+        if (formData.targetType === "course" && !formData.courseID) {
+            return toast.warning("Please select a Course");
+        }
         setIsSubmitting(true);
         try {
             if (isEditMode) {
@@ -142,23 +175,39 @@ const TeacherAssignments = () => {
         {
             Header: "Title",
             accessor: "Title",
-            Cell: ({ row }) => (
-                <div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">{row.original.Title}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">{row.original.SubjectName}</div>
-                </div>
-            ),
+            Cell: ({ row }) => {
+                const isCourse = row.original.TargetType === "course" || (!row.original.ClassID && row.original.CourseID);
+                return (
+                    <div>
+                        <div className="font-semibold text-slate-800 dark:text-slate-100">{row.original.Title}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">
+                            {isCourse ? row.original.CourseTitle || "Course" : row.original.SubjectName}
+                        </div>
+                    </div>
+                );
+            },
         },
         {
-            Header: "Class",
+            Header: "Class / Course",
             accessor: "ClassName",
-            width: 200,
-            Cell: ({ row }) => (
-                <div className="flex items-center gap-1">
-                    <Badge label={row.original.ClassName} className="badge-soft-primary text-xs font-semibold px-2.5" />
-                    {row.original.SectionName && <Badge label={row.original.SectionName} className="badge-soft-secondary text-xs px-2" />}
-                </div>
-            ),
+            width: 220,
+            Cell: ({ row }) => {
+                const isCourse = row.original.TargetType === "course" || (!row.original.ClassID && row.original.CourseID);
+                if (isCourse) {
+                    return (
+                        <div className="flex flex-wrap items-center gap-1">
+                            <Badge label={row.original.CourseTitle || "Course"} className="badge-soft-primary text-xs font-semibold tracking-normal px-2.5" />
+                            <Badge label={row.original.BatchName || "All Batches"} className="badge-soft-secondary text-xs tracking-normal px-2" />
+                        </div>
+                    );
+                }
+                return (
+                    <div className="flex flex-wrap items-center gap-1">
+                        <Badge label={row.original.ClassName} className="badge-soft-primary text-xs font-semibold tracking-normal px-2.5" />
+                        {row.original.SectionName && <Badge label={row.original.SectionName} className="badge-soft-secondary text-xs tracking-normal px-2" />}
+                    </div>
+                );
+            },
         },
         {
             Header: "Due Date",
@@ -242,21 +291,41 @@ const TeacherAssignments = () => {
 
             {/* Stats Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                    { label: "Total Assignments", value: stats.total, icon: "ph:clipboard-text", color: "text-primary-500 bg-primary-50 dark:bg-primary-900/10" },
-                    { label: "Active", value: stats.active, icon: "ph:check-circle", color: "text-success-500 bg-success-50 dark:bg-success-900/10" },
-                    { label: "Total Submissions", value: stats.totalSubmissions, icon: "ph:upload-simple", color: "text-warning-500 bg-warning-50 dark:bg-warning-900/10" },
-                ].map((s) => (
-                    <div key={s.label} className="card p-4 flex-row items-center gap-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${s.color}`}>
-                            <Icon icon={s.icon} className="w-5 h-5" />
-                        </div>
-                        <div>
-                            <div className="text-2xl font-bold text-slate-800 dark:text-white">{s.value}</div>
-                            <div className="text-xs text-slate-400 font-medium tracking-wide">{s.label}</div>
-                        </div>
+                <div className="rounded-2xl border border-violet-300/70 dark:border-primary-500/35 bg-gradient-to-br from-violet-200/80 via-violet-100/55 to-violet-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Total Assignments
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : stats.total}
+                        </h3>
                     </div>
-                ))}
+                    <Icon icon="ph:clipboard-text-duotone" className="w-14 h-14 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Active
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : stats.active}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:check-circle-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Total Submissions
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : stats.totalSubmissions}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:upload-simple-duotone" className="w-14 h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                </div>
             </div>
 
             {/* Table */}
@@ -278,29 +347,81 @@ const TeacherAssignments = () => {
                 className="max-w-2xl"
             >
                 <form onSubmit={onSubmit} className="space-y-5">
-                    <div className="grid grid-cols-2 gap-4">
-                        <Select
-                            name="classID" label="Target Class" required
-                            options={classes}
-                            value={classes.find(c => c.value === formData.classID) || null}
-                            onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "" }))}
-                            placeholder="Select class..." icon="ph:chalkboard-bold"
-                        />
-                        <Select
-                            name="sectionID" label="Section (Optional)"
-                            options={sections}
-                            value={sections.find(s => s.value === formData.sectionID) || null}
-                            onChange={opt => setFormData(p => ({ ...p, sectionID: opt?.value || "" }))}
-                            placeholder="All sections" icon="ph:users-bold"
-                        />
+                    {/* Target Type Switch */}
+                    <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+                        <button
+                            type="button"
+                            onClick={() => setFormData(p => ({ ...p, targetType: "class", courseID: "", batchID: "" }))}
+                            className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                                formData.targetType === "class"
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500"
+                            }`}
+                        >
+                            <Icon icon="ph:chalkboard-bold" className="w-4 h-4" />
+                            Regular Class
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setFormData(p => ({ ...p, targetType: "course", classID: "", sectionID: "", subjectID: "" }))}
+                            className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                                formData.targetType === "course"
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500"
+                            }`}
+                        >
+                            <Icon icon="ph:graduation-cap-bold" className="w-4 h-4" />
+                            Course
+                        </button>
                     </div>
-                    <Select
-                        name="subjectID" label="Subject" required
-                        options={subjects}
-                        value={subjects.find(s => s.value === formData.subjectID) || null}
-                        onChange={opt => setFormData(p => ({ ...p, subjectID: opt?.value || "" }))}
-                        placeholder="Select subject..." icon="ph:books-bold"
-                    />
+
+                    {formData.targetType === "class" ? (
+                        <>
+                            <div className="grid grid-cols-2 gap-4">
+                                <Select
+                                    name="classID" label="Target Class" required
+                                    options={classes}
+                                    value={classes.find(c => c.value === formData.classID) || null}
+                                    onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "" }))}
+                                    placeholder="Select class..." icon="ph:chalkboard-bold"
+                                />
+                                <Select
+                                    name="sectionID" label="Section (Optional)"
+                                    options={sections}
+                                    value={sections.find(s => s.value === formData.sectionID) || null}
+                                    onChange={opt => setFormData(p => ({ ...p, sectionID: opt?.value || "" }))}
+                                    placeholder="All sections" icon="ph:users-bold"
+                                />
+                            </div>
+                            <Select
+                                name="subjectID" label="Subject" required
+                                options={subjects}
+                                value={subjects.find(s => s.value === formData.subjectID) || null}
+                                onChange={opt => setFormData(p => ({ ...p, subjectID: opt?.value || "" }))}
+                                placeholder="Select subject..." icon="ph:books-bold"
+                            />
+                        </>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <Select
+                                name="courseID" label="Target Course" required
+                                options={courseOptions}
+                                value={courseOptions.find(c => Number(c.value) === Number(formData.courseID)) || null}
+                                onChange={opt => setFormData(p => ({ ...p, courseID: opt?.value || "", batchID: "" }))}
+                                placeholder="Select course..." icon="ph:graduation-cap-bold"
+                            />
+                            <Select
+                                name="batchID" label="Batch (Optional)"
+                                options={batchOptions}
+                                value={batchOptions.find(b => Number(b.value) === Number(formData.batchID)) || null}
+                                onChange={opt => setFormData(p => ({ ...p, batchID: opt?.value || "" }))}
+                                isDisabled={!formData.courseID}
+                                isClearable
+                                placeholder={formData.courseID ? "All batches" : "Select course first"}
+                                icon="ph:stack-bold"
+                            />
+                        </div>
+                    )}
                     <Textinput name="title" label="Assignment Title" placeholder="e.g. Chapter 5 Exercise" value={formData.title} onChange={handleChange} required icon="ph:pencil-bold" />
                     <Textarea label="Description / Instructions" placeholder="Describe what students need to do..." value={formData.description} onChange={handleChange} row={3} />
                     <div className="grid grid-cols-2 gap-4">

@@ -82,7 +82,10 @@ const Submenu = ({ activeSubmenu, item, i }) => {
                                                     : " bg-gray-600 dark:bg-white"
                                                     } h-2 w-2 rounded-full border  inline-block flex-none`}
                                             ></span> */}
-                                            <Icon icon="ph:caret-right" />
+                                            <Icon
+                                                icon={subItem.childicon || "ph:dot-outline-fill"}
+                                                className="w-4 h-4 shrink-0 opacity-85"
+                                            />
                                             <span className="flex-1">
                                                 {subItem.childtitle}{" "}
                                                 {subItem.badge && (

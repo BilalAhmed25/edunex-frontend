@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import { get, post, put, del } from "@/lib/apiClient";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -15,6 +16,117 @@ import SkeletonTable from "@/components/skeleton/Table";
 import ReportViewer from "@/components/ui/ReportViewer";
 import EnrollmentReceipt from "@/components/ui/EnrollmentReceipt";
 import { formatDate } from "@/lib/utils";
+
+const StudentMoreActionsMenu = ({ items }) => {
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ top: 0, left: 0 });
+    const btnRef = useRef(null);
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        if (!open) return;
+        const handleOutside = (e) => {
+            if (
+                btnRef.current &&
+                !btnRef.current.contains(e.target) &&
+                menuRef.current &&
+                !menuRef.current.contains(e.target)
+            ) {
+                setOpen(false);
+            }
+        };
+        const handleClose = () => setOpen(false);
+        const handleKey = (e) => {
+            if (e.key === "Escape") setOpen(false);
+        };
+        document.addEventListener("mousedown", handleOutside);
+        window.addEventListener("scroll", handleClose, true);
+        window.addEventListener("resize", handleClose);
+        document.addEventListener("keydown", handleKey);
+        return () => {
+            document.removeEventListener("mousedown", handleOutside);
+            window.removeEventListener("scroll", handleClose, true);
+            window.removeEventListener("resize", handleClose);
+            document.removeEventListener("keydown", handleKey);
+        };
+    }, [open]);
+
+    const toggle = (e) => {
+        e.stopPropagation();
+        if (open) {
+            setOpen(false);
+            return;
+        }
+        const rect = btnRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        const menuWidth = 224;
+        const estimatedHeight = items.length * 40 + 16;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const top =
+            spaceBelow < estimatedHeight && rect.top > estimatedHeight
+                ? rect.top - estimatedHeight - 6
+                : rect.bottom + 6;
+        const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+        setPos({ top, left });
+        setOpen(true);
+    };
+
+    return (
+        <>
+            <button
+                ref={btnRef}
+                type="button"
+                onClick={toggle}
+                className="inline-flex items-center justify-center w-9 h-9 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-colors"
+                title="More actions"
+                aria-label="More actions"
+            >
+                <svg width="6" height="20" viewBox="0 0 6 20" fill="currentColor" aria-hidden="true">
+                    <circle cx="3" cy="3" r="2.2" />
+                    <circle cx="3" cy="10" r="2.2" />
+                    <circle cx="3" cy="17" r="2.2" />
+                </svg>
+            </button>
+            {open &&
+                createPortal(
+                    <div
+                        ref={menuRef}
+                        style={{ position: "fixed", top: pos.top, left: pos.left, width: 224, zIndex: 9999 }}
+                        className="rounded-xl bg-white dark:bg-[#1a1d24] border border-slate-200 dark:border-slate-700 shadow-xl py-1.5"
+                    >
+                        {items.map((item, idx) => (
+                            <React.Fragment key={item.label || idx}>
+                                {item.dividerBefore && (
+                                    <div className="my-1 border-t border-slate-100 dark:border-slate-700/80" />
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setOpen(false);
+                                        item.onClick?.();
+                                    }}
+                                    className={`w-full px-3.5 py-2 text-left text-xs font-medium flex items-center gap-2.5 transition-colors ${
+                                        item.danger
+                                            ? "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                                            : item.tone === "emerald"
+                                                ? "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
+                                                : item.tone === "amber"
+                                                    ? "text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+                                                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                    }`}
+                                >
+                                    <Icon icon={item.icon} className="w-5 h-5 shrink-0" />
+                                    <span className="truncate">{item.label}</span>
+                                </button>
+                            </React.Fragment>
+                        ))}
+                    </div>,
+                    document.body
+                )}
+        </>
+    );
+};
 
 const Students = () => {
     const [students, setStudents] = useState([]);
@@ -403,44 +515,33 @@ const Students = () => {
         {
             Header: "Student",
             accessor: "AdmissionNumber",
-            Cell: ({ row }) => (
-                <div className="flex items-center space-x-3 min-w-[260px]">
-                    <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0">
-                        {row.original.Photo ? (
-                            <img src={row.original.Photo} alt="Profile" className="h-full w-full object-cover" />
-                        ) : (
-                            <Icon icon="ph:user-bold" className="w-4 h-4" />
-                        )}
-                    </div>
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+            Cell: ({ row }) => {
+                const isCancelled = String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+                return (
+                    <div className="flex items-center space-x-3 min-w-[230px]">
+                        <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0">
+                            {row.original.Photo ? (
+                                <img src={row.original.Photo} alt="Profile" className="h-full w-full object-cover" />
+                            ) : (
+                                <Icon icon="ph:user-bold" className="w-4 h-4" />
+                            )}
+                        </div>
+                        <div className="min-w-0">
+                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                                 {row.original.FirstName} {row.original.LastName}
-                            </span>
-                            {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && (
-                                <Tooltip
-                                    content={`Cancelled on ${formatDate(row.original.CancelledAt)}${row.original.CancellationReason ? ` — ${row.original.CancellationReason}` : ""}`}
-                                    placement="top"
-                                    theme="dark"
-                                >
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-help">
-                                        <Icon icon="ph:prohibit-bold" className="w-3 h-3" />
-                                        Cancelled
+                            </div>
+                            <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                GR No: {row.original.AdmissionNumber || row.original.ID}
+                                {isCancelled && row.original.CancelledAt && (
+                                    <span className="text-rose-500 dark:text-rose-400 ml-1.5">
+                                        &bull; Left {formatDate(row.original.CancelledAt)}
                                     </span>
-                                </Tooltip>
-                            )}
-                        </div>
-                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                            GR No: {row.original.AdmissionNumber || row.original.ID}
-                            {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" && row.original.CancelledAt && (
-                                <span className="text-rose-500 dark:text-rose-400 ml-1.5">
-                                    &bull; Left {formatDate(row.original.CancelledAt)}
-                                </span>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
-            )
+                );
+            }
         },
         {
             Header: "Class & Section",
@@ -456,16 +557,70 @@ const Students = () => {
                         </div>
                     </div>
                 ) : (
-                    <div>
-                        <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
-                            Course Only
-                        </div>
-                        <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                            {row.original.CourseSummary || "Extra-curricular"}
-                        </div>
+                    <div className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                        Course Only
                     </div>
                 )
             )
+        },
+        {
+            Header: "Enrollment Status",
+            accessor: "BatchEnrollmentStatus",
+            Cell: ({ row }) => {
+                const isCancelled = String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+                const isPassedOut = !isCancelled && row.original.BatchEnrollmentStatus === "Passed Out";
+                const activeCourses = Array.isArray(row.original.ActiveCourses) ? row.original.ActiveCourses : [];
+                const passedOutCourses = Array.isArray(row.original.PassedOutCourses) ? row.original.PassedOutCourses : [];
+                const enrolledParts = [];
+                if (row.original.ClassName) {
+                    enrolledParts.push(
+                        row.original.SectionName
+                            ? `${row.original.ClassName} (${row.original.SectionName})`
+                            : row.original.ClassName
+                    );
+                }
+                for (const c of activeCourses) {
+                    enrolledParts.push(`${c.courseTitle} (${c.batchName})`);
+                }
+                const passedOutParts = passedOutCourses.map((c) => `${c.courseTitle} (${c.batchName})`);
+
+                return (
+                    <div className="space-y-0.5 min-w-[220px] max-w-[320px]">
+                        {isCancelled ? (
+                            <Tooltip
+                                content={`Cancelled on ${formatDate(row.original.CancelledAt)}${row.original.CancellationReason ? ` — ${row.original.CancellationReason}` : ""}`}
+                                placement="top"
+                                theme="dark"
+                            >
+                                <div className="text-sm font-semibold text-rose-600 dark:text-rose-400 cursor-help">
+                                    Cancelled
+                                </div>
+                            </Tooltip>
+                        ) : isPassedOut ? (
+                            <div className="text-sm font-semibold text-violet-700 dark:text-violet-400">
+                                Passed Out
+                            </div>
+                        ) : (
+                            <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                                Currently Enrolled
+                            </div>
+                        )}
+
+                        {enrolledParts.length > 0 && (
+                            <div className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                                <span className="font-medium text-slate-500 dark:text-slate-400">Enrolled in: </span>
+                                {enrolledParts.join(", ")}
+                            </div>
+                        )}
+                        {passedOutParts.length > 0 && (
+                            <div className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                                <span className="font-medium text-slate-500 dark:text-slate-400">Passed out from: </span>
+                                {passedOutParts.join(", ")}
+                            </div>
+                        )}
+                    </div>
+                );
+            }
         },
         {
             Header: "Guardian Details",
@@ -503,154 +658,180 @@ const Students = () => {
         },
         {
             Header: "Actions",
-            Cell: ({ row }) => (
-                <div className="flex space-x-2">
-                    {String(row.original.EnrollmentStatus || "Active").toLowerCase() === "cancelled" ? (
-                        <button
-                            onClick={async () => {
-                                if (!window.confirm(`Reactivate enrollment for ${row.original.FirstName} ${row.original.LastName}?`)) return;
-                                try {
-                                    await post(`/users/students/${row.original.ID}/reactivate-enrollment`, {});
-                                    toast.success("Enrollment reactivated");
-                                    fetchData();
-                                } catch (err) {
-                                    toast.error(err?.response?.data || "Failed to reactivate enrollment");
-                                }
-                            }}
-                            className="text-emerald-600 hover:text-emerald-700 p-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                            title="Reactivate Enrollment"
-                        >
-                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-5 h-5" />
-                        </button>
-                    ) : (
-                        <button
-                            onClick={() => {
-                                setCancelTarget(row.original);
-                                setCancelDate(new Date().toISOString().split("T")[0]);
-                                setCancelReason("");
-                            }}
-                            className="text-slate-400 hover:text-amber-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                            title="Cancel Enrollment"
-                        >
-                            <Icon icon="ph:user-minus-bold" className="w-5 h-5" />
-                        </button>
-                    )}
-                    <button
-                        onClick={() => {
-                            setCredTarget(row.original);
+            Cell: ({ row }) => {
+                const student = row.original;
+                const isCancelled = String(student.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+
+                const handleEditClick = () => {
+                    setEditId(student.ID);
+                    const matchedClass = classes.find(c => c.value === student.ClassID);
+                    const classSections = matchedClass?.sections
+                        ? (typeof matchedClass.sections === 'string' ? JSON.parse(matchedClass.sections) : matchedClass.sections)
+                        : [];
+                    setSections(classSections.map(s => ({ value: s.ID, label: s.Name })));
+                    const parsedCourseIDs = student.CourseIDs
+                        ? String(student.CourseIDs).split(",").map(Number).filter(Boolean)
+                        : [];
+                    const parsedBatchIDs = student.BatchIDs
+                        ? String(student.BatchIDs).split(",").map(Number).filter(Boolean)
+                        : [];
+                    const hasClass = Boolean(student.ClassID);
+                    const hasCourse = parsedBatchIDs.length > 0 || Boolean(student.CourseSummary);
+                    setEnrollmentMode(
+                        hasClass && hasCourse
+                            ? "both"
+                            : !hasClass
+                                ? "course_only"
+                                : "regular"
+                    );
+                    const pairRows = student.CourseBatchPairs
+                        ? String(student.CourseBatchPairs)
+                            .split(",")
+                            .map((pair) => {
+                                const [cId, bId, rollNo] = pair.split(":");
+                                const courseID = Number(cId);
+                                const batchID = Number(bId);
+                                return courseID && batchID
+                                    ? { courseID, batchID, rollNumber: rollNo || "" }
+                                    : null;
+                            })
+                            .filter(Boolean)
+                        : parsedCourseIDs.map((cId, idx) => ({
+                            courseID: cId,
+                            batchID: parsedBatchIDs[idx] || "",
+                            rollNumber: "",
+                        }));
+                    setCourseRows(pairRows.length > 0 ? pairRows : [{ courseID: "", batchID: "" }]);
+                    const toLocalDateInput = (val) => {
+                        if (!val) return "";
+                        const s = String(val).trim();
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+                        const d = new Date(s);
+                        if (Number.isNaN(d.getTime())) return s.split('T')[0] || "";
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    };
+                    setFormData({
+                        firstName: student.FirstName || "",
+                        lastName: student.LastName || "",
+                        fatherName: student.FatherName || "",
+                        email: student.Email || "",
+                        dob: toLocalDateInput(student.Dob),
+                        placeOfBirth: student.PlaceOfBirth || "",
+                        gender: student.Gender || "",
+                        bloodGroup: student.BloodGroup || "",
+                        admissionNumber: student.AdmissionNumber || (student.ID ? String(student.ID) : ""),
+                        rollNumber: student.RollNumber || "",
+                        admissionDate: toLocalDateInput(student.AdmissionDate),
+                        religion: student.Religion || "",
+                        classID: student.ClassID || "",
+                        sectionID: student.SectionID || "",
+                        academicYearID: student.AcademicYearID || "",
+                        courseBatchIDs: parsedBatchIDs,
+                        parentName: student.ParentName || "",
+                        parentCNIC: student.ParentCNIC || "",
+                        parentPhone: student.ParentPhone || "",
+                        parentEmail: student.ParentEmail || "",
+                        parentOccupation: student.ParentOccupation || "",
+                        parentRelation: student.ParentRelation || "Father",
+                        address: student.Address || "",
+                        phone: student.Phone || "",
+                        photo: student.Photo || null
+                    });
+                    setIsEditMode(true);
+                    setIsOpen(true);
+                };
+
+                const moreItems = [
+                    {
+                        label: "Enrollment Receipt",
+                        icon: "ph:receipt-bold",
+                        onClick: () => setReceiptData({ student, courses: [] }),
+                    },
+                    {
+                        label: "Portal Login Credentials",
+                        icon: "ph:key-bold",
+                        onClick: () => {
+                            setCredTarget(student);
                             setCredResult(null);
                             setCredResetParent(false);
-                        }}
-                        className="text-slate-400 hover:text-violet-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                        title="Student & Parent Portal Login Credentials"
-                    >
-                        <Icon icon="ph:key-bold" className="w-5 h-5" />
-                    </button>
-                    <button
-                        onClick={() => setReceiptData({ student: row.original, courses: [] })}
-                        className="text-slate-400 hover:text-emerald-600 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                        title="Enrollment Receipt"
-                    >
-                        <Icon icon="ph:receipt-bold" className="w-5 h-5" />
-                    </button>
-                    <button
-                        onClick={() => {
-                            const student = row.original;
-                            setEditId(student.ID);
-                            const matchedClass = classes.find(c => c.value === student.ClassID);
-                            const classSections = matchedClass?.sections
-                                ? (typeof matchedClass.sections === 'string' ? JSON.parse(matchedClass.sections) : matchedClass.sections)
-                                : [];
-                            setSections(classSections.map(s => ({ value: s.ID, label: s.Name })));
-                            const parsedCourseIDs = student.CourseIDs
-                                ? String(student.CourseIDs).split(",").map(Number).filter(Boolean)
-                                : [];
-                            const parsedBatchIDs = student.BatchIDs
-                                ? String(student.BatchIDs).split(",").map(Number).filter(Boolean)
-                                : [];
-                            const hasClass = Boolean(student.ClassID);
-                            const hasCourse = parsedBatchIDs.length > 0 || Boolean(student.CourseSummary);
-                            setEnrollmentMode(
-                                hasClass && hasCourse
-                                    ? "both"
-                                    : !hasClass
-                                        ? "course_only"
-                                        : "regular"
-                            );
-                            const pairRows = student.CourseBatchPairs
-                                ? String(student.CourseBatchPairs)
-                                    .split(",")
-                                    .map((pair) => {
-                                        const [cId, bId, rollNo] = pair.split(":");
-                                        const courseID = Number(cId);
-                                        const batchID = Number(bId);
-                                        return courseID && batchID
-                                            ? { courseID, batchID, rollNumber: rollNo || "" }
-                                            : null;
-                                    })
-                                    .filter(Boolean)
-                                : parsedCourseIDs.map((cId, idx) => ({
-                                    courseID: cId,
-                                    batchID: parsedBatchIDs[idx] || "",
-                                    rollNumber: "",
-                                }));
-                            setCourseRows(pairRows.length > 0 ? pairRows : [{ courseID: "", batchID: "" }]);
-                            const toLocalDateInput = (val) => {
-                                if (!val) return "";
-                                const s = String(val).trim();
-                                if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-                                const d = new Date(s);
-                                if (Number.isNaN(d.getTime())) return s.split('T')[0] || "";
-                                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                            };
-                            setFormData({
-                                firstName: student.FirstName || "",
-                                lastName: student.LastName || "",
-                                fatherName: student.FatherName || "",
-                                email: student.Email || "",
-                                dob: toLocalDateInput(student.Dob),
-                                placeOfBirth: student.PlaceOfBirth || "",
-                                gender: student.Gender || "",
-                                bloodGroup: student.BloodGroup || "",
-                                admissionNumber: student.AdmissionNumber || (student.ID ? String(student.ID) : ""),
-                                rollNumber: student.RollNumber || "",
-                                admissionDate: toLocalDateInput(student.AdmissionDate),
-                                religion: student.Religion || "",
-                                classID: student.ClassID || "",
-                                sectionID: student.SectionID || "",
-                                academicYearID: student.AcademicYearID || "",
-                                courseBatchIDs: parsedBatchIDs,
-                                parentName: student.ParentName || "",
-                                parentCNIC: student.ParentCNIC || "",
-                                parentPhone: student.ParentPhone || "",
-                                parentEmail: student.ParentEmail || "",
-                                parentOccupation: student.ParentOccupation || "",
-                                parentRelation: student.ParentRelation || "Father",
-                                address: student.Address || "",
-                                phone: student.Phone || "",
-                                photo: student.Photo || null
-                            });
-                            setIsEditMode(true);
-                            setIsOpen(true);
-                        }}
-                        className="text-slate-400 hover:text-primary-500 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                    >
-                        <Icon icon="heroicons-outline:pencil-alt" className="w-5 h-5" />
-                    </button>
-                    <button
-                        onClick={() => {
-                            setDeleteTarget(row.original);
+                        },
+                    },
+                    isCancelled
+                        ? {
+                              label: "Reactivate Enrollment",
+                              icon: "ph:arrow-counter-clockwise-bold",
+                              tone: "emerald",
+                              onClick: async () => {
+                                  if (!window.confirm(`Reactivate enrollment for ${student.FirstName} ${student.LastName}?`)) return;
+                                  try {
+                                      await post(`/users/students/${student.ID}/reactivate-enrollment`, {});
+                                      toast.success("Enrollment reactivated");
+                                      fetchData();
+                                  } catch (err) {
+                                      toast.error(err?.response?.data || "Failed to reactivate enrollment");
+                                  }
+                              },
+                          }
+                        : {
+                              label: "Cancel Enrollment",
+                              icon: "ph:user-minus-bold",
+                              tone: "amber",
+                              onClick: () => {
+                                  setCancelTarget(student);
+                                  setCancelDate(new Date().toISOString().split("T")[0]);
+                                  setCancelReason("");
+                              },
+                          },
+                    {
+                        label: "Permanently Delete",
+                        icon: "heroicons-outline:trash",
+                        danger: true,
+                        dividerBefore: true,
+                        onClick: () => {
+                            setDeleteTarget(student);
                             setDeleteConfirmText("");
-                        }}
-                        className="text-slate-400 hover:text-danger-500 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-transform hover:scale-110 active:scale-95"
-                        title="Permanently Delete Student"
-                    >
-                        <Icon icon="heroicons-outline:trash" className="w-5 h-5" />
-                    </button>
-                </div>
-            )
+                        },
+                    },
+                ];
+
+                return (
+                    <div className="flex items-center space-x-1.5">
+                        <button
+                            type="button"
+                            onClick={handleEditClick}
+                            className="inline-flex items-center justify-center w-9 h-9 text-slate-500 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400 bg-slate-50 dark:bg-slate-700/50 rounded-lg transition-colors"
+                            title="Edit Student"
+                        >
+                            <Icon icon="ph:pencil-simple-bold" className="w-5 h-5" />
+                        </button>
+                        <StudentMoreActionsMenu items={moreItems} />
+                    </div>
+                );
+            }
         }
     ], [classes, sessions, sections]);
+
+    const studentStats = useMemo(() => {
+        let enrolled = 0;
+        let passedOut = 0;
+        let cancelled = 0;
+        for (const s of students) {
+            const isCancelled = String(s.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+            if (isCancelled) {
+                cancelled += 1;
+            } else if (s.BatchEnrollmentStatus === "Passed Out") {
+                passedOut += 1;
+            } else {
+                enrolled += 1;
+            }
+        }
+        return {
+            total: students.length,
+            enrolled,
+            passedOut,
+            cancelled,
+        };
+    }, [students]);
 
     return (
         <div className="space-y-6">
@@ -659,6 +840,57 @@ const Students = () => {
                 title="Student Management"
                 description="Manage admissions, view academic history, and oversee fee concessions for all students."
             />
+
+            {/* KPI Stats Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-violet-300/70 dark:border-primary-500/35 bg-gradient-to-br from-violet-200/80 via-violet-100/55 to-violet-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Total Students
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : studentStats.total}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:users-three-duotone" className="w-14 h-14 text-primary-600/80 dark:text-primary-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Currently Enrolled
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : studentStats.enrolled}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:student-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-sky-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-sky-200/80 via-sky-100/55 to-sky-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Passed Out
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : studentStats.passedOut}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:graduation-cap-duotone" className="w-14 h-14 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
+                </div>
+
+                <div className="rounded-2xl border border-rose-300/70 dark:border-rose-500/35 bg-gradient-to-br from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                            Cancelled
+                        </p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                            {loading ? "—" : studentStats.cancelled}
+                        </h3>
+                    </div>
+                    <Icon icon="ph:user-minus-duotone" className="w-14 h-14 text-rose-600/80 dark:text-rose-400 shrink-0" />
+                </div>
+            </div>
 
             {/* Academic & Extra-Course Filter Bar */}
             <div className="flex flex-wrap gap-3 items-center">

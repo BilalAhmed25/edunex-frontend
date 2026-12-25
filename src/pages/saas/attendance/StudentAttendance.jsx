@@ -445,7 +445,7 @@ const StudentAttendance = () => {
                             <Button
                                 text="Mark All Present"
                                 icon="ph:checks-bold"
-                                className="bg-primary-500 text-white btn-sm w-full"
+                                className="btn-primary btn-sm w-full"
                                 onClick={() => handleMarkAll("Present")}
                                 disabled={loading || isBlockedDate || attendanceData.length === 0}
                             />
@@ -553,8 +553,8 @@ const StudentAttendance = () => {
                                         text={submitting ? "Synchronizing..." : "Submit Attendance"}
                                         isLoading={submitting}
                                         icon="ph:cloud-arrow-up-fill"
-                                        className="bg-primary-500 hover:bg-primary-600 text-white px-8 rounded transition-all active:scale-95"
-                                        disabled={loading || submitting || attendanceData.length === 0}
+                                        className="btn-primary px-8 rounded transition-all active:scale-95"
+                                        disabled={loading || submitting || isBlockedDate || attendanceData.length === 0}
                                         onClick={markAttendance}
                                     />
                                 </div>
@@ -564,9 +564,7 @@ const StudentAttendance = () => {
                                 <SkeletonTable count={8} />
                             ) : attendanceData.length === 0 ? (
                                 <div className="py-24 text-center bg-white dark:bg-[#111111] rounded-2xl border dark:border-slate-800 shadow-sm animate-fade-in">
-                                    <div className="h-20 w-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6 border dark:border-slate-800">
-                                        <Icon icon="ph:users-three-bold" className="text-4xl text-slate-300 dark:text-slate-700" />
-                                    </div>
+                                    <Icon icon="ph:users-three-bold" className="w-20 h-20 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
                                     <h3 className="text-slate-600 dark:text-slate-300 font-bold text-base mb-1">No student data found</h3>
                                     <p className="text-slate-400 dark:text-slate-500 text-xs max-w-[480px] mx-auto leading-relaxed">
                                         We couldn't find any students for the selected class and section. Please verify your filters or contact the administrator.
@@ -756,7 +754,7 @@ const StudentAttendance = () => {
                             text="Load Register"
                             isLoading={loadingRegister}
                             icon="ph:database-bold"
-                            className="bg-primary-500 hover:bg-primary-600 transition-all text-white rounded h-10 mb-1"
+                            className="btn-primary transition-all rounded h-10 mb-1"
                             onClick={async () => {
                                 try {
                                     setLoadingRegister(true);

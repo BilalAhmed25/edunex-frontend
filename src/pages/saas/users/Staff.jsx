@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textinput from "@/components/ui/Textinput";
 import Select from "@/components/ui/Select";
+import MultiSelect from "@/components/ui/MultiSelect";
 import { toast } from "@/components/ui/NotificationCenter";
 import Checkbox from "@/components/ui/Checkbox";
 import DataTable from "@/components/ui/DataTable";
@@ -14,6 +15,9 @@ import SkeletonTable from "@/components/skeleton/Table";
 import { formatDate } from "@/lib/utils";
 
 const ALL_WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const isTeachingRoleName = (roleName) =>
+    /teacher|instructor|faculty|lecturer|trainer|tutor/i.test(String(roleName || ""));
 
 const toMinutes = (hhmm) => {
     if (!hhmm || typeof hhmm !== "string") return null;
@@ -575,6 +579,8 @@ const StaffAvailabilityEditor = ({ value, onChange, schoolInfo }) => {
 const Staff = () => {
     const [staffList, setStaffList] = useState([]);
     const [roles, setRoles] = useState([]);
+    const [subjects, setSubjects] = useState([]);
+    const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isOpen, setIsOpen] = useState(false);
     const [schoolInfo, setSchoolInfo] = useState({ startTime: "08:00", endTime: "14:00", scheduleConfig: null });
@@ -605,8 +611,52 @@ const Staff = () => {
         department: "",
         designation: "",
         joiningDate: new Date().toISOString().split('T')[0],
+        teachingType: "none",
+        subjectIDs: [],
+        courseIDs: [],
         availability: []
     });
+
+    const subjectOptions = useMemo(
+        () =>
+            subjects
+                .filter((s) => s.IsActive !== 0 && s.IsActive !== false)
+                .map((s) => ({
+                    value: s.ID,
+                    label: s.Code ? `${s.Name} (${s.Code})` : s.Name,
+                })),
+        [subjects]
+    );
+
+    const courseOptions = useMemo(
+        () =>
+            courses
+                .filter((c) => c.Status !== "Archived")
+                .map((c) => ({
+                    value: c.ID,
+                    label: c.Code ? `${c.Title} (${c.Code})` : c.Title,
+                })),
+        [courses]
+    );
+
+    const isSelectedTeacherRole = useMemo(
+        () => isTeachingRoleName(selectedRole?.label),
+        [selectedRole]
+    );
+
+    const handleRoleChange = (roleOpt) => {
+        setSelectedRole(roleOpt);
+        const nextIsTeacher = isTeachingRoleName(roleOpt?.label);
+        setFormData((prev) => {
+            if (nextIsTeacher && (!prev.teachingType || prev.teachingType === "none")) {
+                return { ...prev, teachingType: "" };
+            }
+            if (!nextIsTeacher && prev.teachingType === "") {
+                return { ...prev, teachingType: "none", subjectIDs: [], courseIDs: [] };
+            }
+            return prev;
+        });
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -616,15 +666,19 @@ const Staff = () => {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [staffRes, rolesRes] = await Promise.all([
+            const [staffRes, rolesRes, subjectsRes, coursesRes] = await Promise.all([
                 get("/users/staff"),
-                get("/roles")
+                get("/roles"),
+                get("/academic/subjects").catch(() => ({ data: [] })),
+                get("/courses").catch(() => ({ data: [] })),
             ]);
 
             if (staffRes?.data) setStaffList(staffRes.data);
             if (rolesRes?.data) {
                 setRoles(rolesRes.data.map(r => ({ value: r.ID, label: r.Name })));
             }
+            setSubjects(Array.isArray(subjectsRes?.data) ? subjectsRes.data : []);
+            setCourses(Array.isArray(coursesRes?.data) ? coursesRes.data : []);
 
             // Fetch school settings for availability defaults & open hours
             const schoolRes = await get("/users/school/profile");
@@ -705,6 +759,12 @@ const Staff = () => {
 
     const handleEdit = (staff) => {
         setEditId(staff.ID);
+        const roleMatch = roles.find(r => r.label === staff.RoleName) || null;
+        const staffTeachingType = staff.TeachingType && staff.TeachingType !== "none"
+            ? staff.TeachingType
+            : isTeachingRoleName(staff.RoleName)
+                ? ""
+                : "none";
         setFormData({
             firstName: staff.FirstName,
             lastName: staff.LastName,
@@ -713,9 +773,12 @@ const Staff = () => {
             department: staff.Department || "",
             designation: staff.Designation || "",
             joiningDate: staff.JoiningDate ? staff.JoiningDate.split('T')[0] : "",
+            teachingType: staffTeachingType,
+            subjectIDs: Array.isArray(staff.SubjectIDs) ? staff.SubjectIDs : [],
+            courseIDs: Array.isArray(staff.CourseIDs) ? staff.CourseIDs : [],
             availability: staff.Availability ? (typeof staff.Availability === 'string' ? JSON.parse(staff.Availability) : staff.Availability) : []
         });
-        setSelectedRole(roles.find(r => r.label === staff.RoleName));
+        setSelectedRole(roleMatch);
         setIsEditMode(true);
         setIsOpen(true);
     };
@@ -791,6 +854,39 @@ const Staff = () => {
             Cell: ({ value }) => (
                 <Badge label={value || "N/A"} className="badge-soft-slate font-medium text-xs tracking-normal" />
             )
+        },
+        {
+            Header: "Teaching Mapping",
+            accessor: "TeachingType",
+            Cell: ({ row }) => {
+                const subNames = Array.isArray(row.original.SubjectNames) ? row.original.SubjectNames : [];
+                const crsTitles = Array.isArray(row.original.CourseTitles) ? row.original.CourseTitles : [];
+                if (subNames.length === 0 && crsTitles.length === 0) {
+                    return <span className="text-xs text-slate-400">—</span>;
+                }
+                return (
+                    <div className="flex flex-wrap gap-1 max-w-[240px]">
+                        {subNames.map((name) => (
+                            <span
+                                key={`sub-${name}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30"
+                            >
+                                <Icon icon="ph:book-open-duotone" className="w-3 h-3 shrink-0" />
+                                {name}
+                            </span>
+                        ))}
+                        {crsTitles.map((title) => (
+                            <span
+                                key={`crs-${title}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary-500/10 text-primary-700 border border-primary-200/70 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/30"
+                            >
+                                <Icon icon="ph:graduation-cap-duotone" className="w-3 h-3 shrink-0" />
+                                {title}
+                            </span>
+                        ))}
+                    </div>
+                );
+            }
         },
         {
             Header: "Status",
@@ -885,6 +981,18 @@ const Staff = () => {
         if (!isEditMode && (!formData.password || formData.password.length < 6)) return toast.error("Temporary password must be at least 6 characters");
         if (!selectedRole) return toast.error("Please assign a work role");
 
+        // Validate teaching assignment
+        const tType = formData.teachingType || "none";
+        if (isSelectedTeacherRole && !["subject", "course", "both"].includes(tType)) {
+            return toast.error("Please select whether this teacher teaches Subjects, Courses, or Both");
+        }
+        if ((tType === "subject" || tType === "both") && (!formData.subjectIDs || formData.subjectIDs.length === 0)) {
+            return toast.error("Please select at least one subject for this teacher");
+        }
+        if ((tType === "course" || tType === "both") && (!formData.courseIDs || formData.courseIDs.length === 0)) {
+            return toast.error("Please select at least one course for this teacher");
+        }
+
         // Validate availability against institute hours & overlaps
         for (const dayName of ALL_WEEK_DAYS) {
             const daySlots = (formData.availability || []).filter((s) => s.day === dayName);
@@ -897,7 +1005,13 @@ const Staff = () => {
             }
         }
 
-        const payload = { ...formData, roleID: selectedRole?.value };
+        const payload = {
+            ...formData,
+            teachingType: tType,
+            subjectIDs: tType === "subject" || tType === "both" ? formData.subjectIDs : [],
+            courseIDs: tType === "course" || tType === "both" ? formData.courseIDs : [],
+            roleID: selectedRole?.value,
+        };
         try {
             setSubmitting(true);
             if (isEditMode) {
@@ -927,6 +1041,9 @@ const Staff = () => {
             department: "",
             designation: "",
             joiningDate: new Date().toISOString().split('T')[0],
+            teachingType: "none",
+            subjectIDs: [],
+            courseIDs: [],
             availability: []
         });
         setSelectedRole(null);
@@ -1094,7 +1211,7 @@ const Staff = () => {
                             <Select
                                 label="Assign Work Role"
                                 options={roles}
-                                onChange={setSelectedRole}
+                                onChange={handleRoleChange}
                                 value={selectedRole}
                                 placeholder="Select a role..."
                                 icon="ph:shield-bold"
@@ -1110,6 +1227,129 @@ const Staff = () => {
                         </div>
                         <div className="md:col-span-1">
                             <Textinput name="designation" label="Designation" placeholder="e.g. Senior Lecturer" value={formData.designation} onChange={handleChange} icon="ph:briefcase-bold" />
+                        </div>
+
+                        {/* Teaching Assignment (Subjects / Courses / Both) */}
+                        <div className="col-span-full pt-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <h4 className="text-xs font-bold text-slate-400 mb-0">
+                                    Teaching Assignment {isSelectedTeacherRole ? "*" : "(Optional)"}
+                                </h4>
+                                <span className="text-[11px] text-slate-400">
+                                    Map subjects and/or courses this staff member teaches
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="col-span-full space-y-3">
+                            <div className={`grid grid-cols-1 ${isSelectedTeacherRole ? "sm:grid-cols-3" : "sm:grid-cols-4"} gap-2.5`}>
+                                {!isSelectedTeacherRole && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                teachingType: "none",
+                                                subjectIDs: [],
+                                                courseIDs: [],
+                                            }))
+                                        }
+                                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                                            formData.teachingType === "none"
+                                                ? "border-primary-500 bg-primary-50/60 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 shadow-sm"
+                                                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                                        }`}
+                                    >
+                                        <Icon icon="ph:user-circle-duotone" className="w-5 h-5 shrink-0" />
+                                        <div>
+                                            <div className="text-xs font-semibold">Non-Teaching</div>
+                                            <div className="text-[11px] opacity-75">Admin / Support</div>
+                                        </div>
+                                    </button>
+                                )}
+
+                                {[
+                                    {
+                                        value: "subject",
+                                        title: "Subject Teacher",
+                                        desc: "Regular class subjects",
+                                        icon: "ph:books-duotone",
+                                    },
+                                    {
+                                        value: "course",
+                                        title: "Course Teacher",
+                                        desc: "Training & extra courses",
+                                        icon: "ph:graduation-cap-duotone",
+                                    },
+                                    {
+                                        value: "both",
+                                        title: "Both",
+                                        desc: "Subjects & Courses",
+                                        icon: "ph:squares-four-duotone",
+                                    },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.value}
+                                        type="button"
+                                        onClick={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                teachingType: opt.value,
+                                                subjectIDs: opt.value === "course" ? [] : prev.subjectIDs,
+                                                courseIDs: opt.value === "subject" ? [] : prev.courseIDs,
+                                            }))
+                                        }
+                                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                                            formData.teachingType === opt.value
+                                                ? "border-primary-500 bg-primary-50/60 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 shadow-sm"
+                                                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                                        }`}
+                                    >
+                                        <Icon icon={opt.icon} className="w-5 h-5 shrink-0" />
+                                        <div>
+                                            <div className="text-xs font-semibold">{opt.title}</div>
+                                            <div className="text-[11px] opacity-75">{opt.desc}</div>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+
+                            {(formData.teachingType === "subject" || formData.teachingType === "course" || formData.teachingType === "both") && (
+                                <div className={`grid grid-cols-1 ${formData.teachingType === "both" ? "md:grid-cols-2" : ""} gap-3`}>
+                                    {(formData.teachingType === "subject" || formData.teachingType === "both") && (
+                                        <MultiSelect
+                                            label="Assigned Subjects *"
+                                            icon="ph:books-bold"
+                                            options={subjectOptions}
+                                            value={subjectOptions.filter((o) => (formData.subjectIDs || []).includes(o.value))}
+                                            onChange={(selected) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    subjectIDs: (selected || []).map((o) => o.value),
+                                                }))
+                                            }
+                                            placeholder="Select one or more subjects..."
+                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                        />
+                                    )}
+                                    {(formData.teachingType === "course" || formData.teachingType === "both") && (
+                                        <MultiSelect
+                                            label="Assigned Courses *"
+                                            icon="ph:graduation-cap-bold"
+                                            options={courseOptions}
+                                            value={courseOptions.filter((o) => (formData.courseIDs || []).includes(o.value))}
+                                            onChange={(selected) =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    courseIDs: (selected || []).map((o) => o.value),
+                                                }))
+                                            }
+                                            placeholder="Select one or more courses..."
+                                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                        />
+                                    )}
+                                </div>
+                            )}
                         </div>
 
                         <div className="col-span-full pt-2">

@@ -894,14 +894,14 @@ const ExtraCourses = () => {
                         const batchFees = batches
                             .map((b) => Number(b.Fee ?? 0))
                             .filter((n) => !Number.isNaN(n) && n > 0);
-                        const minFee = batchFees.length > 0 ? Math.min(...batchFees) : Number(course.Fee || 0);
-                        const maxFee = batchFees.length > 0 ? Math.max(...batchFees) : Number(course.Fee || 0);
+                        const minFee = batchFees.length > 0 ? Math.min(...batchFees) : 0;
+                        const maxFee = batchFees.length > 0 ? Math.max(...batchFees) : 0;
                         const feeLabel =
                             maxFee > 0
                                 ? minFee !== maxFee
                                     ? `PKR ${minFee.toLocaleString()} – ${maxFee.toLocaleString()}`
                                     : `PKR ${maxFee.toLocaleString()}`
-                                : "Free";
+                                : "Fee set per batch";
 
                         return (
                             <div

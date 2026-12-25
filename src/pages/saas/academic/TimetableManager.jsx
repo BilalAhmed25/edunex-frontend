@@ -388,6 +388,18 @@ const TimetableManager = () => {
 
             const teacher = staff.find((s) => Number(s.ID) === Number(staffID));
             if (teacher) {
+                if (subjectID) {
+                    const assignedSubIds = Array.isArray(teacher.SubjectIDs)
+                        ? teacher.SubjectIDs.map(Number)
+                        : [];
+                    if (!assignedSubIds.includes(Number(subjectID))) {
+                        return {
+                            ok: false,
+                            short: "Subject mismatch",
+                            reason: `${teacher.FirstName} ${teacher.LastName} is not assigned to teach this subject. Map the subject in Staff Management first.`,
+                        };
+                    }
+                }
                 const wins = getTeacherTimeWindows(teacher.Availability);
                 if (wins.length > 0) {
                     const pS = toMinutes(slot.StartTime);
@@ -744,11 +756,42 @@ const TimetableManager = () => {
 
     const filteredPaletteStaff = useMemo(() => {
         const q = paletteSearch.trim().toLowerCase();
+        const selectedSubId = paletteSubject ? Number(paletteSubject.value) : null;
         return staff.filter((t) => {
+            const subIds = Array.isArray(t.SubjectIDs) ? t.SubjectIDs.map(Number) : [];
+            if (subIds.length === 0) return false;
+            if (selectedSubId && !subIds.includes(selectedSubId)) return false;
             const name = `${t.FirstName || ""} ${t.LastName || ""}`.toLowerCase();
             return !q || name.includes(q);
         });
-    }, [staff, paletteSearch]);
+    }, [staff, paletteSearch, paletteSubject]);
+
+    const modalSubjectOptions = useMemo(() => {
+        const base =
+            cellModal?.col?.classSubjects?.length > 0
+                ? cellModal.col.classSubjects.map((s) => ({ value: s.ID, label: s.Name }))
+                : subjectOptions;
+        if (!cellForm.staffID) return base;
+        const teacher = staff.find((t) => Number(t.ID) === Number(cellForm.staffID.value));
+        const subIds = Array.isArray(teacher?.SubjectIDs) ? teacher.SubjectIDs.map(Number) : [];
+        return base.filter((opt) => subIds.includes(Number(opt.value)));
+    }, [cellModal, subjectOptions, cellForm.staffID, staff]);
+
+    const modalTeacherOptions = useMemo(() => {
+        const selectedSubId = cellForm.subjectID ? Number(cellForm.subjectID.value) : null;
+        return staff
+            .filter((t) => {
+                const subIds = Array.isArray(t.SubjectIDs) ? t.SubjectIDs.map(Number) : [];
+                if (subIds.length === 0) return false;
+                if (selectedSubId && !subIds.includes(selectedSubId)) return false;
+                return true;
+            })
+            .map((t) => ({
+                value: t.ID,
+                label: `${t.FirstName || ""} ${t.LastName || ""}`.trim(),
+                availability: t.Availability,
+            }));
+    }, [staff, cellForm.subjectID]);
 
     // Period number counter (excluding breaks)
     let periodCounter = 0;
@@ -1368,13 +1411,21 @@ const TimetableManager = () => {
 
                         <Select
                             label="Subject"
-                            options={
-                                cellModal.col.classSubjects?.length > 0
-                                    ? cellModal.col.classSubjects.map((s) => ({ value: s.ID, label: s.Name }))
-                                    : subjectOptions
-                            }
+                            options={modalSubjectOptions}
                             value={cellForm.subjectID}
-                            onChange={(val) => setCellForm((p) => ({ ...p, subjectID: val }))}
+                            onChange={(val) =>
+                                setCellForm((p) => {
+                                    let nextStaff = p.staffID;
+                                    if (val && nextStaff) {
+                                        const t = staff.find((s) => Number(s.ID) === Number(nextStaff.value));
+                                        const subIds = Array.isArray(t?.SubjectIDs) ? t.SubjectIDs.map(Number) : [];
+                                        if (!subIds.includes(Number(val.value))) {
+                                            nextStaff = null;
+                                        }
+                                    }
+                                    return { ...p, subjectID: val, staffID: nextStaff };
+                                })
+                            }
                             isSearchable
                             placeholder="Select subject..."
                             icon="ph:book-open-bold"
@@ -1382,13 +1433,22 @@ const TimetableManager = () => {
 
                         <Select
                             label="Teacher"
-                            options={teacherOptions}
+                            options={modalTeacherOptions}
                             value={cellForm.staffID}
                             onChange={(val) => setCellForm((p) => ({ ...p, staffID: val }))}
                             isSearchable
-                            placeholder="Select teacher..."
+                            placeholder={
+                                cellForm.subjectID && modalTeacherOptions.length === 0
+                                    ? "No teacher assigned to this subject"
+                                    : "Select teacher..."
+                            }
                             icon="ph:chalkboard-teacher-bold"
                         />
+                        {cellForm.subjectID && modalTeacherOptions.length === 0 && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400 -mt-2 mb-0">
+                                No teacher is mapped to this subject yet. Assign it in Staff Management first.
+                            </p>
+                        )}
 
                         {cellForm.staffID && (
                             <div className="text-xs text-slate-500 flex items-center gap-1.5 -mt-2">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { get, post } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -23,11 +23,18 @@ const Invoices = () => {
 
     // Search & Student Info
     const [admNo, setAdmNo] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
+    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+    const [searchingSuggestions, setSearchingSuggestions] = useState(false);
+    const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+    const searchWrapRef = useRef(null);
+    const skipNextSuggestRef = useRef(false);
     const [student, setStudent] = useState(null);
     const [classFeeStructures, setClassFeeStructures] = useState([]);
     const [paidFees, setPaidFees] = useState([]); // [{ FeeType, Month }]
     const [studentHistory, setStudentHistory] = useState([]);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+    const [loadingHistory, setLoadingHistory] = useState(false);
     const [duesSummary, setDuesSummary] = useState(null);
 
     // Voucher Creation State
@@ -62,6 +69,53 @@ const Invoices = () => {
         fetchSessions();
     }, []);
 
+    useEffect(() => {
+        const handleOutside = (e) => {
+            if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+                setSuggestionsOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutside);
+        return () => document.removeEventListener("mousedown", handleOutside);
+    }, []);
+
+    useEffect(() => {
+        if (skipNextSuggestRef.current) {
+            skipNextSuggestRef.current = false;
+            return;
+        }
+        const q = admNo.trim();
+        if (q.length < 2) {
+            setSuggestions([]);
+            setSuggestionsOpen(false);
+            setActiveSuggestionIdx(-1);
+            return;
+        }
+        let cancelled = false;
+        const timer = setTimeout(async () => {
+            try {
+                setSearchingSuggestions(true);
+                const res = await get(`/finance/student-search?q=${encodeURIComponent(q)}`);
+                if (cancelled) return;
+                const list = Array.isArray(res?.data) ? res.data : [];
+                setSuggestions(list);
+                setSuggestionsOpen(list.length > 0);
+                setActiveSuggestionIdx(-1);
+            } catch {
+                if (!cancelled) {
+                    setSuggestions([]);
+                    setSuggestionsOpen(false);
+                }
+            } finally {
+                if (!cancelled) setSearchingSuggestions(false);
+            }
+        }, 220);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [admNo]);
+
     const getEarliestDateCap = (...dateCandidates) => {
         let earliest = null;
         for (const d of dateCandidates) {
@@ -75,14 +129,19 @@ const Invoices = () => {
         return earliest ? earliest.format("YYYY-MM-DD") : null;
     };
 
-    const getDueMonthsFromDate = (startDateStr, feeType, paidFeeRows, endDateStr = null) => {
+    const getDueMonthsFromDate = (startDateStr, feeType, paidFeeRows, endDateStr = null, feeDueDay = null) => {
         if (!startDateStr) return [];
         const start = moment(startDateStr).startOf("month");
-        const todayMonth = moment().startOf("month");
-        let end = todayMonth;
+        const now = moment();
+        const dueDayNum = feeDueDay !== null && feeDueDay !== undefined ? Number(feeDueDay) : null;
+        const latestDueMonth =
+            dueDayNum && dueDayNum >= 1 && dueDayNum <= 28 && now.date() <= dueDayNum
+                ? now.clone().subtract(1, "month").startOf("month")
+                : now.clone().startOf("month");
+        let end = latestDueMonth;
         if (endDateStr) {
             const capMonth = moment(endDateStr).startOf("month");
-            if (capMonth.isValid() && capMonth.isBefore(todayMonth, "month")) {
+            if (capMonth.isValid() && capMonth.isBefore(latestDueMonth, "month")) {
                 end = capMonth;
             }
         }
@@ -150,12 +209,14 @@ const Invoices = () => {
         ];
     };
 
-    const handleSearchStudent = async () => {
-        if (!admNo.trim()) return;
+    const handleSearchStudent = async (overrideGr = null) => {
+        const lookupVal = (typeof overrideGr === "string" ? overrideGr : admNo).trim();
+        if (!lookupVal) return;
 
+        setSuggestionsOpen(false);
         setLoading(true);
         try {
-            const res = await get(`/finance/student-lookup/${encodeURIComponent(admNo.trim())}`);
+            const res = await get(`/finance/student-lookup/${encodeURIComponent(lookupVal)}`);
             const st = res.data;
             setStudent(st);
 
@@ -179,6 +240,10 @@ const Invoices = () => {
                 ID: `course-${c.CourseID}-${c.BatchID}`,
                 FeeType: `Course Fee: ${c.CourseTitle}`,
                 Amount: Number(c.Fee || 0),
+                IsOneTime: Boolean(c.FeeIsOneTime),
+                DueDayOfMonth: c.DueDayOfMonth ?? null,
+                SubmissionFrom: c.SubmissionFrom || null,
+                SubmissionTill: c.SubmissionTill || null,
                 source: "course",
                 courseTitle: c.CourseTitle,
                 batchName: c.BatchName,
@@ -193,6 +258,7 @@ const Invoices = () => {
                 FeeType: `${bf.FeeType}: ${bf.CourseTitle}`,
                 Amount: Number(bf.Amount || 0),
                 IsOneTime: Boolean(bf.IsOneTime),
+                DueDayOfMonth: bf.DueDayOfMonth ?? null,
                 SubmissionFrom: bf.SubmissionFrom,
                 SubmissionTill: bf.SubmissionTill,
                 source: "course_fee",
@@ -229,7 +295,8 @@ const Invoices = () => {
                     const endCap = isCourseBased
                         ? getEarliestDateCap(charge.batchEndDate, cancelledCap)
                         : cancelledCap;
-                    const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList, endCap);
+                    const effectiveDueDay = charge.DueDayOfMonth ?? st.FeeDueDay ?? null;
+                    const dueMonths = getDueMonthsFromDate(startDate, charge.FeeType, paidList, endCap, effectiveDueDay);
                     if (dueMonths.length > 0) {
                         autoSelected.push({ ...charge, months: dueMonths });
                         totalDueMonths += dueMonths.length;
@@ -275,13 +342,16 @@ const Invoices = () => {
     };
 
     const fetchStudentHistory = async () => {
-        if (!student) return;
+        if (!student || loadingHistory) return;
+        setLoadingHistory(true);
         try {
             const res = await get(`/finance/student-history/${student.ID}`);
             setStudentHistory(res.data);
             setIsHistoryOpen(true);
         } catch (err) {
             toast.error("Failed to load history");
+        } finally {
+            setLoadingHistory(false);
         }
     };
 
@@ -471,12 +541,41 @@ const Invoices = () => {
                         label="Academic Session"
                     />
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 relative" ref={searchWrapRef}>
                     <Textinput
-                        label="Enter admission #"
+                        label="Search by GR # or student name"
                         value={admNo}
                         onChange={(e) => setAdmNo(e.target.value)}
+                        onFocus={() => {
+                            if (suggestions.length > 0) setSuggestionsOpen(true);
+                        }}
                         onKeyDown={(e) => {
+                            if (suggestionsOpen && suggestions.length > 0) {
+                                if (e.key === "ArrowDown") {
+                                    e.preventDefault();
+                                    setActiveSuggestionIdx((prev) => (prev + 1) % suggestions.length);
+                                    return;
+                                }
+                                if (e.key === "ArrowUp") {
+                                    e.preventDefault();
+                                    setActiveSuggestionIdx((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+                                    return;
+                                }
+                                if (e.key === "Escape") {
+                                    setSuggestionsOpen(false);
+                                    return;
+                                }
+                                if (e.key === "Enter" && activeSuggestionIdx >= 0) {
+                                    e.preventDefault();
+                                    const picked = suggestions[activeSuggestionIdx];
+                                    const grVal = String(picked.AdmissionNumber || picked.ID);
+                                    skipNextSuggestRef.current = true;
+                                    setAdmNo(grVal);
+                                    setSuggestionsOpen(false);
+                                    handleSearchStudent(grVal);
+                                    return;
+                                }
+                            }
                             if (e.key === "Enter" && !loading) {
                                 e.preventDefault();
                                 handleSearchStudent();
@@ -484,21 +583,72 @@ const Invoices = () => {
                         }}
                         icon="ph:identification-card-bold"
                     />
+
+                    {suggestionsOpen && suggestions.length > 0 && (
+                        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl bg-white dark:bg-[#1a1d24] border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden max-h-72 overflow-y-auto">
+                            {suggestions.map((item, idx) => {
+                                const grVal = String(item.AdmissionNumber || item.ID);
+                                const fullName = `${item.FirstName || ""} ${item.LastName || ""}`.trim();
+                                const isActive = idx === activeSuggestionIdx;
+                                return (
+                                    <button
+                                        key={item.ID}
+                                        type="button"
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            skipNextSuggestRef.current = true;
+                                            setAdmNo(grVal);
+                                            setSuggestionsOpen(false);
+                                            handleSearchStudent(grVal);
+                                        }}
+                                        className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 border-b last:border-b-0 border-slate-100 dark:border-slate-800 transition-colors ${
+                                            isActive
+                                                ? "bg-primary-50 dark:bg-primary-500/15"
+                                                : "hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <img
+                                                src={item.Photo || BlankProfile}
+                                                alt={fullName}
+                                                className="w-9 h-9 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                                            />
+                                            <div className="min-w-0">
+                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                                    {fullName}
+                                                </div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                                    {item.FatherName ? `Father: ${item.FatherName}` : "—"}
+                                                    {item.ClassName ? ` · ${item.ClassName}` : " · Course Only"}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 whitespace-nowrap shrink-0">
+                                            GR # {grVal}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                     <Button
                         text={loading ? "Syncing..." : "Sync"}
+                        isLoading={loading}
                         className="btn-primary h-[48px] px-5 whitespace-nowrap"
-                        onClick={handleSearchStudent}
-                        disabled={loading}
+                        onClick={() => handleSearchStudent()}
+                        disabled={loading || loadingHistory}
                         icon="ph:magnifying-glass-bold"
                     />
                     <Button
-                        text="Account Ledger"
+                        text={loadingHistory ? "Loading..." : "Account Ledger"}
+                        isLoading={loadingHistory}
+                        loadingClass="text-slate-600"
                         className="btn-light h-[48px] px-4 whitespace-nowrap border-dashed"
                         onClick={fetchStudentHistory}
                         icon="ph:book-bold"
-                        disabled={!student}
+                        disabled={!student || loading || loadingHistory}
                     />
                 </div>
             </div>

@@ -419,17 +419,17 @@ const FeeDues = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => openReminderModal([st])}
-                                                        className="p-2 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
                                                         title="Send Reminder"
                                                     >
-                                                        <Icon icon="ph:paper-plane-tilt-bold" className="w-4 h-4" />
+                                                        <Icon icon="ph:paper-plane-tilt-bold" className="w-5 h-5" />
                                                     </button>
                                                     <Link
                                                         to="/finance/invoices"
-                                                        className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-primary-600 transition-colors"
+                                                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-primary-600 transition-colors"
                                                         title="Go to Invoices"
                                                     >
-                                                        <Icon icon="ph:receipt-bold" className="w-4 h-4" />
+                                                        <Icon icon="ph:receipt-bold" className="w-5 h-5" />
                                                     </Link>
                                                 </div>
                                             </td>

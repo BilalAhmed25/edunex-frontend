@@ -203,12 +203,13 @@ const CourseTimetable = () => {
         return map;
     }, [courses]);
 
-    // Flatten active/non-archived batches for the Weekly Grid rows
+    // Flatten active/upcoming (non-completed, non-archived) batches for the Weekly Grid rows
     const allBatches = useMemo(() => {
         const rows = [];
         courses.forEach((course) => {
             if (course.Status === "Archived") return;
             (course.Batches || []).forEach((b) => {
+                if (String(b.Status || "").toLowerCase() === "completed") return;
                 rows.push({
                     ...b,
                     CourseID: course.ID,
@@ -244,21 +245,39 @@ const CourseTimetable = () => {
         [staffList]
     );
 
+    const modalInstructorOptions = useMemo(() => {
+        const targetCourseId = sessionForm.courseID ? Number(sessionForm.courseID) : null;
+        return staffList
+            .filter((s) => {
+                const courseIds = Array.isArray(s.CourseIDs) ? s.CourseIDs.map(Number) : [];
+                if (courseIds.length === 0) return false;
+                if (targetCourseId && !courseIds.includes(targetCourseId)) return false;
+                return true;
+            })
+            .map((s) => ({
+                value: s.ID,
+                label: `${s.FirstName || ""} ${s.LastName || ""}`.trim(),
+            }));
+    }, [staffList, sessionForm.courseID]);
+
     const selectedCourseBatches = useMemo(() => {
         const c = courses.find((x) => Number(x.ID) === Number(sessionForm.courseID));
-        return (c?.Batches || []).map((b) => ({
-            value: b.ID,
-            label: b.BatchName,
-            instructorID: b.InstructorID,
-            startTime: b.StartTime,
-            endTime: b.EndTime,
-        }));
+        return (c?.Batches || [])
+            .filter((b) => String(b.Status || "").toLowerCase() !== "completed")
+            .map((b) => ({
+                value: b.ID,
+                label: b.BatchName,
+                instructorID: b.InstructorID,
+                startTime: b.StartTime,
+                endTime: b.EndTime,
+            }));
     }, [courses, sessionForm.courseID]);
 
     // Filter schedules & batches
     const filteredSchedules = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         return schedules.filter((s) => {
+            if (String(s.BatchStatus || "").toLowerCase() === "completed") return false;
             if (filterCourse && Number(s.CourseID) !== Number(filterCourse.value)) return false;
             if (filterInstructor && Number(s.InstructorID) !== Number(filterInstructor.value)) return false;
             if (q) {
@@ -347,6 +366,22 @@ const CourseTimetable = () => {
             if (instructorID) {
                 const inst = staffMap.get(Number(instructorID));
                 const instName = inst ? `${inst.FirstName} ${inst.LastName}`.trim() : "Instructor";
+
+                // Assigned course check
+                if (inst) {
+                    const batchObj = allBatches.find((b) => Number(b.ID) === Number(batchID));
+                    const targetCourseId = batchObj ? Number(batchObj.CourseID) : Number(sessionForm.courseID || 0);
+                    if (targetCourseId) {
+                        const assignedCourseIds = Array.isArray(inst.CourseIDs) ? inst.CourseIDs.map(Number) : [];
+                        if (!assignedCourseIds.includes(targetCourseId)) {
+                            return {
+                                ok: false,
+                                short: "Course mismatch",
+                                reason: `${instName} is not assigned to teach this course. Map the course in Staff Management first.`,
+                            };
+                        }
+                    }
+                }
 
                 // Time-only availability check
                 if (inst) {
@@ -1060,11 +1095,21 @@ const CourseTimetable = () => {
                             options={courseOptions}
                             value={courseOptions.find((o) => Number(o.value) === Number(sessionForm.courseID)) || null}
                             onChange={(opt) =>
-                                setSessionForm((prev) => ({
-                                    ...prev,
-                                    courseID: opt ? opt.value : "",
-                                    batchID: "",
-                                }))
+                                setSessionForm((prev) => {
+                                    const nextCourseId = opt ? opt.value : "";
+                                    let nextInstId = prev.instructorID;
+                                    if (nextCourseId && nextInstId) {
+                                        const st = staffMap.get(Number(nextInstId));
+                                        const cIds = Array.isArray(st?.CourseIDs) ? st.CourseIDs.map(Number) : [];
+                                        if (!cIds.includes(Number(nextCourseId))) nextInstId = "";
+                                    }
+                                    return {
+                                        ...prev,
+                                        courseID: nextCourseId,
+                                        batchID: "",
+                                        instructorID: nextInstId,
+                                    };
+                                })
                             }
                             placeholder="Select course..."
                             icon="ph:certificate-bold"
@@ -1091,8 +1136,8 @@ const CourseTimetable = () => {
                     <div>
                         <Select
                             label="Instructor"
-                            options={instructorOptions}
-                            value={instructorOptions.find((o) => Number(o.value) === Number(sessionForm.instructorID)) || null}
+                            options={modalInstructorOptions}
+                            value={modalInstructorOptions.find((o) => Number(o.value) === Number(sessionForm.instructorID)) || null}
                             onChange={(opt) =>
                                 setSessionForm((prev) => ({
                                     ...prev,
@@ -1100,9 +1145,18 @@ const CourseTimetable = () => {
                                 }))
                             }
                             isClearable
-                            placeholder="Select instructor..."
+                            placeholder={
+                                sessionForm.courseID && modalInstructorOptions.length === 0
+                                    ? "No instructor assigned to this course"
+                                    : "Select instructor..."
+                            }
                             icon="ph:chalkboard-teacher-bold"
                         />
+                        {sessionForm.courseID && modalInstructorOptions.length === 0 && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 pl-1 mb-0">
+                                No instructor is mapped to this course yet. Assign it in Staff Management first.
+                            </p>
+                        )}
                         {selectedInstructorAvailText && (
                             <p className="text-xs text-slate-500 mt-1 pl-1 mb-0">
                                 Available window: <strong className="text-slate-700 dark:text-slate-200">{selectedInstructorAvailText}</strong>

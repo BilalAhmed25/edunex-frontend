@@ -31,10 +31,25 @@ const FeeStructures = () => {
         classID: "",
         feeType: "",
         amount: "",
-        isOneTime: false,
+        isOneTime: "",
+        dueDayOfMonth: "",
         submissionFrom: "",
         submissionTill: "",
     });
+
+    const ordinalSuffix = (n) => {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+
+    const dueDayOptions = useMemo(() => {
+        const opts = [];
+        for (let d = 1; d <= 28; d++) {
+            opts.push({ value: String(d), label: `After ${ordinalSuffix(d)} of every month` });
+        }
+        return opts;
+    }, []);
 
     // PIVOT Logic: Group flat data by Class and Year
     const pivotedData = useMemo(() => {
@@ -90,9 +105,13 @@ const FeeStructures = () => {
                             <span className="text-xs text-slate-400 font-medium">Rs. </span>
                             {parseFloat(value.Amount).toLocaleString()}
                         </div>
-                        {Boolean(value.IsOneTime) && (
+                        {Boolean(value.IsOneTime) ? (
                             <div className="text-[10px] text-amber-600 dark:text-amber-400 font-medium leading-tight mt-0.5 whitespace-nowrap">
                                 One-Time{value.SubmissionTill ? ` • Till ${new Date(value.SubmissionTill).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}` : ""}
+                            </div>
+                        ) : (
+                            <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium leading-tight mt-0.5 whitespace-nowrap">
+                                Recurring{value.DueDayOfMonth ? ` • After ${ordinalSuffix(Number(value.DueDayOfMonth))}` : ""}
                             </div>
                         )}
                         <div className="absolute -top-8 left-0 invisible group-hover:visible bg-slate-900 border border-slate-700 text-white text-xs px-2 py-1 rounded-md  whitespace-nowrap z-50 shadow-2xl opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0">
@@ -207,6 +226,7 @@ const FeeStructures = () => {
             feeType: item.FeeType,
             amount: item.Amount,
             isOneTime: Boolean(item.IsOneTime),
+            dueDayOfMonth: item.DueDayOfMonth ? String(item.DueDayOfMonth) : "",
             submissionFrom: item.SubmissionFrom ? String(item.SubmissionFrom).slice(0, 10) : "",
             submissionTill: item.SubmissionTill ? String(item.SubmissionTill).slice(0, 10) : "",
         });
@@ -235,13 +255,24 @@ const FeeStructures = () => {
 
     const onSubmit = async (e) => {
         e.preventDefault();
+        if (formData.isOneTime === "") {
+            return toast.warning("Please select Fee Type (Recurring or One-Time)");
+        }
+        if (formData.isOneTime === false && !formData.dueDayOfMonth) {
+            return toast.warning("Please select after which date of each month this recurring fee becomes due");
+        }
         setIsSubmitting(true);
         try {
+            const payload = {
+                ...formData,
+                isOneTime: Boolean(formData.isOneTime),
+                dueDayOfMonth: formData.isOneTime ? null : Number(formData.dueDayOfMonth),
+            };
             if (isEditMode) {
-                await put(`/finance/fee-structures/${editId}`, formData);
+                await put(`/finance/fee-structures/${editId}`, payload);
                 toast.success("Fee structure successfully synchronized");
             } else {
-                await post("/finance/fee-structures", formData);
+                await post("/finance/fee-structures", payload);
                 toast.success("New fee structure established");
             }
             setIsOpen(false);
@@ -259,7 +290,8 @@ const FeeStructures = () => {
             ...prev,
             feeType: "",
             amount: "",
-            isOneTime: false,
+            isOneTime: "",
+            dueDayOfMonth: "",
             submissionFrom: "",
             submissionTill: "",
         }));
@@ -385,14 +417,14 @@ const FeeStructures = () => {
                     {/* Frequency Toggle: Recurring vs One-Time */}
                     <div className="space-y-3">
                         <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                            Billing Frequency *
+                            Fee Type (One-Time or Recurring) *
                         </div>
                         <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
                             <button
                                 type="button"
                                 onClick={() => setFormData((p) => ({ ...p, isOneTime: false, submissionFrom: "", submissionTill: "" }))}
                                 className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
-                                    !formData.isOneTime
+                                    formData.isOneTime === false
                                         ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
                                         : "text-slate-500"
                                 }`}
@@ -401,9 +433,9 @@ const FeeStructures = () => {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setFormData((p) => ({ ...p, isOneTime: true }))}
+                                onClick={() => setFormData((p) => ({ ...p, isOneTime: true, dueDayOfMonth: "" }))}
                                 className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
-                                    formData.isOneTime
+                                    formData.isOneTime === true
                                         ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
                                         : "text-slate-500"
                                 }`}
@@ -412,7 +444,23 @@ const FeeStructures = () => {
                             </button>
                         </div>
 
-                        {formData.isOneTime && (
+                        {formData.isOneTime === false && (
+                            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                                <Select
+                                    label="Due After Date of Every Month *"
+                                    icon="ph:calendar-check-bold"
+                                    options={dueDayOptions}
+                                    value={dueDayOptions.find((o) => o.value === String(formData.dueDayOfMonth)) || null}
+                                    onChange={(opt) => setFormData((p) => ({ ...p, dueDayOfMonth: opt?.value || "" }))}
+                                    placeholder="Select day of month (e.g. After 10th)..."
+                                />
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
+                                    After this day of each month passes, unpaid students will automatically be counted in <strong>Fee Dues &amp; Reminders</strong>.
+                                </p>
+                            </div>
+                        )}
+
+                        {formData.isOneTime === true && (
                             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <Textinput

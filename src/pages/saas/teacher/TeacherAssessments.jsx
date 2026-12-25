@@ -29,9 +29,12 @@ const TeacherAssessments = () => {
     const [classes, setClasses]   = useState([]);
     const [subjects, setSubjects] = useState([]);
     const [sections, setSections] = useState([]);
+    const [courses, setCourses]   = useState([]);
 
     const [formData, setFormData] = useState({
+        targetType: "class",
         classID: "", sectionID: "", subjectID: "",
+        courseID: "", batchID: "",
         title: "", description: "",
         assessmentType: "MCQ",
         timeLimitMinutes: "",
@@ -50,11 +53,29 @@ const TeacherAssessments = () => {
 
     const fetchDropdowns = async () => {
         try {
-            const [classRes, subRes] = await Promise.all([get("/academic/classes"), get("/academic/subjects")]);
+            const [classRes, subRes, courseRes] = await Promise.all([
+                get("/academic/classes").catch(() => ({ data: [] })),
+                get("/academic/subjects").catch(() => ({ data: [] })),
+                get("/courses").catch(() => ({ data: [] })),
+            ]);
             setClasses((classRes.data || []).map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
             setSubjects((subRes.data || []).map(s => ({ value: s.ID, label: s.Name })));
+            setCourses((courseRes.data || []).filter(c => c.Status !== "Archived"));
         } catch { toast.error("Failed to load dropdown data"); }
     };
+
+    const courseOptions = useMemo(
+        () => courses.map(c => ({ value: c.ID, label: c.Title })),
+        [courses]
+    );
+
+    const batchOptions = useMemo(() => {
+        const selectedCourse = courses.find(c => Number(c.ID) === Number(formData.courseID));
+        const rawBatches = selectedCourse?.Batches || selectedCourse?.batches || [];
+        return rawBatches
+            .filter(b => String(b.Status || "").toLowerCase() !== "completed")
+            .map(b => ({ value: b.ID, label: b.BatchName }));
+    }, [courses, formData.courseID]);
 
     useEffect(() => { fetchAssessments(); fetchDropdowns(); }, []);
 
@@ -93,8 +114,10 @@ const TeacherAssessments = () => {
     const handleEdit = (item) => {
         setEditId(item.ID);
         setFormData({
-            classID: item.ClassID, sectionID: item.SectionID || "",
-            subjectID: item.SubjectID,
+            targetType: item.TargetType === "course" || (!item.ClassID && item.CourseID) ? "course" : "class",
+            classID: item.ClassID || "", sectionID: item.SectionID || "",
+            subjectID: item.SubjectID || "",
+            courseID: item.CourseID || "", batchID: item.BatchID || "",
             title: item.Title, description: item.Description || "",
             assessmentType: item.AssessmentType,
             timeLimitMinutes: item.TimeLimitMinutes || "",
@@ -113,7 +136,14 @@ const TeacherAssessments = () => {
     };
 
     const resetForm = () => {
-        setFormData({ classID: "", sectionID: "", subjectID: "", title: "", description: "", assessmentType: "MCQ", timeLimitMinutes: "", cameraRestriction: false, totalMarks: "100", startDateTime: "", endDateTime: "", status: "draft" });
+        setFormData({
+            targetType: "class",
+            classID: "", sectionID: "", subjectID: "",
+            courseID: "", batchID: "",
+            title: "", description: "", assessmentType: "MCQ",
+            timeLimitMinutes: "", cameraRestriction: false,
+            totalMarks: "100", startDateTime: "", endDateTime: "", status: "draft",
+        });
         setQuestions([EMPTY_QUESTION()]);
         setIsEditMode(false);
         setEditId(null);
@@ -121,6 +151,12 @@ const TeacherAssessments = () => {
 
     const onSubmit = async (e) => {
         e.preventDefault();
+        if (formData.targetType === "class" && (!formData.classID || !formData.subjectID)) {
+            return toast.warning("Please select both Class and Subject");
+        }
+        if (formData.targetType === "course" && !formData.courseID) {
+            return toast.warning("Please select a Course");
+        }
         // Validate questions for MCQ
         if (formData.assessmentType === "MCQ") {
             for (const q of questions) {
@@ -184,25 +220,39 @@ const TeacherAssessments = () => {
     const columns = useMemo(() => [
         {
             Header: "Assessment",
-            Cell: ({ row: { original: r } }) => (
-                <div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">{r.Title}</div>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-xs text-slate-400">{r.SubjectName}</span>
-                        <span className="text-slate-300 dark:text-slate-700">•</span>
-                        <Badge label={r.AssessmentType} className={`text-xs px-2 ${r.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
+            Cell: ({ row: { original: r } }) => {
+                const isCourse = r.TargetType === "course" || (!r.ClassID && r.CourseID);
+                return (
+                    <div>
+                        <div className="font-semibold text-slate-800 dark:text-slate-100">{r.Title}</div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-xs text-slate-400">{isCourse ? r.CourseTitle || "Course" : r.SubjectName}</span>
+                            <span className="text-slate-300 dark:text-slate-700">•</span>
+                            <Badge label={r.AssessmentType} className={`text-xs px-2 tracking-normal ${r.AssessmentType === "MCQ" ? "badge-soft-primary" : "badge-soft-warning"}`} />
+                        </div>
                     </div>
-                </div>
-            ),
+                );
+            },
         },
         {
-            Header: "Class",
-            Cell: ({ row: { original: r } }) => (
-                <div className="flex gap-1">
-                    <Badge label={r.ClassName} className="badge-soft-primary text-xs font-semibold px-2.5" />
-                    {r.SectionName && <Badge label={r.SectionName} className="badge-soft-secondary text-xs px-2" />}
-                </div>
-            ),
+            Header: "Class / Course",
+            Cell: ({ row: { original: r } }) => {
+                const isCourse = r.TargetType === "course" || (!r.ClassID && r.CourseID);
+                if (isCourse) {
+                    return (
+                        <div className="flex flex-wrap gap-1">
+                            <Badge label={r.CourseTitle || "Course"} className="badge-soft-primary text-xs font-semibold tracking-normal px-2.5" />
+                            <Badge label={r.BatchName || "All Batches"} className="badge-soft-secondary text-xs tracking-normal px-2" />
+                        </div>
+                    );
+                }
+                return (
+                    <div className="flex flex-wrap gap-1">
+                        <Badge label={r.ClassName} className="badge-soft-primary text-xs font-semibold tracking-normal px-2.5" />
+                        {r.SectionName && <Badge label={r.SectionName} className="badge-soft-secondary text-xs tracking-normal px-2" />}
+                    </div>
+                );
+            },
         },
         {
             Header: "Window",
@@ -324,21 +374,67 @@ const TeacherAssessments = () => {
                 className="max-w-3xl"
             >
                 <form onSubmit={onSubmit} className="space-y-6">
-                    {/* Basic Info */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Select name="classID" label="Target Class" required options={classes}
-                            value={classes.find(c => c.value === formData.classID) || null}
-                            onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "" }))}
-                            placeholder="Select class..." icon="ph:chalkboard-bold" />
-                        <Select name="sectionID" label="Section (Optional)" options={sections}
-                            value={sections.find(s => s.value === formData.sectionID) || null}
-                            onChange={opt => setFormData(p => ({ ...p, sectionID: opt?.value || "" }))}
-                            placeholder="All sections" icon="ph:users-bold" />
+                    {/* Target Type Switch */}
+                    <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+                        <button
+                            type="button"
+                            onClick={() => setFormData(p => ({ ...p, targetType: "class", courseID: "", batchID: "" }))}
+                            className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                                formData.targetType === "class"
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500"
+                            }`}
+                        >
+                            <Icon icon="ph:chalkboard-bold" className="w-4 h-4" />
+                            Regular Class
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setFormData(p => ({ ...p, targetType: "course", classID: "", sectionID: "", subjectID: "" }))}
+                            className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                                formData.targetType === "course"
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500"
+                            }`}
+                        >
+                            <Icon icon="ph:graduation-cap-bold" className="w-4 h-4" />
+                            Course
+                        </button>
                     </div>
-                    <Select name="subjectID" label="Subject" required options={subjects}
-                        value={subjects.find(s => s.value === formData.subjectID) || null}
-                        onChange={opt => setFormData(p => ({ ...p, subjectID: opt?.value || "" }))}
-                        placeholder="Select subject..." icon="ph:books-bold" />
+
+                    {/* Basic Info */}
+                    {formData.targetType === "class" ? (
+                        <>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Select name="classID" label="Target Class" required options={classes}
+                                    value={classes.find(c => c.value === formData.classID) || null}
+                                    onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "" }))}
+                                    placeholder="Select class..." icon="ph:chalkboard-bold" />
+                                <Select name="sectionID" label="Section (Optional)" options={sections}
+                                    value={sections.find(s => s.value === formData.sectionID) || null}
+                                    onChange={opt => setFormData(p => ({ ...p, sectionID: opt?.value || "" }))}
+                                    placeholder="All sections" icon="ph:users-bold" />
+                            </div>
+                            <Select name="subjectID" label="Subject" required options={subjects}
+                                value={subjects.find(s => s.value === formData.subjectID) || null}
+                                onChange={opt => setFormData(p => ({ ...p, subjectID: opt?.value || "" }))}
+                                placeholder="Select subject..." icon="ph:books-bold" />
+                        </>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <Select name="courseID" label="Target Course" required options={courseOptions}
+                                value={courseOptions.find(c => Number(c.value) === Number(formData.courseID)) || null}
+                                onChange={opt => setFormData(p => ({ ...p, courseID: opt?.value || "", batchID: "" }))}
+                                placeholder="Select course..." icon="ph:graduation-cap-bold" />
+                            <Select name="batchID" label="Batch (Optional)" options={batchOptions}
+                                value={batchOptions.find(b => Number(b.value) === Number(formData.batchID)) || null}
+                                onChange={opt => setFormData(p => ({ ...p, batchID: opt?.value || "" }))}
+                                isDisabled={!formData.courseID}
+                                isClearable
+                                placeholder={formData.courseID ? "All batches" : "Select course first"}
+                                icon="ph:stack-bold" />
+                        </div>
+                    )}
                     <Textinput name="title" label="Assessment Title" placeholder="e.g. Mid-Term Quiz – Chapter 3" value={formData.title} onChange={handleChange} required icon="ph:article-medium-bold" />
                     <Textarea label="Instructions" placeholder="Enter instructions for students..." value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))} row={2} />
 

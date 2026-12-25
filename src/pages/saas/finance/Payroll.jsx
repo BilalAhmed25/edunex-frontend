@@ -158,12 +158,25 @@ const Payroll = () => {
     };
 
     const openReceipt = (record) => {
-        // Build receipt data from staff record
+        const isPaid = record.Status === 'Paid';
+        const hasSavedSnapshot =
+            isPaid &&
+            record.SavedAttendanceSalary !== null &&
+            record.SavedAttendanceSalary !== undefined;
+        const receiptAttendanceSalary = hasSavedSnapshot
+            ? parseFloat(record.SavedAttendanceSalary) || 0
+            : record.AttendanceSalary;
+        const receiptNetSalary = isPaid
+            ? parseFloat(record.SavedNetSalary) || 0
+            : (record.AttendanceSalary + record.Bonus - record.Deductions);
+
+        // Build receipt data from staff record (always consistent between Gross & Net)
         const receiptData = {
             ...record,
             Month: monthName,
             Year: selectedYear,
-            NetSalary: record.Status === 'Paid' ? record.SavedNetSalary : (record.AttendanceSalary + record.Bonus - record.Deductions),
+            AttendanceSalary: receiptAttendanceSalary,
+            NetSalary: receiptNetSalary,
             PresentDays: record.attendance.Present,
             LateDays: record.attendance.Late,
             HalfDays: record.attendance.HalfDay,
