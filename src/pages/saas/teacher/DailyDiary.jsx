@@ -43,6 +43,8 @@ const DailyDiary = () => {
     const [selectedSectionID, setSelectedSectionID] = useState("");
     const [selectedCourseID, setSelectedCourseID] = useState("");
     const [selectedBatchID, setSelectedBatchID] = useState("");
+    const [staffList, setStaffList] = useState([]);
+    const [selectedTeacherID, setSelectedTeacherID] = useState("");
 
     const [entriesLoading, setEntriesLoading] = useState(false);
     const [entries, setEntries] = useState([]);
@@ -53,12 +55,15 @@ const DailyDiary = () => {
     const [savingKey, setSavingKey] = useState(null);
     const [savingAll, setSavingAll] = useState(false);
 
-    // 1. Load teacher/admin scoped diary context
+    // 1. Load teacher/admin scoped diary context (supports optional teacher filter for Master Admin)
     useEffect(() => {
         const loadContext = async () => {
             try {
                 setContextLoading(true);
-                const res = await get("/lms/diary/context");
+                const url = selectedTeacherID
+                    ? `/lms/diary/context?staffID=${encodeURIComponent(selectedTeacherID)}`
+                    : "/lms/diary/context";
+                const res = await get(url);
                 const data = res?.data || { isAdmin: false, teacherName: "", classes: [], courses: [] };
                 const classes = Array.isArray(data.classes) ? data.classes : [];
                 const courses = Array.isArray(data.courses) ? data.courses : [];
@@ -69,18 +74,28 @@ const DailyDiary = () => {
                     courses,
                 });
 
+                if (data.isAdmin && staffList.length === 0) {
+                    const sRes = await get("/users/staff").catch(() => ({ data: [] }));
+                    setStaffList(Array.isArray(sRes?.data) ? sRes.data : []);
+                }
+
                 if (classes.length > 0) {
                     setTargetMode("class");
                     setSelectedClassID(String(classes[0].ID));
-                    if (classes[0].Sections?.length > 0) {
-                        setSelectedSectionID(String(classes[0].Sections[0].ID));
-                    }
+                    setSelectedSectionID(classes[0].Sections?.[0] ? String(classes[0].Sections[0].ID) : "");
+                    setSelectedCourseID(courses[0] ? String(courses[0].ID) : "");
+                    setSelectedBatchID(courses[0]?.Batches?.length === 1 ? String(courses[0].Batches[0].ID) : "");
                 } else if (courses.length > 0) {
                     setTargetMode("course");
+                    setSelectedClassID("");
+                    setSelectedSectionID("");
                     setSelectedCourseID(String(courses[0].ID));
-                    if (courses[0].Batches?.length > 0) {
-                        setSelectedBatchID(String(courses[0].Batches[0].ID));
-                    }
+                    setSelectedBatchID(courses[0].Batches?.length === 1 ? String(courses[0].Batches[0].ID) : "");
+                } else {
+                    setSelectedClassID("");
+                    setSelectedSectionID("");
+                    setSelectedCourseID("");
+                    setSelectedBatchID("");
                 }
             } catch {
                 toast.error("Failed to load assigned classes & courses");
@@ -89,7 +104,18 @@ const DailyDiary = () => {
             }
         };
         loadContext();
-    }, []);
+    }, [selectedTeacherID]);
+
+    const teacherFilterOptions = useMemo(
+        () => [
+            { value: "", label: "All Teachers" },
+            ...staffList.map((s) => ({
+                value: String(s.ID),
+                label: `${s.FirstName || ""} ${s.LastName || ""}`.trim(),
+            })),
+        ],
+        [staffList]
+    );
 
     const activeClass = useMemo(
         () => diaryContext.classes.find((c) => String(c.ID) === String(selectedClassID)) || null,
@@ -382,6 +408,18 @@ const DailyDiary = () => {
             {/* Top Controls Bar */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-3.5">
                 <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+                    {/* Master Admin Teacher Filter */}
+                    {diaryContext.isAdmin && teacherFilterOptions.length > 1 && (
+                        <div className="w-full sm:w-[230px] flex-1 sm:flex-initial">
+                            <Select
+                                label="Teacher"
+                                options={teacherFilterOptions}
+                                value={teacherFilterOptions.find((o) => o.value === selectedTeacherID) || teacherFilterOptions[0]}
+                                onChange={(opt) => setSelectedTeacherID(opt?.value || "")}
+                            />
+                        </div>
+                    )}
+
                     {/* Mode Switch (only show both tabs when both exist) */}
                     {hasClasses && hasCourses && (
                         <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 shrink-0">

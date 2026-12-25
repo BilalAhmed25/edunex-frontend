@@ -16,7 +16,12 @@ import SkeletonTable from "@/components/skeleton/Table";
 
 const TeacherAssignments = () => {
     const { user } = useSelector((s) => s.auth);
-    const isAdmin = user?.RoleID === 2;
+    const isAdmin =
+        user?.RoleID === 2 ||
+        user?.RoleID === 1 ||
+        ["schooladmin", "superadmin"].includes(
+            String(user?.RoleName || "").trim().toLowerCase().replace(/\s+/g, "")
+        );
 
     const [assignments, setAssignments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -25,12 +30,16 @@ const TeacherAssignments = () => {
     const [editId, setEditId] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [filePreview, setFilePreview] = useState(null);
-    const [uploading, setUploading] = useState(false);
 
-    const [classes, setClasses] = useState([]);
-    const [subjects, setSubjects] = useState([]);
-    const [sections, setSections] = useState([]);
-    const [courses, setCourses] = useState([]);
+    const [scopedClasses, setScopedClasses] = useState([]);
+    const [scopedCourses, setScopedCourses] = useState([]);
+    const [staffList, setStaffList] = useState([]);
+
+    // Admin / List Filters
+    const [filterType, setFilterType] = useState("all"); // all | class | course
+    const [filterClassID, setFilterClassID] = useState("");
+    const [filterCourseID, setFilterCourseID] = useState("");
+    const [filterTeacherID, setFilterTeacherID] = useState("");
 
     const [formData, setFormData] = useState({
         targetType: "class",
@@ -53,43 +62,59 @@ const TeacherAssignments = () => {
 
     const fetchDropdowns = async () => {
         try {
-            const [classRes, subRes, courseRes] = await Promise.all([
-                get("/academic/classes").catch(() => ({ data: [] })),
-                get("/academic/subjects").catch(() => ({ data: [] })),
-                get("/courses").catch(() => ({ data: [] })),
+            const [ctxRes, staffRes] = await Promise.all([
+                get("/lms/diary/context").catch(() => ({ data: {} })),
+                isAdmin ? get("/users/staff").catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
             ]);
-            setClasses((classRes.data || []).map(c => ({ value: c.ID, label: c.Name, sections: c.sections })));
-            setSubjects((subRes.data || []).map(s => ({ value: s.ID, label: s.Name })));
-            setCourses((courseRes.data || []).filter(c => c.Status !== "Archived"));
+            const ctx = ctxRes?.data || {};
+            setScopedClasses(Array.isArray(ctx.classes) ? ctx.classes : []);
+            setScopedCourses(Array.isArray(ctx.courses) ? ctx.courses : []);
+            setStaffList(Array.isArray(staffRes?.data) ? staffRes.data : []);
         } catch { toast.error("Failed to load class/course data"); }
     };
 
+    const classes = useMemo(
+        () => scopedClasses.map((c) => ({ value: c.ID, label: c.Name })),
+        [scopedClasses]
+    );
+
+    const sections = useMemo(() => {
+        const cls = scopedClasses.find((c) => Number(c.ID) === Number(formData.classID));
+        return (cls?.Sections || []).map((s) => ({ value: s.ID, label: s.Name }));
+    }, [scopedClasses, formData.classID]);
+
+    const subjects = useMemo(() => {
+        const cls = scopedClasses.find((c) => Number(c.ID) === Number(formData.classID));
+        if (cls?.Subjects) {
+            return cls.Subjects.map((s) => ({ value: s.ID, label: s.Name }));
+        }
+        const map = new Map();
+        scopedClasses.forEach((c) => (c.Subjects || []).forEach((s) => map.set(Number(s.ID), s.Name)));
+        return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+    }, [scopedClasses, formData.classID]);
+
     const courseOptions = useMemo(
-        () => courses.map(c => ({ value: c.ID, label: c.Title })),
-        [courses]
+        () => scopedCourses.map((c) => ({ value: c.ID, label: c.Title })),
+        [scopedCourses]
     );
 
     const batchOptions = useMemo(() => {
-        const selectedCourse = courses.find(c => Number(c.ID) === Number(formData.courseID));
-        const rawBatches = selectedCourse?.Batches || selectedCourse?.batches || [];
-        return rawBatches
-            .filter(b => String(b.Status || "").toLowerCase() !== "completed")
-            .map(b => ({ value: b.ID, label: b.BatchName }));
-    }, [courses, formData.courseID]);
+        const selectedCourse = scopedCourses.find((c) => Number(c.ID) === Number(formData.courseID));
+        return (selectedCourse?.Batches || []).map((b) => ({ value: b.ID, label: b.BatchName }));
+    }, [scopedCourses, formData.courseID]);
+
+    const teacherFilterOptions = useMemo(
+        () => [
+            { value: "", label: "All Teachers" },
+            ...staffList.map((s) => ({
+                value: String(s.ID),
+                label: `${s.FirstName || ""} ${s.LastName || ""}`.trim(),
+            })),
+        ],
+        [staffList]
+    );
 
     useEffect(() => { fetchAssignments(); fetchDropdowns(); }, []);
-
-    // Dynamic sections based on selected class
-    useEffect(() => {
-        if (!formData.classID) { setSections([]); return; }
-        const cls = classes.find(c => c.value === formData.classID);
-        if (cls?.sections) {
-            try {
-                const secs = typeof cls.sections === 'string' ? JSON.parse(cls.sections) : cls.sections;
-                setSections((secs || []).map(s => ({ value: s.ID, label: s.Name })));
-            } catch { setSections([]); }
-        } else { setSections([]); }
-    }, [formData.classID, classes]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -124,8 +149,10 @@ const TeacherAssignments = () => {
     };
 
     const resetForm = () => {
+        const defaultTarget =
+            scopedClasses.length === 0 && scopedCourses.length > 0 ? "course" : "class";
         setFormData({
-            targetType: "class",
+            targetType: defaultTarget,
             classID: "", sectionID: "", subjectID: "",
             courseID: "", batchID: "",
             title: "", description: "", fileURL: "",
@@ -273,11 +300,23 @@ const TeacherAssignments = () => {
         },
     ], []);
 
+    const filteredAssignments = useMemo(() => {
+        return assignments.filter((a) => {
+            const isCourse = a.TargetType === "course" || (!a.ClassID && a.CourseID);
+            if (filterType === "class" && isCourse) return false;
+            if (filterType === "course" && !isCourse) return false;
+            if (filterClassID && Number(a.ClassID) !== Number(filterClassID)) return false;
+            if (filterCourseID && Number(a.CourseID) !== Number(filterCourseID)) return false;
+            if (filterTeacherID && Number(a.StaffID) !== Number(filterTeacherID)) return false;
+            return true;
+        });
+    }, [assignments, filterType, filterClassID, filterCourseID, filterTeacherID]);
+
     const stats = useMemo(() => ({
-        total: assignments.length,
-        active: assignments.filter(a => a.Status === "active").length,
-        totalSubmissions: assignments.reduce((s, a) => s + (parseInt(a.SubmissionCount) || 0), 0),
-    }), [assignments]);
+        total: filteredAssignments.length,
+        active: filteredAssignments.filter(a => a.Status === "active").length,
+        totalSubmissions: filteredAssignments.reduce((s, a) => s + (parseInt(a.SubmissionCount) || 0), 0),
+    }), [filteredAssignments]);
 
     return (
         <div className="space-y-6">
@@ -328,6 +367,72 @@ const TeacherAssignments = () => {
                 </div>
             </div>
 
+            {/* Filter Bar */}
+            <div className="flex flex-wrap items-center gap-3 bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-3.5">
+                <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700">
+                    {[
+                        { value: "all", label: "All" },
+                        { value: "class", label: "Regular Class" },
+                        { value: "course", label: "Courses" },
+                    ].map((opt) => (
+                        <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                                setFilterType(opt.value);
+                                setFilterClassID("");
+                                setFilterCourseID("");
+                            }}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                filterType === opt.value
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
+                            }`}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </div>
+
+                {filterType === "class" && classes.length > 0 && (
+                    <div className="w-full sm:w-[220px]">
+                        <Select
+                            options={[{ value: "", label: "All Classes" }, ...classes.map((c) => ({ value: String(c.value), label: c.label }))]}
+                            value={
+                                filterClassID
+                                    ? { value: filterClassID, label: classes.find((c) => String(c.value) === filterClassID)?.label || "" }
+                                    : { value: "", label: "All Classes" }
+                            }
+                            onChange={(opt) => setFilterClassID(opt?.value || "")}
+                        />
+                    </div>
+                )}
+
+                {filterType === "course" && courseOptions.length > 0 && (
+                    <div className="w-full sm:w-[240px]">
+                        <Select
+                            options={[{ value: "", label: "All Courses" }, ...courseOptions.map((c) => ({ value: String(c.value), label: c.label }))]}
+                            value={
+                                filterCourseID
+                                    ? { value: filterCourseID, label: courseOptions.find((c) => String(c.value) === filterCourseID)?.label || "" }
+                                    : { value: "", label: "All Courses" }
+                            }
+                            onChange={(opt) => setFilterCourseID(opt?.value || "")}
+                        />
+                    </div>
+                )}
+
+                {isAdmin && (
+                    <div className="w-full sm:w-[230px]">
+                        <Select
+                            options={teacherFilterOptions}
+                            value={teacherFilterOptions.find((o) => o.value === filterTeacherID) || teacherFilterOptions[0]}
+                            onChange={(opt) => setFilterTeacherID(opt?.value || "")}
+                        />
+                    </div>
+                )}
+            </div>
+
             {/* Table */}
             {loading ? (
                 <div className="card p-4 border dark:border-[#2f3336] bg-white dark:bg-[#111111] rounded-xl shadow-none">
@@ -335,7 +440,7 @@ const TeacherAssignments = () => {
                 </div>
             ) : (
                 <div className="card border dark:border-[#2f3336] rounded-xl overflow-hidden bg-white dark:bg-[#111111] shadow-none">
-                    <DataTable columns={columns} data={assignments} pageSize={10} />
+                    <DataTable columns={columns} data={filteredAssignments} pageSize={10} />
                 </div>
             )}
 
@@ -347,7 +452,8 @@ const TeacherAssignments = () => {
                 className="max-w-2xl"
             >
                 <form onSubmit={onSubmit} className="space-y-5">
-                    {/* Target Type Switch */}
+                    {/* Target Type Switch (hide tabs teacher has no assignments for) */}
+                    {(isAdmin || (scopedClasses.length > 0 && scopedCourses.length > 0)) && (
                     <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
                         <button
                             type="button"
@@ -374,6 +480,7 @@ const TeacherAssignments = () => {
                             Course
                         </button>
                     </div>
+                    )}
 
                     {formData.targetType === "class" ? (
                         <>
@@ -381,14 +488,14 @@ const TeacherAssignments = () => {
                                 <Select
                                     name="classID" label="Target Class" required
                                     options={classes}
-                                    value={classes.find(c => c.value === formData.classID) || null}
-                                    onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "" }))}
+                                    value={classes.find(c => Number(c.value) === Number(formData.classID)) || null}
+                                    onChange={opt => setFormData(p => ({ ...p, classID: opt?.value || "", sectionID: "", subjectID: "" }))}
                                     placeholder="Select class..." icon="ph:chalkboard-bold"
                                 />
                                 <Select
                                     name="sectionID" label="Section (Optional)"
                                     options={sections}
-                                    value={sections.find(s => s.value === formData.sectionID) || null}
+                                    value={sections.find(s => Number(s.value) === Number(formData.sectionID)) || null}
                                     onChange={opt => setFormData(p => ({ ...p, sectionID: opt?.value || "" }))}
                                     placeholder="All sections" icon="ph:users-bold"
                                 />
@@ -396,7 +503,7 @@ const TeacherAssignments = () => {
                             <Select
                                 name="subjectID" label="Subject" required
                                 options={subjects}
-                                value={subjects.find(s => s.value === formData.subjectID) || null}
+                                value={subjects.find(s => Number(s.value) === Number(formData.subjectID)) || null}
                                 onChange={opt => setFormData(p => ({ ...p, subjectID: opt?.value || "" }))}
                                 placeholder="Select subject..." icon="ph:books-bold"
                             />
