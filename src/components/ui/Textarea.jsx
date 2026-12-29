@@ -32,8 +32,8 @@ const Textarea = ({
           <textarea
             {...register(name)}
             {...rest}
-            className={`${error ? " is-error" : " "
-              } text-control w-full block py-2 peer ${className}  `}
+            className={`${error ? " is-error border-red-500" : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
+              } text-control w-full block p-3 rounded-xl border bg-white dark:bg-[#14161F] text-sm text-slate-700 dark:text-slate-100 focus:outline-none transition-colors peer ${className}  `}
             placeholder={label ? " " : placeholder}
             readOnly={readonly}
             disabled={disabled}
@@ -47,8 +47,8 @@ const Textarea = ({
           <textarea
             {...rest}
             name={name}
-            className={`${error ? " is-error" : " "
-              } text-control w-full block p-3 peer ${className}  `}
+            className={`${error ? " is-error border-red-500" : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
+              } text-control w-full block p-3 rounded-xl border bg-white dark:bg-[#14161F] text-sm text-slate-700 dark:text-slate-100 focus:outline-none transition-colors peer ${className}  `}
             placeholder={label ? " " : placeholder}
             readOnly={readonly}
             disabled={disabled}
@@ -63,7 +63,7 @@ const Textarea = ({
         {label && (
           <label
             htmlFor={id}
-            className={`absolute text-sm text-gray-500 dark:text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white dark:bg-slate-800 px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-focus:dark:text-blue-500 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-6 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 ltr:left-2 rtl:right-2 pointer-events-none ${classLabel}`}
+            className={`absolute text-sm text-slate-500 dark:text-slate-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white dark:bg-[#14161F] px-2 peer-focus:px-2 peer-focus:text-primary-600 peer-focus:dark:text-primary-400 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-6 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 ltr:left-2 rtl:right-2 pointer-events-none ${classLabel}`}
           >
             {label}
           </label>

@@ -10,22 +10,48 @@ const PAGE_DIMS = {
     a5: { width: 559, height: 794, mmW: "148mm", mmH: "210mm" },
 };
 
-const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "portrait", onClose, children }) => {
-    const isLandscape = orientation === "landscape";
+const ReportViewer = ({
+    title = "Report Preview",
+    format = "a4",
+    orientation = "portrait",
+    customWidthIn = null,
+    customHeightIn = null,
+    customFormatLabel = null,
+    onClose,
+    children,
+}) => {
+    const hasCustomDims =
+        Number.isFinite(Number(customWidthIn)) &&
+        Number.isFinite(Number(customHeightIn)) &&
+        Number(customWidthIn) > 0 &&
+        Number(customHeightIn) > 0;
+    const widthIn = hasCustomDims ? Number(customWidthIn) : null;
+    const heightIn = hasCustomDims ? Number(customHeightIn) : null;
+
+    const isLandscape = hasCustomDims ? widthIn >= heightIn : orientation === "landscape";
     const dims = PAGE_DIMS[format] || PAGE_DIMS.a4;
-    const pageWidthPx = isLandscape ? dims.height : dims.width;
-    const pageHeightPx = isLandscape ? dims.width : dims.height;
-    const paperClass =
-        format === "a5"
+    const pageWidthPx = hasCustomDims ? Math.round(widthIn * 96) : (isLandscape ? dims.height : dims.width);
+    const pageHeightPx = hasCustomDims ? Math.round(heightIn * 96) : (isLandscape ? dims.width : dims.height);
+    const paperClass = hasCustomDims
+        ? ""
+        : format === "a5"
             ? isLandscape
                 ? "w-[210mm] min-w-[210mm] min-h-[148mm]"
                 : "w-[148mm] min-w-[148mm] min-h-[210mm]"
             : isLandscape
                 ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
                 : "w-[210mm] min-w-[210mm] min-h-[297mm]";
-    const printWidthMm = isLandscape ? dims.mmH : dims.mmW;
-    const printHeightMm = isLandscape ? dims.mmW : dims.mmH;
-    const formatLabel = `${format.toUpperCase()} ${isLandscape ? "Landscape" : "Portrait"} (${printWidthMm} × ${printHeightMm})`;
+    const paperStyle = hasCustomDims
+        ? { width: `${widthIn}in`, minWidth: `${widthIn}in`, minHeight: `${heightIn}in` }
+        : undefined;
+    const printWidthCss = hasCustomDims ? `${widthIn}in` : (isLandscape ? dims.mmH : dims.mmW);
+    const printHeightCss = hasCustomDims ? `${heightIn}in` : (isLandscape ? dims.mmW : dims.mmH);
+    const pageSizeRule = hasCustomDims
+        ? `${widthIn}in ${heightIn}in`
+        : `${format.toUpperCase()} ${isLandscape ? "landscape" : "portrait"}`;
+    const formatLabel = hasCustomDims
+        ? `${customFormatLabel || "Custom"} (${widthIn}" × ${heightIn}")`
+        : `${format.toUpperCase()} ${isLandscape ? "Landscape" : "Portrait"} (${printWidthCss} × ${printHeightCss})`;
 
     const reportRef = useRef(null);
     const previewContainerRef = useRef(null);
@@ -79,13 +105,13 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
         },
         pageStyle: `
             @page {
-                size: ${format.toUpperCase()} ${isLandscape ? "landscape" : "portrait"};
+                size: ${pageSizeRule};
                 margin: 0;
             }
             @media print {
                 html, body {
-                    width: ${printWidthMm};
-                    height: ${printHeightMm};
+                    width: ${printWidthCss};
+                    height: ${printHeightCss};
                     margin: 0 !important;
                     padding: 0 !important;
                     -webkit-print-color-adjust: exact !important;
@@ -116,7 +142,9 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
                 width: pageWidthPx,
                 windowWidth: pageWidthPx,
             },
-            jsPDF: { unit: "mm", format, orientation: isLandscape ? "landscape" : "portrait" },
+            jsPDF: hasCustomDims
+                ? { unit: "in", format: [widthIn, heightIn], orientation: isLandscape ? "landscape" : "portrait" }
+                : { unit: "mm", format, orientation: isLandscape ? "landscape" : "portrait" },
         };
 
         try {
@@ -188,6 +216,7 @@ const ReportViewer = ({ title = "Report Preview", format = "a4", orientation = "
                                 ref={reportRef}
                                 id="document-to-process"
                                 className={`bg-white shadow-lg print:shadow-none mx-auto ${paperClass}`}
+                                style={paperStyle}
                             >
                                 {children}
                             </div>

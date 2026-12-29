@@ -205,6 +205,26 @@ export const masterNavigation = [
     ],
   },
   {
+    title: "Design Studio",
+    icon: "ph:paint-brush-broad-fill",
+    link: "#",
+    id: 2.8,
+    child: [
+      {
+        childtitle: "Certificate Designer",
+        childlink: "design/certificates",
+        childicon: "ph:certificate",
+        id: "2.8.1",
+      },
+      {
+        childtitle: "ID Card Designer",
+        childlink: "design/id-cards",
+        childicon: "ph:identification-badge",
+        id: "2.8.2",
+      },
+    ],
+  },
+  {
     isHeadr: true,
     title: "LMS",
     id: 3,

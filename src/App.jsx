@@ -43,6 +43,10 @@ const GeneralLedger = lazy(() => import("./pages/saas/finance/GeneralLedger"));
 const Payroll = lazy(() => import("./pages/saas/finance/Payroll"));
 const SalaryManagement = lazy(() => import("./pages/saas/finance/SalaryManagement"));
 
+// ── Design Studio ──────────────────────────────────────────────────────────
+const CertificateDesigner = lazy(() => import("./pages/saas/design/CertificateDesigner"));
+const IdCardDesigner = lazy(() => import("./pages/saas/design/IdCardDesigner"));
+
 // ── Settings ───────────────────────────────────────────────────────────────
 const SchoolProfile = lazy(() => import("./pages/saas/settings/SchoolProfile"));
 const UserProfile = lazy(() => import("./pages/saas/settings/UserProfile"));
@@ -179,6 +183,10 @@ function App() {
           {/* Notifications */}
           <Route path="notifications/announcements" element={<Announcements />} />
           <Route path="notifications/logs" element={<NotificationLogs />} />
+
+          {/* Design Studio */}
+          <Route path="design/certificates" element={<CertificateDesigner />} />
+          <Route path="design/id-cards" element={<IdCardDesigner />} />
 
           {/* Teacher */}
           <Route path="teacher/classes" element={<TeacherClasses />} />

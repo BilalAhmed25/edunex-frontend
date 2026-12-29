@@ -4,15 +4,26 @@ import { QRCodeSVG } from "qrcode.react";
 import ReportViewer from "@/components/ui/ReportViewer";
 import Icon from "@/components/ui/Icon";
 
+const parseSnapshot = (raw) => {
+    if (!raw) return null;
+    if (typeof raw === "object") return raw;
+    try {
+        return JSON.parse(raw);
+    } catch {
+        return null;
+    }
+};
+
+const getTransformForAlign = (align) => {
+    if (align === "left") return "translate(0%, -50%)";
+    if (align === "right") return "translate(-100%, -50%)";
+    return "translate(-50%, -50%)";
+};
+
 /**
  * Printable Extra Course Certificate of Completion
- * Props:
- *  - isOpen: boolean
- *  - onClose: () => void
- *  - certificate: object (CertificateNumber, FirstName, LastName, FatherName, AdmissionNumber, RollNumber,
- *                         CourseTitle, CourseCode, CourseDuration, BatchName, BatchStartDate, BatchEndDate,
- *                         InstructorName, Grade, Remarks, IssueDate, PublishedByName)
- *  - school: object ({ Name, LogoUrl, Address, Phone, Email })
+ * Renders the certificate's own preserved TemplateSnapshot if issued with a custom design,
+ * otherwise falls back to the classic ornamental design.
  */
 const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
     if (!isOpen || !certificate) return null;
@@ -41,6 +52,130 @@ const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
     ]
         .filter(Boolean)
         .join("\n");
+
+    const snapshot = parseSnapshot(certificate.TemplateSnapshot);
+    const hasCustomDesign = Boolean(snapshot && snapshot.backgroundUrl && Array.isArray(snapshot.fields));
+
+    const resolveFieldText = (key) => {
+        switch (key) {
+            case "studentName":
+                return studentName;
+            case "relationAndFather":
+                return certificate.FatherName ? `${relationPrefix} ${certificate.FatherName}` : "";
+            case "fatherName":
+                return certificate.FatherName || "";
+            case "courseTitle":
+                return certificate.CourseTitle || "";
+            case "courseCode":
+                return certificate.CourseCode || "";
+            case "batchName":
+                return certificate.BatchName || "";
+            case "sessionDates":
+                return dateRange || "";
+            case "courseDuration":
+                return certificate.CourseDuration || "";
+            case "grade":
+                return certificate.Grade || "";
+            case "remarks":
+                return certificate.Remarks || "";
+            case "certificateNumber":
+                return certificate.CertificateNumber || "";
+            case "issueDate":
+                return issueFmt;
+            case "instructorName":
+                return certificate.InstructorName || "Course Instructor";
+            case "authorizedSignatory":
+                return certificate.PublishedByName || "Principal / Director";
+            default:
+                return "";
+        }
+    };
+
+    if (hasCustomDesign) {
+        const widthIn = Number(snapshot.widthIn) > 0 ? Number(snapshot.widthIn) : 11.69;
+        const heightIn = Number(snapshot.heightIn) > 0 ? Number(snapshot.heightIn) : 8.27;
+        const sizeLabels = {
+            a4: "A4",
+            letter: "US Letter",
+            legal: "US Legal",
+            a5: "A5",
+            a3: "A3",
+            b5: "B5",
+            custom: "Custom",
+        };
+        const sizeName = sizeLabels[snapshot.pageSize] || "Custom";
+        const orientLabel = widthIn >= heightIn ? "Landscape" : "Portrait";
+        return (
+            <ReportViewer
+                onClose={onClose}
+                title={`Certificate — ${studentName} (${certificate.CertificateNumber})`}
+                customWidthIn={widthIn}
+                customHeightIn={heightIn}
+                customFormatLabel={`${sizeName} ${orientLabel}`}
+            >
+                <div
+                    className="relative bg-white overflow-hidden box-border"
+                    style={{ width: `${widthIn}in`, height: `${heightIn}in` }}
+                >
+                    <img
+                        src={snapshot.backgroundUrl}
+                        alt="Certificate Background"
+                        crossOrigin="anonymous"
+                        className="absolute inset-0 w-full h-full object-fill block"
+                    />
+                    {snapshot.fields
+                        .filter((f) => f.enabled)
+                        .map((f) => {
+                            if (f.key === "qrCode") {
+                                return (
+                                    <div
+                                        key={f.key}
+                                        style={{
+                                            position: "absolute",
+                                            left: `${f.x}%`,
+                                            top: `${f.y}%`,
+                                            transform: getTransformForAlign(f.align),
+                                        }}
+                                    >
+                                        <QRCodeSVG
+                                            value={qrValue}
+                                            size={Number(f.qrSize || 96)}
+                                            level="M"
+                                            bgColor="transparent"
+                                            fgColor={f.color || "#1e1b4b"}
+                                        />
+                                    </div>
+                                );
+                            }
+                            const text = resolveFieldText(f.key);
+                            if (!text) return null;
+                            return (
+                                <div
+                                    key={f.key}
+                                    style={{
+                                        position: "absolute",
+                                        left: `${f.x}%`,
+                                        top: `${f.y}%`,
+                                        transform: getTransformForAlign(f.align),
+                                        fontSize: `${f.fontSize}px`,
+                                        color: f.color,
+                                        fontWeight: f.fontWeight,
+                                        fontFamily: f.fontFamily,
+                                        textAlign: f.align,
+                                        textTransform: f.uppercase ? "uppercase" : "none",
+                                        fontStyle: f.italic ? "italic" : "normal",
+                                        lineHeight: 1.2,
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >
+                                    {text}
+                                </div>
+                            );
+                        })}
+                </div>
+            </ReportViewer>
+        );
+    }
 
     return (
         <ReportViewer

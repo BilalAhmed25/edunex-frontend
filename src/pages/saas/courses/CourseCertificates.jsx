@@ -138,7 +138,13 @@ const CourseCertificates = () => {
         );
     }, [filteredCandidates, selectedBatchId]);
 
+    const hasCertificateDesign = Boolean(school?.CertificateTemplate?.backgroundUrl);
+
     const openPublishModal = (rows, batchId) => {
+        if (!hasCertificateDesign) {
+            toast.warning("No certificate design found. Please design a certificate in Design Studio → Certificate Designer first.");
+            return;
+        }
         setPublishTargets(rows);
         setPublishBatchId(batchId);
         setIssueDate(moment().format("YYYY-MM-DD"));
@@ -224,6 +230,22 @@ const CourseCertificates = () => {
                 description="Publish completion certificates for students in Completed batches with zero pending dues."
             />
 
+            {/* Missing Certificate Design Notice */}
+            {!loading && !hasCertificateDesign && (
+                <div className="rounded-2xl border border-amber-300/80 dark:border-amber-500/40 bg-amber-50/90 dark:bg-amber-500/10 p-4 flex items-start gap-3">
+                    <Icon icon="ph:warning-circle-duotone" className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                        <div className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                            No Certificate Design Configured
+                        </div>
+                        <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-0.5 mb-0 leading-relaxed">
+                            Publishing new certificates is disabled until a certificate design is created and saved under{" "}
+                            <strong>Design Studio → Certificate Designer</strong>. Already published certificates remain viewable and printable as originally issued.
+                        </p>
+                    </div>
+                </div>
+            )}
+
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {statsCards.map((card) => (
@@ -285,12 +307,27 @@ const CourseCertificates = () => {
                     />
                 </div>
                 {bulkEligibleForSelectedBatch.length > 0 && (
-                    <Button
-                        text={`Publish All Eligible (${bulkEligibleForSelectedBatch.length})`}
-                        icon="ph:certificate-bold"
-                        className="btn-primary h-[48px] px-4 whitespace-nowrap shrink-0"
-                        onClick={() => openPublishModal(bulkEligibleForSelectedBatch, Number(selectedBatchId))}
-                    />
+                    <Tooltip
+                        content={
+                            hasCertificateDesign
+                                ? "Publish certificates for all eligible students in this batch"
+                                : "Design a certificate in Design Studio → Certificate Designer before publishing"
+                        }
+                    >
+                        <div className="w-full sm:w-auto shrink-0">
+                            <Button
+                                text={`Publish All Eligible (${bulkEligibleForSelectedBatch.length})`}
+                                icon="ph:certificate-bold"
+                                className={`h-[48px] pl-4 pr-4 whitespace-nowrap w-full sm:w-auto ${
+                                    hasCertificateDesign
+                                        ? "btn-primary"
+                                        : "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                                }`}
+                                disabled={!hasCertificateDesign}
+                                onClick={() => openPublishModal(bulkEligibleForSelectedBatch, Number(selectedBatchId))}
+                            />
+                        </div>
+                    </Tooltip>
                 )}
             </div>
 
@@ -455,14 +492,23 @@ const CourseCertificates = () => {
                                                             </button>
                                                         </>
                                                     ) : row.IsEligible ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openPublishModal([row], row.BatchID)}
-                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
-                                                        >
-                                                            <Icon icon="ph:certificate-bold" className="w-4 h-4" />
-                                                            <span>Publish</span>
-                                                        </button>
+                                                        hasCertificateDesign ? (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openPublishModal([row], row.BatchID)}
+                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                                                            >
+                                                                <Icon icon="ph:certificate-bold" className="w-4 h-4" />
+                                                                <span>Publish</span>
+                                                            </button>
+                                                        ) : (
+                                                            <Tooltip content="Design a certificate in Design Studio → Certificate Designer first">
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold cursor-not-allowed">
+                                                                    <Icon icon="ph:paint-brush-bold" className="w-3.5 h-3.5" />
+                                                                    <span>No Design</span>
+                                                                </span>
+                                                            </Tooltip>
+                                                        )
                                                     ) : (
                                                         <Tooltip content={`Cannot publish: ${row.EligibilityReason}`}>
                                                             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-semibold cursor-not-allowed">
@@ -491,7 +537,7 @@ const CourseCertificates = () => {
                         ? `Publish Certificate — ${publishTargets[0].FirstName} ${publishTargets[0].LastName}`
                         : `Publish Certificates (${publishTargets.length} Students)`
                 }
-                className="max-w-lg"
+                className="max-w-2xl"
             >
                 <form onSubmit={handleConfirmPublish} className="space-y-4">
                     <div className="rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 p-3 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-300">
