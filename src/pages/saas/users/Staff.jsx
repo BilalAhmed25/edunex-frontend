@@ -865,22 +865,22 @@ const Staff = () => {
                     return <span className="text-xs text-slate-400">—</span>;
                 }
                 return (
-                    <div className="flex flex-wrap gap-1 max-w-[240px]">
+                    <div className="flex flex-wrap gap-1.5 min-w-[260px] max-w-[340px]">
                         {subNames.map((name) => (
                             <span
                                 key={`sub-${name}`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30"
+                                className="inline-flex items-center gap-1 py-1 px-2 rounded-md text-xs leading-[1.2] tracking-normal whitespace-nowrap font-medium bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30"
                             >
-                                <Icon icon="ph:book-open-duotone" className="w-3 h-3 shrink-0" />
+                                <Icon icon="ph:book-open-duotone" className="w-3.5 h-3.5 shrink-0" />
                                 {name}
                             </span>
                         ))}
                         {crsTitles.map((title) => (
                             <span
                                 key={`crs-${title}`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary-500/10 text-primary-700 border border-primary-200/70 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/30"
+                                className="inline-flex items-center gap-1 py-1 px-2 rounded-md text-xs leading-[1.2] tracking-normal whitespace-nowrap font-medium bg-primary-500/10 text-primary-700 border border-primary-200/70 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/30"
                             >
-                                <Icon icon="ph:graduation-cap-duotone" className="w-3 h-3 shrink-0" />
+                                <Icon icon="ph:graduation-cap-duotone" className="w-3.5 h-3.5 shrink-0" />
                                 {title}
                             </span>
                         ))}

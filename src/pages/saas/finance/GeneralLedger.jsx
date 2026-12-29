@@ -53,9 +53,9 @@ const GeneralLedger = () => {
             Header: "Reference",
             accessor: "Reference",
             Cell: ({ value, row }) => (
-                <div className="flex flex-col">
-                    <span className="font-semibold text-primary-500 text-xs tracking-tighter">#{value}</span>
-                    <span className="text-xs text-slate-400 font-bold">{row.original.Category}</span>
+                <div className="flex flex-col min-w-[190px]">
+                    <span className="font-semibold text-primary-500 text-xs tracking-tighter whitespace-nowrap">#{value}</span>
+                    <span className="text-xs text-slate-400 font-bold whitespace-nowrap">{row.original.Category}</span>
                 </div>
             )
         },
@@ -94,7 +94,7 @@ const GeneralLedger = () => {
             />
 
             {/* Metrics Dashboard */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                     <div>
                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">

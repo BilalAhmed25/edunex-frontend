@@ -488,72 +488,72 @@ const StudentAttendance = () => {
                     ) : (
                         <div className="space-y-6">
                             {/* Live Statistics at the top */}
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
-                                <div className="rounded-2xl border border-sky-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-sky-200/80 via-sky-100/55 to-sky-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
-                                    <div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 animate-fade-in">
+                                <div className="rounded-2xl border border-sky-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-sky-200/80 via-sky-100/55 to-sky-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-3.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-3">
+                                    <div className="min-w-0">
                                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                             Total
                                         </p>
-                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                             {attendanceData.length}
                                         </h3>
                                     </div>
-                                    <Icon icon="ph:users-duotone" className="w-14 h-14 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
+                                    <Icon icon="ph:users-duotone" className="w-10 h-10 sm:w-14 sm:h-14 text-secondary-600/80 dark:text-secondary-400 shrink-0" />
                                 </div>
-                                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
-                                    <div>
+                                <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-3.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-3">
+                                    <div className="min-w-0">
                                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                             Present
                                         </p>
-                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                             {attendanceData.filter(a => a.status === 'Present').length}
                                         </h3>
                                     </div>
-                                    <Icon icon="ph:user-circle-check-duotone" className="w-14 h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
+                                    <Icon icon="ph:user-circle-check-duotone" className="w-10 h-10 sm:w-14 sm:h-14 text-emerald-600/80 dark:text-emerald-400 shrink-0" />
                                 </div>
-                                <div className="rounded-2xl border border-rose-300/70 dark:border-rose-500/35 bg-gradient-to-br from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
-                                    <div>
+                                <div className="rounded-2xl border border-rose-300/70 dark:border-rose-500/35 bg-gradient-to-br from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F] p-3.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-3">
+                                    <div className="min-w-0">
                                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                             Absent
                                         </p>
-                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                             {attendanceData.filter(a => a.status === 'Absent').length}
                                         </h3>
                                     </div>
-                                    <Icon icon="ph:user-circle-minus-duotone" className="w-14 h-14 text-rose-600/80 dark:text-rose-400 shrink-0" />
+                                    <Icon icon="ph:user-circle-minus-duotone" className="w-10 h-10 sm:w-14 sm:h-14 text-rose-600/80 dark:text-rose-400 shrink-0" />
                                 </div>
-                                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
-                                    <div>
+                                <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-3.5 sm:p-4 flex items-start justify-between gap-2 sm:gap-3">
+                                    <div className="min-w-0">
                                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                                             Late / Leave
                                         </p>
-                                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                        <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                             {attendanceData.filter(a => a.status === 'Late' || a.status === 'Leave').length}
                                         </h3>
                                     </div>
-                                    <Icon icon="ph:clock-countdown-duotone" className="w-14 h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
+                                    <Icon icon="ph:clock-countdown-duotone" className="w-10 h-10 sm:w-14 sm:h-14 text-amber-600/80 dark:text-amber-400 shrink-0" />
                                 </div>
                             </div>
-                            <div className="flex items-center justify-between px-2">
-                                <div>
-                                    <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Student Attendance Ledger</h2>
-                                    <p className="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
-                                        <Icon icon="ph:calendar-bold" className="text-lg" />
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 sm:px-2">
+                                <div className="min-w-0">
+                                    <h2 className="text-base sm:text-lg font-semibold text-slate-800 dark:text-white mb-0.5">Student Attendance Ledger</h2>
+                                    <p className="text-xs text-slate-400 font-semibold flex items-center gap-1.5 mb-0">
+                                        <Icon icon="ph:calendar-bold" className="text-base shrink-0" />
                                         {formatDate(filters.date)}
                                     </p>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
                                     <Button
                                         text="Attendance Register"
                                         icon="ph:book-open-bold"
-                                        className="bg-slate-800 hover:bg-slate-900 text-white rounded transition-all"
+                                        className="bg-slate-800 hover:bg-slate-900 text-white rounded transition-all flex-1 sm:flex-none justify-center px-3 sm:px-4 text-xs sm:text-sm whitespace-nowrap"
                                         onClick={() => setIsRegisterModalOpen(true)}
                                     />
                                     <Button
                                         text={submitting ? "Synchronizing..." : "Submit Attendance"}
                                         isLoading={submitting}
                                         icon="ph:cloud-arrow-up-fill"
-                                        className="btn-primary px-8 rounded transition-all active:scale-95"
+                                        className="btn-primary flex-1 sm:flex-none justify-center px-3.5 sm:px-6 rounded transition-all active:scale-95 text-xs sm:text-sm whitespace-nowrap"
                                         disabled={loading || submitting || isBlockedDate || attendanceData.length === 0}
                                         onClick={markAttendance}
                                     />
@@ -571,8 +571,110 @@ const StudentAttendance = () => {
                                     </p>
                                 </div>
                             ) : (
-                                <div className="bg-white dark:bg-[#111111] border dark:border-[#2f3336] rounded-2xl overflow-hidden shadow-sm overflow-x-auto">
-                                    <table className="w-full text-left border-collapse min-w-[800px]">
+                                <>
+                                    {/* Mobile Card View (< md) */}
+                                    <div className="md:hidden bg-white dark:bg-[#111111] border dark:border-[#2f3336] rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100 dark:divide-slate-800">
+                                        <div className="px-3.5 py-3 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
+                                            <div className="flex items-center gap-2.5">
+                                                <Checkbox
+                                                    id="select-all-mobile"
+                                                    value={selectedStudents.size === attendanceData.length && attendanceData.length > 0}
+                                                    onChange={() => {
+                                                        if (selectedStudents.size === attendanceData.length) {
+                                                            setSelectedStudents(new Set());
+                                                        } else {
+                                                            setSelectedStudents(new Set(attendanceData.map(a => a.studentID)));
+                                                        }
+                                                    }}
+                                                />
+                                                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                    Select All ({attendanceData.length})
+                                                </span>
+                                            </div>
+                                            <span className="text-[11px] font-medium text-slate-400">
+                                                Tap status to mark
+                                            </span>
+                                        </div>
+
+                                        {attendanceData.map((a) => (
+                                            <div key={a.studentID} className="p-3.5 space-y-3">
+                                                <div className="flex items-start justify-between gap-2.5">
+                                                    <div className="flex items-start gap-2.5 min-w-0">
+                                                        <div className="pt-1 shrink-0">
+                                                            <Checkbox
+                                                                id={`student-mobile-${a.studentID}`}
+                                                                value={selectedStudents.has(a.studentID)}
+                                                                onChange={() => {
+                                                                    const next = new Set(selectedStudents);
+                                                                    if (next.has(a.studentID)) next.delete(a.studentID);
+                                                                    else next.add(a.studentID);
+                                                                    setSelectedStudents(next);
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                                                            {a.photo ? <img src={a.photo} alt="" className="h-full w-full object-cover" /> : <Icon icon="ph:user-bold" className="w-4 h-4" />}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <div className="font-semibold text-slate-800 dark:text-slate-100 text-sm leading-tight truncate">
+                                                                {a.firstName} {a.lastName}
+                                                            </div>
+                                                            {a.fatherName && (
+                                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                                                                    {a.fatherName}
+                                                                </div>
+                                                            )}
+                                                            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                                GR #: <span className="font-semibold text-slate-700 dark:text-slate-200">{a.admissionNumber || a.studentID}</span>
+                                                                <span className="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
+                                                                Roll #: <span className="font-semibold text-slate-700 dark:text-slate-200">{a.rollNumber || "—"}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => fetchStudentHistory(a)}
+                                                        title="View Attendance History"
+                                                        className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500 hover:text-white transition-all"
+                                                    >
+                                                        <Icon icon="ph:clock-counter-clockwise-fill" className="w-5 h-5" />
+                                                    </button>
+                                                </div>
+
+                                                <div className="grid grid-cols-2 gap-1.5">
+                                                    {statusOptions.map((opt) => {
+                                                        const isActive = a.status === opt.value;
+                                                        return (
+                                                            <button
+                                                                key={opt.value}
+                                                                type="button"
+                                                                onClick={() => handleStatusChange(a.studentID, opt.value)}
+                                                                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all ${
+                                                                    isActive ? opt.activeClass : `bg-white dark:bg-[#16181c] ${opt.idleClass}`
+                                                                }`}
+                                                            >
+                                                                <Icon icon={opt.icon} className="w-4 h-4 shrink-0" />
+                                                                <span>{opt.label}</span>
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <input
+                                                    type="text"
+                                                    placeholder="Add remarks..."
+                                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-primary-500 placeholder:text-slate-400"
+                                                    value={a.remarks}
+                                                    onChange={(e) => setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Desktop Table View (md+) */}
+                                    <div className="hidden md:block bg-white dark:bg-[#111111] border dark:border-[#2f3336] rounded-2xl overflow-hidden shadow-sm overflow-x-auto">
+                                        <table className="w-full text-left border-collapse min-w-[800px]">
                                         <thead className="bg-slate-50 dark:bg-slate-900/50">
                                             <tr>
                                                 <th className="p-4 w-12 border-b dark:border-slate-800">
@@ -674,8 +776,9 @@ const StudentAttendance = () => {
                                                 </tr>
                                             ))}
                                         </tbody>
-                                    </table>
-                                </div>
+                                        </table>
+                                    </div>
+                                </>
                             )}
                         </div>
                     )}

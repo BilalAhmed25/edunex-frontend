@@ -123,7 +123,7 @@ const CourseFees = () => {
 
     const normalizedCourses = useMemo(() => {
         return courses.map((c) => {
-            const rawBatches = Array.isArray(c.Batches) ? c.Batches : Array.isArray(c.batches) ? c.batches : [];
+            const rawBatches = Array.isArray(c.Batches) ? c.Batches : [];
             const batches = rawBatches.map((b) => ({
                 ID: b.ID,
                 CourseID: c.ID,
@@ -527,7 +527,7 @@ const CourseFees = () => {
             />
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 <div className="rounded-2xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
                     <div>
                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -691,7 +691,7 @@ const CourseFees = () => {
                                             className="rounded-2xl border border-slate-200/90 dark:border-[#2f3336] bg-white dark:bg-[#111111] overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                                         >
                                             {/* Batch Top Bar */}
-                                            <div className="px-5 py-3.5 bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                                            <div className="pl-5 pr-5 py-3.5 bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                                                 <div className="space-y-1 min-w-0">
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
@@ -708,12 +708,16 @@ const CourseFees = () => {
                                                                 {batch.EnrolledCount} enrolled
                                                             </span>
                                                         )}
+                                                        {timingText && (
+                                                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                                <Icon icon="ph:clock-duotone" className="w-3.5 h-3.5" />
+                                                                {timingText}
+                                                            </span>
+                                                        )}
                                                     </div>
-                                                    {(durationText || timingText) && (
+                                                    {durationText && (
                                                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                                            {durationText && <span>{durationText}</span>}
-                                                            {durationText && timingText && <span>•</span>}
-                                                            {timingText && <span>{timingText}</span>}
+                                                            <span>{durationText}</span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -740,14 +744,14 @@ const CourseFees = () => {
 
                                             {/* Clean Table-Like Fee List */}
                                             <div className="overflow-x-auto">
-                                                <table className="w-full text-left border-collapse">
+                                                <table className="w-full min-w-[820px] text-left border-collapse">
                                                     <thead>
                                                         <tr className="border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-white dark:bg-[#111111]">
-                                                            <th className="py-2.5 pl-5 pr-3 w-[32%]">Fee Head</th>
-                                                            <th className="py-2.5 px-3 w-[16%]">Billing Type</th>
-                                                            <th className="py-2.5 px-3 w-[30%]">Due Rule / Submission Window</th>
-                                                            <th className="py-2.5 px-3 text-right w-[12%]">Amount</th>
-                                                            <th className="py-2.5 pl-3 pr-5 text-right w-[10%]">Actions</th>
+                                                            <th className="py-2.5 pl-5 pr-3 w-[34%] min-w-[230px] whitespace-nowrap">Fee Head</th>
+                                                            <th className="py-2.5 px-3 w-[14%] min-w-[120px] whitespace-nowrap">Billing Type</th>
+                                                            <th className="py-2.5 px-3 w-[34%] min-w-[260px] whitespace-nowrap">Due Rule / Submission Window</th>
+                                                            <th className="py-2.5 px-3 text-right w-[10%] min-w-[110px] whitespace-nowrap">Amount</th>
+                                                            <th className="py-2.5 pl-3 pr-5 text-right w-[8%] min-w-[90px] whitespace-nowrap">Actions</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
@@ -860,12 +864,12 @@ const CourseFees = () => {
 
                                             {/* Subtle Batch Fee Summary Footer */}
                                             {(recurringTotal > 0 || oneTimeTotal > 0) && (
-                                                <div className="px-5 py-2.5 bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                <div className="pl-5 pr-5 py-2.5 bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                                                     <span className="text-slate-400 dark:text-slate-500">
                                                         {1 + batch.AdditionalFees.length}{" "}
                                                         {batch.AdditionalFees.length === 0 ? "fee configured" : "fees configured"}
                                                     </span>
-                                                    <div className="flex flex-wrap items-center gap-4">
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                         {recurringTotal > 0 && (
                                                             <span className="text-slate-600 dark:text-slate-300">
                                                                 Recurring / mo:{" "}

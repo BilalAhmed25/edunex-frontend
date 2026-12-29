@@ -205,7 +205,7 @@ const NotificationLogs = () => {
             />
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 <div className="rounded-2xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex items-center justify-between gap-3">
                     <div>
                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -275,18 +275,18 @@ const NotificationLogs = () => {
                         onChange={(opt) => setStatusFilter(opt?.value || "all")}
                     />
                 </div>
-                <div className="sm:ml-auto flex items-center gap-2.5">
+                <div className="sm:ml-auto flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
                     <Button
                         type="button"
                         text="Auto Notifications"
                         icon="ph:bell-simple-ringing-bold"
-                        className="btn-light h-[54px] px-4 whitespace-nowrap"
+                        className="btn-light h-[54px] px-3.5 sm:px-4 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         onClick={() => setAutoModalOpen(true)}
                     />
                     <Button
                         text="Refresh"
                         icon="ph:arrow-clockwise-bold"
-                        className="btn-light h-[54px] px-5"
+                        className="btn-light h-[54px] pl-4 pr-4 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         onClick={fetchLogs}
                     />
                 </div>

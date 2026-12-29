@@ -155,7 +155,7 @@ const FeeDues = () => {
             />
 
             {/* Stats Cards (Matches Dashboard / Extra Courses / Attendance style) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="rounded-2xl border border-rose-300/70 dark:border-rose-500/35 bg-gradient-to-br from-rose-200/80 via-rose-100/55 to-rose-50/40 dark:from-rose-500/30 dark:via-rose-500/15 dark:to-[#14161F] p-4 flex items-start justify-between gap-3">
                     <div>
                         <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -224,25 +224,25 @@ const FeeDues = () => {
                         icon="ph:magnifying-glass-bold"
                     />
                 </div>
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto lg:shrink-0">
                     <Button
                         text="Refresh"
                         icon="ph:arrows-clockwise-bold"
-                        className="btn-light h-[48px] px-4 whitespace-nowrap"
+                        className="btn-light h-[48px] px-4 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         onClick={fetchDues}
                         disabled={loading}
                     />
                     <Button
                         text="Print"
                         icon="ph:printer-bold"
-                        className="btn-light h-[48px] px-4 whitespace-nowrap"
+                        className="btn-light h-[48px] px-4 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         onClick={() => setIsReportOpen(true)}
                         disabled={loading || filteredDues.length === 0}
                     />
                     <Button
                         text={selectedIds.size > 0 ? `Send Reminders (${selectedIds.size})` : "Send Reminders"}
                         icon="ph:paper-plane-tilt-bold"
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap"
+                        className="btn-primary h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap"
                         disabled={selectedIds.size === 0}
                         onClick={() =>
                             openReminderModal(filteredDues.filter((s) => selectedIds.has(s.ID)))
@@ -281,7 +281,7 @@ const FeeDues = () => {
                                     </th>
                                     <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400">Student</th>
                                     <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400">Enrollment</th>
-                                    <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400">Due Month(s)</th>
+                                    <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 min-w-[220px] whitespace-nowrap">Due Month(s)</th>
                                     <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400">Contact</th>
                                     <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 text-right">Net Dues</th>
                                     <th className="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 text-right">Actions</th>
@@ -364,12 +364,12 @@ const FeeDues = () => {
                                                             : `${st.ClassName}${st.SectionName ? ` — ${st.SectionName}` : ""}`}
                                                 </div>
                                             </td>
-                                            <td className="p-4">
-                                                <div className="flex flex-wrap gap-1 max-w-[230px]">
+                                            <td className="p-4 min-w-[220px]">
+                                                <div className="flex flex-wrap gap-1 max-w-[280px]">
                                                     {st.DueMonths.slice(0, 3).map((m) => (
                                                         <span
                                                             key={m}
-                                                            className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-medium"
+                                                            className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-medium whitespace-nowrap"
                                                         >
                                                             {m}
                                                         </span>
@@ -378,7 +378,7 @@ const FeeDues = () => {
                                                         <button
                                                             type="button"
                                                             onClick={() => setBreakdownTarget(st)}
-                                                            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:text-primary-600"
+                                                            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:text-primary-600 whitespace-nowrap"
                                                         >
                                                             +{st.DueMonths.length - 3} more
                                                         </button>
@@ -387,7 +387,7 @@ const FeeDues = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setBreakdownTarget(st)}
-                                                    className="text-xs text-primary-600 dark:text-primary-400 hover:underline mt-1"
+                                                    className="text-xs text-primary-600 dark:text-primary-400 hover:underline mt-1 whitespace-nowrap"
                                                 >
                                                     View breakdown
                                                 </button>

@@ -379,7 +379,7 @@ const Announcements = () => {
                                         : "Send Announcement"
                             }
                             icon={isHoliday ? "ph:calendar-star-bold" : "ph:paper-plane-tilt-bold"}
-                            className="btn-primary px-8"
+                            className="btn-primary w-full sm:w-auto justify-center px-8"
                             isLoading={submitting}
                             disabled={submitting}
                         />
@@ -389,9 +389,9 @@ const Announcements = () => {
 
             {/* Declared Holidays List */}
             <div className="bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                     <div className="flex items-center gap-2">
-                        <Icon icon="ph:calendar-star-duotone" className="w-5 h-5 text-amber-500" />
+                        <Icon icon="ph:calendar-star-duotone" className="w-5 h-5 text-amber-500 shrink-0" />
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                             Declared Holidays ({holidays.length})
                         </h4>
@@ -425,7 +425,7 @@ const Announcements = () => {
                                                     ? `Batch: ${h.BatchName || h.BatchID}`
                                                     : `Course: ${h.CourseTitle || h.CourseID}`;
                             return (
-                                <div key={h.ID} className="py-3 flex items-center justify-between gap-3">
+                                <div key={h.ID} className="py-3 flex items-start sm:items-center justify-between gap-3">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <span className="text-sm font-semibold text-slate-900 dark:text-white">

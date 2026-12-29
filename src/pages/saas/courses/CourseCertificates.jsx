@@ -225,7 +225,7 @@ const CourseCertificates = () => {
             />
 
             {/* KPI Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {statsCards.map((card) => (
                     <div
                         key={card.label}
@@ -328,13 +328,13 @@ const CourseCertificates = () => {
                                     <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                         Student
                                     </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[230px] whitespace-nowrap">
                                         Course &amp; Completed Batch
                                     </th>
                                     <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                         Dues Status
                                     </th>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[210px] whitespace-nowrap">
                                         Certificate
                                     </th>
                                     <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -379,12 +379,12 @@ const CourseCertificates = () => {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3.5">
-                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                            <td className="px-4 py-3.5 min-w-[230px]">
+                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                                                     {row.CourseTitle}
                                                 </div>
                                                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                    <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                                         {row.BatchName}
                                                     </span>
                                                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -392,7 +392,7 @@ const CourseCertificates = () => {
                                                     </span>
                                                 </div>
                                                 {(row.BatchStartDate || row.BatchEndDate) && (
-                                                    <div className="text-[11px] text-slate-400 mt-0.5">
+                                                    <div className="text-[11px] text-slate-400 mt-0.5 whitespace-nowrap">
                                                         {row.BatchStartDate ? moment(row.BatchStartDate).format("DD MMM YYYY") : "—"}
                                                         {" → "}
                                                         {row.BatchEndDate ? moment(row.BatchEndDate).format("DD MMM YYYY") : "—"}
@@ -412,14 +412,14 @@ const CourseCertificates = () => {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3.5">
+                                            <td className="px-4 py-3.5 min-w-[210px] whitespace-nowrap">
                                                 {row.IsPublished ? (
                                                     <div>
-                                                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400">
-                                                            <Icon icon="ph:seal-check-fill" className="w-4 h-4" />
+                                                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400 whitespace-nowrap">
+                                                            <Icon icon="ph:seal-check-fill" className="w-4 h-4 shrink-0" />
                                                             <span>{row.CertificateNumber}</span>
                                                         </div>
-                                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">
                                                             Issued {row.IssueDate ? moment(row.IssueDate).format("DD MMM YYYY") : "—"}
                                                             {row.Grade ? ` • Grade: ${row.Grade}` : ""}
                                                         </div>

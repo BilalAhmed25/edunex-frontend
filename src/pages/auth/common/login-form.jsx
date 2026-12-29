@@ -5,7 +5,7 @@ import Icon from "@/components/ui/Icon";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
-import { setUser } from "@/store/api/auth/authSlice";
+import { setUser, setSchool } from "@/store/api/auth/authSlice";
 import { post } from "@/lib/apiClient";
 
 const LoginForm = () => {
@@ -62,6 +62,7 @@ const LoginForm = () => {
             const data = response.data || response;
 
             dispatch(setUser(data.user));
+            dispatch(setSchool(data.school || null));
             localStorage.setItem("user", JSON.stringify(data.user));
             localStorage.setItem("token", data.token);
             const redirectTo = location.state?.from && location.state.from !== "/" ? location.state.from : "/dashboard";

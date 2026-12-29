@@ -1,13 +1,26 @@
 import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { QRCodeSVG } from "qrcode.react";
 import { get } from "@/lib/apiClient";
-import BrandLogo from "@/assets/images/logo/logo.png";
 
-const ReportHeader = ({ school: schoolProp = null, compact = false, className = "", logoClassName = "", qrValue = null, qrLabel = "" }) => {
+export const DEFAULT_PORTRAIT_HEADER =
+    "https://res.cloudinary.com/drfbtgfho/image/upload/v1798538247/edunex/header-placeholders/header-portrait-1600x320.png";
+export const DEFAULT_LANDSCAPE_HEADER =
+    "https://res.cloudinary.com/drfbtgfho/image/upload/v1798538248/edunex/header-placeholders/header-landscape-2400x320.png";
+
+const ReportHeader = ({
+    school: schoolProp = null,
+    orientation = "portrait",
+    compact = false,
+    className = "",
+    qrValue = null,
+    qrLabel = "",
+}) => {
+    const cachedSchool = useSelector((state) => state.auth?.school);
     const [fetchedSchool, setFetchedSchool] = useState(null);
 
     useEffect(() => {
-        if (schoolProp) return;
+        if (schoolProp || cachedSchool) return;
         const fetchProfile = async () => {
             try {
                 const res = await get("/users/school/profile");
@@ -17,68 +30,54 @@ const ReportHeader = ({ school: schoolProp = null, compact = false, className = 
             }
         };
         fetchProfile();
-    }, [schoolProp]);
+    }, [schoolProp, cachedSchool]);
 
-    const school = schoolProp || fetchedSchool;
+    const school = schoolProp || cachedSchool || fetchedSchool;
+    const isLandscape = orientation === "landscape";
+    const headerImageUrl = isLandscape
+        ? school?.HeaderLandscapeUrl || DEFAULT_LANDSCAPE_HEADER
+        : school?.HeaderPortraitUrl || DEFAULT_PORTRAIT_HEADER;
     const schoolName = school?.Name || "Educational Institute";
-    const schoolLogo = school?.LogoUrl || BrandLogo;
-    const schoolAddress = school?.Address || "";
-    const schoolPhone = school?.Phone || "";
-    const schoolEmail = school?.Email || "";
+
+    if (!qrValue) {
+        return (
+            <div className={`edunex-report-header w-full border-b border-slate-200 overflow-hidden ${className}`}>
+                <img
+                    src={headerImageUrl}
+                    alt={`${schoolName} ${isLandscape ? "Landscape" : "Portrait"} Header`}
+                    crossOrigin="anonymous"
+                    className="w-full h-auto block object-cover"
+                />
+            </div>
+        );
+    }
 
     return (
         <div
-            className={`edunex-report-header w-full border-b border-slate-200 flex items-center ${
-                compact ? "pt-3 pb-2.5 gap-3" : "pt-4 pb-3 gap-4"
-            } ${className}`}
+            className={`edunex-report-header w-full border-b border-slate-200 flex items-center gap-3 overflow-hidden ${className}`}
         >
-            <img
-                src={schoolLogo}
-                alt={schoolName}
-                crossOrigin="anonymous"
-                className={`h-auto object-contain object-left shrink-0 ${
-                    logoClassName || (compact ? "w-28 max-h-16" : "w-44 max-h-28")
-                }`}
-            />
-            <div className={`min-w-0 flex-1 text-left ${compact ? "space-y-0.5" : "space-y-1"}`}>
-                <h1
-                    className={`font-bold uppercase tracking-wide text-slate-900 leading-tight mb-0 ${
-                        compact ? "text-lg" : "text-3xl"
-                    }`}
-                >
-                    {schoolName}
-                </h1>
-                {schoolAddress && (
-                    <p
-                        className={`text-slate-600 mb-0 leading-snug ${
-                            compact ? "text-[10px]" : "text-xs leading-relaxed"
-                        }`}
-                    >
-                        {schoolAddress}
-                    </p>
-                )}
-                {(schoolPhone || schoolEmail) && (
-                    <p className={`text-slate-600 mb-0 ${compact ? "text-[10px]" : "text-xs"}`}>
-                        {[schoolPhone, schoolEmail].filter(Boolean).join(" • ")}
-                    </p>
+            <div className="flex-1 min-w-0">
+                <img
+                    src={headerImageUrl}
+                    alt={`${schoolName} ${isLandscape ? "Landscape" : "Portrait"} Header`}
+                    crossOrigin="anonymous"
+                    className="w-full h-auto block object-cover"
+                />
+            </div>
+            <div className="shrink-0 flex flex-col items-center justify-center pr-2 py-1">
+                <div className="p-1 bg-white">
+                    <QRCodeSVG
+                        value={qrValue}
+                        size={compact ? 54 : 74}
+                        level="M"
+                    />
+                </div>
+                {qrLabel && (
+                    <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                        {qrLabel}
+                    </span>
                 )}
             </div>
-            {qrValue && (
-                <div className="shrink-0 flex flex-col items-center justify-center pl-2">
-                    <div className="p-1 bg-white">
-                        <QRCodeSVG
-                            value={qrValue}
-                            size={compact ? 54 : 74}
-                            level="M"
-                        />
-                    </div>
-                    {qrLabel && (
-                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
-                            {qrLabel}
-                        </span>
-                    )}
-                </div>
-            )}
         </div>
     );
 };

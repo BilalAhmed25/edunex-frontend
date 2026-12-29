@@ -211,7 +211,7 @@ const SalaryManagement = () => {
             />
 
             {/* KPI Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {statsCards.map((card) => (
                     <div
                         key={card.label}

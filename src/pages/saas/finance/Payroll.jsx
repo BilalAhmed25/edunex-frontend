@@ -366,23 +366,23 @@ const Payroll = () => {
         {
             Header: "Actions",
             Cell: ({ row }) => (
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2 min-w-[110px]">
                     {row.original.Status !== 'Paid' ? (
                         <button
                             onClick={() => handleDisburse(row.original.ID)}
                             disabled={payingId !== null || actionLoading}
-                            className="h-8 px-4 rounded-lg bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
+                            className="h-8 px-3.5 rounded-lg bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 shadow-lg shadow-primary-500/20 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                             {payingId === row.original.ID ? (
-                                <><Icon icon="ph:circle-notch-bold" className="animate-spin w-3 h-3" /> Processing...</>
+                                <><Icon icon="ph:circle-notch-bold" className="animate-spin w-3 h-3 shrink-0" /> Processing...</>
                             ) : "Pay Now"}
                         </button>
                     ) : (
                         <button
                             onClick={() => openReceipt(row.original)}
-                            className="h-8 px-4 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-2"
+                            className="h-8 px-3.5 rounded-lg bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                         >
-                            <Icon icon="ph:file-pdf-bold" className="w-4 h-4" /> Receipt
+                            <Icon icon="ph:file-pdf-bold" className="w-4 h-4 shrink-0" /> Receipt
                         </button>
                     )}
                 </div>
@@ -407,37 +407,41 @@ const Payroll = () => {
 
             {/* Cardless Filter & Action Bar */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 w-full sm:w-auto">
                     <input
                         type="month"
                         value={selectedPeriod}
                         onChange={(e) => setSelectedPeriod(e.target.value)}
                         aria-label="Payroll Period"
-                        className="h-[48px] bg-white dark:bg-[#111111] border border-[#e1e9f1] dark:border-[#2f3336] rounded-[10px] text-sm text-slate-700 dark:text-slate-200 outline-none px-4 focus:border-primary-500 transition-all"
+                        className="w-full sm:w-auto h-[48px] bg-white dark:bg-[#111111] border border-[#e1e9f1] dark:border-[#2f3336] rounded-[10px] text-sm text-slate-700 dark:text-slate-200 outline-none px-4 focus:border-primary-500 transition-all"
                     />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3">
-                    <div className="text-left xl:text-right mr-1">
-                        <span className="block text-xs font-medium text-slate-400">Total Monthly Outlay</span>
-                        <span className="text-base font-bold text-primary-600">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between xl:justify-end gap-3 w-full xl:w-auto">
+                    <div className="flex items-center justify-between sm:block text-left xl:text-right px-3.5 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white dark:bg-[#111111] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/80 dark:border-[#2f3336] sm:border-0 sm:mr-1">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 sm:block whitespace-nowrap">
+                            Total Monthly Outlay
+                        </span>
+                        <span className="text-base font-bold text-primary-600 whitespace-nowrap tabular-nums">
                             Rs. {totalOutlay.toLocaleString()}
                         </span>
                     </div>
-                    <Button
-                        text={actionLoading ? "Please wait..." : "Save Changes"}
-                        disabled={actionLoading}
-                        className="btn-light h-[48px] px-5 whitespace-nowrap border-dashed shrink-0"
-                        icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
-                        onClick={handleSavePayroll}
-                    />
-                    <Button
-                        text={actionLoading ? "Processing..." : "Bulk Disbursement"}
-                        disabled={actionLoading}
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
-                        icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
-                        onClick={handleBulkDisburse}
-                    />
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
+                        <Button
+                            text={actionLoading ? "Please wait..." : "Save Changes"}
+                            disabled={actionLoading}
+                            className="btn-light h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap border-dashed shrink-0"
+                            icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
+                            onClick={handleSavePayroll}
+                        />
+                        <Button
+                            text={actionLoading ? "Processing..." : "Bulk Disbursement"}
+                            disabled={actionLoading}
+                            className="btn-primary h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap shrink-0"
+                            icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
+                            onClick={handleBulkDisburse}
+                        />
+                    </div>
                 </div>
             </div>
 

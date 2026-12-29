@@ -182,7 +182,7 @@ const StaffAttendance = () => {
             accessor: row => `${row.FirstName} ${row.LastName} ${row.EmployeeID}`,
             id: "staffName",
             Cell: ({ row }) => (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-[230px]">
                     <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
                         {row.original.Photo ? (
                             <img src={row.original.Photo} alt="" className="w-full h-full object-cover" />
@@ -190,8 +190,8 @@ const StaffAttendance = () => {
                             <Icon icon="ph:user-bold" className="w-4 h-4" />
                         )}
                     </div>
-                    <div>
-                        <div className="font-bold text-slate-800 dark:text-slate-100">
+                    <div className="min-w-0">
+                        <div className="font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                             {row.original.FirstName} {row.original.LastName}
                         </div>
                         <div className="text-xs text-slate-400 font-medium">
@@ -263,7 +263,7 @@ const StaffAttendance = () => {
                     />
                 </div>
 
-                <div className="flex items-center gap-3 w-full md:w-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto">
                     <div className="hidden lg:flex items-center gap-4 px-6 border-x dark:border-slate-800 h-10">
                         <div className="text-center">
                             <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{Object.values(attendanceData).filter(a => a.status === 'Present').length}</div>
@@ -286,22 +286,22 @@ const StaffAttendance = () => {
                     <button
                         onClick={handleMarkAllPresent}
                         disabled={isBlockedDate || loading || staffList.length === 0}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 border border-primary-500 text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/5 disabled:opacity-40 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg text-sm transition-all"
+                        className="w-full sm:flex-1 md:flex-none md:w-auto flex items-center justify-center gap-2 border border-primary-500 text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/5 disabled:opacity-40 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg text-sm whitespace-nowrap transition-all"
                     >
-                        <Icon icon="ph:check-all-bold" className="w-5 h-5" />
+                        <Icon icon="ph:check-all-bold" className="w-5 h-5 shrink-0" />
                         Mark All Present
                     </button>
 
                     <button
                         onClick={handleSave}
                         disabled={saving || isBlockedDate || staffList.length === 0}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-8 py-2.5 rounded-lg text-sm shadow-lg shadow-primary-500/25 transition-all active:scale-95"
+                        className="w-full sm:flex-1 md:flex-none md:w-auto flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-8 py-2.5 rounded-lg text-sm whitespace-nowrap shadow-lg shadow-primary-500/25 transition-all active:scale-95"
                     >
                         {saving ? (
-                            <Icon icon="ph:spinner-gap-bold" className="w-5 h-5 animate-spin" />
+                            <Icon icon="ph:spinner-gap-bold" className="w-5 h-5 animate-spin shrink-0" />
                         ) : (
                             <>
-                                <Icon icon="ph:check-circle-bold" className="w-5 h-5" />
+                                <Icon icon="ph:check-circle-bold" className="w-5 h-5 shrink-0" />
                                 Save Attendance
                             </>
                         )}

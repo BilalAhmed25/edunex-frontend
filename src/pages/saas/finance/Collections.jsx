@@ -183,8 +183,8 @@ const Collections = () => {
 
             {/* Cardless Filter & Action Bar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="w-[175px]">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+                    <div className="flex-1 min-w-[140px] sm:flex-none sm:w-[175px]">
                         <Textinput
                             type="date"
                             label="Start Date"
@@ -193,7 +193,7 @@ const Collections = () => {
                             icon="ph:calendar-blank-bold"
                         />
                     </div>
-                    <div className="w-[175px]">
+                    <div className="flex-1 min-w-[140px] sm:flex-none sm:w-[175px]">
                         <Textinput
                             type="date"
                             label="End Date"
@@ -204,26 +204,36 @@ const Collections = () => {
                     </div>
                     <Button
                         title="Refresh"
-                        className="btn-light h-[48px] w-[48px] p-0 flex items-center justify-center shrink-0"
+                        className="btn-light h-[48px] w-[48px] p-0 hidden sm:flex items-center justify-center shrink-0"
                         onClick={fetchVouchers}
                         icon="ph:arrows-clockwise-bold"
                     />
                 </div>
 
-                <div className="flex items-center justify-between lg:justify-end gap-4">
-                    <div className="text-left lg:text-right">
-                        <span className="block text-xs font-medium text-slate-400">Total Collection Logged</span>
-                        <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-3 w-full lg:w-auto">
+                    <div className="flex items-center justify-between sm:block text-left lg:text-right px-3.5 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white dark:bg-[#111111] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/80 dark:border-[#2f3336] sm:border-0">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 sm:block whitespace-nowrap">
+                            Total Collection Logged
+                        </span>
+                        <span className="text-base font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap tabular-nums">
                             Rs. {vouchers.reduce((acc, curr) => acc + (curr.Status === 'Paid' ? parseFloat(curr.PayableAmount) : 0), 0).toLocaleString()}
                         </span>
                     </div>
-                    <Button
-                        text={ledgerLoading ? "Please wait..." : "Collection Ledger"}
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                        icon={ledgerLoading ? "ph:spinner-gap-bold animate-spin" : "ph:file-text-bold"}
-                        onClick={fetchLedger}
-                        disabled={ledgerLoading}
-                    />
+                    <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                        <Button
+                            title="Refresh"
+                            className="btn-light h-[48px] w-[48px] p-0 flex sm:hidden items-center justify-center shrink-0"
+                            onClick={fetchVouchers}
+                            icon="ph:arrows-clockwise-bold"
+                        />
+                        <Button
+                            text={ledgerLoading ? "Please wait..." : "Collection Ledger"}
+                            className="btn-primary h-[48px] pl-5 pr-5 flex-1 sm:flex-none justify-center whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                            icon={ledgerLoading ? "ph:spinner-gap-bold animate-spin" : "ph:file-text-bold"}
+                            onClick={fetchLedger}
+                            disabled={ledgerLoading}
+                        />
+                    </div>
                 </div>
             </div>
 

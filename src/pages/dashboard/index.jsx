@@ -92,6 +92,7 @@ const Dashboard = () => {
     if (isParent) return <ParentDashboard />;
 
     const counts = data?.counts || { students: 0, staff: 0, classes: 0, sections: 0, subjects: 0 };
+    const smsStats = data?.smsStats || { total: 0, pending: 0, sent: 0, failed: 0 };
     const att = data?.attendanceToday || { present: 0, absent: 0, late: 0, totalMarked: 0, staffPresent: 0 };
     const finance = data?.finance || { collectedTotal: 0, pendingTotal: 0, expensesTotal: 0 };
     const attendanceRate =
@@ -141,7 +142,7 @@ const Dashboard = () => {
             </div>
 
             {/* Top KPI Cards (Live Data) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 {/* Total Students */}
                 <div className="rounded-2xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3">
@@ -430,10 +431,14 @@ const Dashboard = () => {
                                 Messages and system updates
                             </p>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-xs font-medium shrink-0">
-                            <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
-                            {counts.sections} sections &bull; {counts.subjects} subjects
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                                {smsStats.sent}/{smsStats.total} sent
+                            </span>
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-medium">
+                                {smsStats.failed} failed
+                            </span>
+                        </div>
                     </div>
                     {(data?.recentCommunications || []).length === 0 ? (
                         <p className="text-xs text-slate-400 py-6 text-center mb-0">

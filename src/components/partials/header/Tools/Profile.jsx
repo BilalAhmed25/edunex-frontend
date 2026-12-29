@@ -13,8 +13,6 @@ import { isStudentUser, isParentUser } from "@/configs/navigation";
 const getDisplayName = (user) => {
     const full = `${user?.FirstName || ""} ${user?.LastName || ""}`.trim();
     if (full) return full;
-    if (user?.FullName) return user.FullName;
-    if (user?.Name) return user.Name;
     return user?.RoleName || "Account";
 };
 
@@ -59,22 +57,20 @@ const Profile = () => {
         return () => document.removeEventListener("fullscreenchange", handleFsChange);
     }, []);
 
-    // Hydrate full name & photo for existing sessions that predate login enrichment
+    // Only hydrate once for legacy sessions that predate login-time FirstName/Photo caching
     useEffect(() => {
-        if (user?.ID && !user?.FirstName) {
+        if (user?.ID && user.FirstName === undefined) {
             get("/users/profile")
                 .then((res) => {
                     const p = res.data || res;
-                    if (p && (p.FirstName || p.LastName || p.Photo)) {
-                        dispatch(
-                            setUser({
-                                ...user,
-                                FirstName: p.FirstName || user.FirstName || null,
-                                LastName: p.LastName || user.LastName || null,
-                                Photo: p.Photo || user.Photo || null,
-                            })
-                        );
-                    }
+                    dispatch(
+                        setUser({
+                            ...user,
+                            FirstName: p?.FirstName || null,
+                            LastName: p?.LastName || null,
+                            Photo: p?.Photo || user.Photo || null,
+                        })
+                    );
                 })
                 .catch(() => {});
         }

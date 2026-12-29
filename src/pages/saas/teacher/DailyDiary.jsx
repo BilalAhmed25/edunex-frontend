@@ -407,10 +407,10 @@ const DailyDiary = () => {
 
             {/* Top Controls Bar */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-3.5">
-                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 flex-1 min-w-0">
                     {/* Master Admin Teacher Filter */}
                     {diaryContext.isAdmin && teacherFilterOptions.length > 1 && (
-                        <div className="w-full sm:w-[230px] flex-1 sm:flex-initial">
+                        <div className="w-full sm:w-[230px]">
                             <Select
                                 label="Teacher"
                                 options={teacherFilterOptions}
@@ -422,11 +422,11 @@ const DailyDiary = () => {
 
                     {/* Mode Switch (only show both tabs when both exist) */}
                     {hasClasses && hasCourses && (
-                        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 shrink-0">
+                        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 shrink-0 w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={() => switchMode("class")}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     targetMode === "class"
                                         ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
                                         : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
@@ -437,7 +437,7 @@ const DailyDiary = () => {
                             <button
                                 type="button"
                                 onClick={() => switchMode("course")}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     targetMode === "course"
                                         ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
                                         : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
@@ -451,7 +451,7 @@ const DailyDiary = () => {
                     {/* Class & Section Selectors */}
                     {targetMode === "class" && hasClasses && (
                         <>
-                            <div className="w-full sm:w-[260px] flex-1 sm:flex-initial">
+                            <div className="w-full sm:w-[260px]">
                                 <Select
                                     label="Class"
                                     options={classOptions}
@@ -465,7 +465,7 @@ const DailyDiary = () => {
                                 />
                             </div>
                             {sectionOptions.length > 0 && (
-                                <div className="w-full sm:w-[210px] flex-1 sm:flex-initial">
+                                <div className="w-full sm:w-[210px]">
                                     <Select
                                         label="Section"
                                         options={sectionOptions}
@@ -480,7 +480,7 @@ const DailyDiary = () => {
                     {/* Course & Batch Selectors */}
                     {targetMode === "course" && hasCourses && (
                         <>
-                            <div className="w-full sm:w-[280px] flex-1 sm:flex-initial">
+                            <div className="w-full sm:w-[280px]">
                                 <Select
                                     label="Course"
                                     options={courseOptions}
@@ -496,7 +496,7 @@ const DailyDiary = () => {
                                 />
                             </div>
                             {batchOptions.length > 0 && (
-                                <div className="w-full sm:w-[250px] flex-1 sm:flex-initial">
+                                <div className="w-full sm:w-[250px]">
                                     <Select
                                         label="Batch"
                                         options={batchOptions}
@@ -510,19 +510,20 @@ const DailyDiary = () => {
                 </div>
 
                 {/* Date Navigation + Save All */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <div className="inline-flex items-center gap-1.5">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-2 w-full xl:w-auto shrink-0">
+                    <div className="flex items-center gap-1.5 w-full sm:w-auto">
                         <button
                             type="button"
                             onClick={() => shiftDate(-1)}
-                            className="h-10 w-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-300 transition-colors"
+                            className="h-[48px] w-10 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-300 transition-colors"
                             title="Previous Day"
                         >
                             <Icon icon="ph:caret-left-bold" className="w-4 h-4" />
                         </button>
-                        <div className="w-[155px]">
+                        <div className="flex-1 sm:flex-none sm:w-[170px] min-w-0">
                             <Textinput
                                 type="date"
+                                label="Diary Date"
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
                             />
@@ -530,7 +531,7 @@ const DailyDiary = () => {
                         <button
                             type="button"
                             onClick={() => shiftDate(1)}
-                            className="h-10 w-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-300 transition-colors"
+                            className="h-[48px] w-10 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-primary-600 hover:border-primary-300 transition-colors"
                             title="Next Day"
                         >
                             <Icon icon="ph:caret-right-bold" className="w-4 h-4" />
@@ -546,7 +547,7 @@ const DailyDiary = () => {
                                     : "Saved"
                         }
                         icon="ph:floppy-disk-bold"
-                        className="btn-primary h-[42px] px-5 whitespace-nowrap"
+                        className="btn-primary h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap"
                         isLoading={savingAll}
                         disabled={savingAll || dirtyRowKeys.length === 0}
                         onClick={handleSaveAll}
@@ -595,8 +596,8 @@ const DailyDiary = () => {
                             </div>
                         </div>
 
-                        {/* Diary Page Column Headers (matching the physical diary layout) */}
-                        <div className="grid grid-cols-12 gap-2">
+                        {/* Diary Page Column Headers (matching the physical diary layout on sm+) */}
+                        <div className="hidden sm:grid grid-cols-12 gap-2">
                             <div className="col-span-4 sm:col-span-3 rounded-xl border-2 border-slate-400/70 dark:border-slate-600 bg-slate-200/70 dark:bg-slate-800/90 px-3 py-2.5 text-center">
                                 <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-slate-100">
                                     {targetMode === "class" ? "Subject" : "Course / Batch"}

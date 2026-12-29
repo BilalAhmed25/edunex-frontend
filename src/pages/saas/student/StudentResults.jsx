@@ -70,7 +70,7 @@ const StudentResults = () => {
             />
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 {[
                     { label: "Results Published", value: stats.count, icon: "ph:list-checks-bold", color: "from-primary-500 to-blue-400" },
                     { label: "Average Score", value: stats.avg != null ? `${stats.avg}%` : "—", icon: "ph:chart-line-up-bold", color: "from-warning-500 to-amber-400" },

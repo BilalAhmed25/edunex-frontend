@@ -320,18 +320,18 @@ const FeeStructures = () => {
                         icon="ph:calendar-blank-duotone"
                     />
                 </div>
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto sm:shrink-0">
                     <Button
                         text="Print All"
                         icon="ph:printer-bold"
-                        className="btn-light h-[48px] px-4 whitespace-nowrap shrink-0"
+                        className="btn-light h-[48px] px-3.5 sm:px-4 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         disabled={pivotedData.rows.length === 0}
                         onClick={() => setPrintConfig({ mode: "complete" })}
                     />
                     <Button
                         text="Add Fee Structure"
                         icon="ph:plus-bold"
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
+                        className="btn-primary h-[48px] pl-4 pr-4 sm:pl-5 sm:pr-5 flex-1 sm:flex-none justify-center whitespace-nowrap"
                         onClick={() => {
                             resetForm();
                             setIsOpen(true);

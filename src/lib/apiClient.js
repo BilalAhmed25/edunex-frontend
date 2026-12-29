@@ -80,6 +80,8 @@ axiosApi.interceptors.response.use(
                 const targetLogin = getLoginPathForStoredUser();
                 localStorage.removeItem("token");
                 localStorage.removeItem("user");
+                localStorage.removeItem("school");
+                localStorage.removeItem("parent_selected_child");
                 window.location.replace(targetLogin);
             }
         }

@@ -27,8 +27,9 @@ const ImageCropModal = ({
     const dragStartRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
 
     const safeAspect = Number(aspect) > 0 ? Number(aspect) : 1;
-    const viewportW = safeAspect > 1 ? 330 : Math.round(DEFAULT_VIEWPORT_SIZE * safeAspect);
-    const viewportH = safeAspect > 1 ? Math.round(330 / safeAspect) : DEFAULT_VIEWPORT_SIZE;
+    const isWideBanner = safeAspect >= 3;
+    const viewportW = isWideBanner ? 860 : (safeAspect > 1 ? 330 : Math.round(DEFAULT_VIEWPORT_SIZE * safeAspect));
+    const viewportH = isWideBanner ? Math.round(860 / safeAspect) : (safeAspect > 1 ? Math.round(330 / safeAspect) : DEFAULT_VIEWPORT_SIZE);
     const outW = outputWidth;
     const outH = Math.round(outputWidth / safeAspect);
 
@@ -149,16 +150,20 @@ const ImageCropModal = ({
             activeModal={activeModal}
             onClose={onClose}
             title={title}
-            className="max-w-md"
+            className={isWideBanner ? "max-w-5xl" : "max-w-md"}
         >
             <div className="space-y-5">
                 <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-0">
                     {subtitle}
                 </p>
 
-                <div className="flex justify-center">
+                <div className="flex justify-center overflow-x-auto">
                     <div
-                        className="relative overflow-hidden bg-white dark:bg-slate-900 select-none touch-none rounded-2xl border border-slate-200 dark:border-slate-700"
+                        className={`relative overflow-hidden bg-white dark:bg-slate-900 select-none touch-none ${
+                            circular
+                                ? "rounded-2xl border border-slate-200 dark:border-slate-700"
+                                : "border-2 border-primary-500 dark:border-primary-400"
+                        }`}
                         style={{
                             width: viewportW,
                             height: viewportH,
@@ -189,34 +194,30 @@ const ImageCropModal = ({
                             />
                         )}
 
-                        {/* Crop guide overlay (SVG mask so it is unaffected by global box-shadow reset) */}
-                        <svg
-                            viewBox={`0 0 ${viewportW} ${viewportH}`}
-                            className="absolute inset-0 w-full h-full pointer-events-none"
-                            aria-hidden="true"
-                        >
-                            <defs>
-                                <mask id="edunex-crop-mask">
-                                    <rect width={viewportW} height={viewportH} fill="#ffffff" />
-                                    {circular ? (
+                        {/* Circular crop guide overlay (only for circular avatars; rectangular crops use the single clean outer border) */}
+                        {circular && (
+                            <svg
+                                viewBox={`0 0 ${viewportW} ${viewportH}`}
+                                className="absolute inset-0 w-full h-full pointer-events-none"
+                                aria-hidden="true"
+                            >
+                                <defs>
+                                    <mask id="edunex-crop-mask">
+                                        <rect width={viewportW} height={viewportH} fill="#ffffff" />
                                         <circle
                                             cx={viewportW / 2}
                                             cy={viewportH / 2}
                                             r={Math.min(viewportW, viewportH) / 2 - 2}
                                             fill="#000000"
                                         />
-                                    ) : (
-                                        <rect x="2" y="2" width={viewportW - 4} height={viewportH - 4} fill="#000000" />
-                                    )}
-                                </mask>
-                            </defs>
-                            <rect
-                                width={viewportW}
-                                height={viewportH}
-                                fill="rgba(15, 23, 42, 0.55)"
-                                mask="url(#edunex-crop-mask)"
-                            />
-                            {circular ? (
+                                    </mask>
+                                </defs>
+                                <rect
+                                    width={viewportW}
+                                    height={viewportH}
+                                    fill="rgba(15, 23, 42, 0.55)"
+                                    mask="url(#edunex-crop-mask)"
+                                />
                                 <circle
                                     cx={viewportW / 2}
                                     cy={viewportH / 2}
@@ -225,18 +226,8 @@ const ImageCropModal = ({
                                     stroke="rgba(255,255,255,0.9)"
                                     strokeWidth="2"
                                 />
-                            ) : (
-                                <rect
-                                    x="2"
-                                    y="2"
-                                    width={viewportW - 4}
-                                    height={viewportH - 4}
-                                    fill="none"
-                                    stroke="rgba(255,255,255,0.9)"
-                                    strokeWidth="2"
-                                />
-                            )}
-                        </svg>
+                            </svg>
+                        )}
                     </div>
                 </div>
 

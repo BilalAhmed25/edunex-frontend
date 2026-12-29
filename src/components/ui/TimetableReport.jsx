@@ -119,8 +119,7 @@ const TimetableReport = ({
             style={{ fontFamily: "'Google Sans Flex', system-ui, sans-serif" }}
         >
             <div className="shrink-0">
-                <div className="h-1.5 w-full bg-gradient-to-r from-primary-600 via-indigo-600 to-secondary-500" />
-                <ReportHeader className="px-6" />
+                <ReportHeader orientation="landscape" />
             </div>
 
             {/* Equal Left & Right Margins (px-6) + Auto-Fit Single Page Container */}

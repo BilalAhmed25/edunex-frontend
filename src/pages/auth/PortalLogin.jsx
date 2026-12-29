@@ -9,7 +9,7 @@ import BrandLogo from "@/assets/images/logo/logo.png";
 import BrandLogoLight from "@/assets/images/logo/logo-light.png";
 import LoginCollage from "@/assets/images/auth/edunex-login-collage.png";
 import useDarkMode from "@/hooks/useDarkMode";
-import { setUser } from "@/store/api/auth/authSlice";
+import { setUser, setSchool } from "@/store/api/auth/authSlice";
 import { post } from "@/lib/apiClient";
 
 const PortalLogin = () => {
@@ -71,6 +71,7 @@ const PortalLogin = () => {
             }
 
             dispatch(setUser(data.user));
+            dispatch(setSchool(data.school || null));
             localStorage.setItem("user", JSON.stringify(data.user));
             localStorage.setItem("token", data.token);
             if (Array.isArray(data.children) && data.children.length > 0) {

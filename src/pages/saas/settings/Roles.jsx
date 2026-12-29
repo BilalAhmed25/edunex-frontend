@@ -475,15 +475,15 @@ const RolesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-[#25282c]">
+                    <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-[#25282c]">
                         <Button
                             text="Cancel"
-                            className="btn-light h-10 px-5"
+                            className="btn-light h-10 pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap"
                             onClick={() => setIsEditOpen(false)}
                         />
                         <Button
                             text={currentRole ? "Save Changes" : "Create Role"}
-                            className="btn-primary h-10 px-6"
+                            className="btn-primary h-10 pl-6 pr-6 w-full sm:w-auto justify-center whitespace-nowrap"
                             onClick={handleSubmit}
                             loading={loading}
                         />

@@ -244,7 +244,7 @@ const TeacherClasses = () => {
                                             <div className="flex items-center gap-1.5">
                                                 <Icon icon="ph:map-pin-bold" className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                                 <span className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">
-                                                    {item.RoomNo ? `Room ${item.RoomNo}` : "Main Hall"}
+                                                    {item.Room || "—"}
                                                 </span>
                                             </div>
                                         </div>

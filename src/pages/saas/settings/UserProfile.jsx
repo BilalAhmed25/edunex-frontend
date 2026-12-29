@@ -8,13 +8,15 @@ import ImageCropModal from "@/components/ui/ImageCropModal";
 import Select from "@/components/ui/Select";
 import { get, post, put } from "@/lib/apiClient";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setUser } from "@/store/api/auth/authSlice";
 import UserAvatar from "@/assets/images/placeholder/blank-profile.png";
 import { useLocation } from "react-router-dom";
 import moment from "moment";
 import PageHeader from "@/components/ui/PageHeader";
 
 const UserProfile = () => {
+    const dispatch = useDispatch();
     const { user } = useSelector((state) => state.auth);
     const location = useLocation();
     const [profileData, setProfileData] = useState(null);
@@ -82,6 +84,16 @@ const UserProfile = () => {
             const data = res.data || res;
             setProfileData(data);
             syncEditForm(data);
+            if (user && data) {
+                dispatch(
+                    setUser({
+                        ...user,
+                        FirstName: data.FirstName ?? user.FirstName ?? null,
+                        LastName: data.LastName ?? user.LastName ?? null,
+                        Photo: data.Photo ?? user.Photo ?? null,
+                    })
+                );
+            }
         } catch (error) {
             console.error("Fetch profile error:", error);
             toast.error("Failed to fetch profile");
@@ -183,9 +195,19 @@ const UserProfile = () => {
         try {
             setIsSubmitting(true);
             await put("/users/profile", editForm);
+            if (user) {
+                dispatch(
+                    setUser({
+                        ...user,
+                        FirstName: editForm.firstName || user.FirstName || null,
+                        LastName: editForm.lastName || user.LastName || null,
+                        Photo: editForm.photo || user.Photo || null,
+                    })
+                );
+            }
             toast.success("Profile updated successfully");
             setIsEditModalOpen(false);
-            fetchProfile();
+            await fetchProfile();
         } catch (error) {
             console.error("Update profile error:", error);
             toast.error(error.response?.data || "Update failed");

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Icon from "@/components/ui/Icon";
 import Profile from "./Tools/Profile";
 import useWidth from "@/hooks/useWidth";
@@ -9,6 +9,7 @@ import useMobileMenu from "@/hooks/useMobileMenu";
 import useDarkMode from "@/hooks/useDarkMode";
 import { usePageHeader } from "@/context/HeaderContext";
 import { get } from "@/lib/apiClient";
+import { setSchool } from "@/store/api/auth/authSlice";
 import BrandLogo from "@/assets/images/logo/logo.png";
 import BrandLogoLight from "@/assets/images/logo/logo-light.png";
 
@@ -19,37 +20,49 @@ const Header = () => {
     const [isDark] = useDarkMode();
     const { headerConfig } = usePageHeader();
     const location = useLocation();
-    const { user } = useSelector((state) => state.auth);
-    const [school, setSchool] = useState(null);
-    const [schoolLoaded, setSchoolLoaded] = useState(false);
+    const dispatch = useDispatch();
+    const { user, school } = useSelector((state) => state.auth);
+    const [schoolLoaded, setSchoolLoaded] = useState(Boolean(!user?.SchoolID || school));
 
+    // Only hydrate once from API if an older session doesn't have `school` cached in localStorage yet
     useEffect(() => {
         if (!user?.SchoolID) {
-            setSchool(null);
+            setSchoolLoaded(true);
+            return;
+        }
+        if (school && Number(school.ID) === Number(user.SchoolID)) {
             setSchoolLoaded(true);
             return;
         }
         let mounted = true;
-        const loadSchool = () => {
-            get("/users/school/profile")
-                .then((res) => {
-                    if (mounted) {
-                        setSchool(res?.data || res || null);
-                        setSchoolLoaded(true);
-                    }
-                })
-                .catch(() => {
-                    if (mounted) setSchoolLoaded(true);
-                });
-        };
         setSchoolLoaded(false);
-        loadSchool();
-        window.addEventListener("school-profile-updated", loadSchool);
+        get("/users/school/profile")
+            .then((res) => {
+                if (!mounted) return;
+                const data = res?.data || res || null;
+                if (data) {
+                    dispatch(
+                        setSchool({
+                            ID: data.ID || user.SchoolID,
+                            Name: data.Name || "",
+                            LogoUrl: data.LogoUrl || null,
+                            HeaderPortraitUrl: data.HeaderPortraitUrl || null,
+                            HeaderLandscapeUrl: data.HeaderLandscapeUrl || null,
+                            Address: data.Address || null,
+                            Phone: data.Phone || null,
+                            Email: data.Email || null,
+                        })
+                    );
+                }
+                setSchoolLoaded(true);
+            })
+            .catch(() => {
+                if (mounted) setSchoolLoaded(true);
+            });
         return () => {
             mounted = false;
-            window.removeEventListener("school-profile-updated", loadSchool);
         };
-    }, [user?.SchoolID]);
+    }, [user?.SchoolID, school?.ID, dispatch]);
 
     const fallbackTitle =
         location.pathname === "/dashboard"
@@ -78,7 +91,7 @@ const Header = () => {
                             ? collapsed
                                 ? "w-[72px] justify-center px-2 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
                                 : "w-[280px] px-6 bg-[#F5F3FC] dark:bg-[#111111] border-slate-200/80 dark:border-[#2f3336]"
-                            : "max-w-[230px] sm:max-w-[260px] px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
+                            : "min-w-0 max-w-[210px] sm:max-w-[260px] px-3 sm:px-6 border-r-0 md:border-r border-slate-200/75 dark:border-[#2f3336]/80"
                     }`}
                 >
                     <Link
@@ -101,8 +114,8 @@ const Header = () => {
                                             alt={school.Name || "Institute"}
                                             className={
                                                 isCollapsedDesktop
-                                                    ? "h-9 w-9 object-contain shrink-0 mix-blend-multiply dark:mix-blend-normal"
-                                                    : "h-10 max-w-[68px] w-auto object-contain object-left shrink-0 mix-blend-multiply dark:mix-blend-normal"
+                                                    ? "h-9 w-9 rounded-lg object-cover shrink-0 mix-blend-multiply dark:mix-blend-normal"
+                                                    : "h-10 w-10 rounded-lg object-cover shrink-0 mix-blend-multiply dark:mix-blend-normal"
                                             }
                                         />
                                     ) : (
@@ -162,9 +175,9 @@ const Header = () => {
                                 type="button"
                                 onClick={() => setMobileMenu(!mobileMenu)}
                                 title="Menu"
-                                className="inline-flex items-center justify-end h-10 pl-2 pr-0 rounded-xl text-slate-700 dark:text-slate-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors shrink-0"
+                                className="inline-flex items-center justify-center h-9 w-9 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 hover:text-primary-600 dark:hover:text-primary-400 transition-colors shrink-0"
                             >
-                                <Icon icon="heroicons:bars-3-bottom-right-20-solid" className="w-7 h-7" />
+                                <Icon icon="heroicons:bars-3-bottom-right-20-solid" className="w-6 h-6" />
                             </button>
                         )}
                     </div>

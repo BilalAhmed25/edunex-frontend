@@ -999,10 +999,10 @@ const TimetableManager = () => {
             {/* Optional Draggable Teacher–Subject Palette */}
             {showPalette && (
                 <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
+                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                             <Icon icon="ph:chalkboard-teacher-duotone" className="w-9 h-9 text-primary-500 shrink-0" />
-                            <div>
+                            <div className="min-w-0">
                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                                     Drag &amp; Drop Teacher Palette
                                 </h3>
@@ -1012,8 +1012,8 @@ const TimetableManager = () => {
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="w-64">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:items-center gap-2.5 w-full xl:w-auto shrink-0">
+                            <div className="w-full xl:w-64">
                                 <Select
                                     options={subjectOptions}
                                     value={paletteSubject}
@@ -1024,7 +1024,7 @@ const TimetableManager = () => {
                                     icon="ph:book-open"
                                 />
                             </div>
-                            <div className="w-56">
+                            <div className="w-full xl:w-56">
                                 <Textinput
                                     label="Search teacher"
                                     placeholder="Search teacher..."

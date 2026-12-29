@@ -8,7 +8,6 @@ import useDarkMode from "@/hooks/useDarkMode";
 import { Link } from "react-router-dom";
 import useMobileMenu from "@/hooks/useMobileMenu";
 import Icon from "@/components/ui/Icon";
-import { get } from "@/lib/apiClient";
 
 // import images
 import BrandLogo from "@/assets/images/logo/logo.png";
@@ -16,41 +15,12 @@ import BrandLogo from "@/assets/images/logo/logo.png";
 const MobileMenu = ({ className = "custom-class" }) => {
   const scrollableNodeRef = useRef();
   const [scroll, setScroll] = useState(false);
-  const [school, setSchool] = useState(null);
-  const [schoolLoaded, setSchoolLoaded] = useState(false);
 
-  // Get user from auth slice
-  const { user } = useSelector((state) => state.auth);
+  // Get user & cached school branding from auth slice (localStorage) — zero API calls on drawer open
+  const { user, school } = useSelector((state) => state.auth);
+  const schoolLoaded = Boolean(!user?.SchoolID || school);
   // Get navigation array based on access, fallback to empty array if no access defined
   const menuItems = getNavigationByAccess(user?.Access || [], user);
-
-  useEffect(() => {
-    if (!user?.SchoolID) {
-      setSchool(null);
-      setSchoolLoaded(true);
-      return;
-    }
-    let mounted = true;
-    const loadSchool = () => {
-      get("/users/school/profile")
-        .then((res) => {
-          if (mounted) {
-            setSchool(res?.data || res || null);
-            setSchoolLoaded(true);
-          }
-        })
-        .catch(() => {
-          if (mounted) setSchoolLoaded(true);
-        });
-    };
-    setSchoolLoaded(false);
-    loadSchool();
-    window.addEventListener("school-profile-updated", loadSchool);
-    return () => {
-      mounted = false;
-      window.removeEventListener("school-profile-updated", loadSchool);
-    };
-  }, [user?.SchoolID]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -95,7 +65,7 @@ const MobileMenu = ({ className = "custom-class" }) => {
                       <img
                         src={school.LogoUrl}
                         alt={school.Name || "Institute"}
-                        className="h-9 max-w-[60px] w-auto object-contain shrink-0 mix-blend-multiply dark:mix-blend-normal"
+                        className="h-10 w-10 rounded-lg object-cover shrink-0 mix-blend-multiply dark:mix-blend-normal"
                       />
                     ) : (
                       <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary-600 to-secondary-500 text-white flex items-center justify-center shrink-0">

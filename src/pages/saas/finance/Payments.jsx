@@ -161,8 +161,8 @@ const Payments = () => {
 
             {/* Cardless Filter & Action Bar */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="w-[175px]">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full xl:w-auto">
+                    <div className="flex-1 min-w-[140px] sm:flex-none sm:w-[175px]">
                         <Textinput
                             type="date"
                             value={dateRange.start}
@@ -171,7 +171,7 @@ const Payments = () => {
                             icon="ph:calendar-blank-bold"
                         />
                     </div>
-                    <div className="w-[175px]">
+                    <div className="flex-1 min-w-[140px] sm:flex-none sm:w-[175px]">
                         <Textinput
                             type="date"
                             value={dateRange.end}
@@ -182,25 +182,29 @@ const Payments = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3">
-                    <div className="text-left xl:text-right mr-1">
-                        <span className="block text-xs font-medium text-slate-400">Verified Total Outflow</span>
-                        <span className="text-base font-bold text-rose-500">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between xl:justify-end gap-3 w-full xl:w-auto">
+                    <div className="flex items-center justify-between sm:block text-left xl:text-right px-3.5 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white dark:bg-[#111111] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/80 dark:border-[#2f3336] sm:border-0 sm:mr-1">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 sm:block whitespace-nowrap">
+                            Verified Total Outflow
+                        </span>
+                        <span className="text-base font-bold text-rose-500 whitespace-nowrap tabular-nums">
                             Rs. {expenses.reduce((acc, curr) => acc + parseFloat(curr.Amount), 0).toLocaleString()}
                         </span>
                     </div>
-                    <Button
-                        text="Expense Audit Report"
-                        className="btn-light h-[48px] px-4 whitespace-nowrap border-dashed shrink-0"
-                        icon="ph:file-pdf-bold"
-                        onClick={() => setIsReportOpen(true)}
-                    />
-                    <Button
-                        text="Record New Expense"
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap shrink-0"
-                        icon="ph:plus-circle-bold"
-                        onClick={() => setIsModalOpen(true)}
-                    />
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
+                        <Button
+                            text="Expense Audit Report"
+                            className="btn-light h-[48px] px-4 w-full sm:w-auto justify-center whitespace-nowrap border-dashed shrink-0"
+                            icon="ph:file-pdf-bold"
+                            onClick={() => setIsReportOpen(true)}
+                        />
+                        <Button
+                            text="Record New Expense"
+                            className="btn-primary h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap shrink-0"
+                            icon="ph:plus-circle-bold"
+                            onClick={() => setIsModalOpen(true)}
+                        />
+                    </div>
                 </div>
             </div>
 

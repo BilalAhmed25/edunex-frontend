@@ -5,10 +5,13 @@ import Button from "@/components/ui/Button";
 import Textinput from "@/components/ui/Textinput";
 import { get, put } from "@/lib/apiClient";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setSchool } from "@/store/api/auth/authSlice";
 import SchoolPlaceholder from "@/assets/images/logo/logo.png";
 import PageHeader from "@/components/ui/PageHeader";
+import Tooltip from "@/components/ui/Tooltip";
 import ImageCropModal from "@/components/ui/ImageCropModal";
+import { DEFAULT_PORTRAIT_HEADER, DEFAULT_LANDSCAPE_HEADER } from "@/components/ui/ReportHeader";
 
 const WEEK_DAYS = [
     "Monday",
@@ -27,17 +30,18 @@ const DEFAULT_SCHEDULE = {
         { id: "Afternoon", name: "Afternoon Shift", enabled: false, startTime: "14:00", endTime: "19:00" },
     ],
     days: {
-        Monday:    { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
-        Tuesday:   { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Monday: { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Tuesday: { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
         Wednesday: { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
-        Thursday:  { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
-        Friday:    { status: "half",    startTime: "08:00", endTime: "12:30", afternoonStart: "14:30", afternoonEnd: "18:00" },
-        Saturday:  { status: "off",     startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
-        Sunday:    { status: "off",     startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
+        Thursday: { status: "working", startTime: "08:00", endTime: "14:00", afternoonStart: "14:00", afternoonEnd: "19:00" },
+        Friday: { status: "half", startTime: "08:00", endTime: "12:30", afternoonStart: "14:30", afternoonEnd: "18:00" },
+        Saturday: { status: "off", startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
+        Sunday: { status: "off", startTime: "08:00", endTime: "13:00", afternoonStart: "14:00", afternoonEnd: "18:00" },
     },
 };
 
 const SchoolProfile = () => {
+    const dispatch = useDispatch();
     const { user } = useSelector((state) => state.auth);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -45,12 +49,18 @@ const SchoolProfile = () => {
     const [logoMenuOpen, setLogoMenuOpen] = useState(false);
     const [loadingCurrentLogo, setLoadingCurrentLogo] = useState(false);
     const [cropModalOpen, setCropModalOpen] = useState(false);
-    const [rawLogoSrc, setRawLogoSrc] = useState(null);
+    const [cropTarget, setCropTarget] = useState("logo");
+    const [rawCropSrc, setRawCropSrc] = useState(null);
+    const [loadingHeaderTarget, setLoadingHeaderTarget] = useState(null);
     const logoFileInputRef = useRef(null);
+    const portraitFileInputRef = useRef(null);
+    const landscapeFileInputRef = useRef(null);
     const logoMenuRef = useRef(null);
     const [formData, setFormData] = useState({
         name: "",
         logoUrl: "",
+        headerPortraitUrl: "",
+        headerLandscapeUrl: "",
         address: "",
         phone: "",
         email: "",
@@ -77,6 +87,18 @@ const SchoolProfile = () => {
             setLoading(true);
             const res = await get("/users/school/profile");
             const data = res.data || res;
+            dispatch(
+                setSchool({
+                    ID: data.ID || user?.SchoolID,
+                    Name: data.Name || "",
+                    LogoUrl: data.LogoUrl || null,
+                    HeaderPortraitUrl: data.HeaderPortraitUrl || null,
+                    HeaderLandscapeUrl: data.HeaderLandscapeUrl || null,
+                    Address: data.Address || null,
+                    Phone: data.Phone || null,
+                    Email: data.Email || null,
+                })
+            );
             const parsedSchedule =
                 data.ScheduleConfig && typeof data.ScheduleConfig === "object"
                     ? data.ScheduleConfig
@@ -85,6 +107,8 @@ const SchoolProfile = () => {
             setFormData({
                 name: data.Name || "",
                 logoUrl: data.LogoUrl || "",
+                headerPortraitUrl: data.HeaderPortraitUrl || "",
+                headerLandscapeUrl: data.HeaderLandscapeUrl || "",
                 address: data.Address || "",
                 phone: data.Phone || "",
                 email: data.Email || "",
@@ -117,32 +141,37 @@ const SchoolProfile = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [logoMenuOpen]);
 
-    const handleLogoChange = (e) => {
-        const file = e.target.files?.[0];
+    const openFileForCrop = (file, target) => {
         if (!file) return;
         const reader = new FileReader();
         reader.onloadend = () => {
-            setRawLogoSrc(reader.result);
+            setCropTarget(target);
+            setRawCropSrc(reader.result);
             setCropModalOpen(true);
         };
         reader.readAsDataURL(file);
+    };
+
+    const handleLogoChange = (e) => {
+        openFileForCrop(e.target.files?.[0], "logo");
         e.target.value = "";
     };
 
-    const handleEditCurrentLogo = async () => {
-        const currentUrl = formData.logoUrl;
-        setLogoMenuOpen(false);
-        if (!currentUrl) {
-            logoFileInputRef.current?.click();
-            return;
-        }
+    const handleHeaderFileChange = (target) => (e) => {
+        openFileForCrop(e.target.files?.[0], target);
+        e.target.value = "";
+    };
+
+    const openUrlForCrop = async (currentUrl, target, setBusy) => {
+        if (!currentUrl) return;
         if (currentUrl.startsWith("data:")) {
-            setRawLogoSrc(currentUrl);
+            setCropTarget(target);
+            setRawCropSrc(currentUrl);
             setCropModalOpen(true);
             return;
         }
         try {
-            setLoadingCurrentLogo(true);
+            setBusy(true);
             const res = await fetch(currentUrl, { mode: "cors", cache: "no-store" });
             if (!res.ok) throw new Error("Fetch failed");
             const blob = await res.blob();
@@ -152,15 +181,37 @@ const SchoolProfile = () => {
                 reader.onerror = reject;
                 reader.readAsDataURL(blob);
             });
-            setRawLogoSrc(dataUrl);
+            setCropTarget(target);
+            setRawCropSrc(dataUrl);
             setCropModalOpen(true);
         } catch {
             const sep = currentUrl.includes("?") ? "&" : "?";
-            setRawLogoSrc(`${currentUrl}${sep}cors=${Date.now()}`);
+            setCropTarget(target);
+            setRawCropSrc(`${currentUrl}${sep}cors=${Date.now()}`);
             setCropModalOpen(true);
         } finally {
-            setLoadingCurrentLogo(false);
+            setBusy(false);
         }
+    };
+
+    const handleEditCurrentLogo = async () => {
+        const currentUrl = formData.logoUrl;
+        setLogoMenuOpen(false);
+        if (!currentUrl) {
+            logoFileInputRef.current?.click();
+            return;
+        }
+        await openUrlForCrop(currentUrl, "logo", setLoadingCurrentLogo);
+    };
+
+    const handleEditCurrentHeader = async (target) => {
+        const currentUrl =
+            target === "portrait"
+                ? formData.headerPortraitUrl || DEFAULT_PORTRAIT_HEADER
+                : formData.headerLandscapeUrl || DEFAULT_LANDSCAPE_HEADER;
+        await openUrlForCrop(currentUrl, target, (busy) =>
+            setLoadingHeaderTarget(busy ? target : null)
+        );
     };
 
     const handleLogoClick = () => {
@@ -172,10 +223,16 @@ const SchoolProfile = () => {
         }
     };
 
-    const handleLogoCropped = (croppedDataUrl) => {
-        setFormData((prev) => ({ ...prev, logoUrl: croppedDataUrl }));
+    const handleImageCropped = (croppedDataUrl) => {
+        if (cropTarget === "portrait") {
+            setFormData((prev) => ({ ...prev, headerPortraitUrl: croppedDataUrl }));
+        } else if (cropTarget === "landscape") {
+            setFormData((prev) => ({ ...prev, headerLandscapeUrl: croppedDataUrl }));
+        } else {
+            setFormData((prev) => ({ ...prev, logoUrl: croppedDataUrl }));
+        }
         setCropModalOpen(false);
-        setRawLogoSrc(null);
+        setRawCropSrc(null);
     };
 
     const toggleShiftsMode = (twoShifts) => {
@@ -216,9 +273,21 @@ const SchoolProfile = () => {
         try {
             setSubmitting(true);
             await put("/users/school/profile", formData);
+            dispatch(
+                setSchool({
+                    ID: user?.SchoolID,
+                    Name: formData.name || "",
+                    LogoUrl: formData.logoUrl || null,
+                    HeaderPortraitUrl: formData.headerPortraitUrl || null,
+                    HeaderLandscapeUrl: formData.headerLandscapeUrl || null,
+                    Address: formData.address || null,
+                    Phone: formData.phone || null,
+                    Email: formData.email || null,
+                })
+            );
             toast.success("Institutional settings updated successfully");
             window.dispatchEvent(new Event("school-profile-updated"));
-            fetchSchoolProfile();
+            await fetchSchoolProfile();
         } catch (error) {
             toast.error(error.response?.data || "Update failed");
         } finally {
@@ -270,13 +339,13 @@ const SchoolProfile = () => {
                                 onMouseEnter={() => setLogoHovered(true)}
                                 onMouseLeave={() => setLogoHovered(false)}
                                 disabled={submitting || loadingCurrentLogo}
-                                className="relative block h-28 w-44 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
-                                title="Change Logo (PDF Header Ratio 11:7)"
+                                className="relative block h-28 w-28 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900 cursor-pointer"
+                                title="Change Logo (Square 1:1)"
                             >
                                 <img
                                     src={formData.logoUrl || SchoolPlaceholder}
                                     alt="Institute Logo"
-                                    className="h-full w-full object-contain block"
+                                    className="h-full w-full object-cover block"
                                 />
                                 <div
                                     style={{ opacity: logoHovered || logoMenuOpen || loadingCurrentLogo ? 1 : 0 }}
@@ -380,13 +449,175 @@ const SchoolProfile = () => {
                     </div>
                 </Card>
 
+                {/* Report & Document Header Images Card */}
+                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 space-y-4">
+                    <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <Icon icon="ph:image-square-duotone" className="w-9 h-9 text-primary-600 dark:text-primary-400 shrink-0" />
+                        <div>
+                            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
+                                Document &amp; Report Header Images
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
+                                Used across all fee vouchers, receipts, ledgers, salary slips, and timetables. Upload exact-ratio banners or crop to fit.
+                            </p>
+                        </div>
+                    </div>
+
+                    <input
+                        ref={portraitFileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleHeaderFileChange("portrait")}
+                        className="hidden"
+                        disabled={submitting}
+                    />
+                    <input
+                        ref={landscapeFileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleHeaderFileChange("landscape")}
+                        className="hidden"
+                        disabled={submitting}
+                    />
+
+                    <div className="grid grid-cols-1 gap-4">
+                        {/* Portrait Header Variant */}
+                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3 bg-slate-50/50 dark:bg-slate-900/30">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                                        Portrait Header
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-500/10 text-primary-600 dark:text-primary-400 whitespace-nowrap">
+                                        1600 × 320 px (5:1)
+                                    </span>
+                                    <Tooltip
+                                        content="Used on A4 Portrait documents: Fee Vouchers, Invoices, Enrollment Receipts, Ledgers, Fee Dues & Salary Slips."
+                                        placement="top"
+                                        arrow
+                                    >
+                                        <span className="inline-flex items-center translate-y-[3px] text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 cursor-help transition-colors">
+                                            <Icon icon="ph:info-bold" className="w-4 h-4" />
+                                        </span>
+                                    </Tooltip>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleEditCurrentHeader("portrait")}
+                                        disabled={submitting || loadingHeaderTarget === "portrait"}
+                                        className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                                    >
+                                        <Icon
+                                            icon={loadingHeaderTarget === "portrait" ? "ph:spinner-gap-bold" : "ph:crop-bold"}
+                                            className={`w-3.5 h-3.5 shrink-0 ${loadingHeaderTarget === "portrait" ? "animate-spin" : ""}`}
+                                        />
+                                        <span>Crop</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => portraitFileInputRef.current?.click()}
+                                        disabled={submitting}
+                                        className="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                                    >
+                                        <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5 shrink-0" />
+                                        <span>Upload Portrait</span>
+                                    </button>
+                                    {formData.headerPortraitUrl && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormData((prev) => ({ ...prev, headerPortraitUrl: "" }))}
+                                            disabled={submitting}
+                                            className="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-medium inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
+                                            title="Revert to default placeholder"
+                                        >
+                                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3.5 h-3.5 shrink-0" />
+                                            <span>Reset</span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
+                                <img
+                                    src={formData.headerPortraitUrl || DEFAULT_PORTRAIT_HEADER}
+                                    alt="Portrait Report Header Preview"
+                                    className="w-full h-auto block object-cover"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Landscape Header Variant */}
+                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3 bg-slate-50/50 dark:bg-slate-900/30">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                                        Landscape Header
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                        2400 × 320 px (7.5:1)
+                                    </span>
+                                    <Tooltip
+                                        content="Used on A4 Landscape documents: Weekly Timetables and wide tabular reports."
+                                        placement="top"
+                                        arrow
+                                    >
+                                        <span className="inline-flex items-center translate-y-[3px] text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-help transition-colors">
+                                            <Icon icon="ph:info-bold" className="w-4 h-4" />
+                                        </span>
+                                    </Tooltip>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleEditCurrentHeader("landscape")}
+                                        disabled={submitting || loadingHeaderTarget === "landscape"}
+                                        className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                                    >
+                                        <Icon
+                                            icon={loadingHeaderTarget === "landscape" ? "ph:spinner-gap-bold" : "ph:crop-bold"}
+                                            className={`w-3.5 h-3.5 shrink-0 ${loadingHeaderTarget === "landscape" ? "animate-spin" : ""}`}
+                                        />
+                                        <span>Crop</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => landscapeFileInputRef.current?.click()}
+                                        disabled={submitting}
+                                        className="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                                    >
+                                        <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5 shrink-0" />
+                                        <span>Upload Landscape</span>
+                                    </button>
+                                    {formData.headerLandscapeUrl && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormData((prev) => ({ ...prev, headerLandscapeUrl: "" }))}
+                                            disabled={submitting}
+                                            className="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-medium inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
+                                            title="Revert to default placeholder"
+                                        >
+                                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3.5 h-3.5 shrink-0" />
+                                            <span>Reset</span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
+                                <img
+                                    src={formData.headerLandscapeUrl || DEFAULT_LANDSCAPE_HEADER}
+                                    alt="Landscape Report Header Preview"
+                                    className="w-full h-auto block object-cover"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Weekly Schedule, Shifts & Off Days Card */}
                 <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 space-y-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                        <div className="flex items-center gap-2.5">
-                            <span className="h-9 w-9 rounded-xl bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                                <Icon icon="ph:calendar-blank-duotone" className="text-xl" />
-                            </span>
+                        <div className="flex items-center gap-2">
+                            <Icon icon="ph:calendar-blank-duotone" className="w-9 h-9 text-primary-600 dark:text-primary-400 shrink-0" />
                             <div>
                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                                     School Shifts, Daily Duration &amp; Off Days
@@ -398,28 +629,27 @@ const SchoolProfile = () => {
                         </div>
 
                         {/* Shift Mode Switcher */}
-                        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start">
+                        <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 w-full sm:w-auto sm:self-start">
                             <button
                                 type="button"
                                 onClick={() => toggleShiftsMode(false)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                    !sc.shiftsEnabled
-                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
-                                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
-                                }`}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-center transition-all ${!sc.shiftsEnabled
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                                    }`}
                             >
                                 Single Shift
                             </button>
                             <button
                                 type="button"
                                 onClick={() => toggleShiftsMode(true)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                    sc.shiftsEnabled
-                                        ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
-                                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
-                                }`}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-center transition-all ${sc.shiftsEnabled
+                                    ? "bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm"
+                                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                                    }`}
                             >
-                                2 Shifts (Morning &amp; Afternoon)
+                                <span className="sm:hidden">2 Shifts</span>
+                                <span className="hidden sm:inline">2 Shifts (Morning &amp; Afternoon)</span>
                             </button>
                         </div>
                     </div>
@@ -433,14 +663,13 @@ const SchoolProfile = () => {
                             return (
                                 <div
                                     key={day}
-                                    className={`px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${
-                                        isOff
-                                            ? "bg-slate-50/70 dark:bg-slate-900/40"
-                                            : "bg-white dark:bg-[#14161F]"
-                                    }`}
+                                    className={`px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${isOff
+                                        ? "bg-slate-50/70 dark:bg-slate-900/40"
+                                        : "bg-white dark:bg-[#14161F]"
+                                        }`}
                                 >
-                                    <div className="flex items-center justify-between lg:justify-start gap-3 shrink-0">
-                                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 w-24 shrink-0">
+                                    <div className="flex flex-wrap items-center justify-between lg:justify-start gap-2 sm:gap-3 shrink-0">
+                                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 sm:w-24 shrink-0">
                                             {day}
                                         </span>
 
@@ -464,11 +693,10 @@ const SchoolProfile = () => {
                                                                 : {}),
                                                         })
                                                     }
-                                                    className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                                                        cfg.status === opt.id
-                                                            ? opt.active
-                                                            : "text-slate-500 dark:text-slate-400 hover:text-slate-800"
-                                                    }`}
+                                                    className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${cfg.status === opt.id
+                                                        ? opt.active
+                                                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800"
+                                                        }`}
                                                 >
                                                     {opt.label}
                                                 </button>
@@ -487,11 +715,10 @@ const SchoolProfile = () => {
                                                             key={shiftOpt.id}
                                                             type="button"
                                                             onClick={() => updateDaySchedule(day, { halfDayShift: shiftOpt.id })}
-                                                            className={`px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                                                                selectedHalfShift === shiftOpt.id
-                                                                    ? "bg-amber-500 text-white"
-                                                                    : "text-amber-700 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-500/20"
-                                                            }`}
+                                                            className={`px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${selectedHalfShift === shiftOpt.id
+                                                                ? "bg-amber-500 text-white"
+                                                                : "text-amber-700 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-500/20"
+                                                                }`}
                                                         >
                                                             {shiftOpt.label}
                                                         </button>
@@ -517,23 +744,25 @@ const SchoolProfile = () => {
                                                     </span>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-xs font-medium text-slate-500">
+                                                <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                                                    <span className="text-xs font-medium text-slate-500 shrink-0">
                                                         {sc.shiftsEnabled ? "Morning:" : "Hours:"}
                                                     </span>
-                                                    <input
-                                                        type="time"
-                                                        value={cfg.startTime || "08:00"}
-                                                        onChange={(e) => updateDaySchedule(day, { startTime: e.target.value })}
-                                                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                    />
-                                                    <span className="text-xs text-slate-400">to</span>
-                                                    <input
-                                                        type="time"
-                                                        value={cfg.endTime || "14:00"}
-                                                        onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
-                                                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                    />
+                                                    <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                                                        <input
+                                                            type="time"
+                                                            value={cfg.startTime || "08:00"}
+                                                            onChange={(e) => updateDaySchedule(day, { startTime: e.target.value })}
+                                                            className="flex-1 sm:flex-none min-w-0 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                        />
+                                                        <span className="text-xs text-slate-400 shrink-0">to</span>
+                                                        <input
+                                                            type="time"
+                                                            value={cfg.endTime || "14:00"}
+                                                            onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
+                                                            className="flex-1 sm:flex-none min-w-0 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                        />
+                                                    </div>
                                                 </div>
                                             )}
 
@@ -548,23 +777,25 @@ const SchoolProfile = () => {
                                                         </span>
                                                     </div>
                                                 ) : (
-                                                    <div className="flex items-center gap-2 pl-2 lg:border-l border-slate-200 dark:border-slate-700">
-                                                        <span className="text-xs font-medium text-secondary-600 dark:text-secondary-400">
+                                                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto lg:pl-2 lg:border-l border-slate-200 dark:border-slate-700">
+                                                        <span className="text-xs font-medium text-secondary-600 dark:text-secondary-400 shrink-0">
                                                             Afternoon:
                                                         </span>
-                                                        <input
-                                                            type="time"
-                                                            value={cfg.afternoonStart || "14:00"}
-                                                            onChange={(e) => updateDaySchedule(day, { afternoonStart: e.target.value })}
-                                                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                        />
-                                                        <span className="text-xs text-slate-400">to</span>
-                                                        <input
-                                                            type="time"
-                                                            value={cfg.afternoonEnd || "19:00"}
-                                                            onChange={(e) => updateDaySchedule(day, { afternoonEnd: e.target.value })}
-                                                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                                        />
+                                                        <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                                                            <input
+                                                                type="time"
+                                                                value={cfg.afternoonStart || "14:00"}
+                                                                onChange={(e) => updateDaySchedule(day, { afternoonStart: e.target.value })}
+                                                                className="flex-1 sm:flex-none min-w-0 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                            />
+                                                            <span className="text-xs text-slate-400 shrink-0">to</span>
+                                                            <input
+                                                                type="time"
+                                                                value={cfg.afternoonEnd || "19:00"}
+                                                                onChange={(e) => updateDaySchedule(day, { afternoonEnd: e.target.value })}
+                                                                className="flex-1 sm:flex-none min-w-0 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                                                            />
+                                                        </div>
                                                     </div>
                                                 )
                                             )}
@@ -579,7 +810,7 @@ const SchoolProfile = () => {
                         <Button
                             type="submit"
                             text={submitting ? "Applying Changes..." : "Update Institutional Profile"}
-                            className="btn-primary px-8 text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
+                            className="btn-primary w-full sm:w-auto justify-center px-8 text-sm shadow-xl shadow-indigo-100 dark:shadow-none"
                             disabled={submitting}
                             icon="ph:cloud-arrow-up-bold"
                         />
@@ -601,17 +832,41 @@ const SchoolProfile = () => {
 
             <ImageCropModal
                 activeModal={cropModalOpen}
-                imageSrc={rawLogoSrc}
+                imageSrc={rawCropSrc}
                 onClose={() => {
                     setCropModalOpen(false);
-                    setRawLogoSrc(null);
+                    setRawCropSrc(null);
                 }}
-                onCrop={handleLogoCropped}
-                title="Crop Institute Logo"
-                subtitle="Matched to the PDF header logo ratio (11:7). Drag to reposition and zoom to fit."
+                onCrop={handleImageCropped}
+                title={
+                    cropTarget === "portrait"
+                        ? "Crop Portrait Header (1600 × 320 px)"
+                        : cropTarget === "landscape"
+                            ? "Crop Landscape Header (2400 × 320 px)"
+                            : "Crop Institute Logo"
+                }
+                subtitle={
+                    cropTarget === "portrait"
+                        ? "Exact 5:1 portrait document header (1600 × 320 px). Drag to reposition and zoom to fit."
+                        : cropTarget === "landscape"
+                            ? "Exact 7.5:1 landscape document header (2400 × 320 px). Drag to reposition and zoom to fit."
+                            : "Cropped as a square (1:1) for the sidebar. Drag to reposition and zoom to fit."
+                }
                 circular={false}
-                aspect={11 / 7}
-                outputWidth={660}
+                aspect={
+                    cropTarget === "portrait"
+                        ? 1600 / 320
+                        : cropTarget === "landscape"
+                            ? 2400 / 320
+                            : 1
+                }
+                outputWidth={
+                    cropTarget === "portrait"
+                        ? 1600
+                        : cropTarget === "landscape"
+                            ? 2400
+                            : 512
+                }
                 outputType="image/png"
             />
         </div>
