@@ -71,15 +71,12 @@ const CourseFees = () => {
     const [loading, setLoading] = useState(true);
     const [courseFilter, setCourseFilter] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
-    const [searchQuery, setSearchQuery] = useState("");
 
-    const dueDayOptions = useMemo(() => {
-        const opts = [];
-        for (let d = 1; d <= 28; d++) {
-            opts.push({ value: String(d), label: `After ${ordinalSuffix(d)} of every month` });
-        }
-        return opts;
-    }, []);
+    const formatDueDayLabel = (day) => {
+        const n = Number(day);
+        if (!n) return "";
+        return n === 31 ? "last day" : ordinalSuffix(n);
+    };
 
     // Edit Primary Batch Fee Modal
     const [editingBatch, setEditingBatch] = useState(null);
@@ -166,26 +163,17 @@ const CourseFees = () => {
     }, [courses]);
 
     const filteredGroups = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
         return normalizedCourses
             .filter((c) => !courseFilter || String(c.ID) === String(courseFilter))
             .map((c) => {
                 const matchingBatches = c.Batches.filter((b) => {
                     if (statusFilter !== "All" && b.BatchStatus !== statusFilter) return false;
-                    if (!q) return true;
-                    const inCourse = c.Title.toLowerCase().includes(q) || c.Category.toLowerCase().includes(q);
-                    const inBatch = b.BatchName.toLowerCase().includes(q);
-                    const inAdditional = b.AdditionalFees.some(
-                        (f) =>
-                            String(f.FeeType || "").toLowerCase().includes(q) ||
-                            String(f.Notes || "").toLowerCase().includes(q)
-                    );
-                    return inCourse || inBatch || inAdditional;
+                    return true;
                 });
                 return { ...c, Batches: matchingBatches };
             })
             .filter((c) => c.Batches.length > 0);
-    }, [normalizedCourses, courseFilter, statusFilter, searchQuery]);
+    }, [normalizedCourses, courseFilter, statusFilter]);
 
     const courseFilterOptions = useMemo(
         () => [
@@ -252,8 +240,11 @@ const CourseFees = () => {
         if (numericFee > 0 && feeForm.isOneTime === true && (!feeForm.submissionFrom || !feeForm.submissionTill)) {
             return toast.warning("Please select Submission From and Submission Till dates");
         }
-        if (numericFee > 0 && feeForm.isOneTime === false && !feeForm.dueDayOfMonth) {
-            return toast.warning("Please select after which date of every month this recurring fee becomes due");
+        if (numericFee > 0 && feeForm.isOneTime === false) {
+            const d = Number(feeForm.dueDayOfMonth);
+            if (!feeForm.dueDayOfMonth || !Number.isInteger(d) || d < 1 || d > 31) {
+                return toast.warning("Please enter a valid due day between 1 and 31 (31 = last day of every month)");
+            }
         }
         try {
             setSaving(true);
@@ -309,8 +300,11 @@ const CourseFees = () => {
         if (extraForm.isOneTime === true && (!extraForm.submissionFrom || !extraForm.submissionTill)) {
             return toast.warning("Please select Submission From and Submission Till dates");
         }
-        if (extraForm.isOneTime === false && !extraForm.dueDayOfMonth) {
-            return toast.warning("Please select after which date of every month this recurring fee becomes due");
+        if (extraForm.isOneTime === false) {
+            const d = Number(extraForm.dueDayOfMonth);
+            if (!extraForm.dueDayOfMonth || !Number.isInteger(d) || d < 1 || d > 31) {
+                return toast.warning("Please enter a valid due day between 1 and 31 (31 = last day of every month)");
+            }
         }
         try {
             setSavingExtra(true);
@@ -505,7 +499,7 @@ const CourseFees = () => {
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                     <Icon icon="ph:clock-duotone" className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>
-                        Due after <strong className="font-semibold text-slate-800 dark:text-slate-100">{ordinalSuffix(dueDayOfMonth)}</strong> of every month
+                        Due after <strong className="font-semibold text-slate-800 dark:text-slate-100">{formatDueDayLabel(dueDayOfMonth)}</strong> of every month
                     </span>
                 </span>
             );
@@ -578,28 +572,13 @@ const CourseFees = () => {
             </div>
 
             {/* Filter Toolbar */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
-                    <div className="relative flex-1 max-w-md">
-                        <Icon
-                            icon="ph:magnifying-glass-bold"
-                            className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search course, batch, or fee name..."
-                            className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                        />
-                    </div>
-                    <div className="w-full sm:w-[230px]">
-                        <Select
-                            options={courseFilterOptions}
-                            value={courseFilterOptions.find((o) => o.value === courseFilter) || courseFilterOptions[0]}
-                            onChange={(opt) => setCourseFilter(opt?.value || "")}
-                        />
-                    </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#111111] border border-slate-200/80 dark:border-[#2f3336] rounded-2xl p-3.5">
+                <div className="w-full sm:w-[260px]">
+                    <Select
+                        options={courseFilterOptions}
+                        value={courseFilterOptions.find((o) => o.value === courseFilter) || courseFilterOptions[0]}
+                        onChange={(opt) => setCourseFilter(opt?.value || "")}
+                    />
                 </div>
 
                 {/* Status Segmented Filter */}
@@ -633,7 +612,7 @@ const CourseFees = () => {
                         No matching course batches found
                     </h4>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mb-0">
-                        Try clearing your search or filters, or create a batch under Training &amp; Courses first.
+                        Try clearing your filters, or create a batch under Training &amp; Courses first.
                     </p>
                 </div>
             ) : (
@@ -684,6 +663,7 @@ const CourseFees = () => {
                                         batch.AdditionalFees.filter((f) => f.IsOneTime).reduce((s, f) => s + f.Amount, 0);
 
                                     const statusCls = STATUS_STYLES[batch.BatchStatus] || STATUS_STYLES.Active;
+                                    const isCompleted = String(batch.BatchStatus || "").toLowerCase() === "completed";
 
                                     return (
                                         <div
@@ -723,14 +703,24 @@ const CourseFees = () => {
                                                 </div>
 
                                                 <div className="flex items-center gap-2 shrink-0">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openAddExtraFee(batch)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-500 text-white hover:bg-primary-600 transition-colors"
-                                                    >
-                                                        <Icon icon="ph:plus-bold" className="w-3.5 h-3.5" />
-                                                        Add Fee
-                                                    </button>
+                                                    {isCompleted ? (
+                                                        <span
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed"
+                                                            title="Fees are locked for Completed batches"
+                                                        >
+                                                            <Icon icon="ph:lock-simple-bold" className="w-3.5 h-3.5" />
+                                                            Fees Locked
+                                                        </span>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openAddExtraFee(batch)}
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+                                                        >
+                                                            <Icon icon="ph:plus-bold" className="w-3.5 h-3.5" />
+                                                            Add Fee
+                                                        </button>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         onClick={() => openHistory(batch)}
@@ -791,14 +781,23 @@ const CourseFees = () => {
                                                                 </span>
                                                             </td>
                                                             <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => openEditPrimaryFee(batch)}
-                                                                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/20 dark:hover:text-primary-400 transition-colors"
-                                                                    title="Edit Primary Course Fee"
-                                                                >
-                                                                    <Icon icon="ph:pencil-simple-bold" className="w-4 h-4" />
-                                                                </button>
+                                                                {isCompleted ? (
+                                                                    <span
+                                                                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/60 dark:bg-slate-800/60 text-slate-400 cursor-not-allowed"
+                                                                        title="Completed batch — fees cannot be edited"
+                                                                    >
+                                                                        <Icon icon="ph:lock-simple-bold" className="w-4 h-4" />
+                                                                    </span>
+                                                                ) : (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => openEditPrimaryFee(batch)}
+                                                                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/20 dark:hover:text-primary-400 transition-colors"
+                                                                        title="Edit Primary Course Fee"
+                                                                    >
+                                                                        <Icon icon="ph:pencil-simple-bold" className="w-4 h-4" />
+                                                                    </button>
+                                                                )}
                                                             </td>
                                                         </tr>
 
@@ -836,25 +835,34 @@ const CourseFees = () => {
                                                                     </span>
                                                                 </td>
                                                                 <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
-                                                                    <div className="inline-flex items-center gap-1.5">
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => openEditExtraFee(batch, f)}
-                                                                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/20 dark:hover:text-primary-400 transition-colors"
-                                                                            title={`Edit ${f.FeeType}`}
+                                                                    {isCompleted ? (
+                                                                        <span
+                                                                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/60 dark:bg-slate-800/60 text-slate-400 cursor-not-allowed"
+                                                                            title="Completed batch — fees cannot be edited or deleted"
                                                                         >
-                                                                            <Icon icon="ph:pencil-simple-bold" className="w-4 h-4" />
-                                                                        </button>
-                                                                        <button
-                                                                            type="button"
-                                                                            disabled={deletingFeeId === f.ID}
-                                                                            onClick={() => handleDeleteExtraFee(batch, f)}
-                                                                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/20 dark:hover:text-rose-400 transition-colors disabled:opacity-50"
-                                                                            title={`Delete ${f.FeeType}`}
-                                                                        >
-                                                                            <Icon icon="ph:trash-bold" className="w-4 h-4" />
-                                                                        </button>
-                                                                    </div>
+                                                                            <Icon icon="ph:lock-simple-bold" className="w-4 h-4" />
+                                                                        </span>
+                                                                    ) : (
+                                                                        <div className="inline-flex items-center gap-1.5">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => openEditExtraFee(batch, f)}
+                                                                                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/20 dark:hover:text-primary-400 transition-colors"
+                                                                                title={`Edit ${f.FeeType}`}
+                                                                            >
+                                                                                <Icon icon="ph:pencil-simple-bold" className="w-4 h-4" />
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                disabled={deletingFeeId === f.ID}
+                                                                                onClick={() => handleDeleteExtraFee(batch, f)}
+                                                                                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/20 dark:hover:text-rose-400 transition-colors disabled:opacity-50"
+                                                                                title={`Delete ${f.FeeType}`}
+                                                                            >
+                                                                                <Icon icon="ph:trash-bold" className="w-4 h-4" />
+                                                                            </button>
+                                                                        </div>
+                                                                    )}
                                                                 </td>
                                                             </tr>
                                                         ))}
@@ -974,14 +982,31 @@ const CourseFees = () => {
                                 </div>
 
                                 {feeForm.isOneTime === false && (
-                                    <Select
-                                        label="Due After Date of Every Month *"
-                                        icon="ph:calendar-check-bold"
-                                        options={dueDayOptions}
-                                        value={dueDayOptions.find((o) => o.value === String(feeForm.dueDayOfMonth)) || null}
-                                        onChange={(opt) => setFeeForm((p) => ({ ...p, dueDayOfMonth: opt?.value || "" }))}
-                                        placeholder="Select day of month (e.g. After 10th)..."
-                                    />
+                                    <div className="space-y-1.5">
+                                        <Textinput
+                                            type="number"
+                                            label="Due After Date of Every Month (1–31) *"
+                                            icon="ph:calendar-check-bold"
+                                            min={1}
+                                            max={31}
+                                            step={1}
+                                            placeholder="e.g. 10 (or 31 for last day of month)"
+                                            value={feeForm.dueDayOfMonth}
+                                            onChange={(e) => {
+                                                const raw = e.target.value;
+                                                if (raw === "") {
+                                                    setFeeForm((p) => ({ ...p, dueDayOfMonth: "" }));
+                                                    return;
+                                                }
+                                                const num = Math.min(31, Math.max(1, parseInt(raw, 10) || 1));
+                                                setFeeForm((p) => ({ ...p, dueDayOfMonth: String(num) }));
+                                            }}
+                                            required
+                                        />
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
+                                            Enter <strong>1–31</strong> (<strong>31</strong> = last day of every month).
+                                        </p>
+                                    </div>
                                 )}
 
                                 {feeForm.isOneTime === true && (
@@ -1114,16 +1139,28 @@ const CourseFees = () => {
 
                             {extraForm.isOneTime === false && (
                                 <div className="space-y-2">
-                                    <Select
-                                        label="Due After Date of Every Month *"
+                                    <Textinput
+                                        type="number"
+                                        label="Due After Date of Every Month (1–31) *"
                                         icon="ph:calendar-check-bold"
-                                        options={dueDayOptions}
-                                        value={dueDayOptions.find((o) => o.value === String(extraForm.dueDayOfMonth)) || null}
-                                        onChange={(opt) => setExtraForm((p) => ({ ...p, dueDayOfMonth: opt?.value || "" }))}
-                                        placeholder="Select day of month (e.g. After 10th)..."
+                                        min={1}
+                                        max={31}
+                                        step={1}
+                                        placeholder="e.g. 10 (or 31 for last day of month)"
+                                        value={extraForm.dueDayOfMonth}
+                                        onChange={(e) => {
+                                            const raw = e.target.value;
+                                            if (raw === "") {
+                                                setExtraForm((p) => ({ ...p, dueDayOfMonth: "" }));
+                                                return;
+                                            }
+                                            const num = Math.min(31, Math.max(1, parseInt(raw, 10) || 1));
+                                            setExtraForm((p) => ({ ...p, dueDayOfMonth: String(num) }));
+                                        }}
+                                        required
                                     />
                                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
-                                        Unpaid students in this batch are automatically counted in{" "}
+                                        Enter <strong>1–31</strong> (<strong>31</strong> = last day of every month). Unpaid students in this batch are automatically counted in{" "}
                                         <strong>Fee Dues &amp; Reminders</strong> once this day passes each month.
                                     </p>
                                 </div>

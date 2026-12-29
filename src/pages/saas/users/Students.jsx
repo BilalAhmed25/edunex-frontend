@@ -239,12 +239,20 @@ const Students = () => {
         courseID: "",
         batchID: "",
     });
+    const [enrollmentStatusFilter, setEnrollmentStatusFilter] = useState("");
     const [filterSections, setFilterSections] = useState([]);
 
     const enrollmentTypeOptions = useMemo(() => [
         { value: "", label: "All Students" },
         { value: "regular", label: "Regular Classes" },
         { value: "course_only", label: "Extra Courses Only" },
+    ], []);
+
+    const enrollmentStatusOptions = useMemo(() => [
+        { value: "", label: "All Statuses" },
+        { value: "enrolled", label: "Currently Enrolled" },
+        { value: "passed_out", label: "Passed Out" },
+        { value: "cancelled", label: "Cancelled" },
     ], []);
 
     const filterBatchOptions = useMemo(() => {
@@ -811,6 +819,17 @@ const Students = () => {
         }
     ], [classes, sessions, sections]);
 
+    const filteredStudents = useMemo(() => {
+        if (!enrollmentStatusFilter) return students;
+        return students.filter((s) => {
+            const isCancelled = String(s.EnrollmentStatus || "Active").toLowerCase() === "cancelled";
+            if (enrollmentStatusFilter === "cancelled") return isCancelled;
+            if (enrollmentStatusFilter === "passed_out") return !isCancelled && s.BatchEnrollmentStatus === "Passed Out";
+            if (enrollmentStatusFilter === "enrolled") return !isCancelled && s.BatchEnrollmentStatus !== "Passed Out";
+            return true;
+        });
+    }, [students, enrollmentStatusFilter]);
+
     const studentStats = useMemo(() => {
         let enrolled = 0;
         let passedOut = 0;
@@ -973,12 +992,23 @@ const Students = () => {
                     </div>
                 )}
 
+                <div className="flex-1 min-w-[165px]">
+                    <Select
+                        options={enrollmentStatusOptions}
+                        value={enrollmentStatusOptions.find((o) => o.value === enrollmentStatusFilter) || enrollmentStatusOptions[0]}
+                        onChange={(s) => setEnrollmentStatusFilter(s?.value || "")}
+                        label="Enrollment Status"
+                        icon="ph:user-check-duotone"
+                    />
+                </div>
+
                 <button
                     type="button"
                     title="Reset Filters"
                     aria-label="Reset Filters"
                     onClick={() => {
                         setFilters({ enrollmentType: "", yearID: "", classID: "", sectionID: "", courseID: "", batchID: "" });
+                        setEnrollmentStatusFilter("");
                         setFilterSections([]);
                     }}
                     className="h-[48px] w-[48px] rounded-[10px] border border-[#e1e9f1] dark:border-[#2f3336] bg-white dark:bg-[#111111] text-slate-600 dark:text-slate-300 hover:border-primary-500 hover:text-primary-600 flex items-center justify-center flex-shrink-0 transition-colors"
@@ -995,7 +1025,7 @@ const Students = () => {
 
             <div className="bg-white dark:bg-[#111111] rounded-2xl border dark:border-[#2f3336] shadow-sm overflow-hidden transition-all">
                 {loading ? <SkeletonTable count={7} /> : (
-                    <DataTable columns={columns} data={students} pageSize={10} className="" />
+                    <DataTable columns={columns} data={filteredStudents} pageSize={10} className="" />
                 )}
             </div>
 

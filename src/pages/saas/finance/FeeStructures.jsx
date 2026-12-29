@@ -43,13 +43,11 @@ const FeeStructures = () => {
         return n + (s[(v - 20) % 10] || s[v] || s[0]);
     };
 
-    const dueDayOptions = useMemo(() => {
-        const opts = [];
-        for (let d = 1; d <= 28; d++) {
-            opts.push({ value: String(d), label: `After ${ordinalSuffix(d)} of every month` });
-        }
-        return opts;
-    }, []);
+    const formatDueDayLabel = (day) => {
+        const n = Number(day);
+        if (!n) return "";
+        return n === 31 ? "last day" : ordinalSuffix(n);
+    };
 
     // PIVOT Logic: Group flat data by Class and Year
     const pivotedData = useMemo(() => {
@@ -111,7 +109,7 @@ const FeeStructures = () => {
                             </div>
                         ) : (
                             <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium leading-tight mt-0.5 whitespace-nowrap">
-                                Recurring{value.DueDayOfMonth ? ` • After ${ordinalSuffix(Number(value.DueDayOfMonth))}` : ""}
+                                Recurring{value.DueDayOfMonth ? ` • After ${formatDueDayLabel(value.DueDayOfMonth)}` : ""}
                             </div>
                         )}
                         <div className="absolute -top-8 left-0 invisible group-hover:visible bg-slate-900 border border-slate-700 text-white text-xs px-2 py-1 rounded-md  whitespace-nowrap z-50 shadow-2xl opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0">
@@ -258,8 +256,11 @@ const FeeStructures = () => {
         if (formData.isOneTime === "") {
             return toast.warning("Please select Fee Type (Recurring or One-Time)");
         }
-        if (formData.isOneTime === false && !formData.dueDayOfMonth) {
-            return toast.warning("Please select after which date of each month this recurring fee becomes due");
+        if (formData.isOneTime === false) {
+            const d = Number(formData.dueDayOfMonth);
+            if (!formData.dueDayOfMonth || !Number.isInteger(d) || d < 1 || d > 31) {
+                return toast.warning("Please enter a valid due day between 1 and 31 (31 = last day of every month)");
+            }
         }
         setIsSubmitting(true);
         try {
@@ -446,16 +447,29 @@ const FeeStructures = () => {
 
                         {formData.isOneTime === false && (
                             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
-                                <Select
-                                    label="Due After Date of Every Month *"
+                                <Textinput
+                                    type="number"
+                                    name="dueDayOfMonth"
+                                    label="Due After Date of Every Month (1–31) *"
                                     icon="ph:calendar-check-bold"
-                                    options={dueDayOptions}
-                                    value={dueDayOptions.find((o) => o.value === String(formData.dueDayOfMonth)) || null}
-                                    onChange={(opt) => setFormData((p) => ({ ...p, dueDayOfMonth: opt?.value || "" }))}
-                                    placeholder="Select day of month (e.g. After 10th)..."
+                                    min={1}
+                                    max={31}
+                                    step={1}
+                                    placeholder="e.g. 10 (or 31 for last day of month)"
+                                    value={formData.dueDayOfMonth}
+                                    onChange={(e) => {
+                                        const raw = e.target.value;
+                                        if (raw === "") {
+                                            setFormData((p) => ({ ...p, dueDayOfMonth: "" }));
+                                            return;
+                                        }
+                                        const num = Math.min(31, Math.max(1, parseInt(raw, 10) || 1));
+                                        setFormData((p) => ({ ...p, dueDayOfMonth: String(num) }));
+                                    }}
+                                    required
                                 />
                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
-                                    After this day of each month passes, unpaid students will automatically be counted in <strong>Fee Dues &amp; Reminders</strong>.
+                                    Enter a day from <strong>1 to 31</strong> (<strong>31</strong> = last day of every month). After this day passes, unpaid students are automatically counted in <strong>Fee Dues &amp; Reminders</strong>.
                                 </p>
                             </div>
                         )}
