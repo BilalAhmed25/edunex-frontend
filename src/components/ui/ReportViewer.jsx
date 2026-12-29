@@ -36,11 +36,11 @@ const ReportViewer = ({
         ? ""
         : format === "a5"
             ? isLandscape
-                ? "w-[210mm] min-w-[210mm] min-h-[148mm]"
-                : "w-[148mm] min-w-[148mm] min-h-[210mm]"
+                ? "w-[210mm] min-w-[210mm] min-h-[147mm]"
+                : "w-[148mm] min-w-[148mm] min-h-[209mm]"
             : isLandscape
-                ? "w-[297mm] min-w-[297mm] min-h-[210mm]"
-                : "w-[210mm] min-w-[210mm] min-h-[297mm]";
+                ? "w-[297mm] min-w-[297mm] min-h-[209mm]"
+                : "w-[210mm] min-w-[210mm] min-h-[296mm]";
     const paperStyle = hasCustomDims
         ? { width: `${widthIn}in`, minWidth: `${widthIn}in`, minHeight: `${heightIn}in` }
         : undefined;

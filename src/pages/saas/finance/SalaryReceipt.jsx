@@ -55,13 +55,13 @@ const SalaryReceipt = ({ data }) => {
     const maxRows = Math.max(earningsRows.length, deductionRows.length, 3);
 
     return (
-        <div className="bg-white px-10 py-6 w-[210mm] min-h-[297mm] text-slate-900 font-sans mx-auto flex flex-col justify-between box-border">
+        <div className="bg-white px-10 py-6 w-[210mm] h-[296mm] max-h-[296mm] overflow-hidden text-slate-900 font-sans mx-auto flex flex-col justify-between box-border">
             <div>
                 {/* Institutional Header (Clean, full-width, no payslip title inside header) */}
-                <ReportHeader logoClassName="w-28 max-h-16" className="!pt-2 !pb-4" />
+                <ReportHeader />
 
                 {/* Document Title Bar */}
-                <div className="mt-5 mb-6 flex items-end justify-between border-b-2 border-slate-900 pb-2.5">
+                <div className="mt-4 mb-6 flex items-end justify-between border-b-2 border-slate-900 pb-2.5">
                     <div>
                         <h1 className="text-lg font-bold tracking-wider uppercase text-slate-900 mb-0">
                             Salary Payment Advice

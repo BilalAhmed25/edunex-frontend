@@ -41,7 +41,7 @@ const ReportHeader = ({
 
     if (!qrValue) {
         return (
-            <div className={`edunex-report-header w-full border-b border-slate-200 overflow-hidden ${className}`}>
+            <div className={`edunex-report-header w-full overflow-hidden ${className}`}>
                 <img
                     src={headerImageUrl}
                     alt={`${schoolName} ${isLandscape ? "Landscape" : "Portrait"} Header`}
@@ -54,7 +54,7 @@ const ReportHeader = ({
 
     return (
         <div
-            className={`edunex-report-header w-full border-b border-slate-200 flex items-center gap-3 overflow-hidden ${className}`}
+            className={`edunex-report-header w-full flex items-center gap-3 overflow-hidden ${className}`}
         >
             <div className="flex-1 min-w-0">
                 <img

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { get, post } from "@/lib/apiClient";
+import { get, post, put } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Textinput from "@/components/ui/Textinput";
@@ -47,6 +47,77 @@ const Invoices = () => {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [activeVoucher, setActiveVoucher] = useState(null);
     const [isLedgerPrintOpen, setIsLedgerPrintOpen] = useState(false);
+
+    // Search Voucher by Number
+    const [voucherSearch, setVoucherSearch] = useState("");
+    const [searchingVoucher, setSearchingVoucher] = useState(false);
+
+    // Pending Vouchers Queue (Accountant Review)
+    const [pendingVouchers, setPendingVouchers] = useState([]);
+    const [loadingPending, setLoadingPending] = useState(false);
+    const [updatingVoucherId, setUpdatingVoucherId] = useState(null);
+
+    const fetchPendingVouchers = async (targetStudentId) => {
+        if (!targetStudentId) {
+            setPendingVouchers([]);
+            return;
+        }
+        try {
+            setLoadingPending(true);
+            const res = await get(`/finance/vouchers?status=Pending&studentID=${targetStudentId}`);
+            setPendingVouchers(Array.isArray(res?.data) ? res.data : []);
+        } catch {
+            setPendingVouchers([]);
+        } finally {
+            setLoadingPending(false);
+        }
+    };
+
+    const handleUpdatePendingStatus = async (voucher, nextStatus) => {
+        if (
+            nextStatus === "Cancelled" &&
+            !window.confirm(`Cancel pending voucher ${voucher.VoucherNumber} for ${voucher.FirstName} ${voucher.LastName}?`)
+        ) {
+            return;
+        }
+        try {
+            setUpdatingVoucherId(voucher.ID);
+            await put(`/finance/vouchers/${voucher.ID}/status`, { status: nextStatus });
+            toast.success(
+                nextStatus === "Paid"
+                    ? `Voucher ${voucher.VoucherNumber} marked as Paid`
+                    : `Voucher ${voucher.VoucherNumber} cancelled`
+            );
+            if (student && Number(student.ID) === Number(voucher.StudentID)) {
+                await handleSearchStudent(String(student.AdmissionNumber || student.ID));
+            } else {
+                await fetchPendingVouchers(student?.ID);
+            }
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to update voucher status");
+        } finally {
+            setUpdatingVoucherId(null);
+        }
+    };
+
+    const handleSearchVoucher = async () => {
+        const q = voucherSearch.trim();
+        if (!q) return toast.warning("Enter a voucher number (e.g. VCH-2026-000015)");
+        try {
+            setSearchingVoucher(true);
+            const res = await get(`/finance/vouchers/by-number/${encodeURIComponent(q)}`);
+            if (!res?.data) {
+                toast.error("Voucher not found");
+                return;
+            }
+            setActiveVoucher(res.data);
+            setIsPreviewOpen(true);
+        } catch (err) {
+            toast.error(err?.response?.data || "Voucher not found");
+        } finally {
+            setSearchingVoucher(false);
+        }
+    };
 
     const months = [
         "January", "February", "March", "April", "May", "June",
@@ -219,6 +290,7 @@ const Invoices = () => {
             const res = await get(`/finance/student-lookup/${encodeURIComponent(lookupVal)}`);
             const st = res.data;
             setStudent(st);
+            fetchPendingVouchers(st.ID);
 
             // Auto-detect enrollment type: regular | course_only | both
             const hasClass = Boolean(st.ClassID);
@@ -333,6 +405,7 @@ const Invoices = () => {
         } catch (err) {
             toast.error("Student not found or lookup failed");
             setStudent(null);
+            setPendingVouchers([]);
             setClassFeeStructures([]);
             setSelectedFees([]);
             setDuesSummary(null);
@@ -454,6 +527,7 @@ const Invoices = () => {
             // Clear current view
             setAdmNo("");
             setStudent(null);
+            setPendingVouchers([]);
             setSelectedFees([]);
             setDuesSummary(null);
             setSpotDiscount("");
@@ -632,11 +706,11 @@ const Invoices = () => {
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
                     <Button
                         text={loading ? "Syncing..." : "Sync"}
                         isLoading={loading}
-                        className="btn-primary h-[48px] px-5 whitespace-nowrap"
+                        className="btn-primary h-[48px] pl-5 pr-5 whitespace-nowrap w-full sm:w-auto justify-center"
                         onClick={() => handleSearchStudent()}
                         disabled={loading || loadingHistory}
                         icon="ph:magnifying-glass-bold"
@@ -645,13 +719,153 @@ const Invoices = () => {
                         text={loadingHistory ? "Loading..." : "Account Ledger"}
                         isLoading={loadingHistory}
                         loadingClass="text-slate-600"
-                        className="btn-light h-[48px] px-4 whitespace-nowrap border-dashed"
+                        className="btn-light h-[48px] pl-4 pr-4 whitespace-nowrap border-dashed w-full sm:w-auto justify-center"
                         onClick={fetchStudentHistory}
                         icon="ph:book-bold"
                         disabled={!student || loading || loadingHistory}
                     />
                 </div>
             </div>
+
+            {/* Quick Voucher Number Lookup Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div className="w-full sm:max-w-sm">
+                    <Textinput
+                        label="Search Voucher by Number"
+                        placeholder="e.g. VCH-2026-000015"
+                        value={voucherSearch}
+                        onChange={(e) => setVoucherSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && !searchingVoucher) {
+                                e.preventDefault();
+                                handleSearchVoucher();
+                            }
+                        }}
+                        icon="ph:receipt-bold"
+                    />
+                </div>
+                <Button
+                    text={searchingVoucher ? "Searching..." : "Find Voucher"}
+                    isLoading={searchingVoucher}
+                    className="btn-light h-[48px] pl-4 pr-4 whitespace-nowrap w-full sm:w-auto justify-center shrink-0"
+                    icon="ph:magnifying-glass-bold"
+                    onClick={handleSearchVoucher}
+                    disabled={searchingVoucher || !voucherSearch.trim()}
+                />
+            </div>
+
+            {/* Pending Vouchers Queue for Searched Student (Accountant Review) */}
+            {student && pendingVouchers.length > 0 && (
+                <div className="rounded-2xl border border-amber-300/80 dark:border-amber-500/40 bg-white dark:bg-[#111111] overflow-hidden shadow-sm">
+                    <div className="px-4 py-3 bg-amber-50/90 dark:bg-amber-500/10 border-b border-amber-200/80 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <Icon icon="ph:clock-countdown-duotone" className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <div>
+                                <div className="text-sm font-bold text-amber-950 dark:text-amber-200">
+                                    Pending Vouchers — Accountant Review ({pendingVouchers.length})
+                                </div>
+                                <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 mb-0">
+                                    Review pending fee vouchers for this student to preview, verify payment, or cancel.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => fetchPendingVouchers(student.ID)}
+                            disabled={loadingPending}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 transition-colors"
+                        >
+                            <Icon icon="ph:arrows-clockwise-bold" className={`w-3.5 h-3.5 ${loadingPending ? "animate-spin" : ""}`} />
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800 text-left">
+                            <thead className="bg-slate-50/80 dark:bg-slate-900/40">
+                                <tr>
+                                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Voucher #</th>
+                                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Student</th>
+                                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Date</th>
+                                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 text-right">Payable</th>
+                                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 text-right">Review Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                {pendingVouchers.map((pv) => {
+                                    const fullName = `${pv.FirstName || ""} ${pv.LastName || ""}`.trim();
+                                    const isBusy = updatingVoucherId === pv.ID;
+                                    return (
+                                        <tr key={pv.ID} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                    {pv.VoucherNumber}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    {fullName}
+                                                </div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">
+                                                    GR #: {pv.AdmissionNumber || pv.StudentID}
+                                                    {pv.FatherName ? ` · ${pv.FatherName}` : ""}
+                                                    {pv.ClassName ? ` · ${pv.ClassName}` : ""}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
+                                                {pv.CreatedAt ? moment(pv.CreatedAt).format("DD MMM YYYY") : "—"}
+                                            </td>
+                                            <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                                                Rs. {parseFloat(pv.PayableAmount || 0).toLocaleString()}
+                                            </td>
+                                            <td className="px-4 py-3 whitespace-nowrap text-right">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        disabled={isBusy}
+                                                        onClick={async () => {
+                                                            try {
+                                                                const res = await get(`/finance/vouchers/${pv.ID}`);
+                                                                setActiveVoucher(res.data);
+                                                                setIsPreviewOpen(true);
+                                                            } catch {
+                                                                toast.error("Failed to load voucher preview");
+                                                            }
+                                                        }}
+                                                        title="Preview / Print Voucher"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-primary-400 hover:text-primary-600 transition-colors"
+                                                    >
+                                                        <Icon icon="ph:printer-bold" className="w-3.5 h-3.5" />
+                                                        <span>View</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isBusy}
+                                                        onClick={() => handleUpdatePendingStatus(pv, "Paid")}
+                                                        title="Verify & Mark Paid"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-50"
+                                                    >
+                                                        <Icon icon="ph:check-circle-bold" className="w-3.5 h-3.5" />
+                                                        <span>{isBusy ? "Updating..." : "Mark Paid"}</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isBusy}
+                                                        onClick={() => handleUpdatePendingStatus(pv, "Cancelled")}
+                                                        title="Cancel Voucher"
+                                                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors disabled:opacity-50"
+                                                    >
+                                                        <Icon icon="ph:x-bold" className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
                 {/* INVOICE GENERATOR */}

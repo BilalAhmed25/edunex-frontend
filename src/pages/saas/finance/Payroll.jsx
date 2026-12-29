@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { get, post } from "@/lib/apiClient";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
@@ -18,6 +18,7 @@ const Payroll = () => {
     const [payingId, setPayingId] = useState(null);
     const [staffList, setStaffList] = useState([]);
     const [selectedPeriod, setSelectedPeriod] = useState(moment().format('YYYY-MM'));
+    const fetchSeqRef = useRef(0);
 
     // For Receipt Preview
     const [isReceiptOpen, setIsReceiptOpen] = useState(false);
@@ -28,9 +29,12 @@ const Payroll = () => {
     const monthDays = moment(selectedPeriod, 'YYYY-MM').daysInMonth();
 
     const fetchStaffData = useCallback(async () => {
+        const reqSeq = ++fetchSeqRef.current;
         try {
             setLoading(true);
+            setStaffList([]);
             const res = await get(`/payroll/staff?month=${monthName}&year=${selectedYear}`);
+            if (reqSeq !== fetchSeqRef.current) return;
             const data = res.data || [];
 
             const initialized = data.map(s => {
@@ -42,8 +46,14 @@ const Payroll = () => {
                 const holiday = parseInt(s.HolidayDays || s.attendance?.Holiday || 0, 10);
 
                 const effectivePaid = Math.min(scheduledDays, pres + late + half * 0.5 + holiday);
-                const attendanceSalary =
-                    s.CalculatedAttendanceSalary !== undefined
+                const isPaid = s.Status === 'Paid';
+                const hasSavedAttSalary =
+                    isPaid &&
+                    s.SavedAttendanceSalary !== null &&
+                    s.SavedAttendanceSalary !== undefined;
+                const attendanceSalary = hasSavedAttSalary
+                    ? parseFloat(s.SavedAttendanceSalary) || 0
+                    : s.CalculatedAttendanceSalary !== undefined
                         ? parseFloat(s.CalculatedAttendanceSalary) || 0
                         : scheduledDays > 0
                             ? Math.round((basic / scheduledDays) * effectivePaid)
@@ -60,10 +70,13 @@ const Payroll = () => {
             });
             setStaffList(initialized);
         } catch (err) {
+            if (reqSeq !== fetchSeqRef.current) return;
             console.error("Staff attendance load error:", err);
             toast.error("Failed to load payroll data");
         } finally {
-            setLoading(false);
+            if (reqSeq === fetchSeqRef.current) {
+                setLoading(false);
+            }
         }
     }, [selectedPeriod, monthName, selectedYear, monthDays]);
 
@@ -81,6 +94,7 @@ const Payroll = () => {
     }, []);
 
     const handleSavePayroll = async () => {
+        if (loading || staffList.length === 0) return;
         try {
             setActionLoading(true);
             const payrollData = staffList.map(s => ({
@@ -429,14 +443,14 @@ const Payroll = () => {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
                         <Button
                             text={actionLoading ? "Please wait..." : "Save Changes"}
-                            disabled={actionLoading}
+                            disabled={loading || actionLoading || staffList.length === 0}
                             className="btn-light h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap border-dashed shrink-0"
                             icon={actionLoading ? "ph:circle-notch-bold" : "ph:floppy-disk-bold"}
                             onClick={handleSavePayroll}
                         />
                         <Button
                             text={actionLoading ? "Processing..." : "Bulk Disbursement"}
-                            disabled={actionLoading}
+                            disabled={loading || actionLoading || staffList.length === 0}
                             className="btn-primary h-[48px] pl-5 pr-5 w-full sm:w-auto justify-center whitespace-nowrap shrink-0"
                             icon={actionLoading ? "ph:circle-notch-bold" : "ph:lightning-bold"}
                             onClick={handleBulkDisburse}
