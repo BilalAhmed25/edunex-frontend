@@ -26,8 +26,8 @@ const FloatingGlassToolbar = ({
     renderPopover,
     activePanel: controlledPanel,
     onActivePanelChange,
-    positionClass = "absolute bottom-4 left-1/2 -translate-x-1/2 z-30",
-    popoverWidthClass = "w-[320px] sm:w-[360px] max-w-[92vw]",
+    positionClass = "absolute bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 z-30",
+    popoverWidthClass = "w-[calc(100%-16px)] sm:w-[360px] max-w-[96vw] sm:max-w-[92vw]",
     className = "",
 }) => {
     const [uncontrolledPanel, setUncontrolledPanel] = useState(null);
@@ -62,23 +62,24 @@ const FloatingGlassToolbar = ({
     return (
         <div
             ref={dockRef}
-            className={`${positionClass} w-fit max-w-[calc(100%-24px)] flex flex-col items-center ${className}`}
+            className={`${positionClass} w-full sm:w-fit sm:max-w-[calc(100%-24px)] flex flex-col items-center ${className}`}
         >
             {popoverContent && (
                 <div
-                    className={`mb-2.5 ${popoverWidthClass} rounded-2xl bg-white/85 dark:bg-[#14161F]/85 backdrop-blur-2xl border border-white/70 dark:border-slate-700/70 shadow-[0_20px_50px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-4 space-y-3`}
+                    className={`mb-2 sm:mb-2.5 ${popoverWidthClass} rounded-2xl bg-white/85 dark:bg-[#14161F]/85 backdrop-blur-2xl border border-white/70 dark:border-slate-700/70 shadow-[0_20px_50px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-4 space-y-3`}
                 >
                     {popoverContent}
                 </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-1 px-2 py-1.5 rounded-2xl bg-white/70 dark:bg-[#14161F]/70 backdrop-blur-xl border border-white/70 dark:border-slate-700/70 shadow-[0_12px_36px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
+            <div className="w-full sm:w-auto overflow-x-auto sm:overflow-visible px-2 py-1.5 rounded-none sm:rounded-2xl bg-white/80 sm:bg-white/70 dark:bg-[#14161F]/80 sm:dark:bg-[#14161F]/70 backdrop-blur-xl border-t sm:border border-white/70 dark:border-slate-700/70 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] sm:shadow-[0_12px_36px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
+                <div className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1 mx-auto w-max sm:w-auto">
                 {visibleItems.map((item, idx) => {
                     if (item.type === "divider") {
                         return (
                             <span
                                 key={item.id || `div-${idx}`}
-                                className="w-px h-6 bg-slate-300/70 dark:bg-slate-700/70 mx-0.5"
+                                className="w-px h-6 shrink-0 bg-slate-300/70 dark:bg-slate-700/70 mx-0.5"
                             />
                         );
                     }
@@ -112,7 +113,7 @@ const FloatingGlassToolbar = ({
                             onClick={handleClick}
                             disabled={item.disabled}
                             title={item.title}
-                            className={`relative h-10 w-10 rounded-xl inline-flex items-center justify-center disabled:opacity-40 transition-all ${stateClasses}`}
+                            className={`relative h-10 w-10 shrink-0 rounded-xl inline-flex items-center justify-center disabled:opacity-40 transition-all ${stateClasses}`}
                         >
                             <Icon icon={item.icon} className="w-5 h-5" />
                             {item.badge !== undefined && item.badge !== null && (
@@ -134,6 +135,7 @@ const FloatingGlassToolbar = ({
                         </button>
                     );
                 })}
+                </div>
             </div>
         </div>
     );

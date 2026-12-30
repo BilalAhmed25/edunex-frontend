@@ -81,7 +81,13 @@ const StaffAttendance = () => {
             // Map existing attendance
             const attMap = {};
             (attRes.data || []).forEach(record => {
-                attMap[record.StaffID] = { status: record.Status, remarks: record.Remarks };
+                attMap[record.StaffID] = {
+                    status: record.Status,
+                    remarks: record.Remarks || "",
+                    isLocked: Boolean(record.IsLocked) || String(record.Source || "").toLowerCase() === "mobile_qr",
+                    source: record.Source || "web",
+                    markedAt: record.MarkedAt || null,
+                };
             });
 
             const weekday = moment(selectedDate, "YYYY-MM-DD").format("dddd");
@@ -109,7 +115,7 @@ const StaffAttendance = () => {
             // Default to null (Unmarked) for new ones if not specified
             const finalData = {};
             activeAndAvailable.forEach(s => {
-                finalData[s.ID] = attMap[s.ID] || { status: null, remarks: "" };
+                finalData[s.ID] = attMap[s.ID] || { status: null, remarks: "", isLocked: false, source: "web", markedAt: null };
             });
 
             setAttendanceData(finalData);
@@ -126,6 +132,7 @@ const StaffAttendance = () => {
     }, [selectedDate]);
 
     const handleStatusChange = (staffID, status) => {
+        if (attendanceData[staffID]?.isLocked) return;
         setAttendanceData(prev => ({
             ...prev,
             [staffID]: { ...prev[staffID], status }
@@ -133,6 +140,7 @@ const StaffAttendance = () => {
     };
 
     const handleRemarksChange = (staffID, remarks) => {
+        if (attendanceData[staffID]?.isLocked) return;
         setAttendanceData(prev => ({
             ...prev,
             [staffID]: { ...prev[staffID], remarks }
@@ -142,7 +150,7 @@ const StaffAttendance = () => {
     const handleMarkAllPresent = () => {
         const newData = { ...attendanceData };
         staffList.forEach(s => {
-            if (!newData[s.ID]?.status) {
+            if (!newData[s.ID]?.isLocked && !newData[s.ID]?.status) {
                 newData[s.ID] = { ...newData[s.ID], status: "Present" };
             }
         });
@@ -152,9 +160,16 @@ const StaffAttendance = () => {
 
     const handleSave = async () => {
         try {
-            const keepers = Object.keys(attendanceData).filter(id => attendanceData[id].status !== null);
+            const keepers = Object.keys(attendanceData).filter(
+                id => attendanceData[id].status !== null && !attendanceData[id].isLocked
+            );
             if (keepers.length === 0) {
-                return toast.warning("No attendance records to save.");
+                const hasLocked = Object.values(attendanceData).some(a => a.isLocked);
+                return toast.warning(
+                    hasLocked
+                        ? "All marked records are locked by Mobile QR and cannot be modified."
+                        : "No attendance records to save."
+                );
             }
 
             setSaving(true);
@@ -169,8 +184,9 @@ const StaffAttendance = () => {
                 attendanceData: formattedData
             });
             toast.success("Attendance saved successfully");
+            fetchData();
         } catch (err) {
-            toast.error("Failed to save attendance");
+            toast.error(err?.response?.data || "Failed to save attendance");
         } finally {
             setSaving(false);
         }
@@ -206,21 +222,37 @@ const StaffAttendance = () => {
             accessor: "status", // Virtual accessor for sorting if needed
             width: 400,
             Cell: ({ row }) => {
-                const currentStatus = attendanceData[row.original.ID]?.status;
+                const rec = attendanceData[row.original.ID] || {};
+                const currentStatus = rec.status;
+                const isLocked = Boolean(rec.isLocked);
                 return (
-                    <div className="flex items-center gap-2">
-                        {statusOptions.map(opt => (
-                            <button
-                                key={opt.value}
-                                onClick={() => handleStatusChange(row.original.ID, opt.value)}
-                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all border ${currentStatus === opt.value
-                                    ? `${opt.color} border-transparent text-white shadow-lg shadow-${opt.color}/20`
-                                    : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-400 hover:border-slate-300"
-                                    }`}
-                            >
-                                {opt.label}
-                            </button>
-                        ))}
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-2">
+                            {statusOptions.map(opt => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    disabled={isLocked}
+                                    onClick={() => handleStatusChange(row.original.ID, opt.value)}
+                                    title={isLocked ? "Marked via Mobile App QR — Locked" : `Mark ${opt.label}`}
+                                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all border ${currentStatus === opt.value
+                                        ? `${opt.color} border-transparent text-white shadow-lg shadow-${opt.color}/20`
+                                        : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-400 hover:border-slate-300"
+                                        } ${isLocked ? "opacity-75 cursor-not-allowed" : ""}`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                        {isLocked && (
+                            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-[10.5px] font-semibold">
+                                <Icon icon="ph:lock-key-fill" className="w-3 h-3" />
+                                <span>
+                                    Mobile QR • Locked
+                                    {rec.markedAt ? ` (${moment(rec.markedAt).format("hh:mm A")})` : ""}
+                                </span>
+                            </div>
+                        )}
                     </div>
                 );
             }
@@ -228,18 +260,26 @@ const StaffAttendance = () => {
         {
             Header: "Remarks / Notes",
             accessor: "remarks",
-            Cell: ({ row }) => (
-                <div className="relative group w-full">
-                    <input
-                        type="text"
-                        placeholder="Add optional note..."
-                        value={attendanceData[row.original.ID]?.remarks || ""}
-                        onChange={(e) => handleRemarksChange(row.original.ID, e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-lg px-4 py-2 text-xs focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
-                    />
-                    <Icon icon="ph:note-pencil" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500" />
-                </div>
-            )
+            Cell: ({ row }) => {
+                const rec = attendanceData[row.original.ID] || {};
+                const isLocked = Boolean(rec.isLocked);
+                return (
+                    <div className="relative group w-full">
+                        <input
+                            type="text"
+                            disabled={isLocked}
+                            placeholder={isLocked ? "Locked (Mobile QR)" : "Add optional note..."}
+                            value={rec.remarks || ""}
+                            onChange={(e) => handleRemarksChange(row.original.ID, e.target.value)}
+                            className={`w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-lg px-4 py-2 text-xs focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all ${isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
+                        />
+                        <Icon
+                            icon={isLocked ? "ph:lock-simple-fill" : "ph:note-pencil"}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500"
+                        />
+                    </div>
+                );
+            }
         }
     ], [attendanceData, staffList]);
 

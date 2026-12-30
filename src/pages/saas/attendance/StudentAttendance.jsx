@@ -228,7 +228,10 @@ const StudentAttendance = () => {
                     rollNumber: displayRoll,
                     photo: s.Photo,
                     status: existing ? existing.Status : "Present",
-                    remarks: existing ? existing.Remarks : ""
+                    remarks: existing ? (existing.Remarks || "") : "",
+                    isLocked: Boolean(existing?.IsLocked) || String(existing?.Source || "").toLowerCase() === "mobile_qr",
+                    source: existing?.Source || "web",
+                    markedAt: existing?.MarkedAt || null,
                 };
             });
 
@@ -259,19 +262,27 @@ const StudentAttendance = () => {
     };
 
     const handleStatusChange = (studentID, status) => {
-        setAttendanceData(prev => prev.map(a => a.studentID === studentID ? { ...a, status } : a));
+        setAttendanceData(prev => prev.map(a => (a.studentID === studentID && !a.isLocked) ? { ...a, status } : a));
     };
 
     const handleMarkAll = (status) => {
-        setAttendanceData(prev => prev.map(a => ({ ...a, status })));
+        setAttendanceData(prev => prev.map(a => (a.isLocked ? a : { ...a, status })));
     };
 
     const markAttendance = async () => {
         try {
+            const editableRows = attendanceData.filter(a => !a.isLocked);
+            if (editableRows.length === 0) {
+                toast.info("All attendance records for this date are locked by Mobile QR and cannot be modified.");
+                return;
+            }
             setSubmitting(true);
             const payload = {
                 date: filters.date,
-                attendanceData: attendanceData.map(a => ({
+                classID: mode === "class" ? filters.classID : null,
+                courseID: mode === "course" ? filters.courseID : null,
+                batchID: mode === "course" ? filters.batchID : null,
+                attendanceData: editableRows.map(a => ({
                     studentID: a.studentID,
                     status: a.status,
                     remarks: a.remarks
@@ -281,7 +292,7 @@ const StudentAttendance = () => {
             toast.success("Attendance synchronized successfully");
             fetchStudentsAndAttendance();
         } catch (err) {
-            toast.error("Failed to save attendance");
+            toast.error(err?.response?.data || "Failed to save attendance");
         } finally {
             setSubmitting(false);
         }
@@ -649,10 +660,12 @@ const StudentAttendance = () => {
                                                             <button
                                                                 key={opt.value}
                                                                 type="button"
+                                                                disabled={a.isLocked}
+                                                                title={a.isLocked ? "Marked via Mobile App QR — Locked" : `Mark ${opt.label}`}
                                                                 onClick={() => handleStatusChange(a.studentID, opt.value)}
                                                                 className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all ${
                                                                     isActive ? opt.activeClass : `bg-white dark:bg-[#16181c] ${opt.idleClass}`
-                                                                }`}
+                                                                } ${a.isLocked ? "opacity-75 cursor-not-allowed" : ""}`}
                                                             >
                                                                 <Icon icon={opt.icon} className="w-4 h-4 shrink-0" />
                                                                 <span>{opt.label}</span>
@@ -661,12 +674,23 @@ const StudentAttendance = () => {
                                                     })}
                                                 </div>
 
+                                                {a.isLocked && (
+                                                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-[10.5px] font-semibold">
+                                                        <Icon icon="ph:lock-key-fill" className="w-3 h-3" />
+                                                        <span>
+                                                            Mobile QR • Locked
+                                                            {a.markedAt ? ` (${moment(a.markedAt).format("hh:mm A")})` : ""}
+                                                        </span>
+                                                    </div>
+                                                )}
+
                                                 <input
                                                     type="text"
-                                                    placeholder="Add remarks..."
-                                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-primary-500 placeholder:text-slate-400"
+                                                    disabled={a.isLocked}
+                                                    placeholder={a.isLocked ? "Locked (Mobile QR)" : "Add remarks..."}
+                                                    className={`w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-primary-500 placeholder:text-slate-400 ${a.isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
                                                     value={a.remarks}
-                                                    onChange={(e) => setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
+                                                    onChange={(e) => !a.isLocked && setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
                                                 />
                                             </div>
                                         ))}
@@ -734,33 +758,44 @@ const StudentAttendance = () => {
                                                         </div>
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">
-                                                        <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                                                            {statusOptions.map((opt) => {
-                                                                const isActive = a.status === opt.value;
-                                                                return (
-                                                                    <button
-                                                                        key={opt.value}
-                                                                        type="button"
-                                                                        title={`Mark ${opt.label}`}
-                                                                        onClick={() => handleStatusChange(a.studentID, opt.value)}
-                                                                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all whitespace-nowrap ${
-                                                                            isActive ? opt.activeClass : `bg-white dark:bg-[#16181c] ${opt.idleClass}`
-                                                                        }`}
-                                                                    >
-                                                                        <Icon icon={opt.icon} className="w-3.5 h-3.5 shrink-0" />
-                                                                        <span>{opt.label}</span>
-                                                                    </button>
-                                                                );
-                                                            })}
+                                                        <div className="flex flex-col items-center gap-1.5">
+                                                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                                                {statusOptions.map((opt) => {
+                                                                    const isActive = a.status === opt.value;
+                                                                    return (
+                                                                        <button
+                                                                            key={opt.value}
+                                                                            type="button"
+                                                                            disabled={a.isLocked}
+                                                                            title={a.isLocked ? "Marked via Mobile App QR — Locked" : `Mark ${opt.label}`}
+                                                                            onClick={() => handleStatusChange(a.studentID, opt.value)}
+                                                                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all whitespace-nowrap ${
+                                                                                isActive ? opt.activeClass : `bg-white dark:bg-[#16181c] ${opt.idleClass}`
+                                                                            } ${a.isLocked ? "opacity-75 cursor-not-allowed" : ""}`}
+                                                                        >
+                                                                            <Icon icon={opt.icon} className="w-3.5 h-3.5 shrink-0" />
+                                                                            <span>{opt.label}</span>
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                            {a.isLocked && (
+                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-[10.5px] font-semibold">
+                                                                    <Icon icon="ph:lock-key-fill" className="w-3 h-3" />
+                                                                    Mobile QR • Locked
+                                                                    {a.markedAt ? ` (${moment(a.markedAt).format("hh:mm A")})` : ""}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800">
                                                         <input
                                                             type="text"
-                                                            placeholder="Add remarks..."
-                                                            className="w-full bg-transparent border-none text-xs text-slate-500 focus:outline-none focus:ring-0 placeholder:text-slate-400 placeholder"
+                                                            disabled={a.isLocked}
+                                                            placeholder={a.isLocked ? "Locked (Mobile QR)" : "Add remarks..."}
+                                                            className={`w-full bg-transparent border-none text-xs text-slate-500 focus:outline-none focus:ring-0 placeholder:text-slate-400 placeholder ${a.isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
                                                             value={a.remarks}
-                                                            onChange={(e) => setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
+                                                            onChange={(e) => !a.isLocked && setAttendanceData(prev => prev.map(item => item.studentID === a.studentID ? { ...item, remarks: e.target.value } : item))}
                                                         />
                                                     </td>
                                                     <td className="p-4 border-b dark:border-slate-800 text-center">
@@ -813,7 +848,15 @@ const StudentAttendance = () => {
                                             {log.Status === 'Present' ? 'P' : log.Status === 'Absent' ? 'A' : log.Status === 'Late' ? 'L' : 'LV'}
                                         </div>
                                         <div>
-                                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{formatDate(log.Date)}</div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{formatDate(log.Date)}</span>
+                                                {(log.IsLocked || String(log.Source || "").toLowerCase() === "mobile_qr") && (
+                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 text-[10px] font-semibold">
+                                                        <Icon icon="ph:lock-key-fill" className="w-2.5 h-2.5" />
+                                                        Mobile QR
+                                                    </span>
+                                                )}
+                                            </div>
                                             <div className="text-xs text-slate-400 font-bold">{log.Remarks || "No Remarks"}</div>
                                         </div>
                                     </div>
