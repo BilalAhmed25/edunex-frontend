@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
+import CanvasDesignerToolbar from "@/components/design/CanvasDesignerToolbar";
 import { put } from "@/lib/apiClient";
 
 // Canonical 96 DPI helper (1 CSS inch = 96px)
@@ -308,8 +309,10 @@ const buildNormalizedPayload = ({ backgroundUrl, pageSize, widthIn, heightIn, fi
 const CertificateDesignerModal = ({
     isOpen = false,
     onClose,
+    onBack = null,
     initialTemplate,
     initialDraft = null,
+    selectedVersion = null,
     onSaved,
     onDraftSaved,
     inline = false,
@@ -329,6 +332,7 @@ const CertificateDesignerModal = ({
     const [showCenterGuide, setShowCenterGuide] = useState(false);
     const [hasDraft, setHasDraft] = useState(Boolean(initialDraft));
     const [lastDraftSavedAt, setLastDraftSavedAt] = useState(initialDraft?.updatedAt || null);
+    const [activeDockPanel, setActiveDockPanel] = useState(null); // 'fields' | 'position' | 'typography' | 'color' | null
 
     const fileInputRef = useRef(null);
     const stageWrapRef = useRef(null);
@@ -394,6 +398,17 @@ const CertificateDesignerModal = ({
         hydrateFromSource(source, Boolean(initialDraft));
     }, [active, initialDraft, initialTemplate]);
 
+    // When a version/draft/new template is opened from the gallery, hydrate it cleanly on the canvas
+    useEffect(() => {
+        if (!active || !selectedVersion) return;
+        if (selectedVersion._isNew) {
+            hydrateFromSource(null, false);
+        } else {
+            hydrateFromSource(selectedVersion, Boolean(selectedVersion._isDraft));
+        }
+        setActiveDockPanel(null);
+    }, [active, selectedVersion]);
+
     const currentPayload = useMemo(
         () => buildNormalizedPayload({ backgroundUrl, pageSize, widthIn, heightIn, fields }),
         [backgroundUrl, pageSize, widthIn, heightIn, fields]
@@ -407,11 +422,11 @@ const CertificateDesignerModal = ({
         if (!el) return;
         const updateScale = () => {
             const w = el.clientWidth;
-            if (w > 0) {
-                const maxStagePreviewH = 680;
+            const h = el.clientHeight;
+            if (w > 0 && h > 0) {
                 const scaleByW = w / stageW;
-                const scaleByH = maxStagePreviewH / stageH;
-                setStageScale(Math.min(1, scaleByW, scaleByH));
+                const scaleByH = h / stageH;
+                setStageScale(Math.min(1.5, scaleByW, scaleByH));
             }
         };
         updateScale();
@@ -645,209 +660,164 @@ const CertificateDesignerModal = ({
     };
 
     const workspaceContent = (
-            <div className="space-y-4">
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBackgroundUpload}
-                    className="hidden"
-                />
+        <div className="flex flex-col gap-3 m-0">
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleBackgroundUpload}
+                className="hidden"
+            />
 
-                {/* Page Size, Orientation & Background Controls */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="flex items-center gap-2">
-                            <Icon icon="ph:ruler-duotone" className="w-4 h-4 text-primary-500 shrink-0" />
-                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                                Page Size
-                            </span>
-                            <select
-                                value={pageSize}
-                                onChange={(e) => handlePageSizeChange(e.target.value)}
-                                className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                            >
-                                {PAGE_SIZE_PRESETS.map((preset) => (
-                                    <option key={preset.id} value={preset.id}>
-                                        {preset.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {/* Orientation Toggle */}
-                        <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
-                            {[
-                                { id: "landscape", label: "Landscape", icon: "ph:rectangle-bold" },
-                                { id: "portrait", label: "Portrait", icon: "ph:device-tablet-bold" },
-                            ].map((o) => {
-                                const isActive =
-                                    pageSize === "custom"
-                                        ? (o.id === "landscape" ? safeWidthIn >= safeHeightIn : safeHeightIn > safeWidthIn)
-                                        : orientation === o.id;
-                                return (
-                                    <button
-                                        key={o.id}
-                                        type="button"
-                                        onClick={() => handleOrientationChange(o.id)}
-                                        className={`px-2.5 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                                            isActive
-                                                ? "bg-primary-600 text-white shadow-sm"
-                                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                                        }`}
-                                    >
-                                        <Icon icon={o.icon} className="w-3.5 h-3.5" />
-                                        <span>{o.label}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        {/* Custom Dimensions (in Inches) */}
-                        {pageSize === "custom" && (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                                    <span className="font-medium">W (in)</span>
-                                    <input
-                                        type="number"
-                                        min="2"
-                                        max="36"
-                                        step="0.01"
-                                        value={widthIn}
-                                        onChange={(e) => setWidthIn(e.target.value)}
-                                        className="w-20 h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                    />
-                                </label>
-                                <span className="text-xs text-slate-400">×</span>
-                                <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                                    <span className="font-medium">H (in)</span>
-                                    <input
-                                        type="number"
-                                        min="2"
-                                        max="36"
-                                        step="0.01"
-                                        value={heightIn}
-                                        onChange={(e) => setHeightIn(e.target.value)}
-                                        className="w-20 h-9 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
-                                    />
-                                </label>
-                            </div>
-                        )}
-
-                        {/* Page Zoom Controls */}
-                        <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5 h-9">
-                            <button
-                                type="button"
-                                onClick={() => handleZoomStep(-0.15)}
-                                disabled={effectiveScale <= 0.25}
-                                title="Zoom Out"
-                                className="h-8 w-8 rounded-md inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40 transition-colors"
-                            >
-                                <Icon icon="ph:magnifying-glass-minus-bold" className="w-4 h-4" />
-                            </button>
-                            <select
-                                value={
-                                    zoomMode === "fit"
-                                        ? "fit"
-                                        : [0.5, 0.75, 1, 1.25, 1.5, 2].includes(Number(zoomMode))
-                                            ? String(zoomMode)
-                                            : "custom-zoom"
-                                }
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    if (val === "fit") setZoomMode("fit");
-                                    else if (val !== "custom-zoom") setZoomMode(Number(val));
-                                }}
-                                aria-label="Page Zoom"
-                                className="h-8 px-1.5 bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer tabular-nums"
-                            >
-                                <option value="fit">Fit ({Math.round(stageScale * 100)}%)</option>
-                                {zoomMode !== "fit" && ![0.5, 0.75, 1, 1.25, 1.5, 2].includes(Number(zoomMode)) && (
-                                    <option value="custom-zoom">{zoomPercent}%</option>
-                                )}
-                                <option value="0.5">50%</option>
-                                <option value="0.75">75%</option>
-                                <option value="1">100%</option>
-                                <option value="1.25">125%</option>
-                                <option value="1.5">150%</option>
-                                <option value="2">200%</option>
-                            </select>
-                            <button
-                                type="button"
-                                onClick={() => handleZoomStep(0.15)}
-                                disabled={effectiveScale >= 2}
-                                title="Zoom In"
-                                className="h-8 w-8 rounded-md inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40 transition-colors"
-                            >
-                                <Icon icon="ph:magnifying-glass-plus-bold" className="w-4 h-4" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Top Bar (Cardless, No Margin): Back, Version/Published Status, Autosave & Actions */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 m-0">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    {onBack && (
                         <button
                             type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="h-9 px-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                            onClick={onBack}
+                            title="Back to Designs & Versions"
+                            className="h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                         >
-                            <Icon icon="ph:upload-simple-bold" className="w-4 h-4" />
-                            <span>{backgroundUrl ? "Change Background" : "Upload Background"}</span>
+                            <Icon icon="ph:arrow-left-bold" className="w-4 h-4" />
+                            <span>Back</span>
                         </button>
-                        {initialTemplate?.backgroundUrl && (
-                            <button
-                                type="button"
-                                onClick={handleResetToDefault}
-                                disabled={resetting || saving}
-                                className="h-9 px-3 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
-                            >
-                                <Icon icon="ph:trash-bold" className="w-3.5 h-3.5" />
-                                <span>{resetting ? "Clearing..." : "Clear Design"}</span>
-                            </button>
+                    )}
+                    {selectedVersion?._openedVersionNum && (
+                        <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30 whitespace-nowrap">
+                            <Icon icon="ph:clock-counter-clockwise-duotone" className="w-4 h-4" />
+                            Viewing v{selectedVersion._openedVersionNum}
+                        </span>
+                    )}
+                    {hasDraft && (
+                        <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 whitespace-nowrap">
+                            <Icon icon="ph:note-pencil-duotone" className="w-4 h-4" />
+                            Draft
+                        </span>
+                    )}
+                    <span
+                        className={`h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${initialTemplate?.backgroundUrl
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
+                            : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                            }`}
+                    >
+                        <Icon
+                            icon={initialTemplate?.backgroundUrl ? "ph:check-circle-fill" : "ph:warning-circle-duotone"}
+                            className="w-4 h-4 shrink-0"
+                        />
+                        {initialTemplate?.backgroundUrl ? (
+                            <span>
+                                Published{initialTemplate.version ? ` v${initialTemplate.version}` : ""}
+                                {(initialTemplate.publishedAt || initialTemplate.updatedAt)
+                                    ? ` · ${moment(initialTemplate.publishedAt || initialTemplate.updatedAt).format("DD MMM YYYY, hh:mm A")}`
+                                    : ""}
+                            </span>
+                        ) : (
+                            "No Published Design"
+                        )}
+                    </span>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        {savingDraft ? (
+                            <>
+                                <Icon icon="ph:spinner-gap-bold" className="w-4 h-4 animate-spin text-primary-500 shrink-0" />
+                                <span className="font-medium text-primary-600 dark:text-primary-400">Auto-saving draft...</span>
+                            </>
+                        ) : isDirty ? (
+                            <>
+                                <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+                                <span>Unsaved changes · auto-saves in 5s</span>
+                            </>
+                        ) : hasDraft ? (
+                            <>
+                                <Icon icon="ph:cloud-check-duotone" className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                                <span>
+                                    Draft saved
+                                    {lastDraftSavedAt ? ` at ${moment(lastDraftSavedAt).format("hh:mm:ss A")}` : ""}
+                                    {" · "}Not published yet
+                                </span>
+                            </>
+                        ) : initialTemplate?.backgroundUrl ? (
+                            <>
+                                <Icon icon="ph:check-circle-duotone" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                <span>All changes published</span>
+                            </>
+                        ) : (
+                            <span>Upload a background and position fields to get started</span>
                         )}
                     </div>
                 </div>
 
-                {/* Designer Workspace: Left Canvas + Right Inspector */}
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-                    {/* Left: Interactive Certificate Canvas */}
-                    <div className="xl:col-span-8 space-y-2">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+                    {!inline && (
+                        <Button
+                            text="Cancel"
+                            className="btn-light h-9 pl-4 pr-4 w-full sm:w-auto justify-center"
+                            onClick={onClose}
+                            disabled={saving}
+                        />
+                    )}
+                    {hasDraft && (
+                        <button
+                            type="button"
+                            onClick={handleDiscardDraft}
+                            disabled={discardingDraft || saving || savingDraft}
+                            className="h-9 pl-3.5 pr-3.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors w-full sm:w-auto"
+                        >
+                            <Icon icon="ph:arrow-u-up-left-bold" className="w-4 h-4" />
+                            <span>{discardingDraft ? "Discarding..." : "Discard Draft"}</span>
+                        </button>
+                    )}
+                    <Button
+                        text={savingDraft ? "Saving Draft..." : "Save Draft"}
+                        icon="ph:note-pencil-bold"
+                        className="btn-outline-primary h-9 pl-4 pr-4 text-xs w-full sm:w-auto justify-center whitespace-nowrap"
+                        onClick={() => handleSaveDraft({ silent: false })}
+                        disabled={!isDirty || savingDraft || saving || resetting || discardingDraft}
+                    />
+                    <Button
+                        text={saving ? "Publishing..." : "Publish Design"}
+                        icon="ph:check-circle-bold"
+                        className="btn-primary h-9 pl-5 pr-5 text-xs w-full sm:w-auto justify-center whitespace-nowrap"
+                        onClick={handleSave}
+                        isLoading={saving}
+                        disabled={saving || resetting || discardingDraft}
+                    />
+                </div>
+            </div>
+
+            {/* Full-Height Interactive Certificate Canvas with Floating Glass Toolbar Overlay */}
+            <div className="relative">
+                <div
+                    ref={stageWrapRef}
+                    className={`w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 overflow-auto custom-scrollbar ${inline ? "h-[calc(100vh-148px)] min-h-[460px]" : "h-[72vh] min-h-[420px]"}`}
+                >
+                    <div
+                        className="min-w-full min-h-full flex items-center justify-center p-0"
+                        style={{
+                            width: Math.round(stageW * effectiveScale),
+                            height: Math.round(stageH * effectiveScale),
+                        }}
+                    >
                         <div
-                            ref={stageWrapRef}
-                            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 overflow-auto custom-scrollbar"
                             style={{
-                                height:
-                                    zoomMode === "fit"
-                                        ? Math.round(stageH * stageScale)
-                                        : Math.min(680, Math.max(360, Math.round(stageH * effectiveScale) + 24)),
+                                width: Math.round(stageW * effectiveScale),
+                                height: Math.round(stageH * effectiveScale),
+                                position: "relative",
+                                flexShrink: 0,
                             }}
                         >
                             <div
-                                className="min-w-full min-h-full flex items-center justify-center p-2"
+                                ref={stageRef}
+                                className="relative bg-white select-none overflow-hidden shadow-sm"
                                 style={{
-                                    width: Math.round(stageW * effectiveScale) + 16,
-                                    height: Math.round(stageH * effectiveScale) + 16,
+                                    width: stageW,
+                                    height: stageH,
+                                    transform: `scale(${effectiveScale})`,
+                                    transformOrigin: "top left",
+                                    flexShrink: 0,
                                 }}
+                                onClick={() => { }}
                             >
-                                <div
-                                    style={{
-                                        width: Math.round(stageW * effectiveScale),
-                                        height: Math.round(stageH * effectiveScale),
-                                        position: "relative",
-                                        flexShrink: 0,
-                                    }}
-                                >
-                                    <div
-                                        ref={stageRef}
-                                        className="relative bg-white select-none overflow-hidden shadow-sm"
-                                        style={{
-                                            width: stageW,
-                                            height: stageH,
-                                            transform: `scale(${effectiveScale})`,
-                                            transformOrigin: "top left",
-                                            flexShrink: 0,
-                                        }}
-                                        onClick={() => {}}
-                                    >
                                 {backgroundUrl ? (
                                     <img
                                         src={backgroundUrl}
@@ -905,11 +875,10 @@ const CertificateDesignerModal = ({
                                                         touchAction: "none",
                                                         zIndex: isSelected ? 20 : 10,
                                                     }}
-                                                    className={`group rounded transition-shadow ${
-                                                        isSelected
-                                                            ? "ring-2 ring-primary-500 bg-primary-500/10"
-                                                            : "hover:ring-1 hover:ring-primary-400/70"
-                                                    }`}
+                                                    className={`group rounded transition-shadow ${isSelected
+                                                        ? "ring-2 ring-primary-500 bg-primary-500/10"
+                                                        : "hover:ring-1 hover:ring-primary-400/70"
+                                                        }`}
                                                 >
                                                     {f.key === "qrCode" ? (
                                                         <div className="p-1">
@@ -941,382 +910,48 @@ const CertificateDesignerModal = ({
                                                 </div>
                                             );
                                         })}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                            <span>
-                                {safeWidthIn.toFixed(2)}" × {safeHeightIn.toFixed(2)}" ({Math.round(safeWidthIn * 25.4)} × {Math.round(safeHeightIn * 25.4)} mm) · Zoom {zoomPercent}%
-                            </span>
-                            <span>Tip: Drag near the middle to snap horizontally to center (50%)</span>
-                        </div>
-                    </div>
-
-                    {/* Right: Fields List + Selected Field Style Inspector */}
-                    <div className="xl:col-span-4 space-y-3">
-                        {/* Selected Field Inspector */}
-                        {selectedField && (
-                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#14161F] p-3.5 space-y-3">
-                                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                                    <div className="min-w-0">
-                                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                            {selectedField.label}
-                                        </div>
-                                        <div className="text-[11px] text-slate-400">
-                                            Position &amp; Typography
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => updateField(selectedField.key, { x: 50 })}
-                                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-50 hover:text-primary-600 text-[11px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 whitespace-nowrap"
-                                        title="Center horizontally (X = 50%)"
-                                    >
-                                        <Icon icon="ph:align-center-horizontal-bold" className="w-3.5 h-3.5" />
-                                        Center X
-                                    </button>
-                                </div>
-
-                                {/* X / Y Coordinates */}
-                                <div className="grid grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                            X Position (%)
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.5"
-                                            min="0"
-                                            max="100"
-                                            value={selectedField.x}
-                                            onChange={(e) =>
-                                                updateField(selectedField.key, {
-                                                    x: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
-                                                })
-                                            }
-                                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                            Y Position (%)
-                                        </label>
-                                        <input
-                                            type="number"
-                                            step="0.5"
-                                            min="0"
-                                            max="100"
-                                            value={selectedField.y}
-                                            onChange={(e) =>
-                                                updateField(selectedField.key, {
-                                                    y: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
-                                                })
-                                            }
-                                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Font Size or QR Size */}
-                                {selectedField.key === "qrCode" ? (
-                                    <div>
-                                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                                            <span>QR Code Size</span>
-                                            <span className="text-slate-800 dark:text-slate-200">{selectedField.qrSize || 96} px</span>
-                                        </div>
-                                        <input
-                                            type="range"
-                                            min="48"
-                                            max="180"
-                                            value={selectedField.qrSize || 96}
-                                            onChange={(e) =>
-                                                updateField(selectedField.key, { qrSize: Number(e.target.value) })
-                                            }
-                                            className="w-full accent-primary-600"
-                                        />
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div>
-                                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                                                <span>Font Size</span>
-                                                <span className="text-slate-800 dark:text-slate-200">{selectedField.fontSize} px</span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <input
-                                                    type="range"
-                                                    min="10"
-                                                    max="72"
-                                                    value={selectedField.fontSize}
-                                                    onChange={(e) =>
-                                                        updateField(selectedField.key, { fontSize: Number(e.target.value) })
-                                                    }
-                                                    className="flex-1 accent-primary-600"
-                                                />
-                                                <input
-                                                    type="number"
-                                                    min="8"
-                                                    max="120"
-                                                    value={selectedField.fontSize}
-                                                    onChange={(e) =>
-                                                        updateField(selectedField.key, {
-                                                            fontSize: Math.max(8, Math.min(120, Number(e.target.value) || 14)),
-                                                        })
-                                                    }
-                                                    className="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-center"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Font Family */}
-                                        <div>
-                                            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                                Font Family
-                                            </label>
-                                            <select
-                                                value={selectedField.fontFamily}
-                                                onChange={(e) =>
-                                                    updateField(selectedField.key, { fontFamily: e.target.value })
-                                                }
-                                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
-                                            >
-                                                {FONT_FAMILIES.map((ff) => (
-                                                    <option key={ff.value} value={ff.value}>
-                                                        {ff.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        {/* Weight, Align, Case */}
-                                        <div className="grid grid-cols-2 gap-2.5">
-                                            <div>
-                                                <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                                    Weight
-                                                </label>
-                                                <select
-                                                    value={selectedField.fontWeight}
-                                                    onChange={(e) =>
-                                                        updateField(selectedField.key, { fontWeight: e.target.value })
-                                                    }
-                                                    className="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
-                                                >
-                                                    <option value="400">Regular</option>
-                                                    <option value="500">Medium</option>
-                                                    <option value="600">Semibold</option>
-                                                    <option value="700">Bold</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                                    Anchor Align
-                                                </label>
-                                                <div className="grid grid-cols-3 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-900 p-0.5">
-                                                    {["left", "center", "right"].map((al) => (
-                                                        <button
-                                                            key={al}
-                                                            type="button"
-                                                            onClick={() => updateField(selectedField.key, { align: al })}
-                                                            className={`py-1 rounded text-[11px] font-semibold capitalize ${
-                                                                selectedField.align === al
-                                                                    ? "bg-primary-600 text-white"
-                                                                    : "text-slate-500 hover:text-slate-800"
-                                                            }`}
-                                                        >
-                                                            {al[0].toUpperCase()}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    updateField(selectedField.key, { uppercase: !selectedField.uppercase })
-                                                }
-                                                className={`flex-1 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                                                    selectedField.uppercase
-                                                        ? "bg-primary-50 border-primary-400 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"
-                                                        : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-                                                }`}
-                                            >
-                                                UPPERCASE
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    updateField(selectedField.key, { italic: !selectedField.italic })
-                                                }
-                                                className={`flex-1 py-1.5 rounded-lg border text-xs font-semibold italic transition-colors ${
-                                                    selectedField.italic
-                                                        ? "bg-primary-50 border-primary-400 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"
-                                                        : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-                                                }`}
-                                            >
-                                                Italic
-                                            </button>
-                                        </div>
-                                    </>
-                                )}
-
-                                {/* Color Picker + Swatches */}
-                                <div>
-                                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                                        {selectedField.key === "qrCode" ? "QR Foreground Color" : "Text Color"}
-                                    </label>
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <input
-                                            type="color"
-                                            value={selectedField.color || "#1e1b4b"}
-                                            onChange={(e) =>
-                                                updateField(selectedField.key, { color: e.target.value })
-                                            }
-                                            className="h-8 w-10 rounded border border-slate-200 cursor-pointer bg-transparent p-0.5"
-                                        />
-                                        <input
-                                            type="text"
-                                            value={selectedField.color || "#1e1b4b"}
-                                            onChange={(e) =>
-                                                updateField(selectedField.key, { color: e.target.value })
-                                            }
-                                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
-                                        />
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        {QUICK_COLORS.map((c) => (
-                                            <button
-                                                key={c}
-                                                type="button"
-                                                onClick={() => updateField(selectedField.key, { color: c })}
-                                                className={`h-5 w-5 rounded-full border ${
-                                                    selectedField.color === c
-                                                        ? "ring-2 ring-primary-500 ring-offset-1"
-                                                        : "border-slate-300"
-                                                }`}
-                                                style={{ backgroundColor: c }}
-                                                title={c}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Fields Toggle List */}
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#14161F] p-3 space-y-2">
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                                    Certificate Fields
-                                </span>
-                                <span className="text-[11px] text-slate-400">
-                                    {fields.filter((f) => f.enabled).length} active
-                                </span>
-                            </div>
-                            <div className="max-h-[210px] overflow-y-auto pr-1 custom-scrollbar space-y-1">
-                                {fields.map((f) => {
-                                    const isSelected = f.key === selectedKey;
-                                    return (
-                                        <div
-                                            key={f.key}
-                                            onClick={() => setSelectedKey(f.key)}
-                                            className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
-                                                isSelected
-                                                    ? "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-semibold"
-                                                    : "hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200"
-                                            }`}
-                                        >
-                                            <span className="truncate">{f.label}</span>
-                                            <input
-                                                type="checkbox"
-                                                checked={Boolean(f.enabled)}
-                                                onClick={(e) => e.stopPropagation()}
-                                                onChange={(e) => {
-                                                    updateField(f.key, { enabled: e.target.checked });
-                                                    if (e.target.checked) setSelectedKey(f.key);
-                                                }}
-                                                className="h-4 w-4 rounded accent-primary-600 cursor-pointer shrink-0"
-                                            />
-                                        </div>
-                                    );
-                                })}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Footer Actions & Autosave Status */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        {savingDraft ? (
-                            <>
-                                <Icon icon="ph:spinner-gap-bold" className="w-4 h-4 animate-spin text-primary-500 shrink-0" />
-                                <span className="font-medium text-primary-600 dark:text-primary-400">Auto-saving draft...</span>
-                            </>
-                        ) : isDirty ? (
-                            <>
-                                <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
-                                <span>Unsaved changes · auto-saves in 5s</span>
-                            </>
-                        ) : hasDraft ? (
-                            <>
-                                <Icon icon="ph:cloud-check-duotone" className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                                <span>
-                                    Draft saved
-                                    {lastDraftSavedAt ? ` at ${moment(lastDraftSavedAt).format("hh:mm:ss A")}` : ""}
-                                    {" · "}Not published yet
-                                </span>
-                            </>
-                        ) : initialTemplate?.backgroundUrl ? (
-                            <>
-                                <Icon icon="ph:check-circle-duotone" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                <span>All changes published</span>
-                            </>
-                        ) : (
-                            <span>Upload a background and position fields to get started</span>
-                        )}
-                    </div>
-
-                    <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
-                        {!inline && (
-                            <Button
-                                text="Cancel"
-                                className="btn-light h-10 pl-5 pr-5 w-full sm:w-auto justify-center"
-                                onClick={onClose}
-                                disabled={saving}
-                            />
-                        )}
-                        {hasDraft && (
-                            <button
-                                type="button"
-                                onClick={handleDiscardDraft}
-                                disabled={discardingDraft || saving || savingDraft}
-                                className="h-10 pl-4 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors w-full sm:w-auto"
-                            >
-                                <Icon icon="ph:arrow-u-up-left-bold" className="w-4 h-4" />
-                                <span>{discardingDraft ? "Discarding..." : "Discard Draft"}</span>
-                            </button>
-                        )}
-                        <Button
-                            text={savingDraft ? "Saving Draft..." : "Save Draft"}
-                            icon="ph:note-pencil-bold"
-                            className="btn-outline-primary h-10 pl-4 pr-4 w-full sm:w-auto justify-center whitespace-nowrap"
-                            onClick={() => handleSaveDraft({ silent: false })}
-                            disabled={!isDirty || savingDraft || saving || resetting || discardingDraft}
-                        />
-                        <Button
-                            text={saving ? "Publishing..." : "Publish Design"}
-                            icon="ph:check-circle-bold"
-                            className="btn-primary h-10 pl-6 pr-6 w-full sm:w-auto justify-center whitespace-nowrap"
-                            onClick={handleSave}
-                            isLoading={saving}
-                            disabled={saving || resetting || discardingDraft}
-                        />
-                    </div>
-                </div>
+                {/* Reusable Floating Glassmorphism Canvas Toolbar */}
+                <CanvasDesignerToolbar
+                    activePanel={activeDockPanel}
+                    onActivePanelChange={setActiveDockPanel}
+                    pageSize={pageSize}
+                    pageSizePresets={PAGE_SIZE_PRESETS}
+                    orientation={orientation}
+                    widthIn={widthIn}
+                    heightIn={heightIn}
+                    safeWidthIn={safeWidthIn}
+                    safeHeightIn={safeHeightIn}
+                    onPageSizeChange={handlePageSizeChange}
+                    onOrientationChange={handleOrientationChange}
+                    onWidthInChange={setWidthIn}
+                    onHeightInChange={setHeightIn}
+                    zoomMode={zoomMode}
+                    zoomPercent={zoomPercent}
+                    effectiveScale={effectiveScale}
+                    onZoomModeChange={setZoomMode}
+                    onZoomStep={handleZoomStep}
+                    hasBackground={Boolean(backgroundUrl)}
+                    onUploadBackground={() => fileInputRef.current?.click()}
+                    fieldsLabel="Certificate Fields"
+                    fields={fields}
+                    selectedKey={selectedKey}
+                    selectedField={selectedField}
+                    onSelectField={setSelectedKey}
+                    onUpdateField={updateField}
+                    fontFamilies={FONT_FAMILIES}
+                    quickColors={QUICK_COLORS}
+                    canClear={Boolean(initialTemplate?.backgroundUrl)}
+                    clearing={resetting}
+                    disabled={saving}
+                    onClearDesign={handleResetToDefault}
+                />
             </div>
+        </div>
     );
 
     if (inline) {
