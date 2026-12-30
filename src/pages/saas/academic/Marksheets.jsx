@@ -181,13 +181,13 @@ const Marksheets = () => {
             batchID: "",
             subjects: crs
                 ? [
-                      {
-                          subjectID: null,
-                          subjectName: crs.Title || "Theory",
-                          maxMarks: "",
-                          passingMarks: "",
-                      },
-                  ]
+                    {
+                        subjectID: null,
+                        subjectName: crs.Title || "Theory",
+                        maxMarks: "",
+                        passingMarks: "",
+                    },
+                ]
                 : [],
         }));
     };
@@ -370,11 +370,10 @@ const Marksheets = () => {
                                         key={tab.id}
                                         type="button"
                                         onClick={() => setFilterType(tab.id)}
-                                        className={`px-3 rounded-lg text-xs font-semibold transition-colors ${
-                                            filterType === tab.id
-                                                ? "bg-primary-600 text-white shadow-sm"
-                                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                                        }`}
+                                        className={`px-3 rounded-lg text-xs font-semibold transition-colors ${filterType === tab.id
+                                            ? "bg-primary-600 text-white shadow-sm"
+                                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                                            }`}
                                     >
                                         {tab.label}
                                     </button>
@@ -434,6 +433,10 @@ const Marksheets = () => {
                                     ? `${exam.CourseTitle || "Course"} — ${exam.BatchName || "Batch"}`
                                     : `${exam.ClassName || "Class"} — Section ${exam.SectionName || ""}`;
 
+                                const isLoadingFilled = loadingPrintId === `${exam.ID}-filled`;
+                                const isLoadingBlank = loadingPrintId === `${exam.ID}-blank`;
+                                const isBusyPrinting = isLoadingFilled || isLoadingBlank;
+
                                 return (
                                     <div
                                         key={exam.ID}
@@ -442,29 +445,30 @@ const Marksheets = () => {
                                         <div className="space-y-2.5">
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="min-w-0">
-                                                    <div className="flex items-center gap-1.5 mb-1">
+                                                    <div className="flex items-center gap-1.5 mb-1 text-[11px] font-bold uppercase tracking-wide">
                                                         <span
-                                                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                                                            className={
                                                                 isCourse
-                                                                    ? "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
-                                                                    : "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-                                                            }`}
+                                                                    ? "text-violet-600 dark:text-violet-400"
+                                                                    : "text-sky-600 dark:text-sky-400"
+                                                            }
                                                         >
                                                             {isCourse ? "Course / Batch" : "Class / Section"}
                                                         </span>
+                                                        <span className="text-slate-400">·</span>
                                                         <span
-                                                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                                                            className={
                                                                 exam.Status === "Open"
-                                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                                    ? "text-emerald-600 dark:text-emerald-400"
                                                                     : exam.Status === "Published"
-                                                                        ? "bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"
-                                                                        : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                                                            }`}
+                                                                        ? "text-primary-600 dark:text-primary-400"
+                                                                        : "text-amber-600 dark:text-amber-400"
+                                                            }
                                                         >
                                                             {exam.Status}
                                                         </span>
                                                     </div>
-                                                    <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mb-0">
+                                                    <h4 className="text-base font-bold text-slate-900 dark:text-white truncate mb-0 mt-2">
                                                         {exam.Title}
                                                     </h4>
                                                     <p className="text-xs text-primary-600 dark:text-primary-400 font-semibold truncate mb-0 mt-0.5">
@@ -477,17 +481,17 @@ const Marksheets = () => {
                                                         type="button"
                                                         onClick={() => openEditModal(exam)}
                                                         title="Edit Exam"
-                                                        className="h-7 w-7 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary-600"
+                                                        className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary-600 transition-colors"
                                                     >
-                                                        <Icon icon="ph:pencil-simple-bold" className="w-3.5 h-3.5" />
+                                                        <Icon icon="ph:pencil-simple-bold" className="w-[18px] h-[18px]" />
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteExam(exam)}
                                                         title="Delete Exam"
-                                                        className="h-7 w-7 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600"
+                                                        className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 transition-colors"
                                                     >
-                                                        <Icon icon="ph:trash-bold" className="w-3.5 h-3.5" />
+                                                        <Icon icon="ph:trash-bold" className="w-[18px] h-[18px]" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -538,23 +542,29 @@ const Marksheets = () => {
                                             </button>
                                             <button
                                                 type="button"
-                                                disabled={loadingPrintId === `${exam.ID}-filled`}
+                                                disabled={isBusyPrinting}
                                                 onClick={() => handleQuickPrint(exam, false)}
                                                 title="Print Marksheet"
-                                                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 whitespace-nowrap"
+                                                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 whitespace-nowrap"
                                             >
-                                                <Icon icon="ph:printer-duotone" className="w-3.5 h-3.5 text-primary-500" />
-                                                <span>Print</span>
+                                                <Icon
+                                                    icon={isLoadingFilled ? "ph:spinner-gap-bold" : "ph:printer-duotone"}
+                                                    className={`w-3.5 h-3.5 text-primary-500 ${isLoadingFilled ? "animate-spin" : ""}`}
+                                                />
+                                                <span>{isLoadingFilled ? "Please wait..." : "Print"}</span>
                                             </button>
                                             <button
                                                 type="button"
-                                                disabled={loadingPrintId === `${exam.ID}-blank`}
+                                                disabled={isBusyPrinting}
                                                 onClick={() => handleQuickPrint(exam, true)}
                                                 title="Print Blank Sheet (No Marks)"
-                                                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 whitespace-nowrap"
+                                                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 whitespace-nowrap"
                                             >
-                                                <Icon icon="ph:file-dashed-duotone" className="w-3.5 h-3.5 text-slate-500" />
-                                                <span>Blank</span>
+                                                <Icon
+                                                    icon={isLoadingBlank ? "ph:spinner-gap-bold" : "ph:file-dashed-duotone"}
+                                                    className={`w-3.5 h-3.5 text-slate-500 ${isLoadingBlank ? "animate-spin" : ""}`}
+                                                />
+                                                <span>{isLoadingBlank ? "Please wait..." : "Blank"}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -634,11 +644,10 @@ const Marksheets = () => {
                                                     subjects: [],
                                                 }))
                                             }
-                                            className={`py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                                                form.targetType === t.id
-                                                    ? "bg-primary-600 text-white shadow-sm"
-                                                    : "text-slate-600 dark:text-slate-300"
-                                            }`}
+                                            className={`py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${form.targetType === t.id
+                                                ? "bg-primary-600 text-white shadow-sm"
+                                                : "text-slate-600 dark:text-slate-300"
+                                                }`}
                                         >
                                             <Icon icon={t.icon} className="w-4 h-4" />
                                             <span>{t.label}</span>

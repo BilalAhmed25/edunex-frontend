@@ -10,6 +10,30 @@ const fmtNum = (val) => {
     return Number.isInteger(n) ? String(n) : n.toFixed(1);
 };
 
+const VerticalHeader = ({ title, subtitle = null, height = 104 }) => (
+    <div
+        className="relative mx-auto flex items-center justify-center"
+        style={{ height, width: subtitle ? 26 : 16 }}
+    >
+        <div
+            className="text-center leading-tight"
+            style={{
+                transform: "rotate(-90deg)",
+                width: height - 4,
+            }}
+        >
+            <div className="font-bold text-[10px] text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">
+                {title}
+            </div>
+            {subtitle && (
+                <div className="text-[8.5px] font-medium text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis">
+                    {subtitle}
+                </div>
+            )}
+        </div>
+    </div>
+);
+
 /**
  * Excel-like Printable Marksheet (Landscape A4 via ReportViewer).
  * - blank = false -> Full Tabulation / Marksheet with subject marks, Grand Total, %, Grade, Position (1st/2nd/3rd), Pass/Fail.
@@ -47,64 +71,69 @@ const MarksheetPrintView = ({
             <div className="bg-white text-slate-900 p-4 space-y-3" style={{ fontFamily: "'Google Sans Flex', sans-serif" }}>
                 <ReportHeader school={school} orientation="landscape" />
 
-                {/* Exam Banner + Result Summary (Single Box, No Separator) */}
-                <div className="border border-slate-800 bg-slate-50 px-3 py-2 space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <div className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+                {/* Exam Info + Summary (2 Compact Lines, No Container Box) */}
+                <div className="space-y-0.5 text-[10.5px] leading-tight">
+                    <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                        <div className="truncate">
+                            <span className="font-extrabold uppercase tracking-wide text-slate-900">
                                 {exam.Title} {blank ? "— BLANK AWARD / MARKSHEET" : "— RESULT / TABULATION SHEET"}
-                            </div>
-                            <div className="text-[10.5px] font-semibold text-slate-700 mt-0.5">
+                            </span>
+                            <span className="mx-1.5 text-slate-400">·</span>
+                            <span className="font-semibold text-slate-700">
                                 {exam.TargetType === "course" ? "Course / Batch" : "Class / Section"}:{" "}
                                 <span className="font-bold text-slate-900">{targetLabel}</span>
                                 {exam.AcademicYearName ? ` · Session: ${exam.AcademicYearName}` : ""}
                                 {exam.ExamDate ? ` · Date: ${moment(exam.ExamDate).format("DD MMM YYYY")}` : ""}
-                            </div>
+                            </span>
                         </div>
-                        <div className="text-right text-[11px] text-slate-700">
-                            <div>
-                                {blank && (
-                                    <>
-                                        <span className="font-semibold">Total Students:</span>{" "}
-                                        <span className="font-bold text-slate-900">{rows.length}</span>
-                                        {" · "}
-                                    </>
-                                )}
-                                <span className="font-semibold">Grand Max Marks:</span>{" "}
-                                <span className="font-bold text-slate-900">{fmtNum(totalMaxMarks)}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-500">
-                                Printed on {moment().format("DD MMM YYYY, hh:mm A")}
-                            </div>
+                        <div className="text-slate-700 shrink-0">
+                            {blank && (
+                                <>
+                                    <span className="font-semibold">Total Students:</span>{" "}
+                                    <span className="font-bold text-slate-900">{rows.length}</span>
+                                    {" · "}
+                                </>
+                            )}
+                            <span className="font-semibold">Grand Max Marks:</span>{" "}
+                            <span className="font-bold text-slate-900">{fmtNum(totalMaxMarks)}</span>
                         </div>
                     </div>
 
-                    {!blank && summary && (
-                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10.5px]">
-                            <div>
-                                <span className="font-semibold text-slate-600">Total Students:</span>{" "}
-                                <span className="font-extrabold text-slate-900 tabular-nums">{summary.totalStudents}</span>
-                            </div>
-                            <div>
-                                <span className="font-semibold text-emerald-700">Passed:</span>{" "}
-                                <span className="font-extrabold text-emerald-800 tabular-nums">{summary.passed}</span>
-                            </div>
-                            <div>
-                                <span className="font-semibold text-rose-700">Failed:</span>{" "}
-                                <span className="font-extrabold text-rose-800 tabular-nums">{summary.failed}</span>
-                            </div>
-                            <div>
-                                <span className="font-semibold text-slate-600">Pass Percentage:</span>{" "}
-                                <span className="font-extrabold text-slate-900 tabular-nums">{passPercent}%</span>
-                            </div>
-                            <div>
-                                <span className="font-semibold text-slate-600">Highest Total:</span>{" "}
-                                <span className="font-extrabold text-slate-900 tabular-nums">
-                                    {fmtNum(summary.highestTotal)} / {fmtNum(totalMaxMarks)}
-                                </span>
-                            </div>
+                    <div className="flex items-center justify-between gap-2 text-[10px] whitespace-nowrap">
+                        <div className="flex items-center gap-x-2.5">
+                            {!blank && summary ? (
+                                <>
+                                    <span>
+                                        <span className="font-semibold text-slate-600">Total Students:</span>{" "}
+                                        <span className="font-extrabold text-slate-900 tabular-nums">{summary.totalStudents}</span>
+                                    </span>
+                                    <span>
+                                        <span className="font-semibold text-emerald-700">Passed:</span>{" "}
+                                        <span className="font-extrabold text-emerald-800 tabular-nums">{summary.passed}</span>
+                                    </span>
+                                    <span>
+                                        <span className="font-semibold text-rose-700">Failed:</span>{" "}
+                                        <span className="font-extrabold text-rose-800 tabular-nums">{summary.failed}</span>
+                                    </span>
+                                    <span>
+                                        <span className="font-semibold text-slate-600">Pass Percentage:</span>{" "}
+                                        <span className="font-extrabold text-slate-900 tabular-nums">{passPercent}%</span>
+                                    </span>
+                                    <span>
+                                        <span className="font-semibold text-slate-600">Highest Total:</span>{" "}
+                                        <span className="font-extrabold text-slate-900 tabular-nums">
+                                            {fmtNum(summary.highestTotal)} / {fmtNum(totalMaxMarks)}
+                                        </span>
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-slate-500 font-medium">Blank Award Sheet</span>
+                            )}
                         </div>
-                    )}
+                        <div className="text-slate-500 shrink-0">
+                            Printed on {moment().format("DD MMM YYYY, hh:mm A")}
+                        </div>
+                    </div>
                 </div>
 
                 {/* Excel-Like Marksheet Table */}
@@ -112,30 +141,50 @@ const MarksheetPrintView = ({
                     <table className="w-full border-collapse border border-slate-800 text-[10.5px]">
                         <thead>
                             <tr className="bg-slate-200/80 text-slate-900">
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-8">Sr #</th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-16">GR #</th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-12">Roll #</th>
-                                <th className="border border-slate-800 px-2 py-1.5 text-left font-bold min-w-[130px]">Student Name</th>
-                                <th className="border border-slate-800 px-2 py-1.5 text-left font-bold min-w-[115px]">Father Name</th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-7 align-middle">
+                                    <VerticalHeader title="Sr #" />
+                                </th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-12 align-middle">
+                                    <VerticalHeader title="GR #" />
+                                </th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-9 align-middle">
+                                    <VerticalHeader title="Roll #" />
+                                </th>
+                                <th className="border border-slate-800 px-2 py-1.5 text-left font-bold min-w-[130px] align-bottom">
+                                    Student Name
+                                </th>
+                                <th className="border border-slate-800 px-2 py-1.5 text-left font-bold min-w-[115px] align-bottom">
+                                    Father Name
+                                </th>
                                 {subjects.map((sub) => (
                                     <th
                                         key={sub.ID}
-                                        className="border border-slate-800 px-1.5 py-1.5 text-center font-bold min-w-[66px]"
+                                        className="border border-slate-800 px-1 py-1.5 text-center font-bold w-10 align-middle"
                                     >
-                                        <div className="leading-tight">{sub.SubjectName}</div>
-                                        <div className="text-[9px] font-medium text-slate-600 mt-0.5">
-                                            Max {fmtNum(sub.MaxMarks)} / Pass {fmtNum(sub.PassingMarks)}
-                                        </div>
+                                        <VerticalHeader
+                                            title={sub.SubjectName}
+                                            subtitle={`Max ${fmtNum(sub.MaxMarks)} / Pass ${fmtNum(sub.PassingMarks)}`}
+                                        />
                                     </th>
                                 ))}
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-16 bg-slate-200">
-                                    <div>Grand Total</div>
-                                    <div className="text-[9px] font-medium text-slate-600">({fmtNum(totalMaxMarks)})</div>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-10 bg-slate-200 align-middle">
+                                    <VerticalHeader
+                                        title="Grand Total"
+                                        subtitle={`(${fmtNum(totalMaxMarks)})`}
+                                    />
                                 </th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-12 bg-slate-200">%</th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-12 bg-slate-200">Grade</th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-14 bg-slate-200">Position</th>
-                                <th className="border border-slate-800 px-1.5 py-1.5 text-center font-bold w-14 bg-slate-200">Status</th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-9 bg-slate-200 align-middle">
+                                    <VerticalHeader title="Percentage (%)" />
+                                </th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-8 bg-slate-200 align-middle">
+                                    <VerticalHeader title="Grade" />
+                                </th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-9 bg-slate-200 align-middle">
+                                    <VerticalHeader title="Position" />
+                                </th>
+                                <th className="border border-slate-800 px-1 py-1.5 text-center font-bold w-9 bg-slate-200 align-middle">
+                                    <VerticalHeader title="Status" />
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
