@@ -306,18 +306,42 @@ const buildNormalizedPayload = ({ backgroundUrl, pageSize, widthIn, heightIn, fi
     };
 };
 
+const filterPreviousCertVersions = (rawHistory, currentTpl) => {
+    if (!Array.isArray(rawHistory)) return [];
+    if (!currentTpl) return rawHistory.filter(Boolean);
+    return rawHistory.filter(
+        (h) =>
+            h &&
+            (currentTpl.version
+                ? Number(h.version) !== Number(currentTpl.version)
+                : h.publishedAt !== currentTpl.publishedAt)
+    );
+};
+
 const CertificateDesignerModal = ({
     isOpen = false,
     onClose,
     onBack = null,
-    initialTemplate,
-    initialDraft = null,
-    selectedVersion = null,
-    onSaved,
-    onDraftSaved,
+    design = null,
+    isActiveDesign = false,
+    defaultDesignName = "",
+    onStoreUpdated,
+    onDeleted,
     inline = false,
 }) => {
     const active = inline || isOpen;
+    const [designId, setDesignId] = useState(design?.id || null);
+    const [designName, setDesignName] = useState(design?.name || defaultDesignName || "Course Certificate");
+    const [publishedTemplate, setPublishedTemplate] = useState(design?.template || null);
+    const [versionHistory, setVersionHistory] = useState(() =>
+        filterPreviousCertVersions(design?.history, design?.template)
+    );
+    const [isActive, setIsActive] = useState(Boolean(isActiveDesign));
+    const [activating, setActivating] = useState(false);
+    const [deletingVersionKey, setDeletingVersionKey] = useState(null);
+    const [restoredVersionNum, setRestoredVersionNum] = useState(null);
+    const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+
     const [backgroundUrl, setBackgroundUrl] = useState(null);
     const [pageSize, setPageSize] = useState("a4");
     const [orientation, setOrientation] = useState("landscape");
@@ -330,9 +354,9 @@ const CertificateDesignerModal = ({
     const [discardingDraft, setDiscardingDraft] = useState(false);
     const [resetting, setResetting] = useState(false);
     const [showCenterGuide, setShowCenterGuide] = useState(false);
-    const [hasDraft, setHasDraft] = useState(Boolean(initialDraft));
-    const [lastDraftSavedAt, setLastDraftSavedAt] = useState(initialDraft?.updatedAt || null);
-    const [activeDockPanel, setActiveDockPanel] = useState(null); // 'fields' | 'position' | 'typography' | 'color' | null
+    const [hasDraft, setHasDraft] = useState(Boolean(design?.draft));
+    const [lastDraftSavedAt, setLastDraftSavedAt] = useState(design?.draft?.updatedAt || null);
+    const [activeDockPanel, setActiveDockPanel] = useState(null);
 
     const fileInputRef = useRef(null);
     const stageWrapRef = useRef(null);
@@ -356,7 +380,7 @@ const CertificateDesignerModal = ({
         setZoomMode(next);
     };
 
-    const hydrateFromSource = (source, isDraftSource) => {
+    const hydrateFromSource = (source, isDraftSource, { markDirty = false } = {}) => {
         const bg = source?.backgroundUrl || null;
         const initSize = source?.pageSize || "a4";
         const initOrient = source?.orientation || "landscape";
@@ -373,18 +397,19 @@ const CertificateDesignerModal = ({
         setFields(merged);
         const firstEnabled = merged.find((f) => f.enabled);
         setSelectedKey(firstEnabled ? firstEnabled.key : "studentName");
-        setHasDraft(Boolean(isDraftSource));
-        setLastDraftSavedAt(isDraftSource ? source?.updatedAt || null : null);
-
-        lastSavedSnapshotRef.current = JSON.stringify(
-            buildNormalizedPayload({
-                backgroundUrl: bg,
-                pageSize: initSize,
-                widthIn: initW,
-                heightIn: initH,
-                fields: merged,
-            })
-        );
+        if (!markDirty) {
+            setHasDraft(Boolean(isDraftSource));
+            setLastDraftSavedAt(isDraftSource ? source?.updatedAt || null : null);
+            lastSavedSnapshotRef.current = JSON.stringify(
+                buildNormalizedPayload({
+                    backgroundUrl: bg,
+                    pageSize: initSize,
+                    widthIn: initW,
+                    heightIn: initH,
+                    fields: merged,
+                })
+            );
+        }
         hasHydratedRef.current = true;
     };
 
@@ -393,21 +418,80 @@ const CertificateDesignerModal = ({
             hasHydratedRef.current = false;
             return;
         }
-        if (hasHydratedRef.current) return;
-        const source = initialDraft || initialTemplate || null;
-        hydrateFromSource(source, Boolean(initialDraft));
-    }, [active, initialDraft, initialTemplate]);
+        const nextId = design?.id || null;
+        const nextName = design?.name || defaultDesignName || "Course Certificate";
+        const nextTpl = design?.template || null;
+        const nextHist = filterPreviousCertVersions(design?.history, nextTpl);
 
-    // When a version/draft/new template is opened from the gallery, hydrate it cleanly on the canvas
-    useEffect(() => {
-        if (!active || !selectedVersion) return;
-        if (selectedVersion._isNew) {
-            hydrateFromSource(null, false);
-        } else {
-            hydrateFromSource(selectedVersion, Boolean(selectedVersion._isDraft));
-        }
+        setDesignId(nextId);
+        setDesignName(nextName);
+        setPublishedTemplate(nextTpl);
+        setVersionHistory(nextHist);
+        setIsActive(Boolean(isActiveDesign));
+        setRestoredVersionNum(null);
+        setHistoryDrawerOpen(false);
         setActiveDockPanel(null);
-    }, [active, selectedVersion]);
+
+        if (!design || design._isNew) {
+            hydrateFromSource(null, false);
+        } else if (design.draft) {
+            hydrateFromSource(design.draft, true);
+        } else {
+            hydrateFromSource(nextTpl, false);
+        }
+    }, [active, design]);
+
+    useEffect(() => {
+        setIsActive(Boolean(isActiveDesign));
+    }, [isActiveDesign]);
+
+    const handleRestoreVersion = (versionItem, versionNum) => {
+        hydrateFromSource(versionItem, hasDraft, { markDirty: true });
+        setRestoredVersionNum(versionNum);
+        setHistoryDrawerOpen(false);
+        toast.info(`Restored v${versionNum} onto canvas. Click "Publish Design" to publish it.`);
+    };
+
+    const handleDeleteVersion = async (e, ver, verNum) => {
+        e.stopPropagation();
+        if (!designId || deletingVersionKey) return;
+        if (!window.confirm(`Permanently delete version v${verNum}?`)) return;
+        const key = `${verNum}-${ver.publishedAt || ""}`;
+        try {
+            setDeletingVersionKey(key);
+            const res = await put("/courses/certificates/template/versions/delete", {
+                designId,
+                version: ver.version ?? verNum,
+                publishedAt: ver.publishedAt,
+            });
+            const data = res?.data || res || {};
+            const nextHist = filterPreviousCertVersions(data.history, publishedTemplate);
+            setVersionHistory(nextHist);
+            if (restoredVersionNum === verNum) setRestoredVersionNum(null);
+            if (data.store) onStoreUpdated?.(data.store);
+            toast.success(`Deleted version v${verNum}`);
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to delete version");
+        } finally {
+            setDeletingVersionKey(null);
+        }
+    };
+
+    const handleMarkAsActive = async () => {
+        if (!designId || !publishedTemplate || activating) return;
+        try {
+            setActivating(true);
+            const res = await put("/courses/certificates/template/activate", { designId });
+            const data = res?.data || res || {};
+            setIsActive(true);
+            if (data.store) onStoreUpdated?.(data.store);
+            toast.success(data.message || `"${designName}" is now Active!`);
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to mark certificate design as active");
+        } finally {
+            setActivating(false);
+        }
+    };
 
     const currentPayload = useMemo(
         () => buildNormalizedPayload({ backgroundUrl, pageSize, widthIn, heightIn, fields }),
@@ -563,8 +647,15 @@ const CertificateDesignerModal = ({
         const serializedAtStart = currentSerialized;
         try {
             setSavingDraft(true);
-            const res = await put("/courses/certificates/template/draft", { draft: payloadToSave });
-            const savedDraft = res?.data?.draft || null;
+            const res = await put("/courses/certificates/template/draft", {
+                designId,
+                name: designName.trim() || "Course Certificate",
+                draft: payloadToSave,
+            });
+            const data = res?.data || res || {};
+            const savedDraft = data.draft || null;
+            if (data.designId) setDesignId(data.designId);
+            if (data.store) onStoreUpdated?.(data.store);
             if (savedDraft) {
                 const normalizedSaved = buildNormalizedPayload({
                     backgroundUrl: savedDraft.backgroundUrl,
@@ -573,9 +664,7 @@ const CertificateDesignerModal = ({
                     heightIn: savedDraft.heightIn,
                     fields: mergeWithDefaultFields(savedDraft.fields),
                 });
-                // Update lastSavedSnapshotRef so autosave won't re-trigger if no further changes happened
                 lastSavedSnapshotRef.current = JSON.stringify(normalizedSaved);
-                // If user uploaded a new base64 image, swap to permanent Cloudinary URL so future autosaves stay fast
                 if (
                     savedDraft.backgroundUrl &&
                     savedDraft.backgroundUrl !== payloadToSave.backgroundUrl &&
@@ -585,7 +674,6 @@ const CertificateDesignerModal = ({
                 }
                 setHasDraft(true);
                 setLastDraftSavedAt(savedDraft.updatedAt || new Date().toISOString());
-                onDraftSaved?.(savedDraft);
             }
             if (!silent) {
                 toast.success("Draft saved");
@@ -611,15 +699,21 @@ const CertificateDesignerModal = ({
     }, [active, isDirty, currentSerialized, saving, savingDraft, resetting, discardingDraft]);
 
     const handleDiscardDraft = async () => {
-        if (!window.confirm("Discard the unpublished draft and revert to the last published certificate design?")) {
+        if (!window.confirm("Discard the unpublished draft and revert to the last published version?")) {
             return;
         }
         try {
             setDiscardingDraft(true);
-            await put("/courses/certificates/template/draft", { draft: null });
+            const res = await put("/courses/certificates/template/draft", { designId, draft: null });
+            const data = res?.data || res || {};
+            if (data.store) onStoreUpdated?.(data.store);
             toast.success("Draft discarded");
-            onDraftSaved?.(null);
-            hydrateFromSource(initialTemplate || null, false);
+            setRestoredVersionNum(null);
+            if (!publishedTemplate) {
+                onBack?.();
+            } else {
+                hydrateFromSource(publishedTemplate, false);
+            }
         } catch (err) {
             toast.error("Failed to discard draft");
         } finally {
@@ -634,27 +728,42 @@ const CertificateDesignerModal = ({
         }
         try {
             setSaving(true);
-            const res = await put("/courses/certificates/template", { template: currentPayload });
-            const publishedTemplate = res?.data?.template || null;
-            const nextHistory = Array.isArray(res?.data?.history) ? res.data.history : undefined;
-            if (publishedTemplate) {
+            const res = await put("/courses/certificates/template", {
+                designId,
+                name: designName.trim() || "Course Certificate",
+                template: currentPayload,
+            });
+            const data = res?.data || res || {};
+            const savedTpl = data.template || null;
+            const savedDesign = data.design || null;
+            const nextHistory = filterPreviousCertVersions(data.history, savedTpl);
+            if (savedDesign?.id) {
+                setDesignId(savedDesign.id);
+                if (data.store?.activeDesignId) {
+                    setIsActive(data.store.activeDesignId === savedDesign.id);
+                }
+            }
+            if (savedDesign?.name) setDesignName(savedDesign.name);
+            if (savedTpl) {
                 const normalizedPublished = buildNormalizedPayload({
-                    backgroundUrl: publishedTemplate.backgroundUrl,
-                    pageSize: publishedTemplate.pageSize,
-                    widthIn: publishedTemplate.widthIn,
-                    heightIn: publishedTemplate.heightIn,
-                    fields: mergeWithDefaultFields(publishedTemplate.fields),
+                    backgroundUrl: savedTpl.backgroundUrl,
+                    pageSize: savedTpl.pageSize,
+                    widthIn: savedTpl.widthIn,
+                    heightIn: savedTpl.heightIn,
+                    fields: mergeWithDefaultFields(savedTpl.fields),
                 });
                 lastSavedSnapshotRef.current = JSON.stringify(normalizedPublished);
-                if (publishedTemplate.backgroundUrl && publishedTemplate.backgroundUrl !== backgroundUrl) {
-                    setBackgroundUrl(publishedTemplate.backgroundUrl);
+                if (savedTpl.backgroundUrl && savedTpl.backgroundUrl !== backgroundUrl) {
+                    setBackgroundUrl(savedTpl.backgroundUrl);
                 }
+                setPublishedTemplate(savedTpl);
+                setVersionHistory(nextHistory);
             }
             setHasDraft(false);
             setLastDraftSavedAt(null);
-            toast.success(res?.data?.message || "Certificate design published!");
-            onSaved?.(publishedTemplate, nextHistory);
-            onDraftSaved?.(null);
+            setRestoredVersionNum(null);
+            toast.success(data.message || "Certificate design published!");
+            if (data.store) onStoreUpdated?.(data.store);
             onClose?.();
         } catch (err) {
             toast.error(err?.response?.data || "Failed to publish certificate design");
@@ -663,20 +772,28 @@ const CertificateDesignerModal = ({
         }
     };
 
-    const handleResetToDefault = async () => {
-        if (!window.confirm("Clear the active certificate design? Publishing new certificates will be paused until a new design is saved. Already published certificates will keep their saved design.")) {
+    const handleDeleteDesign = async () => {
+        if (!designId) {
+            onBack?.();
+            return;
+        }
+        if (!window.confirm(`Delete "${designName}" and its version history? Already issued certificates will keep their saved design.`)) {
             return;
         }
         try {
             setResetting(true);
-            await put("/courses/certificates/template", { template: null });
-            toast.success("Certificate design cleared. Save a new design before issuing future certificates.");
-            onSaved?.(null);
-            onDraftSaved?.(null);
-            hydrateFromSource(null, false);
+            const res = await put("/courses/certificates/template", {
+                designId,
+                deleteDesign: true,
+                template: null,
+            });
+            const data = res?.data || res || {};
+            toast.success(`"${designName}" deleted.`);
+            if (data.store) onStoreUpdated?.(data.store);
+            onDeleted?.(data.store);
             onClose?.();
         } catch (err) {
-            toast.error("Failed to clear certificate design");
+            toast.error("Failed to delete certificate design");
         } finally {
             setResetting(false);
         }
@@ -712,39 +829,75 @@ const CertificateDesignerModal = ({
                             <span>Back</span>
                         </button>
                     )}
-                    {selectedVersion?._openedVersionNum && (
+                    {/* Editable Certificate Design Name */}
+                    <input
+                        type="text"
+                        value={designName}
+                        onChange={(e) => setDesignName(e.target.value)}
+                        placeholder="Certificate Design Name"
+                        title="Rename this certificate design"
+                        className="h-9 w-44 sm:w-52 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                    />
+
+                    {restoredVersionNum && (
                         <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30 whitespace-nowrap">
                             <Icon icon="ph:clock-counter-clockwise-duotone" className="w-4 h-4" />
-                            Viewing v{selectedVersion._openedVersionNum}
+                            Restored v{restoredVersionNum}
                         </span>
                     )}
+
+                    {/* Active Badge or Mark as Active Button */}
+                    {publishedTemplate?.backgroundUrl && (
+                        isActive ? (
+                            <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 whitespace-nowrap">
+                                <Icon icon="ph:check-circle-fill" className="w-4 h-4 shrink-0" />
+                                <span>Active · v{publishedTemplate.version || 1}</span>
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleMarkAsActive}
+                                disabled={activating || saving}
+                                className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/40 whitespace-nowrap transition-colors"
+                            >
+                                <Icon icon="ph:check-circle-bold" className="w-4 h-4 shrink-0" />
+                                <span>{activating ? "Activating..." : "Mark as Active"}</span>
+                            </button>
+                        )
+                    )}
+
+                    {/* Clickable Previous Version History Toggle */}
+                    {versionHistory.length > 0 ? (
+                        <button
+                            type="button"
+                            onClick={() => setHistoryDrawerOpen((v) => !v)}
+                            title="View & Restore Previous Versions"
+                            className={`h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-colors ${historyDrawerOpen
+                                ? "bg-primary-600 text-white border-primary-600 shadow-sm"
+                                : "bg-white dark:bg-[#14161F] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                }`}
+                        >
+                            <Icon icon="ph:clock-counter-clockwise-bold" className="w-4 h-4 shrink-0" />
+                            <span>History ({versionHistory.length})</span>
+                            <Icon
+                                icon={historyDrawerOpen ? "ph:caret-up-bold" : "ph:caret-down-bold"}
+                                className="w-3 h-3 shrink-0"
+                            />
+                        </button>
+                    ) : !publishedTemplate?.backgroundUrl ? (
+                        <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 whitespace-nowrap">
+                            <Icon icon="ph:warning-circle-duotone" className="w-4 h-4 shrink-0" />
+                            <span>Unpublished</span>
+                        </span>
+                    ) : null}
+
                     {hasDraft && (
                         <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 whitespace-nowrap">
                             <Icon icon="ph:note-pencil-duotone" className="w-4 h-4" />
                             Draft
                         </span>
                     )}
-                    <span
-                        className={`h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${initialTemplate?.backgroundUrl
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-                            : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
-                            }`}
-                    >
-                        <Icon
-                            icon={initialTemplate?.backgroundUrl ? "ph:check-circle-fill" : "ph:warning-circle-duotone"}
-                            className="w-4 h-4 shrink-0"
-                        />
-                        {initialTemplate?.backgroundUrl ? (
-                            <span>
-                                Published{initialTemplate.version ? ` v${initialTemplate.version}` : ""}
-                                {(initialTemplate.publishedAt || initialTemplate.updatedAt)
-                                    ? ` · ${moment(initialTemplate.publishedAt || initialTemplate.updatedAt).format("DD MMM YYYY, hh:mm A")}`
-                                    : ""}
-                            </span>
-                        ) : (
-                            "No Published Design"
-                        )}
-                    </span>
+
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                         {savingDraft ? (
                             <>
@@ -765,7 +918,7 @@ const CertificateDesignerModal = ({
                                     {" · "}Not published yet
                                 </span>
                             </>
-                        ) : initialTemplate?.backgroundUrl ? (
+                        ) : publishedTemplate?.backgroundUrl ? (
                             <>
                                 <Icon icon="ph:check-circle-duotone" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 <span>All changes published</span>
@@ -945,6 +1098,181 @@ const CertificateDesignerModal = ({
                     </div>
                 </div>
 
+                {/* Floating Glassmorphism Version History Drawer (Previous Versions with Live Mini Field Previews) */}
+                {historyDrawerOpen && versionHistory.length > 0 && (
+                    <div className="absolute top-3 right-3 bottom-20 z-30 w-72 sm:w-80 max-w-[calc(100%-24px)] rounded-2xl bg-white/90 dark:bg-[#14161F]/90 backdrop-blur-2xl border border-white/70 dark:border-slate-700/70 shadow-[0_20px_50px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200/70 dark:border-slate-700/70">
+                            <div className="flex items-center gap-2">
+                                <Icon icon="ph:clock-counter-clockwise-duotone" className="w-4 h-4 text-primary-500" />
+                                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                                    Previous Versions ({versionHistory.length})
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setHistoryDrawerOpen(false)}
+                                className="h-7 w-7 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                                <Icon icon="ph:x-bold" className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
+                        {restoredVersionNum && publishedTemplate && (
+                            <div className="px-3 pt-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        hydrateFromSource(publishedTemplate, false);
+                                        setRestoredVersionNum(null);
+                                        setHistoryDrawerOpen(false);
+                                        toast.info(`Returned to current published v${publishedTemplate.version || 1}`);
+                                    }}
+                                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 inline-flex items-center justify-center gap-1.5"
+                                >
+                                    <Icon icon="ph:arrow-u-up-left-bold" className="w-3.5 h-3.5" />
+                                    <span>Back to Current (v{publishedTemplate.version || 1})</span>
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
+                            {versionHistory.map((ver, idx) => {
+                                const verNum = ver.version || versionHistory.length - idx;
+                                const isRestored = restoredVersionNum === verNum;
+                                const pubDate = ver.publishedAt || ver.updatedAt;
+                                const vW = Math.round(Math.max(2, Math.min(36, Number(ver.widthIn) || 11.69)) * CERT_DPI);
+                                const vH = Math.round(Math.max(2, Math.min(36, Number(ver.heightIn) || 8.27)) * CERT_DPI);
+                                const thumbScale = Math.min(240 / vW, 132 / vH);
+                                const mergedFields = mergeWithDefaultFields(ver.fields);
+                                const verKey = `${verNum}-${pubDate || ""}`;
+
+                                return (
+                                    <div
+                                        key={`${verNum}-${pubDate || idx}`}
+                                        onClick={() => handleRestoreVersion(ver, verNum)}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                handleRestoreVersion(ver, verNum);
+                                            }
+                                        }}
+                                        className={`group cursor-pointer w-full text-left rounded-xl border p-2.5 transition-all bg-white/80 dark:bg-slate-900/70 hover:border-primary-400 dark:hover:border-primary-500/60 hover:shadow-sm ${isRestored
+                                            ? "border-violet-400 ring-1 ring-violet-400/30"
+                                            : "border-slate-200/80 dark:border-slate-700/80"
+                                            }`}
+                                    >
+                                        <div className="h-32 mb-2 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center">
+                                            {ver.backgroundUrl ? (
+                                                <div
+                                                    style={{
+                                                        width: Math.round(vW * thumbScale),
+                                                        height: Math.round(vH * thumbScale),
+                                                        position: "relative",
+                                                        overflow: "hidden",
+                                                    }}
+                                                >
+                                                    <div
+                                                        className="relative bg-white overflow-hidden"
+                                                        style={{
+                                                            width: vW,
+                                                            height: vH,
+                                                            transform: `scale(${thumbScale})`,
+                                                            transformOrigin: "top left",
+                                                        }}
+                                                    >
+                                                        <img
+                                                            src={ver.backgroundUrl}
+                                                            alt={`v${verNum}`}
+                                                            className="absolute inset-0 w-full h-full object-fill"
+                                                        />
+                                                        {mergedFields
+                                                            .filter((f) => f.enabled)
+                                                            .map((f) => (
+                                                                <div
+                                                                    key={f.key}
+                                                                    style={{
+                                                                        position: "absolute",
+                                                                        left: `${f.x}%`,
+                                                                        top: `${f.y}%`,
+                                                                        width: f.key !== "qrCode" && Number(f.maxWidth) > 0 ? `${f.maxWidth}%` : undefined,
+                                                                        transform: getTransformForAlign(f.align),
+                                                                    }}
+                                                                >
+                                                                    {f.key === "qrCode" ? (
+                                                                        <div
+                                                                            className="bg-slate-800/80 rounded-sm"
+                                                                            style={{ width: Number(f.qrSize || 96), height: Number(f.qrSize || 96) }}
+                                                                        />
+                                                                    ) : (
+                                                                        <div
+                                                                            className={Number(f.maxWidth) > 0 ? "w-full whitespace-normal break-words" : "whitespace-nowrap"}
+                                                                            style={{
+                                                                                fontSize: `${f.fontSize}px`,
+                                                                                color: f.color,
+                                                                                fontWeight: f.fontWeight,
+                                                                                fontFamily: f.fontFamily,
+                                                                                textAlign: f.align,
+                                                                                textTransform: f.uppercase ? "uppercase" : "none",
+                                                                                fontStyle: f.italic ? "italic" : "normal",
+                                                                                lineHeight: 1.2,
+                                                                            }}
+                                                                        >
+                                                                            {f.sample}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <Icon icon="ph:certificate-duotone" className="w-8 h-8 text-slate-300" />
+                                            )}
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">
+                                                    v{verNum}
+                                                </span>
+                                                {isRestored && (
+                                                    <span className="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">
+                                                        Loaded
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
+                                                    <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3 h-3" />
+                                                    Restore
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleDeleteVersion(e, ver, verNum)}
+                                                    disabled={deletingVersionKey === verKey}
+                                                    title={`Delete version v${verNum}`}
+                                                    className="h-6 w-6 rounded-md inline-flex items-center justify-center text-rose-500 hover:bg-rose-500/15 hover:text-rose-600 disabled:opacity-40 transition-colors"
+                                                >
+                                                    <Icon icon="ph:trash-bold" className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                                            <span className="truncate">
+                                                {pubDate ? moment(pubDate).format("DD MMM YYYY, hh:mm A") : "Published"}
+                                            </span>
+                                            <span className="shrink-0 tabular-nums">
+                                                {Number(ver.widthIn || 11.69).toFixed(2)}" × {Number(ver.heightIn || 8.27).toFixed(2)}"
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 {/* Reusable Floating Glassmorphism Canvas Toolbar */}
                 <CanvasDesignerToolbar
                     activePanel={activeDockPanel}
@@ -975,10 +1303,10 @@ const CertificateDesignerModal = ({
                     onUpdateField={updateField}
                     fontFamilies={FONT_FAMILIES}
                     quickColors={QUICK_COLORS}
-                    canClear={Boolean(initialTemplate?.backgroundUrl)}
+                    canClear={Boolean(designId) && !isActive}
                     clearing={resetting}
                     disabled={saving}
-                    onClearDesign={handleResetToDefault}
+                    onClearDesign={handleDeleteDesign}
                 />
             </div>
         </div>

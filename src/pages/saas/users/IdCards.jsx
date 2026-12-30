@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { toast } from "react-toastify";
 import { get } from "@/lib/apiClient";
@@ -9,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Modal from "@/components/ui/Modal";
 import IdCardRenderer from "@/components/design/IdCardRenderer";
+import { renderIdCardToCanvas } from "@/utils/renderIdCardToCanvas";
 
 const IdCards = () => {
     const navigate = useNavigate();
@@ -216,26 +216,12 @@ const IdCards = () => {
                     setRenderTarget({ member, side });
                     await waitNextFrame();
                     await waitImagesLoaded(captureRef.current);
-                    if (document.fonts?.ready) {
-                        await document.fonts.ready;
-                    }
 
                     const el = captureRef.current;
                     if (!el) continue;
 
-                    const canvas = await html2canvas(el, {
-                        scale: 2,
-                        useCORS: true,
-                        allowTaint: false,
-                        backgroundColor: "#ffffff",
-                        logging: false,
-                        onclone: (clonedDoc) => {
-                            // Compensate for html2canvas's downward text baseline shift in Tailwind layouts
-                            clonedDoc.querySelectorAll('[data-idcard-text="true"]').forEach((node) => {
-                                node.style.transform = "translateY(-0.22em)";
-                            });
-                        },
-                    });
+                    const canvas = await renderIdCardToCanvas(el, { scale: 3 });
+                    if (!canvas) continue;
 
                     const imgData = canvas.toDataURL("image/png");
                     if (pageIndex > 0) {
@@ -689,7 +675,7 @@ const IdCards = () => {
                 )}
             </Modal>
 
-            {/* Hidden Off-Screen 1:1 Capture Stage for html2canvas -> jsPDF */}
+            {/* Hidden Off-Screen 1:1 Layout Stage for Pixel-Exact Canvas -> jsPDF */}
             {renderTarget && activeTemplate && (
                 <div
                     aria-hidden="true"
@@ -697,6 +683,7 @@ const IdCards = () => {
                         position: "fixed",
                         left: "-9999px",
                         top: 0,
+                        opacity: 0,
                         zIndex: -1,
                         pointerEvents: "none",
                     }}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { toast } from "react-toastify";
-import { get } from "@/lib/apiClient";
+import { get, put } from "@/lib/apiClient";
 import PageHeader from "@/components/ui/PageHeader";
 import Icon from "@/components/ui/Icon";
 import IdCardDesignerCanvas from "@/components/design/IdCardDesignerCanvas";
@@ -11,7 +11,6 @@ const FOLDERS = [
         id: "student",
         title: "Students",
         subtitle: "Student ID Cards",
-        description: "Front & back ID card designs for enrolled students with photo, GR #, class/course, and QR verification.",
         icon: "ph:student-duotone",
         accentText: "text-primary-600 dark:text-primary-400",
         accentBorder: "hover:border-primary-400 dark:hover:border-primary-500/60",
@@ -20,7 +19,6 @@ const FOLDERS = [
         id: "staff",
         title: "Staff",
         subtitle: "Staff ID Cards",
-        description: "Front & back ID card designs for teachers and staff with photo, designation, department, and employee ID.",
         icon: "ph:chalkboard-teacher-duotone",
         accentText: "text-emerald-600 dark:text-emerald-400",
         accentBorder: "hover:border-emerald-400 dark:hover:border-emerald-500/60",
@@ -76,15 +74,26 @@ const DualSideThumb = ({
     </div>
 );
 
+const normalizeClientBucket = (raw) => {
+    const designs = Array.isArray(raw?.designs) ? raw.designs : [];
+    return {
+        activeDesignId: raw?.activeDesignId || null,
+        designs,
+        template: raw?.template || null,
+    };
+};
+
 const IdCardDesigner = () => {
     const [loading, setLoading] = useState(true);
+    const [activatingId, setActivatingId] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
     const [store, setStore] = useState({
-        student: { template: null, draft: null, history: [] },
-        staff: { template: null, draft: null, history: [] },
+        student: { activeDesignId: null, designs: [], template: null },
+        staff: { activeDesignId: null, designs: [], template: null },
     });
     const [activeFolder, setActiveFolder] = useState(null); // null | "student" | "staff"
     const [editorOpen, setEditorOpen] = useState(false);
-    const [openedVersion, setOpenedVersion] = useState(null);
+    const [openedDesign, setOpenedDesign] = useState(null);
 
     const fetchTemplates = async () => {
         try {
@@ -92,16 +101,8 @@ const IdCardDesigner = () => {
             const res = await get("/design/id-cards/templates");
             const data = res?.data || res || {};
             setStore({
-                student: {
-                    template: data.student?.template || null,
-                    draft: data.student?.draft || null,
-                    history: Array.isArray(data.student?.history) ? data.student.history : [],
-                },
-                staff: {
-                    template: data.staff?.template || null,
-                    draft: data.staff?.draft || null,
-                    history: Array.isArray(data.staff?.history) ? data.staff.history : [],
-                },
+                student: normalizeClientBucket(data.student),
+                staff: normalizeClientBucket(data.staff),
             });
         } catch (err) {
             toast.error("Failed to load ID card designs");
@@ -116,44 +117,79 @@ const IdCardDesigner = () => {
 
     const currentBucket = activeFolder ? store[activeFolder] : null;
     const currentFolderMeta = FOLDERS.find((f) => f.id === activeFolder) || null;
+    const designs = currentBucket?.designs || [];
 
-    const publishedCards = currentBucket
-        ? currentBucket.history.length > 0
-            ? currentBucket.history
-            : currentBucket.template?.front?.backgroundUrl
-                ? [currentBucket.template]
-                : []
-        : [];
-
-    const handleOpenVersion = (item, versionNum) => {
-        setOpenedVersion({ ...item, _openedVersionNum: versionNum, _isDraft: false, _openedAt: Date.now() });
-        setEditorOpen(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    const handleOpenDraft = () => {
-        if (!currentBucket?.draft) return;
-        setOpenedVersion({ ...currentBucket.draft, _isDraft: true, _openedAt: Date.now() });
+    const handleOpenDesign = (designItem) => {
+        setOpenedDesign({ ...designItem, _openedAt: Date.now() });
         setEditorOpen(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const handleCreateNew = () => {
-        setOpenedVersion({ _isNew: true, _openedAt: Date.now() });
+        setOpenedDesign({ _isNew: true, _openedAt: Date.now() });
         setEditorOpen(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const handleBackToFolderGallery = () => {
         setEditorOpen(false);
-        setOpenedVersion(null);
+        setOpenedDesign(null);
         fetchTemplates();
     };
 
     const handleBackToFolders = () => {
         setEditorOpen(false);
-        setOpenedVersion(null);
+        setOpenedDesign(null);
         setActiveFolder(null);
+    };
+
+    const handleActivateDesign = async (e, designId) => {
+        e.stopPropagation();
+        if (!activeFolder || activatingId) return;
+        try {
+            setActivatingId(designId);
+            const res = await put(`/design/id-cards/templates/${activeFolder}/activate`, { designId });
+            const data = res?.data || res || {};
+            if (data.bucket) {
+                setStore((prev) => ({
+                    ...prev,
+                    [activeFolder]: normalizeClientBucket(data.bucket),
+                }));
+            }
+            toast.success(data.message || "Active ID card updated");
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to activate design");
+        } finally {
+            setActivatingId(null);
+        }
+    };
+
+    const handleDeleteDesign = async (e, designItem) => {
+        e.stopPropagation();
+        if (!activeFolder || deletingId) return;
+        if (!window.confirm(`Delete "${designItem.name || "Untitled ID Card"}" and all its versions?`)) {
+            return;
+        }
+        try {
+            setDeletingId(designItem.id);
+            const res = await put(`/design/id-cards/templates/${activeFolder}`, {
+                designId: designItem.id,
+                deleteDesign: true,
+                template: null,
+            });
+            const data = res?.data || res || {};
+            if (data.bucket) {
+                setStore((prev) => ({
+                    ...prev,
+                    [activeFolder]: normalizeClientBucket(data.bucket),
+                }));
+            }
+            toast.success(data.message || "ID card design deleted");
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to delete design");
+        } finally {
+            setDeletingId(null);
+        }
     };
 
     return (
@@ -161,7 +197,7 @@ const IdCardDesigner = () => {
             <PageHeader
                 icon="ph:identification-badge-duotone"
                 title="ID Card Designer"
-                description="Design front & back ID cards for Students and Staff with full version history and drafts."
+                description="Design front & back ID cards for Students and Staff with per-card version history and drafts."
             />
 
             {loading ? (
@@ -173,28 +209,28 @@ const IdCardDesigner = () => {
                 <IdCardDesignerCanvas
                     folderType={activeFolder}
                     onBack={handleBackToFolderGallery}
-                    initialTemplate={currentBucket?.template}
-                    initialDraft={currentBucket?.draft}
-                    selectedVersion={openedVersion}
-                    onSaved={(savedTemplate, nextHistory) => {
+                    design={openedDesign}
+                    isActiveDesign={
+                        Boolean(openedDesign?.id) &&
+                        Boolean(openedDesign?.template) &&
+                        openedDesign.id === currentBucket?.activeDesignId
+                    }
+                    defaultDesignName={`${activeFolder === "staff" ? "Staff" : "Student"} ID Card ${designs.length + 1}`}
+                    onBucketUpdated={(nextBucket) => {
                         setStore((prev) => ({
                             ...prev,
-                            [activeFolder]: {
-                                template: savedTemplate,
-                                draft: null,
-                                history: Array.isArray(nextHistory) ? nextHistory : prev[activeFolder].history,
-                            },
+                            [activeFolder]: normalizeClientBucket(nextBucket),
                         }));
-                        setOpenedVersion(null);
                     }}
-                    onDraftSaved={(savedDraft) => {
-                        setStore((prev) => ({
-                            ...prev,
-                            [activeFolder]: {
-                                ...prev[activeFolder],
-                                draft: savedDraft,
-                            },
-                        }));
+                    onDeleted={(nextBucket) => {
+                        if (nextBucket) {
+                            setStore((prev) => ({
+                                ...prev,
+                                [activeFolder]: normalizeClientBucket(nextBucket),
+                            }));
+                        }
+                        setEditorOpen(false);
+                        setOpenedDesign(null);
                     }}
                 />
             ) : !activeFolder ? (
@@ -202,13 +238,13 @@ const IdCardDesigner = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
                     {FOLDERS.map((folder) => {
                         const bucket = store[folder.id];
-                        const versionsCount =
-                            bucket.history.length > 0
-                                ? bucket.history.length
-                                : bucket.template?.front?.backgroundUrl
-                                    ? 1
-                                    : 0;
-                        const activeTpl = bucket.template;
+                        const folderDesigns = bucket.designs || [];
+                        const activeDesign =
+                            folderDesigns.find((d) => d.id === bucket.activeDesignId) ||
+                            folderDesigns.find((d) => d.template) ||
+                            null;
+                        const activeTpl = activeDesign?.template || bucket.template;
+                        const hasAnyDraft = folderDesigns.some((d) => Boolean(d.draft));
                         const latestDate = activeTpl?.publishedAt || activeTpl?.updatedAt;
 
                         return (
@@ -240,24 +276,20 @@ const IdCardDesigner = () => {
                                         </div>
                                     )}
 
-                                    {/* Top-left Folder Pill */}
-                                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-md inline-flex items-center gap-1.5">
-                                            <Icon icon="ph:folder-open-duotone" className="w-3.5 h-3.5 text-amber-300" />
-                                            {folder.title}
-                                        </span>
-                                        {bucket.draft && (
-                                            <span className="px-2 py-1 rounded-lg text-[10px] font-bold uppercase bg-sky-600/90 text-white backdrop-blur-md inline-flex items-center gap-1">
-                                                <Icon icon="ph:note-pencil-bold" className="w-3 h-3" />
+                                    {/* Top-left Draft Pill */}
+                                    {hasAnyDraft && (
+                                        <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
+                                            <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-sky-500/75 text-white backdrop-blur-md border border-white/30 shadow-sm inline-flex items-center gap-1.5">
+                                                <Icon icon="ph:note-pencil-bold" className="w-3.5 h-3.5" />
                                                 Draft
                                             </span>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
 
-                                    {/* Top-right Version Count */}
-                                    <div className="absolute top-2.5 right-2.5">
-                                        <span className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/85 dark:bg-slate-900/85 text-slate-700 dark:text-slate-200 backdrop-blur-md border border-white/60 dark:border-slate-700">
-                                            {versionsCount} {versionsCount === 1 ? "Version" : "Versions"}
+                                    {/* Top-right Design Count */}
+                                    <div className="absolute top-2.5 right-2.5 z-20">
+                                        <span className="px-3 py-1 rounded-lg text-xs font-bold bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 backdrop-blur-md border border-white/60 dark:border-slate-700 shadow-sm">
+                                            {folderDesigns.length} {folderDesigns.length === 1 ? "Card" : "Cards"}
                                         </span>
                                     </div>
                                 </div>
@@ -273,7 +305,7 @@ const IdCardDesigner = () => {
                                                 </div>
                                                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                                     {latestDate
-                                                        ? `Active v${activeTpl.version || 1} · ${moment(latestDate).format("DD MMM YYYY, hh:mm A")}`
+                                                        ? `${activeDesign?.name || folder.subtitle} · v${activeTpl.version || 1} · ${moment(latestDate).format("DD MMM YYYY, hh:mm A")}`
                                                         : "Click to open folder & create design"}
                                                 </div>
                                             </div>
@@ -289,7 +321,7 @@ const IdCardDesigner = () => {
                     })}
                 </div>
             ) : (
-                /* Level 2: Inside Selected Folder (Students or Staff) — Same Gallery & Version History */
+                /* Level 2: Inside Selected Folder — One Tile Per Independent ID Card Design */
                 <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
@@ -299,7 +331,7 @@ const IdCardDesigner = () => {
                                     {currentFolderMeta?.subtitle}
                                 </h3>
                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0">
-                                    {publishedCards.length} published {publishedCards.length === 1 ? "version" : "versions"} · Front &amp; Back layouts
+                                    {designs.length} {designs.length === 1 ? "design" : "designs"} · Open any card to view &amp; restore its version history
                                 </p>
                             </div>
                         </div>
@@ -315,7 +347,7 @@ const IdCardDesigner = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {/* Create New ID Card Design Card */}
+                        {/* Create New Independent ID Card Design */}
                         <button
                             type="button"
                             onClick={handleCreateNew}
@@ -328,101 +360,89 @@ const IdCardDesigner = () => {
                                 New {currentFolderMeta?.title === "Staff" ? "Staff" : "Student"} ID Card
                             </div>
                             <div className="text-xs text-slate-500 dark:text-slate-400 text-center">
-                                Design front &amp; back with custom size &amp; fields
+                                Create an independent front &amp; back card design
                             </div>
                         </button>
 
-                        {/* Unpublished Draft Card */}
-                        {currentBucket?.draft && (
-                            <button
-                                type="button"
-                                onClick={handleOpenDraft}
-                                className="group text-left rounded-2xl border border-sky-300 dark:border-sky-500/40 overflow-hidden bg-white dark:bg-[#14161F] transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
-                                <div className="relative aspect-[16/11] w-full overflow-hidden">
-                                    <DualSideThumb
-                                        frontUrl={currentBucket.draft.front?.backgroundUrl}
-                                        frontOverlay={currentBucket.draft.front?.overlayUrl}
-                                        backUrl={currentBucket.draft.back?.backgroundUrl}
-                                        backOverlay={currentBucket.draft.back?.overlayUrl}
-                                        fallbackIcon="ph:note-pencil-duotone"
-                                    />
-
-                                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-600/90 text-white backdrop-blur-md inline-flex items-center gap-1">
-                                            <Icon icon="ph:note-pencil-bold" className="w-3 h-3" />
-                                            Draft
-                                        </span>
-                                    </div>
-
-                                    <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <span className="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-xs font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5 shadow-lg">
-                                            <Icon icon="ph:pencil-simple-bold" className="w-3.5 h-3.5 text-sky-600" />
-                                            Resume Draft
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="p-3">
-                                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                        Unpublished Draft
-                                    </div>
-                                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        <span className="truncate">
-                                            {currentBucket.draft.updatedAt
-                                                ? moment(currentBucket.draft.updatedAt).format("DD MMM YYYY, hh:mm A")
-                                                : "Saved recently"}
-                                        </span>
-                                        <span className="text-slate-400 shrink-0 tabular-nums">
-                                            {Number(currentBucket.draft.widthIn || 2.125).toFixed(2)}" × {Number(currentBucket.draft.heightIn || 3.375).toFixed(2)}"
-                                        </span>
-                                    </div>
-                                </div>
-                            </button>
-                        )}
-
-                        {/* Published Version Cards */}
-                        {publishedCards.map((item, idx) => {
-                            const versionNum = item.version || publishedCards.length - idx;
-                            const isLatestActive =
-                                idx === 0 &&
-                                Boolean(currentBucket?.template?.front?.backgroundUrl) &&
-                                (!currentBucket.template.version ||
-                                    Number(currentBucket.template.version) === Number(versionNum));
-                            const pubDate = item.publishedAt || item.updatedAt;
+                        {/* One Tile Per Independent ID Card Design (All versions nested inside) */}
+                        {designs.map((designItem) => {
+                            const isActive =
+                                Boolean(designItem.template) &&
+                                designItem.id === currentBucket?.activeDesignId;
+                            const previewSource = designItem.template || designItem.draft;
+                            const prevHistoryCount = Array.isArray(designItem.history)
+                                ? designItem.history.filter(
+                                      (h) =>
+                                          h &&
+                                          (!designItem.template ||
+                                              (designItem.template.version
+                                                  ? Number(h.version) !== Number(designItem.template.version)
+                                                  : h.publishedAt !== designItem.template.publishedAt))
+                                  ).length
+                                : 0;
+                            const versionCount = designItem.template ? 1 + prevHistoryCount : prevHistoryCount;
+                            const latestVerNum = designItem.template?.version || versionCount;
+                            const displayDate =
+                                designItem.template?.publishedAt ||
+                                designItem.draft?.updatedAt ||
+                                designItem.updatedAt;
 
                             return (
-                                <button
-                                    key={`${versionNum}-${pubDate || idx}`}
-                                    type="button"
-                                    onClick={() => handleOpenVersion(item, versionNum)}
-                                    className={`group text-left rounded-2xl border overflow-hidden bg-white dark:bg-[#14161F] transition-all hover:-translate-y-0.5 hover:shadow-md ${isLatestActive
+                                <div
+                                    key={designItem.id}
+                                    onClick={() => handleOpenDesign(designItem)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            handleOpenDesign(designItem);
+                                        }
+                                    }}
+                                    className={`group cursor-pointer text-left rounded-2xl border overflow-hidden bg-white dark:bg-[#14161F] transition-all hover:-translate-y-0.5 hover:shadow-md ${isActive
                                         ? "border-emerald-300 dark:border-emerald-500/40"
-                                        : "border-slate-200/80 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-500/40"
+                                        : designItem.draft && !designItem.template
+                                            ? "border-sky-300 dark:border-sky-500/40"
+                                            : "border-slate-200/80 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-500/40"
                                         }`}
                                 >
                                     <div className="relative aspect-[16/11] w-full overflow-hidden">
                                         <DualSideThumb
-                                            frontUrl={item.front?.backgroundUrl}
-                                            frontOverlay={item.front?.overlayUrl}
-                                            backUrl={item.back?.backgroundUrl}
-                                            backOverlay={item.back?.overlayUrl}
+                                            frontUrl={previewSource?.front?.backgroundUrl}
+                                            frontOverlay={previewSource?.front?.overlayUrl}
+                                            backUrl={previewSource?.back?.backgroundUrl}
+                                            backOverlay={previewSource?.back?.overlayUrl}
                                             fallbackIcon={currentFolderMeta?.icon}
                                         />
 
-                                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/75 text-white backdrop-blur-md">
-                                                v{versionNum}
-                                            </span>
-                                            {isLatestActive && (
-                                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-600/90 text-white backdrop-blur-md inline-flex items-center gap-1">
-                                                    <Icon icon="ph:check-circle-fill" className="w-3 h-3" />
+                                        <div className="absolute top-2.5 left-2.5 z-20 flex flex-wrap items-center gap-1.5">
+                                            {isActive && (
+                                                <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-emerald-500/75 text-white backdrop-blur-md border border-white/30 shadow-sm inline-flex items-center gap-1.5">
+                                                    <Icon icon="ph:check-circle-fill" className="w-3.5 h-3.5" />
                                                     Active
+                                                </span>
+                                            )}
+                                            {designItem.draft && (
+                                                <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-sky-500/75 text-white backdrop-blur-md border border-white/30 shadow-sm inline-flex items-center gap-1.5">
+                                                    <Icon icon="ph:note-pencil-bold" className="w-3.5 h-3.5" />
+                                                    Draft
                                                 </span>
                                             )}
                                         </div>
 
-                                        <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                        {!isActive && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleDeleteDesign(e, designItem)}
+                                                disabled={deletingId === designItem.id}
+                                                title="Delete non-active design"
+                                                className="absolute top-2.5 right-2.5 z-20 h-7 w-7 rounded-lg bg-white/85 dark:bg-slate-900/85 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200/70 dark:border-rose-500/30 backdrop-blur-md inline-flex items-center justify-center shadow-sm transition-colors disabled:opacity-50"
+                                            >
+                                                <Icon icon="ph:trash-bold" className="w-3.5 h-3.5" />
+                                            </button>
+                                        )}
+
+                                        <div className="absolute inset-0 z-10 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                             <span className="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-xs font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5 shadow-lg">
                                                 <Icon icon="ph:pencil-simple-bold" className="w-3.5 h-3.5 text-primary-600" />
                                                 Open Design
@@ -431,19 +451,33 @@ const IdCardDesigner = () => {
                                     </div>
 
                                     <div className="p-3">
-                                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                            Published Version v{versionNum}
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                                {designItem.name || "Untitled ID Card"}
+                                            </div>
+                                            {designItem.template && !isActive && (
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleActivateDesign(e, designItem.id)}
+                                                    disabled={activatingId === designItem.id}
+                                                    className="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 text-[10px] font-bold shrink-0 transition-colors"
+                                                >
+                                                    {activatingId === designItem.id ? "..." : "Mark as Active"}
+                                                </button>
+                                            )}
                                         </div>
                                         <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                                             <span className="truncate">
-                                                {pubDate ? moment(pubDate).format("DD MMM YYYY, hh:mm A") : "Published"}
+                                                {displayDate
+                                                    ? moment(displayDate).format("DD MMM YYYY, hh:mm A")
+                                                    : "Draft"}
                                             </span>
                                             <span className="text-slate-400 shrink-0 tabular-nums">
-                                                {Number(item.widthIn || 2.125).toFixed(2)}" × {Number(item.heightIn || 3.375).toFixed(2)}"
+                                                {Number(previewSource?.widthIn || 2.125).toFixed(2)}" × {Number(previewSource?.heightIn || 3.375).toFixed(2)}"
                                             </span>
                                         </div>
                                     </div>
-                                </button>
+                                </div>
                             );
                         })}
                     </div>

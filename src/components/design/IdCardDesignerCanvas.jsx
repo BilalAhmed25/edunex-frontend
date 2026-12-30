@@ -155,14 +155,40 @@ const buildNormalizedPayload = ({ pageSize, widthIn, heightIn, front, back }) =>
 const IdCardDesignerCanvas = ({
     folderType = "student", // "student" | "staff"
     onBack,
-    initialTemplate,
-    initialDraft = null,
-    selectedVersion = null,
-    onSaved,
-    onDraftSaved,
+    design = null, // { id, name, template, draft, history } | null (new independent card)
+    isActiveDesign = false,
+    defaultDesignName = "",
+    onBucketUpdated,
+    onDeleted,
 }) => {
     const isStaff = folderType === "staff";
     const folderLabel = isStaff ? "Staff" : "Students";
+
+    const filterPreviousVersions = (rawHistory, currentTpl) => {
+        if (!Array.isArray(rawHistory)) return [];
+        if (!currentTpl) return rawHistory;
+        return rawHistory.filter(
+            (h) =>
+                h &&
+                (currentTpl.version
+                    ? Number(h.version) !== Number(currentTpl.version)
+                    : h.publishedAt !== currentTpl.publishedAt)
+        );
+    };
+
+    const [designId, setDesignId] = useState(design?.id || null);
+    const [designName, setDesignName] = useState(
+        design?.name || defaultDesignName || `${isStaff ? "Staff" : "Student"} ID Card`
+    );
+    const [publishedTemplate, setPublishedTemplate] = useState(design?.template || null);
+    const [versionHistory, setVersionHistory] = useState(() =>
+        filterPreviousVersions(design?.history, design?.template)
+    );
+    const [isActive, setIsActive] = useState(Boolean(isActiveDesign));
+    const [activating, setActivating] = useState(false);
+    const [deletingVersionKey, setDeletingVersionKey] = useState(null);
+    const [restoredVersionNum, setRestoredVersionNum] = useState(null);
+    const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
 
     const [activeSide, setActiveSide] = useState("front"); // "front" | "back"
     const [pageSize, setPageSize] = useState("cr80");
@@ -186,8 +212,8 @@ const IdCardDesignerCanvas = ({
     const [discardingDraft, setDiscardingDraft] = useState(false);
     const [resetting, setResetting] = useState(false);
     const [showCenterGuide, setShowCenterGuide] = useState(false);
-    const [hasDraft, setHasDraft] = useState(Boolean(initialDraft));
-    const [lastDraftSavedAt, setLastDraftSavedAt] = useState(initialDraft?.updatedAt || null);
+    const [hasDraft, setHasDraft] = useState(Boolean(design?.draft));
+    const [lastDraftSavedAt, setLastDraftSavedAt] = useState(design?.draft?.updatedAt || null);
     const [activeDockPanel, setActiveDockPanel] = useState(null);
 
     const fileInputRef = useRef(null);
@@ -222,7 +248,7 @@ const IdCardDesignerCanvas = ({
         setZoomMode(next);
     };
 
-    const hydrateFromSource = (source, isDraftSource) => {
+    const hydrateFromSource = (source, isDraftSource, { markDirty = false } = {}) => {
         const initSize = source?.pageSize || "cr80";
         const initOrient = source?.orientation || "portrait";
         const defaultDims = getPresetDims(initSize, initOrient);
@@ -254,36 +280,97 @@ const IdCardDesignerCanvas = ({
         setActiveSide("front");
         const firstEnabled = fFields.find((f) => f.enabled);
         setSelectedKey(firstEnabled ? firstEnabled.key : fFields[0]?.key || "photo");
-        setHasDraft(Boolean(isDraftSource));
-        setLastDraftSavedAt(isDraftSource ? source?.updatedAt || null : null);
-
-        lastSavedSnapshotRef.current = JSON.stringify(
-            buildNormalizedPayload({
-                pageSize: initSize,
-                widthIn: initW,
-                heightIn: initH,
-                front: { backgroundUrl: fBg, overlayUrl: fOverlay, overlayBox: fOvBox, fields: fFields },
-                back: { backgroundUrl: bBg, overlayUrl: bOverlay, overlayBox: bOvBox, fields: bFields },
-            })
-        );
+        if (!markDirty) {
+            setHasDraft(Boolean(isDraftSource));
+            setLastDraftSavedAt(isDraftSource ? source?.updatedAt || null : null);
+            lastSavedSnapshotRef.current = JSON.stringify(
+                buildNormalizedPayload({
+                    pageSize: initSize,
+                    widthIn: initW,
+                    heightIn: initH,
+                    front: { backgroundUrl: fBg, overlayUrl: fOverlay, overlayBox: fOvBox, fields: fFields },
+                    back: { backgroundUrl: bBg, overlayUrl: bOverlay, overlayBox: bOvBox, fields: bFields },
+                })
+            );
+        }
         hasHydratedRef.current = true;
     };
 
     useEffect(() => {
-        if (!selectedVersion) {
-            if (!hasHydratedRef.current) {
-                const source = initialDraft || initialTemplate || null;
-                hydrateFromSource(source, Boolean(initialDraft));
-            }
-            return;
-        }
-        if (selectedVersion._isNew) {
-            hydrateFromSource(null, false);
-        } else {
-            hydrateFromSource(selectedVersion, Boolean(selectedVersion._isDraft));
-        }
+        const nextId = design?.id || null;
+        const nextName = design?.name || defaultDesignName || `${isStaff ? "Staff" : "Student"} ID Card`;
+        const nextTpl = design?.template || null;
+        const nextHist = filterPreviousVersions(design?.history, nextTpl);
+
+        setDesignId(nextId);
+        setDesignName(nextName);
+        setPublishedTemplate(nextTpl);
+        setVersionHistory(nextHist);
+        setIsActive(Boolean(isActiveDesign));
+        setRestoredVersionNum(null);
+        setHistoryDrawerOpen(false);
         setActiveDockPanel(null);
-    }, [selectedVersion, folderType]);
+
+        if (!design || design._isNew) {
+            hydrateFromSource(null, false);
+        } else if (design.draft) {
+            hydrateFromSource(design.draft, true);
+        } else {
+            hydrateFromSource(nextTpl, false);
+        }
+    }, [design, folderType]);
+
+    useEffect(() => {
+        setIsActive(Boolean(isActiveDesign));
+    }, [isActiveDesign]);
+
+    const handleMarkAsActive = async () => {
+        if (!designId || !publishedTemplate || activating) return;
+        try {
+            setActivating(true);
+            const res = await put(`/design/id-cards/templates/${folderType}/activate`, { designId });
+            const data = res?.data || res || {};
+            setIsActive(true);
+            if (data.bucket) onBucketUpdated?.(data.bucket);
+            toast.success(data.message || `"${designName}" is now Active!`);
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to mark design as active");
+        } finally {
+            setActivating(false);
+        }
+    };
+
+    const handleRestoreVersion = (versionItem, versionNum) => {
+        hydrateFromSource(versionItem, hasDraft, { markDirty: true });
+        setRestoredVersionNum(versionNum);
+        setHistoryDrawerOpen(false);
+        toast.info(`Restored v${versionNum} onto canvas. Click "Publish Design" to publish it.`);
+    };
+
+    const handleDeleteVersion = async (e, ver, verNum) => {
+        e.stopPropagation();
+        if (!designId || deletingVersionKey) return;
+        if (!window.confirm(`Permanently delete version v${verNum}?`)) return;
+        const key = `${verNum}-${ver.publishedAt || ""}`;
+        try {
+            setDeletingVersionKey(key);
+            const res = await put(`/design/id-cards/templates/${folderType}/versions/delete`, {
+                designId,
+                version: ver.version ?? verNum,
+                publishedAt: ver.publishedAt,
+            });
+            const data = res?.data || res || {};
+            const nextHist = filterPreviousVersions(data.history, publishedTemplate);
+            setVersionHistory(nextHist);
+            if (restoredVersionNum === verNum) setRestoredVersionNum(null);
+            if (data.bucket) onBucketUpdated?.(data.bucket);
+            toast.success(`Deleted version v${verNum}`);
+        } catch (err) {
+            toast.error(err?.response?.data || "Failed to delete version");
+        } finally {
+            setDeletingVersionKey(null);
+        }
+    };
 
     // When switching side, ensure selectedKey points to an enabled field on that side
     const handleSideSwitch = (nextSide) => {
@@ -654,9 +741,14 @@ const IdCardDesignerCanvas = ({
         try {
             setSavingDraft(true);
             const res = await put(`/design/id-cards/templates/${folderType}/draft`, {
+                designId,
+                name: designName.trim() || `${isStaff ? "Staff" : "Student"} ID Card`,
                 draft: payloadToSave,
             });
-            const savedDraft = res?.data?.draft || res?.draft || null;
+            const data = res?.data || res || {};
+            const savedDraft = data.draft || null;
+            if (data.designId) setDesignId(data.designId);
+            if (data.bucket) onBucketUpdated?.(data.bucket);
             if (savedDraft) {
                 const nextFrontBg = savedDraft.front?.backgroundUrl || null;
                 const nextBackBg = savedDraft.back?.backgroundUrl || null;
@@ -677,7 +769,6 @@ const IdCardDesignerCanvas = ({
                         back: { backgroundUrl: nextBackBg, overlayUrl: nextBackOv, overlayBox: backOverlayBox, fields: backFields },
                     })
                 );
-                onDraftSaved?.(savedDraft);
             } else {
                 lastSavedSnapshotRef.current = snapshotAtSave;
             }
@@ -703,10 +794,20 @@ const IdCardDesignerCanvas = ({
     const handleDiscardDraft = async () => {
         try {
             setDiscardingDraft(true);
-            await put(`/design/id-cards/templates/${folderType}/draft`, { draft: null });
+            const res = await put(`/design/id-cards/templates/${folderType}/draft`, {
+                designId,
+                draft: null,
+            });
+            const data = res?.data || res || {};
+            if (data.bucket) onBucketUpdated?.(data.bucket);
             toast.success("Draft discarded");
-            onDraftSaved?.(null);
-            hydrateFromSource(initialTemplate || null, false);
+            setRestoredVersionNum(null);
+            if (!publishedTemplate) {
+                // Draft-only card removed -> return to folder
+                onBack?.();
+            } else {
+                hydrateFromSource(publishedTemplate, false);
+            }
         } catch (err) {
             toast.error(err?.response?.data || err?.message || "Failed to discard draft");
         } finally {
@@ -723,11 +824,22 @@ const IdCardDesignerCanvas = ({
         try {
             setSaving(true);
             const res = await put(`/design/id-cards/templates/${folderType}`, {
+                designId,
+                name: designName.trim() || `${isStaff ? "Staff" : "Student"} ID Card`,
                 template: currentPayload,
             });
-            const saved = res?.data?.template || res?.template || null;
-            const nextHistory = res?.data?.history || res?.history || null;
-            toast.success(res?.data?.message || res?.message || "ID card design published!");
+            const data = res?.data || res || {};
+            const saved = data.template || null;
+            const savedDesign = data.design || null;
+            const nextHistory = filterPreviousVersions(data.history, saved);
+            toast.success(data.message || "ID card design published!");
+            if (savedDesign?.id) {
+                setDesignId(savedDesign.id);
+                if (data.bucket?.activeDesignId) {
+                    setIsActive(data.bucket.activeDesignId === savedDesign.id);
+                }
+            }
+            if (savedDesign?.name) setDesignName(savedDesign.name);
             if (saved) {
                 const nextFrontBg = saved.front?.backgroundUrl || null;
                 const nextBackBg = saved.back?.backgroundUrl || null;
@@ -737,8 +849,11 @@ const IdCardDesignerCanvas = ({
                 setBackBg(nextBackBg);
                 setFrontOverlay(nextFrontOv);
                 setBackOverlay(nextBackOv);
+                setPublishedTemplate(saved);
+                setVersionHistory(nextHistory);
                 setHasDraft(false);
                 setLastDraftSavedAt(null);
+                setRestoredVersionNum(null);
                 lastSavedSnapshotRef.current = JSON.stringify(
                     buildNormalizedPayload({
                         pageSize: saved.pageSize || pageSize,
@@ -749,7 +864,7 @@ const IdCardDesignerCanvas = ({
                     })
                 );
             }
-            onSaved?.(saved, nextHistory);
+            if (data.bucket) onBucketUpdated?.(data.bucket);
         } catch (err) {
             toast.error(err?.response?.data || err?.message || "Failed to publish ID card design");
         } finally {
@@ -757,16 +872,24 @@ const IdCardDesignerCanvas = ({
         }
     };
 
-    const handleClearDesign = async () => {
+    const handleDeleteDesign = async () => {
+        if (!designId) {
+            onBack?.();
+            return;
+        }
         try {
             setResetting(true);
-            const res = await put(`/design/id-cards/templates/${folderType}`, { template: null });
-            const nextHistory = res?.data?.history || res?.history || null;
-            toast.success(`${folderLabel} ID card design cleared.`);
-            hydrateFromSource(null, false);
-            onSaved?.(null, nextHistory);
+            const res = await put(`/design/id-cards/templates/${folderType}`, {
+                designId,
+                deleteDesign: true,
+                template: null,
+            });
+            const data = res?.data || res || {};
+            toast.success(`"${designName}" deleted.`);
+            if (data.bucket) onBucketUpdated?.(data.bucket);
+            onDeleted?.(data.bucket);
         } catch (err) {
-            toast.error("Failed to clear ID card design");
+            toast.error("Failed to delete ID card design");
         } finally {
             setResetting(false);
         }
@@ -816,17 +939,21 @@ const IdCardDesignerCanvas = ({
                         </button>
                     )}
 
-                    {/* Folder Pill */}
-                    <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-primary-50 text-primary-700 border-primary-200 dark:bg-primary-500/15 dark:text-primary-300 dark:border-primary-500/30 whitespace-nowrap">
-                        <Icon icon={isStaff ? "ph:chalkboard-teacher-duotone" : "ph:student-duotone"} className="w-4 h-4" />
-                        <span>{folderLabel}</span>
-                    </span>
+                    {/* Editable Card Design Name */}
+                    <input
+                        type="text"
+                        value={designName}
+                        onChange={(e) => setDesignName(e.target.value)}
+                        placeholder={`${isStaff ? "Staff" : "Student"} ID Card Name`}
+                        title="Rename this ID card design"
+                        className="h-9 w-40 sm:w-48 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary-500"
+                    />
 
                     {/* Front / Back Switcher */}
                     <div className="inline-flex h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] p-0.5">
                         {[
-                            { id: "front", label: "Front", hasBg: Boolean(frontBg) },
-                            { id: "back", label: "Back", hasBg: Boolean(backBg) },
+                            { id: "front", label: "Front", hasBg: Boolean(frontBg || frontOverlay) },
+                            { id: "back", label: "Back", hasBg: Boolean(backBg || backOverlay) },
                         ].map((side) => (
                             <button
                                 key={side.id}
@@ -852,39 +979,64 @@ const IdCardDesignerCanvas = ({
                         ))}
                     </div>
 
-                    {selectedVersion?._openedVersionNum && (
+                    {restoredVersionNum && (
                         <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30 whitespace-nowrap">
                             <Icon icon="ph:clock-counter-clockwise-duotone" className="w-4 h-4" />
-                            Viewing v{selectedVersion._openedVersionNum}
+                            Restored v{restoredVersionNum}
                         </span>
                     )}
+
+                    {/* Active Badge or Mark as Active Button */}
+                    {publishedTemplate && (
+                        isActive ? (
+                            <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 whitespace-nowrap">
+                                <Icon icon="ph:check-circle-fill" className="w-4 h-4 shrink-0" />
+                                <span>Active · v{publishedTemplate.version || 1}</span>
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleMarkAsActive}
+                                disabled={activating || saving}
+                                className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/40 whitespace-nowrap transition-colors"
+                            >
+                                <Icon icon="ph:check-circle-bold" className="w-4 h-4 shrink-0" />
+                                <span>{activating ? "Activating..." : "Mark as Active"}</span>
+                            </button>
+                        )
+                    )}
+
+                    {/* Clickable Previous Version History Toggle */}
+                    {versionHistory.length > 0 ? (
+                        <button
+                            type="button"
+                            onClick={() => setHistoryDrawerOpen((v) => !v)}
+                            title="View & Restore Previous Versions"
+                            className={`h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-colors ${historyDrawerOpen
+                                ? "bg-primary-600 text-white border-primary-600 shadow-sm"
+                                : "bg-white dark:bg-[#14161F] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                }`}
+                        >
+                            <Icon icon="ph:clock-counter-clockwise-bold" className="w-4 h-4 shrink-0" />
+                            <span>History ({versionHistory.length})</span>
+                            <Icon
+                                icon={historyDrawerOpen ? "ph:caret-up-bold" : "ph:caret-down-bold"}
+                                className="w-3 h-3 shrink-0"
+                            />
+                        </button>
+                    ) : !publishedTemplate ? (
+                        <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 whitespace-nowrap">
+                            <Icon icon="ph:warning-circle-duotone" className="w-4 h-4 shrink-0" />
+                            <span>Unpublished</span>
+                        </span>
+                    ) : null}
+
                     {hasDraft && (
                         <span className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 whitespace-nowrap">
                             <Icon icon="ph:note-pencil-duotone" className="w-4 h-4" />
                             Draft
                         </span>
                     )}
-                    <span
-                        className={`h-9 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${initialTemplate?.front?.backgroundUrl
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-                            : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
-                            }`}
-                    >
-                        <Icon
-                            icon={initialTemplate?.front?.backgroundUrl ? "ph:check-circle-fill" : "ph:warning-circle-duotone"}
-                            className="w-4 h-4 shrink-0"
-                        />
-                        {initialTemplate?.front?.backgroundUrl ? (
-                            <span>
-                                Published{initialTemplate.version ? ` v${initialTemplate.version}` : ""}
-                                {(initialTemplate.publishedAt || initialTemplate.updatedAt)
-                                    ? ` · ${moment(initialTemplate.publishedAt || initialTemplate.updatedAt).format("DD MMM YYYY, hh:mm A")}`
-                                    : ""}
-                            </span>
-                        ) : (
-                            "No Published Design"
-                        )}
-                    </span>
 
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                         {savingDraft ? (
@@ -906,7 +1058,7 @@ const IdCardDesignerCanvas = ({
                                     {" · "}Not published yet
                                 </span>
                             </>
-                        ) : initialTemplate?.front?.backgroundUrl ? (
+                        ) : publishedTemplate ? (
                             <>
                                 <Icon icon="ph:check-circle-duotone" className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 <span>All changes published</span>
@@ -1214,6 +1366,222 @@ const IdCardDesignerCanvas = ({
                     </div>
                 </div>
 
+                {/* Floating Glassmorphism Version History Drawer (Previous Versions with Live Mini Field Previews) */}
+                {historyDrawerOpen && versionHistory.length > 0 && (
+                    <div className="absolute top-3 right-3 bottom-20 z-30 w-72 sm:w-80 max-w-[calc(100%-24px)] rounded-2xl bg-white/90 dark:bg-[#14161F]/90 backdrop-blur-2xl border border-white/70 dark:border-slate-700/70 shadow-[0_20px_50px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200/70 dark:border-slate-700/70">
+                            <div className="flex items-center gap-2">
+                                <Icon icon="ph:clock-counter-clockwise-duotone" className="w-4 h-4 text-primary-500" />
+                                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                                    Previous Versions ({versionHistory.length})
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setHistoryDrawerOpen(false)}
+                                className="h-7 w-7 rounded-lg inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                                <Icon icon="ph:x-bold" className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
+                        {restoredVersionNum && publishedTemplate && (
+                            <div className="px-3 pt-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        hydrateFromSource(publishedTemplate, false);
+                                        setRestoredVersionNum(null);
+                                        setHistoryDrawerOpen(false);
+                                        toast.info(`Returned to current published v${publishedTemplate.version || 1}`);
+                                    }}
+                                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 inline-flex items-center justify-center gap-1.5"
+                                >
+                                    <Icon icon="ph:arrow-u-up-left-bold" className="w-3.5 h-3.5" />
+                                    <span>Back to Current (v{publishedTemplate.version || 1})</span>
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
+                            {versionHistory.map((ver, idx) => {
+                                const verNum = ver.version || versionHistory.length - idx;
+                                const isRestored = restoredVersionNum === verNum;
+                                const pubDate = ver.publishedAt || ver.updatedAt;
+                                const vW = Math.round(Math.max(1, Math.min(12, Number(ver.widthIn) || 2.125)) * ID_CARD_DPI);
+                                const vH = Math.round(Math.max(1, Math.min(12, Number(ver.heightIn) || 3.375)) * ID_CARD_DPI);
+                                const thumbScale = Math.min(115 / vW, 108 / vH);
+
+                                const verKey = `${verNum}-${pubDate || ""}`;
+
+                                return (
+                                    <div
+                                        key={`${verNum}-${pubDate || idx}`}
+                                        onClick={() => handleRestoreVersion(ver, verNum)}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                handleRestoreVersion(ver, verNum);
+                                            }
+                                        }}
+                                        className={`group cursor-pointer w-full text-left rounded-xl border p-2.5 transition-all bg-white/80 dark:bg-slate-900/70 hover:border-primary-400 dark:hover:border-primary-500/60 hover:shadow-sm ${isRestored
+                                            ? "border-violet-400 ring-1 ring-violet-400/30"
+                                            : "border-slate-200/80 dark:border-slate-700/80"
+                                            }`}
+                                    >
+                                        <div className="grid grid-cols-2 gap-1.5 h-28 mb-2">
+                                            {[
+                                                { label: "Front", side: ver.front, sideKey: "front" },
+                                                { label: "Back", side: ver.back, sideKey: "back" },
+                                            ].map((s) => {
+                                                const ovBox = normalizeOverlayBox(s.side?.overlayBox);
+                                                const sideFields = mergeSideFields(folderType, s.sideKey, s.side?.fields);
+                                                return (
+                                                    <div
+                                                        key={s.label}
+                                                        className="relative rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center"
+                                                    >
+                                                        {s.side?.backgroundUrl || s.side?.overlayUrl ? (
+                                                            <div
+                                                                style={{
+                                                                    width: Math.round(vW * thumbScale),
+                                                                    height: Math.round(vH * thumbScale),
+                                                                    position: "relative",
+                                                                    overflow: "hidden",
+                                                                }}
+                                                            >
+                                                                <div
+                                                                    className="relative bg-white overflow-hidden"
+                                                                    style={{
+                                                                        width: vW,
+                                                                        height: vH,
+                                                                        transform: `scale(${thumbScale})`,
+                                                                        transformOrigin: "top left",
+                                                                    }}
+                                                                >
+                                                                    {s.side.backgroundUrl && (
+                                                                        <img
+                                                                            src={s.side.backgroundUrl}
+                                                                            alt={s.label}
+                                                                            className="absolute inset-0 w-full h-full object-fill z-0"
+                                                                        />
+                                                                    )}
+                                                                    {s.side.overlayUrl && (
+                                                                        <img
+                                                                            src={s.side.overlayUrl}
+                                                                            alt={`${s.label} overlay`}
+                                                                            style={{
+                                                                                position: "absolute",
+                                                                                left: `${ovBox.x - ovBox.width / 2}%`,
+                                                                                top: `${ovBox.y - ovBox.height / 2}%`,
+                                                                                width: `${ovBox.width}%`,
+                                                                                height: `${ovBox.height}%`,
+                                                                            }}
+                                                                            className="object-fill z-[12]"
+                                                                        />
+                                                                    )}
+                                                                    {sideFields
+                                                                        .filter((f) => f.enabled)
+                                                                        .map((f) => {
+                                                                            const isBehind = f.key === "photo" && f.photoBehindOverlay !== false;
+                                                                            const pW = Number(f.photoWidth ?? f.photoSize ?? 92);
+                                                                            const pH = Number(f.photoHeight ?? f.photoSize ?? 92);
+                                                                            return (
+                                                                                <div
+                                                                                    key={f.key}
+                                                                                    style={{
+                                                                                        position: "absolute",
+                                                                                        left: `${f.x}%`,
+                                                                                        top: `${f.y}%`,
+                                                                                        width: f.key !== "photo" && f.key !== "qrCode" && Number(f.maxWidth) > 0 ? `${f.maxWidth}%` : undefined,
+                                                                                        transform: getTransformForAlign(f.align),
+                                                                                        zIndex: isBehind ? 5 : 20,
+                                                                                    }}
+                                                                                >
+                                                                                    {f.key === "qrCode" ? (
+                                                                                        <div
+                                                                                            className="bg-slate-800/80 rounded-sm"
+                                                                                            style={{ width: Number(f.qrSize || 72), height: Number(f.qrSize || 72) }}
+                                                                                        />
+                                                                                    ) : f.key === "photo" ? (
+                                                                                        <div
+                                                                                            className={`bg-slate-300/90 ${getPhotoRadiusClass(f.photoShape)}`}
+                                                                                            style={{ width: pW, height: pH }}
+                                                                                        />
+                                                                                    ) : (
+                                                                                        <div
+                                                                                            className={Number(f.maxWidth) > 0 ? "w-full whitespace-normal break-words" : "whitespace-nowrap"}
+                                                                                            style={{
+                                                                                                fontSize: `${f.fontSize}px`,
+                                                                                                color: f.color,
+                                                                                                fontWeight: f.fontWeight,
+                                                                                                fontFamily: f.fontFamily,
+                                                                                                textAlign: f.align,
+                                                                                                textTransform: f.uppercase ? "uppercase" : "none",
+                                                                                                fontStyle: f.italic ? "italic" : "normal",
+                                                                                                lineHeight: 1.2,
+                                                                                            }}
+                                                                                        >
+                                                                                            {f.sample}
+                                                                                        </div>
+                                                                                    )}
+                                                                                </div>
+                                                                            );
+                                                                        })}
+                                                                </div>
+                                                            </div>
+                                                        ) : (
+                                                            <span className="text-[9px] text-slate-400">No {s.label}</span>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">
+                                                    v{verNum}
+                                                </span>
+                                                {isRestored && (
+                                                    <span className="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">
+                                                        Loaded
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
+                                                    <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3 h-3" />
+                                                    Restore
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleDeleteVersion(e, ver, verNum)}
+                                                    disabled={deletingVersionKey === verKey}
+                                                    title={`Delete version v${verNum}`}
+                                                    className="h-6 w-6 rounded-md inline-flex items-center justify-center text-rose-500 hover:bg-rose-500/15 hover:text-rose-600 disabled:opacity-40 transition-colors"
+                                                >
+                                                    <Icon icon="ph:trash-bold" className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                                            <span className="truncate">
+                                                {pubDate ? moment(pubDate).format("DD MMM YYYY, hh:mm A") : "Published"}
+                                            </span>
+                                            <span className="shrink-0 tabular-nums">
+                                                {Number(ver.widthIn || 2.125).toFixed(2)}" × {Number(ver.heightIn || 3.375).toFixed(2)}"
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 {/* Reusable Floating Glassmorphism Canvas Toolbar */}
                 <CanvasDesignerToolbar
                     activePanel={activeDockPanel}
@@ -1244,10 +1612,10 @@ const IdCardDesignerCanvas = ({
                     onUpdateField={updateField}
                     fontFamilies={FONT_FAMILIES}
                     quickColors={QUICK_COLORS}
-                    canClear={Boolean(initialTemplate?.front?.backgroundUrl || initialTemplate?.front?.overlayUrl)}
+                    canClear={Boolean(designId) && !isActive}
                     clearing={resetting}
                     disabled={saving}
-                    onClearDesign={handleClearDesign}
+                    onClearDesign={handleDeleteDesign}
                     extraItems={[
                         { id: "div-overlay", type: "divider" },
                         {

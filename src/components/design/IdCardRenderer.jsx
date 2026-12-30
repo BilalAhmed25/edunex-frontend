@@ -141,32 +141,48 @@ const IdCardRenderer = React.forwardRef(
                     {/* Layer 1: Base Background */}
                     {sideData.backgroundUrl && (
                         <img
+                            data-idcard-bg="true"
                             src={sideData.backgroundUrl}
                             alt={`ID Card ${side}`}
                             crossOrigin="anonymous"
                             draggable={false}
-                            className="absolute inset-0 w-full h-full object-fill pointer-events-none z-0"
+                            style={{
+                                position: "absolute",
+                                top: 0,
+                                left: 0,
+                                width: "100%",
+                                height: "100%",
+                                display: "block",
+                                zIndex: 0,
+                            }}
+                            className="pointer-events-none"
                         />
                     )}
 
                     {/* Layer 3: Foreground Overlay (Transparent PNG above behind-overlay photo, below text/QR) */}
                     {sideData.overlayUrl && (() => {
                         const ovBox = sideData.overlayBox || { x: 50, y: 50, width: 100, height: 100 };
+                        const ovW = Number(ovBox.width ?? 100);
+                        const ovH = Number(ovBox.height ?? 100);
+                        const ovLeft = Number(ovBox.x ?? 50) - ovW / 2;
+                        const ovTop = Number(ovBox.y ?? 50) - ovH / 2;
                         return (
                             <img
+                                data-idcard-overlay="true"
                                 src={sideData.overlayUrl}
                                 alt={`ID Card ${side} Overlay`}
                                 crossOrigin="anonymous"
                                 draggable={false}
                                 style={{
                                     position: "absolute",
-                                    left: `${ovBox.x ?? 50}%`,
-                                    top: `${ovBox.y ?? 50}%`,
-                                    width: `${ovBox.width ?? 100}%`,
-                                    height: `${ovBox.height ?? 100}%`,
-                                    transform: "translate(-50%, -50%)",
+                                    left: `${ovLeft}%`,
+                                    top: `${ovTop}%`,
+                                    width: `${ovW}%`,
+                                    height: `${ovH}%`,
+                                    display: "block",
+                                    zIndex: 12,
                                 }}
-                                className="object-fill pointer-events-none z-[12]"
+                                className="pointer-events-none"
                             />
                         );
                     })()}
@@ -195,7 +211,7 @@ const IdCardRenderer = React.forwardRef(
                                     }}
                                 >
                                     {f.key === "qrCode" ? (
-                                        <div className="p-0.5">
+                                        <div data-idcard-qr="true" className="p-0.5">
                                             <QRCodeSVG
                                                 value={val || "EDUNEX-ID"}
                                                 size={Number(f.qrSize || 72)}
@@ -206,21 +222,22 @@ const IdCardRenderer = React.forwardRef(
                                         </div>
                                     ) : f.key === "photo" ? (
                                         <div
+                                            data-idcard-photo="true"
+                                            data-behind-overlay={isBehindPhoto ? "true" : "false"}
+                                            data-photo-shape={f.photoShape || "circle"}
+                                            data-photo-src={member?.photo || ""}
                                             className={`flex items-center justify-center bg-transparent overflow-hidden ${showBorder ? "border-2" : "border-0"} ${getPhotoRadiusClass(f.photoShape)}`}
                                             style={{
                                                 width: photoW,
                                                 height: photoH,
                                                 borderColor: showBorder ? (f.color || "#4f46e5") : "transparent",
+                                                backgroundImage: member?.photo ? `url("${member.photo}")` : undefined,
+                                                backgroundSize: "cover",
+                                                backgroundPosition: "center",
+                                                backgroundRepeat: "no-repeat",
                                             }}
                                         >
-                                            {member?.photo ? (
-                                                <img
-                                                    src={member.photo}
-                                                    alt={member.fullName || "Photo"}
-                                                    crossOrigin="anonymous"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
+                                            {!member?.photo && (
                                                 <Icon
                                                     icon={isStaff ? "ph:user-tie-duotone" : "ph:user-duotone"}
                                                     className="w-1/2 h-1/2 text-slate-500"

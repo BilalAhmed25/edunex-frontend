@@ -22,8 +22,8 @@ const getTransformForAlign = (align) => {
 
 /**
  * Printable Extra Course Certificate of Completion
- * Renders the certificate's own preserved TemplateSnapshot if issued with a custom design,
- * otherwise falls back to the classic ornamental design.
+ * Always adapts the institute's current Active certificate design (school.CertificateTemplate),
+ * falling back to the classic ornamental design only if no active design exists.
  */
 const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
     if (!isOpen || !certificate) return null;
@@ -53,7 +53,7 @@ const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
         .filter(Boolean)
         .join("\n");
 
-    const snapshot = parseSnapshot(certificate.TemplateSnapshot);
+    const snapshot = parseSnapshot(school?.CertificateTemplate) || parseSnapshot(certificate.TemplateSnapshot);
     const hasCustomDesign = Boolean(snapshot && snapshot.backgroundUrl && Array.isArray(snapshot.fields));
 
     const resolveFieldText = (key) => {
