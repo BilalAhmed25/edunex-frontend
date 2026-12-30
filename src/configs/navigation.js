@@ -92,6 +92,12 @@ export const masterNavigation = [
         childicon: "ph:arrow-circle-up-right",
         id: "2.2.3",
       },
+      {
+        childtitle: "ID Cards",
+        childlink: "users/id-cards",
+        childicon: "ph:identification-badge",
+        id: "2.2.4",
+      },
     ],
   },
   {

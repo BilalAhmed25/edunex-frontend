@@ -28,6 +28,7 @@ const CourseCertificates = lazy(() => import("./pages/saas/courses/CourseCertifi
 const Staff = lazy(() => import("./pages/saas/users/Staff"));
 const Students = lazy(() => import("./pages/saas/users/Students"));
 const Promotions = lazy(() => import("./pages/saas/users/Promotions"));
+const IdCards = lazy(() => import("./pages/saas/users/IdCards"));
 
 // ── Attendance ─────────────────────────────────────────────────────────────
 const StudentAttendance = lazy(() => import("./pages/saas/attendance/StudentAttendance"));
@@ -157,6 +158,7 @@ function App() {
           <Route path="users/staff" element={<Staff />} />
           <Route path="users/students" element={<Students />} />
           <Route path="users/promotions" element={<Promotions />} />
+          <Route path="users/id-cards" element={<IdCards />} />
 
           {/* Attendance */}
           <Route path="attendance/student" element={<StudentAttendance />} />

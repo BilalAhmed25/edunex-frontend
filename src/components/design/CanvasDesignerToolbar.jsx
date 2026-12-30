@@ -55,6 +55,8 @@ const CanvasDesignerToolbar = ({
     const showUpload = Boolean(onUploadBackground);
     const showFields = fields.length > 0;
     const isQrField = selectedField?.key === "qrCode";
+    const isPhotoField = selectedField?.key === "photo";
+    const isVisualField = isQrField || isPhotoField;
 
     const items = [
         ...(showPage
@@ -115,19 +117,27 @@ const CanvasDesignerToolbar = ({
                 {
                     id: "typography",
                     panel: "typography",
-                    icon: isQrField ? "ph:qr-code-duotone" : "ph:text-aa-duotone",
-                    title: isQrField ? "QR Code Size" : "Typography & Font Size",
+                    icon: isQrField
+                        ? "ph:qr-code-duotone"
+                        : isPhotoField
+                            ? "ph:user-circle-duotone"
+                            : "ph:text-aa-duotone",
+                    title: isQrField
+                        ? "QR Code Size"
+                        : isPhotoField
+                            ? "Photo Size & Shape"
+                            : "Typography & Font Size",
                 },
                 {
                     id: "color",
                     panel: "color",
                     icon: "ph:palette-duotone",
-                    title: "Color",
+                    title: isPhotoField ? "Border Color" : "Color",
                     colorDot: selectedField?.color,
                 },
             ]
             : []),
-        ...(selectedField && !isQrField
+        ...(selectedField && !isVisualField
             ? [
                 { id: "div-text", type: "divider" },
                 {
@@ -463,7 +473,7 @@ const CanvasDesignerToolbar = ({
             return (
                 <>
                     <div className="pb-2 border-b border-slate-200/70 dark:border-slate-700/70 text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {selectedField.label} — {isQrField ? "QR Size" : "Typography"}
+                        {selectedField.label} — {isQrField ? "QR Size" : isPhotoField ? "Photo Size & Shape" : "Typography"}
                     </div>
                     {isQrField ? (
                         <div>
@@ -473,7 +483,7 @@ const CanvasDesignerToolbar = ({
                             </div>
                             <input
                                 type="range"
-                                min="48"
+                                min="40"
                                 max="180"
                                 value={selectedField.qrSize || 96}
                                 onChange={(e) =>
@@ -481,6 +491,133 @@ const CanvasDesignerToolbar = ({
                                 }
                                 className="w-full accent-primary-600"
                             />
+                        </div>
+                    ) : isPhotoField ? (
+                        <div className="space-y-2.5">
+                            <div>
+                                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                                    <span>Width</span>
+                                    <span className="text-slate-800 dark:text-slate-200">
+                                        {selectedField.photoWidth ?? selectedField.photoSize ?? 92} px
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="range"
+                                        min="32"
+                                        max="320"
+                                        value={selectedField.photoWidth ?? selectedField.photoSize ?? 92}
+                                        onChange={(e) => {
+                                            const v = Number(e.target.value);
+                                            onUpdateField?.(selectedField.key, { photoWidth: v, photoSize: v });
+                                        }}
+                                        className="flex-1 accent-primary-600"
+                                    />
+                                    <input
+                                        type="number"
+                                        min="24"
+                                        max="400"
+                                        value={selectedField.photoWidth ?? selectedField.photoSize ?? 92}
+                                        onChange={(e) => {
+                                            const v = Math.max(24, Math.min(400, Number(e.target.value) || 92));
+                                            onUpdateField?.(selectedField.key, { photoWidth: v, photoSize: v });
+                                        }}
+                                        className="w-16 px-2 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 text-xs text-center"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                                    <span>Height</span>
+                                    <span className="text-slate-800 dark:text-slate-200">
+                                        {selectedField.photoHeight ?? selectedField.photoSize ?? 92} px
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="range"
+                                        min="32"
+                                        max="360"
+                                        value={selectedField.photoHeight ?? selectedField.photoSize ?? 92}
+                                        onChange={(e) =>
+                                            onUpdateField?.(selectedField.key, { photoHeight: Number(e.target.value) })
+                                        }
+                                        className="flex-1 accent-primary-600"
+                                    />
+                                    <input
+                                        type="number"
+                                        min="24"
+                                        max="450"
+                                        value={selectedField.photoHeight ?? selectedField.photoSize ?? 92}
+                                        onChange={(e) =>
+                                            onUpdateField?.(selectedField.key, {
+                                                photoHeight: Math.max(24, Math.min(450, Number(e.target.value) || 92)),
+                                            })
+                                        }
+                                        className="w-16 px-2 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 text-xs text-center"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                                    Photo Shape
+                                </label>
+                                <div className="grid grid-cols-3 rounded-xl border border-slate-200/80 dark:border-slate-700 overflow-hidden bg-slate-100/70 dark:bg-slate-900/70 p-0.5">
+                                    {[
+                                        { id: "circle", label: "Circle" },
+                                        { id: "rounded", label: "Rounded" },
+                                        { id: "square", label: "Square" },
+                                    ].map((sh) => (
+                                        <button
+                                            key={sh.id}
+                                            type="button"
+                                            onClick={() => onUpdateField?.(selectedField.key, { photoShape: sh.id })}
+                                            className={`py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${(selectedField.photoShape || "circle") === sh.id
+                                                ? "bg-primary-600 text-white shadow-sm"
+                                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+                                                }`}
+                                        >
+                                            {sh.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 pt-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        onUpdateField?.(selectedField.key, {
+                                            photoBorder: selectedField.photoBorder === false ? true : false,
+                                        })
+                                    }
+                                    className={`py-1.5 px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${selectedField.photoBorder !== false
+                                        ? "bg-primary-500/15 border-primary-300 dark:border-primary-500/40 text-primary-700 dark:text-primary-300"
+                                        : "bg-slate-100/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-500"
+                                        }`}
+                                >
+                                    <Icon icon="ph:square-bold" className="w-3.5 h-3.5" />
+                                    <span>Border: {selectedField.photoBorder !== false ? "On" : "Off"}</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        onUpdateField?.(selectedField.key, {
+                                            photoBehindOverlay: selectedField.photoBehindOverlay === false ? true : false,
+                                        })
+                                    }
+                                    className={`py-1.5 px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${selectedField.photoBehindOverlay !== false
+                                        ? "bg-primary-500/15 border-primary-300 dark:border-primary-500/40 text-primary-700 dark:text-primary-300"
+                                        : "bg-slate-100/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-500"
+                                        }`}
+                                >
+                                    <Icon icon="ph:stack-duotone" className="w-3.5 h-3.5" />
+                                    <span>{selectedField.photoBehindOverlay !== false ? "Behind Overlay" : "Above Overlay"}</span>
+                                </button>
+                            </div>
                         </div>
                     ) : (
                         <>
@@ -508,6 +645,50 @@ const CanvasDesignerToolbar = ({
                                         onChange={(e) =>
                                             onUpdateField?.(selectedField.key, {
                                                 fontSize: Math.max(8, Math.min(120, Number(e.target.value) || 14)),
+                                            })
+                                        }
+                                        className="w-16 px-2 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 text-xs text-center"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                                    <span>Text Box Width (Wrap)</span>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="text-slate-800 dark:text-slate-200">
+                                            {Number(selectedField.maxWidth) > 0 ? `${selectedField.maxWidth}%` : "Auto (1 line)"}
+                                        </span>
+                                        {Number(selectedField.maxWidth) > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => onUpdateField?.(selectedField.key, { maxWidth: 0 })}
+                                                className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:text-primary-600"
+                                            >
+                                                Auto
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="1"
+                                        value={Number(selectedField.maxWidth) || 0}
+                                        onChange={(e) =>
+                                            onUpdateField?.(selectedField.key, { maxWidth: Number(e.target.value) })
+                                        }
+                                        className="flex-1 accent-primary-600"
+                                    />
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={Number(selectedField.maxWidth) || 0}
+                                        onChange={(e) =>
+                                            onUpdateField?.(selectedField.key, {
+                                                maxWidth: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                                             })
                                         }
                                         className="w-16 px-2 py-1 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 text-xs text-center"
@@ -559,7 +740,7 @@ const CanvasDesignerToolbar = ({
             return (
                 <>
                     <div className="pb-2 border-b border-slate-200/70 dark:border-slate-700/70 text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {selectedField.label} — {isQrField ? "QR Color" : "Text Color"}
+                        {selectedField.label} — {isQrField ? "QR Color" : isPhotoField ? "Border Color" : "Text Color"}
                     </div>
                     <div className="flex items-center gap-2">
                         <input

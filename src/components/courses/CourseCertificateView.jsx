@@ -156,6 +156,7 @@ const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
                                         position: "absolute",
                                         left: `${f.x}%`,
                                         top: `${f.y}%`,
+                                        width: Number(f.maxWidth) > 0 ? `${f.maxWidth}%` : undefined,
                                         transform: getTransformForAlign(f.align),
                                         fontSize: `${f.fontSize}px`,
                                         color: f.color,
@@ -165,7 +166,8 @@ const CourseCertificateView = ({ isOpen, onClose, certificate, school }) => {
                                         textTransform: f.uppercase ? "uppercase" : "none",
                                         fontStyle: f.italic ? "italic" : "normal",
                                         lineHeight: 1.2,
-                                        whiteSpace: "nowrap",
+                                        whiteSpace: Number(f.maxWidth) > 0 ? "normal" : "nowrap",
+                                        wordBreak: Number(f.maxWidth) > 0 ? "break-word" : "normal",
                                     }}
                                 >
                                     {text}

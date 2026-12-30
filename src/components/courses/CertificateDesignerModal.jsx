@@ -467,6 +467,35 @@ const CertificateDesignerModal = ({
         setFields((prev) => prev.map((f) => (f.key === key ? { ...f, ...patch } : f)));
     };
 
+    // Keyboard arrow-key fine nudging for the selected field (0.25%, Shift = 1%)
+    useEffect(() => {
+        if (!active) return;
+        const handleKeyDown = (e) => {
+            if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) {
+                return;
+            }
+            if (!selectedField || !selectedField.enabled) return;
+            e.preventDefault();
+            const step = e.shiftKey ? 1 : 0.25;
+            const curX = Number(selectedField.x) || 0;
+            const curY = Number(selectedField.y) || 0;
+            let nextX = curX;
+            let nextY = curY;
+            if (e.key === "ArrowLeft") nextX = Math.max(0, Math.min(100, curX - step));
+            if (e.key === "ArrowRight") nextX = Math.max(0, Math.min(100, curX + step));
+            if (e.key === "ArrowUp") nextY = Math.max(0, Math.min(100, curY - step));
+            if (e.key === "ArrowDown") nextY = Math.max(0, Math.min(100, curY + step));
+            updateField(selectedField.key, {
+                x: Number(nextX.toFixed(2)),
+                y: Number(nextY.toFixed(2)),
+            });
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [active, selectedField]);
+
     const handleBackgroundUpload = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -870,6 +899,7 @@ const CertificateDesignerModal = ({
                                                         position: "absolute",
                                                         left: `${f.x}%`,
                                                         top: `${f.y}%`,
+                                                        width: f.key !== "qrCode" && Number(f.maxWidth) > 0 ? `${f.maxWidth}%` : undefined,
                                                         transform: getTransformForAlign(f.align),
                                                         cursor: "move",
                                                         touchAction: "none",
@@ -892,7 +922,7 @@ const CertificateDesignerModal = ({
                                                         </div>
                                                     ) : (
                                                         <div
-                                                            className="px-2 py-0.5 whitespace-nowrap"
+                                                            className={`px-2 py-0.5 ${Number(f.maxWidth) > 0 ? "w-full whitespace-normal break-words" : "whitespace-nowrap"}`}
                                                             style={{
                                                                 fontSize: `${f.fontSize}px`,
                                                                 color: f.color,
