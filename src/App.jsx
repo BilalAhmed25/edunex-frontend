@@ -17,6 +17,7 @@ const AcademicYears = lazy(() => import("./pages/saas/academic/AcademicYears"));
 const ClassesSections = lazy(() => import("./pages/saas/academic/ClassesSections"));
 const Subjects = lazy(() => import("./pages/saas/academic/Subjects"));
 const TimetableManager = lazy(() => import("./pages/saas/academic/TimetableManager"));
+const Marksheets = lazy(() => import("./pages/saas/academic/Marksheets"));
 
 // ── Extra Courses ──────────────────────────────────────────────────────────
 const ExtraCourses = lazy(() => import("./pages/saas/academic/ExtraCourses"));
@@ -63,6 +64,7 @@ const TeacherAssignments = lazy(() => import("./pages/saas/teacher/TeacherAssign
 const TeacherAssessments = lazy(() => import("./pages/saas/teacher/TeacherAssessments"));
 const TeacherGradebook = lazy(() => import("./pages/saas/teacher/TeacherGradebook"));
 const DailyDiary = lazy(() => import("./pages/saas/teacher/DailyDiary"));
+const TeacherExamMarks = lazy(() => import("./pages/saas/teacher/TeacherExamMarks"));
 
 // ── Student ────────────────────────────────────────────────────────────────
 const StudentSubjects = lazy(() => import("./pages/saas/student/StudentSubjects"));
@@ -146,6 +148,7 @@ function App() {
           <Route path="academic/timeslots" element={<Navigate to="/academic/timetable" replace />} />
           <Route path="academic/assignments" element={<Navigate to="/academic/timetable" replace />} />
           <Route path="academic/timetable" element={<TimetableManager />} />
+          <Route path="academic/marksheets" element={<Marksheets />} />
           <Route path="academic/courses" element={<Navigate to="/courses/manage" replace />} />
 
           {/* Extra Courses */}
@@ -197,6 +200,7 @@ function App() {
           <Route path="teacher/assessments" element={<TeacherAssessments />} />
           <Route path="teacher/gradebook" element={<TeacherGradebook />} />
           <Route path="teacher/diary" element={<DailyDiary />} />
+          <Route path="teacher/exam-marks" element={<TeacherExamMarks />} />
 
           {/* Student */}
           <Route path="student/subjects" element={<StudentSubjects />} />

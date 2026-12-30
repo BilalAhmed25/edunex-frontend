@@ -40,6 +40,12 @@ export const masterNavigation = [
         childicon: "ph:clock-countdown",
         id: "2.1.6",
       },
+      {
+        childtitle: "Marksheets & Exams",
+        childlink: "academic/marksheets",
+        childicon: "ph:exam",
+        id: "2.1.7",
+      },
     ],
   },
   {
@@ -270,6 +276,12 @@ export const masterNavigation = [
         childlink: "teacher/diary",
         childicon: "ph:notebook",
         id: "3.1.5",
+      },
+      {
+        childtitle: "Exam Marks",
+        childlink: "teacher/exam-marks",
+        childicon: "ph:exam",
+        id: "3.1.6",
       },
     ],
   },
