@@ -19,6 +19,19 @@ const STATUS_OPTIONS = [
     { value: "Published", label: "Published" },
 ];
 
+const parseJsonList = (val) => {
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "string") {
+        try {
+            const parsed = JSON.parse(val);
+            return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+};
+
 const fmtTime = (t) => {
     if (!t) return "";
     const m = moment(String(t).trim(), ["HH:mm:ss", "HH:mm", "h:mm A", "hh:mm A"], true);
@@ -125,7 +138,7 @@ const Marksheets = () => {
 
     const availableSections = useMemo(() => {
         const cls = classes.find((c) => String(c.ID) === String(sheetForm.classID));
-        return Array.isArray(cls?.sections) ? cls.sections : [];
+        return parseJsonList(cls?.sections);
     }, [classes, sheetForm.classID]);
 
     const availableBatches = useMemo(() => {
@@ -294,8 +307,16 @@ const Marksheets = () => {
 
     const handleSelectClassForSheet = (nextClassId) => {
         const cls = classes.find((c) => String(c.ID) === String(nextClassId));
-        const mappedSubs = Array.isArray(cls?.subjects) && cls.subjects.length > 0 ? cls.subjects : allSubjects;
-        const clsSections = Array.isArray(cls?.sections) ? cls.sections : [];
+        const assignedSubs = parseJsonList(cls?.subjects);
+        const rawSubs = assignedSubs.length > 0 ? assignedSubs : allSubjects;
+        const seen = new Set();
+        const mappedSubs = rawSubs.filter((s) => {
+            const key = String(s.ID || s.SubjectID || s.Name || s.SubjectName || "");
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+        const clsSections = parseJsonList(cls?.sections);
         // Pre-select all sections of this class that are not already added to the current exam group
         const unaddedSectionIds = clsSections
             .filter((sec) => !existingSectionKeySet.has(`${nextClassId}:${sec.ID}`))
