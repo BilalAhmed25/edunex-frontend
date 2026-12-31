@@ -75,6 +75,7 @@ const StudentResults = lazy(() => import("./pages/saas/student/StudentResults"))
 const StudentTimetable = lazy(() => import("./pages/saas/student/StudentTimetable"));
 const StudentDiary = lazy(() => import("./pages/saas/student/StudentDiary"));
 const StudentCertificates = lazy(() => import("./pages/saas/student/StudentCertificates"));
+const StudentDateSheet = lazy(() => import("./pages/saas/student/StudentDateSheet"));
 
 // ── Parent ─────────────────────────────────────────────────────────────────
 const ParentAttendance = lazy(() => import("./pages/saas/parent/ParentAttendance"));
@@ -211,6 +212,7 @@ function App() {
           <Route path="student/timetable" element={<StudentTimetable />} />
           <Route path="student/diary" element={<StudentDiary />} />
           <Route path="student/certificates" element={<StudentCertificates />} />
+          <Route path="student/datesheet" element={<StudentDateSheet />} />
 
           {/* Parent */}
           <Route path="parent/attendance" element={<ParentAttendance />} />

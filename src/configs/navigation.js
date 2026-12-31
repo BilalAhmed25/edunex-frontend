@@ -340,6 +340,12 @@ export const masterNavigation = [
         childicon: "ph:seal-check",
         id: "3.2.8",
       },
+      {
+        childtitle: "Exam Date Sheet",
+        childlink: "student/datesheet",
+        childicon: "ph:calendar-dots",
+        id: "3.2.9",
+      },
     ],
   },
   {
