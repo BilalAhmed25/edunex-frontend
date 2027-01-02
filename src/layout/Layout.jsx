@@ -69,7 +69,7 @@ const Layout = () => {
     // Lightweight page-view telemetry for Master Admin traffic analytics
     useEffect(() => {
         if (isAuth && user?.SchoolID && user?.RoleName !== "SuperAdmin") {
-            post("/activity/pageview", { path: location.pathname }).catch(() => {});
+            post("/activity/pageview", { path: location.pathname }).catch(() => { });
         }
     }, [location.pathname, isAuth, user?.SchoolID, user?.RoleName]);
 

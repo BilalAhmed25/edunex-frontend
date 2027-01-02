@@ -120,7 +120,7 @@ const Modal = ({
                         </Transition.Child>
 
                         <div className="fixed inset-0 overflow-y-auto">
-                            <div className={`flex min-h-full justify-center text-center ${fullScreen ? "p-2 sm:p-4 items-center" : `p-6 ${centered ? "items-center" : "items-start"}`}`} >
+                            <div className={`flex min-h-full justify-center text-center ${fullScreen ? "p-2 sm:p-4 items-center" : `p-3 sm:p-6 ${centered ? "items-center" : "items-start"}`}`} >
                                 <Transition.Child
                                     as={Fragment}
                                     enter={"duration-300  ease-out"}
@@ -130,16 +130,16 @@ const Modal = ({
                                     leaveFrom={`opacity-100  ${leaveFrom}`}
                                     leaveTo={`opacity-0 ${enterFrom}`}
                                 >
-                                    <Dialog.Panel className={`edunex-modal-shadow w-full transform overflow-hidden bg-white dark:bg-[#111111] text-left align-middle border border-slate-200/70 dark:border-[#2f3336] transition-all ${fullScreen ? "max-w-[96vw] rounded-2xl" : `rounded-3xl ${className}`}`}>
+                                    <Dialog.Panel className={`edunex-modal-shadow w-full transform overflow-hidden bg-white dark:bg-[#111111] text-left align-middle border border-slate-200/70 dark:border-[#2f3336] transition-all ${fullScreen ? "max-w-[98vw] sm:max-w-[96vw] rounded-2xl" : `rounded-2xl sm:rounded-3xl ${className}`}`}>
                                         {title && (
-                                            <div className={`relative overflow-hidden ${fullScreen ? "py-3.5 px-6" : "py-4 px-8"} border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex justify-between items-center`}>
-                                                <h2 className="leading-6 font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100 mb-0">
+                                            <div className={`relative overflow-hidden ${fullScreen ? "py-3 px-4 sm:py-3.5 sm:px-6" : "py-3.5 px-4 sm:py-4 sm:px-8"} border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 flex justify-between items-center gap-2`}>
+                                                <h2 className="leading-6 font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100 mb-0 truncate">
                                                     {title}
                                                 </h2>
                                                 <button
                                                     type="button"
                                                     onClick={onClose}
-                                                    className="p-1.5 rounded-lg text-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+                                                    className="p-1.5 rounded-lg text-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors shrink-0"
                                                 >
                                                     <Icon icon="heroicons-outline:x" />
                                                 </button>
@@ -148,8 +148,8 @@ const Modal = ({
                                         <div
                                             className={
                                                 fullScreen
-                                                    ? "p-4 overflow-y-auto max-h-[calc(94vh-68px)]"
-                                                    : `px-6 py-6 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""}`
+                                                    ? "p-3 sm:p-4 overflow-y-auto max-h-[calc(94vh-60px)] sm:max-h-[calc(94vh-68px)]"
+                                                    : `px-4 py-4 sm:px-6 sm:py-6 ${scrollContent ? "overflow-y-auto max-h-[400px]" : ""}`
                                             }
                                         >
                                             {children}

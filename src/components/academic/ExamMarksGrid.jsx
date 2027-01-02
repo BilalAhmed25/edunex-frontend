@@ -665,17 +665,6 @@ const ExamMarksGrid = ({ examId, scope = "master", onBack, onExamUpdated }) => {
             {/* Top Bar */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                    {onBack && (
-                        <button
-                            type="button"
-                            onClick={onBack}
-                            className="h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
-                        >
-                            <Icon icon="ph:arrow-left-bold" className="w-4 h-4" />
-                            <span>All Exams</span>
-                        </button>
-                    )}
-
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-bold text-slate-900 dark:text-white mb-0">
@@ -755,6 +744,17 @@ const ExamMarksGrid = ({ examId, scope = "master", onBack, onExamUpdated }) => {
                             isLoading={saving}
                             disabled={saving || dirtyCount === 0}
                         />
+                    )}
+
+                    {onBack && (
+                        <button
+                            type="button"
+                            onClick={onBack}
+                            className="h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#14161F] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                        >
+                            <Icon icon="ph:arrow-left-bold" className="w-4 h-4" />
+                            <span>All Exams</span>
+                        </button>
                     )}
                 </div>
             </div>

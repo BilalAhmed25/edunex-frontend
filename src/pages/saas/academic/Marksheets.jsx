@@ -908,17 +908,6 @@ const Marksheets = () => {
                     {/* Top Exam Header Bar */}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#14161F] p-4">
                         <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setOpenedGroupId(null);
-                                    setDsFilterTarget("all");
-                                }}
-                                className="h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 shrink-0"
-                            >
-                                <Icon icon="ph:arrow-left-bold" className="w-4 h-4" />
-                                <span>All Exams</span>
-                            </button>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide">
                                     <span
@@ -973,6 +962,17 @@ const Marksheets = () => {
                                 className="btn-primary h-9 pl-4 pr-4 text-xs whitespace-nowrap"
                                 onClick={openAddSheetModal}
                             />
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setOpenedGroupId(null);
+                                    setDsFilterTarget("all");
+                                }}
+                                className="h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            >
+                                <Icon icon="ph:arrow-left-bold" className="w-4 h-4" />
+                                <span>All Exams</span>
+                            </button>
                         </div>
                     </div>
 

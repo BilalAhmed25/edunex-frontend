@@ -18,6 +18,7 @@ import Icon from "@/components/ui/Icon";
 import Badge from "@/components/ui/Badge";
 import Select from "@/components/ui/Select";
 import Textinput from "@/components/ui/Textinput";
+import Textarea from "@/components/ui/Textarea";
 import Checkbox from "@/components/ui/Checkbox";
 import { toast } from "react-toastify";
 import LogoLight from "@/assets/images/logo/logo-light.png";
@@ -78,7 +79,10 @@ const emptyOnboardForm = {
 const InstitutesManagement = () => {
     const { isAuth, user } = useSelector((state) => state.auth);
     const isSuperAdmin = Boolean(
-        isAuth && user && (user.RoleName === "SuperAdmin" || Number(user.RoleID) === 1)
+        isAuth &&
+            user &&
+            (String(user.RoleName || "").trim().toLowerCase().replace(/\s+/g, "") === "superadmin" ||
+                Number(user.RoleID) === 1)
     );
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -543,29 +547,31 @@ const InstitutesManagement = () => {
 
     return (
         <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0D14] text-slate-900 dark:text-slate-100">
-            {/* â”€â”€ Standalone Top Bar (No Sidebar) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+            {/* ── Standalone Top Bar (No Sidebar) ──────────────────────────── */}
             <header className="sticky top-0 z-30 bg-gradient-to-r from-[#1A0A4A] via-[#3B158A] to-[#5B21B6] text-white shadow-md">
-                <div className="w-full px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
+                <div className="w-full pl-3.5 pr-3.5 sm:pl-8 sm:pr-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+                    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         <img
                             src={LogoLight}
                             alt="Edunex"
-                            className="h-9 sm:h-10 w-auto object-contain"
+                            className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0"
                         />
                         <span className="hidden sm:inline-block h-5 w-px bg-white/20" />
-                        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300">
+                        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 truncate">
                             Master Console
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                         <button
                             type="button"
                             onClick={openQuickResetModal}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+                            title="Reset Admin Password"
+                            aria-label="Reset Admin Password"
+                            className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
                         >
-                            <Icon icon="ph:key-bold" className="text-sm" />
-                            <span className="hidden sm:inline">Reset Admin Password</span>
+                            <Icon icon="ph:key-bold" className="text-base sm:text-sm" />
+                            <span className="hidden md:inline">Reset Admin Password</span>
                         </button>
 
                         <button
@@ -578,17 +584,19 @@ const InstitutesManagement = () => {
                                 setShowOnboardPass(true);
                                 setOnboardOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-secondary-500 hover:bg-secondary-600 text-white shadow-sm transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold bg-secondary-500 hover:bg-secondary-600 text-white shadow-sm transition-colors whitespace-nowrap"
                         >
                             <Icon icon="ph:plus-bold" className="text-sm" />
-                            <span>Onboard Institute</span>
+                            <span className="hidden sm:inline">Onboard Institute</span>
+                            <span className="sm:hidden">Onboard</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={fetchSchools}
                             title="Refresh data"
-                            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            aria-label="Refresh data"
+                            className="inline-flex items-center justify-center h-9 w-9 sm:h-auto sm:w-auto sm:p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                         >
                             <Icon icon="ph:arrows-clockwise-bold" className="text-base" />
                         </button>
@@ -597,108 +605,111 @@ const InstitutesManagement = () => {
                             type="button"
                             onClick={handleSignOut}
                             title="Sign out"
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-500/20 hover:bg-danger-500/35 text-red-100 border border-red-400/25 transition-colors"
+                            aria-label="Sign out"
+                            className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg text-xs font-medium bg-danger-500/20 hover:bg-danger-500/35 text-red-100 border border-red-400/25 transition-colors"
                         >
-                            <Icon icon="ph:sign-out-bold" className="text-sm" />
+                            <Icon icon="ph:sign-out-bold" className="text-base sm:text-sm" />
                             <span className="hidden md:inline">Sign out</span>
                         </button>
                     </div>
                 </div>
             </header>
 
-            {/* â”€â”€ Main Content Container â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-            <main className="w-full px-5 sm:px-8 py-5 space-y-5">
+            {/* ── Main Content Container ───────────────────────────────────── */}
+            <main className="w-full pl-3.5 pr-3.5 sm:pl-8 sm:pr-8 py-4 sm:py-5 space-y-4 sm:space-y-5">
                 {/* Platform Summary Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="rounded-xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] px-3.5 py-3">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+                    <div className="rounded-xl border border-primary-300/70 dark:border-primary-500/35 bg-gradient-to-br from-primary-200/80 via-primary-100/55 to-primary-50/40 dark:from-primary-500/30 dark:via-primary-500/15 dark:to-[#14161F] p-3 sm:px-3.5 sm:py-3">
+                        <div className="flex items-start sm:items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-0 truncate">
                                     Institutes
                                 </p>
-                                <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1">
+                                    <h3 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {platformStats.totalInstitutes}
                                     </h3>
-                                    <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
+                                    <span className="text-[11px] sm:text-xs text-primary-600 dark:text-primary-400 font-medium">
                                         {platformStats.activeInstitutes} active
                                     </span>
                                 </div>
                             </div>
-                            <div className="h-9 w-9 rounded-lg bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                                <Icon icon="ph:buildings-duotone" className="text-xl" />
+                            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-primary-500/12 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:buildings-duotone" className="text-lg sm:text-xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-secondary-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-secondary-200/80 via-secondary-100/55 to-secondary-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] px-3.5 py-3">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
-                                    30d Platform Traffic
+                    <div className="rounded-xl border border-secondary-300/70 dark:border-secondary-500/35 bg-gradient-to-br from-secondary-200/80 via-secondary-100/55 to-secondary-50/40 dark:from-secondary-500/30 dark:via-secondary-500/15 dark:to-[#14161F] p-3 sm:px-3.5 sm:py-3">
+                        <div className="flex items-start sm:items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-0 truncate">
+                                    30d Traffic
                                 </p>
-                                <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1">
+                                    <h3 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {platformStats.totalTraffic30d.toLocaleString()}
                                     </h3>
-                                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                                    <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                                         {platformStats.totalPageViews30d.toLocaleString()} views
                                     </span>
                                 </div>
                             </div>
-                            <div className="h-9 w-9 rounded-lg bg-secondary-500/12 text-secondary-600 dark:text-secondary-400 flex items-center justify-center shrink-0">
-                                <Icon icon="ph:chart-line-up-duotone" className="text-xl" />
+                            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-secondary-500/12 text-secondary-600 dark:text-secondary-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:chart-line-up-duotone" className="text-lg sm:text-xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] px-3.5 py-3">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
-                                    Avg. Login Time / Day
+                    <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-200/80 via-amber-100/55 to-amber-50/40 dark:from-amber-500/30 dark:via-amber-500/15 dark:to-[#14161F] p-3 sm:px-3.5 sm:py-3">
+                        <div className="flex items-start sm:items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-0 truncate">
+                                    Avg. Login / Day
                                 </p>
-                                <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
+                                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1">
+                                    <h3 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-none mb-0">
                                         {formatMinutes(platformStats.avgLoginMinutes)}
                                     </h3>
-                                    <span className="text-xs text-slate-500 dark:text-slate-400">per institute</span>
+                                    <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                                        per institute
+                                    </span>
                                 </div>
                             </div>
-                            <div className="h-9 w-9 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                <Icon icon="ph:clock-duotone" className="text-xl" />
+                            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:clock-duotone" className="text-lg sm:text-xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] px-3.5 py-3">
-                        <div className="flex items-center justify-between gap-3">
+                    <div className="rounded-xl border border-emerald-300/70 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-200/80 via-emerald-100/55 to-emerald-50/40 dark:from-emerald-500/30 dark:via-emerald-500/15 dark:to-[#14161F] p-3 sm:px-3.5 sm:py-3">
+                        <div className="flex items-start sm:items-center justify-between gap-2">
                             <div className="min-w-0">
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0">
-                                    Top Traffic Source
+                                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-0 truncate">
+                                    Top Traffic
                                 </p>
-                                <div className="flex items-baseline gap-2 mt-1">
-                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate leading-tight mb-0">
+                                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1">
+                                    <h3 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white truncate max-w-full leading-tight mb-0">
                                         {platformStats.topTrafficSchool?.Name || "—"}
                                     </h3>
-                                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
+                                    <span className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
                                         {platformStats.topTrafficSchool
                                             ? `${platformStats.topTrafficSchool.TrafficSharePct || 0}%`
                                             : "0%"}
                                     </span>
                                 </div>
                             </div>
-                            <div className="h-9 w-9 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                <Icon icon="ph:trophy-duotone" className="text-xl" />
+                            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                <Icon icon="ph:trophy-duotone" className="text-lg sm:text-xl" />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* â”€â”€ Institutes Directory List (Full Width) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 overflow-hidden">
-                    <div className="pb-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
+                {/* ── Institutes Directory List (Full Width) ─────────────────── */}
+                <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 overflow-hidden">
+                    <div className="pb-3.5 sm:pb-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
                             <h2 className="text-base font-bold text-slate-900 dark:text-white mb-0">
                                 Institutes
                             </h2>
@@ -707,7 +718,7 @@ const InstitutesManagement = () => {
                             </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                             <div className="relative sm:w-72">
                                 <Icon
                                     icon="ph:magnifying-glass"
@@ -743,132 +754,236 @@ const InstitutesManagement = () => {
                             No institutes found.
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
-                                <thead className="bg-slate-50/80 dark:bg-slate-900/50">
-                                    <tr>
-                                        <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
-                                            Institute
-                                        </th>
-                                        <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
-                                            Users
-                                        </th>
-                                        <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
-                                            30d Traffic Share
-                                        </th>
-                                        <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
-                                            Avg. Login / Day
-                                        </th>
-                                        <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
-                                            Status
-                                        </th>
-                                        <th className="px-3.5 py-3 text-right text-xs font-semibold text-slate-500">
-                                            Action
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                                    {filteredSchools.map((school) => {
-                                        const initials = (school.Name || "IN")
-                                            .split(" ")
-                                            .map((w) => w[0])
-                                            .join("")
-                                            .slice(0, 2)
-                                            .toUpperCase();
-                                        return (
-                                            <tr
-                                                key={school.ID}
-                                                className="hover:bg-slate-50/80 dark:hover:bg-slate-800/35 transition-colors"
+                        <>
+                            {/* Mobile / Tablet Card View */}
+                            <div className="lg:hidden divide-y divide-slate-100 dark:divide-slate-800/80 pt-1">
+                                {filteredSchools.map((school) => {
+                                    const initials = (school.Name || "IN")
+                                        .split(" ")
+                                        .map((w) => w[0])
+                                        .join("")
+                                        .slice(0, 2)
+                                        .toUpperCase();
+                                    return (
+                                        <div
+                                            key={school.ID}
+                                            className="py-3.5 first:pt-3 last:pb-1 space-y-3"
+                                        >
+                                            <div className="flex items-start justify-between gap-2.5">
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    {school.LogoUrl ? (
+                                                        <img
+                                                            src={school.LogoUrl}
+                                                            alt={school.Name}
+                                                            className="h-11 w-11 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1 shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <div className="h-11 w-11 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 border border-primary-200/60 dark:border-primary-500/20 text-primary-700 dark:text-primary-300 font-bold text-sm flex items-center justify-center shrink-0">
+                                                            {initials}
+                                                        </div>
+                                                    )}
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="text-[11px] font-mono font-semibold text-slate-400 shrink-0">
+                                                                #{school.ID}
+                                                            </span>
+                                                            <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                                {school.Name}
+                                                            </span>
+                                                        </div>
+                                                        <div className="text-xs text-slate-500 truncate mt-0.5">
+                                                            {school.Email || school.Phone || "No contact info"}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <Badge
+                                                    label={school.Status || "active"}
+                                                    className={`capitalize shrink-0 ${getStatusBadgeClass(school.Status || "active")}`}
+                                                />
+                                            </div>
+
+                                            <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 p-2.5 text-xs">
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-medium text-slate-400 mb-0.5">Users</p>
+                                                    <p className="font-semibold text-slate-800 dark:text-slate-100 mb-0 truncate">
+                                                        {school.StudentCount ?? 0} stu
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500 mb-0 truncate">
+                                                        {school.StaffCount ?? 0} staff
+                                                    </p>
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-medium text-slate-400 mb-0.5">30d Traffic</p>
+                                                    <div className="flex items-baseline gap-1">
+                                                        <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                                            {Number(school.TrafficScore30d || 0).toLocaleString()}
+                                                        </span>
+                                                        <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400">
+                                                            {school.TrafficSharePct || 0}%
+                                                        </span>
+                                                    </div>
+                                                    <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden mt-1">
+                                                        <div
+                                                            className="h-full rounded-full bg-gradient-to-r from-primary-500 to-secondary-500"
+                                                            style={{
+                                                                width: `${Math.min(100, Math.max(2, school.TrafficSharePct || 0))}%`,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[10px] font-medium text-slate-400 mb-0.5">Avg. Login</p>
+                                                    <p className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-100 mb-0">
+                                                        <Icon icon="ph:clock" className="text-primary-500 shrink-0" />
+                                                        <span>{formatMinutes(school.AvgDailyLoginMinutes)}</span>
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500 mb-0">
+                                                        {(school.Admins || []).length} admin(s)
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => openDetailsModal(school)}
+                                                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-colors"
                                             >
-                                                <td className="px-3.5 py-3.5">
-                                                    <div className="flex items-center gap-3.5">
-                                                        {school.LogoUrl ? (
-                                                            <img
-                                                                src={school.LogoUrl}
-                                                                alt={school.Name}
-                                                                className="h-11 w-11 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1 shrink-0"
-                                                            />
-                                                        ) : (
-                                                            <div className="h-11 w-11 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 border border-primary-200/60 dark:border-primary-500/20 text-primary-700 dark:text-primary-300 font-bold text-sm flex items-center justify-center shrink-0">
-                                                                {initials}
+                                                <Icon icon="ph:eye-bold" className="text-sm" />
+                                                View Details
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Desktop Table View */}
+                            <div className="hidden lg:block overflow-x-auto">
+                                <table className="min-w-full divide-y divide-slate-200/80 dark:divide-slate-800">
+                                    <thead className="bg-slate-50/80 dark:bg-slate-900/50">
+                                        <tr>
+                                            <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
+                                                Institute
+                                            </th>
+                                            <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
+                                                Users
+                                            </th>
+                                            <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
+                                                30d Traffic Share
+                                            </th>
+                                            <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
+                                                Avg. Login / Day
+                                            </th>
+                                            <th className="px-3.5 py-3 text-left text-xs font-semibold text-slate-500">
+                                                Status
+                                            </th>
+                                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-slate-500">
+                                                Action
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                        {filteredSchools.map((school) => {
+                                            const initials = (school.Name || "IN")
+                                                .split(" ")
+                                                .map((w) => w[0])
+                                                .join("")
+                                                .slice(0, 2)
+                                                .toUpperCase();
+                                            return (
+                                                <tr
+                                                    key={school.ID}
+                                                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/35 transition-colors"
+                                                >
+                                                    <td className="px-3.5 py-3.5">
+                                                        <div className="flex items-center gap-3.5">
+                                                            {school.LogoUrl ? (
+                                                                <img
+                                                                    src={school.LogoUrl}
+                                                                    alt={school.Name}
+                                                                    className="h-11 w-11 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700 p-1 shrink-0"
+                                                                />
+                                                            ) : (
+                                                                <div className="h-11 w-11 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 border border-primary-200/60 dark:border-primary-500/20 text-primary-700 dark:text-primary-300 font-bold text-sm flex items-center justify-center shrink-0">
+                                                                    {initials}
+                                                                </div>
+                                                            )}
+                                                            <div className="min-w-0">
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="text-xs font-mono font-semibold text-slate-400">
+                                                                        #{school.ID}
+                                                                    </span>
+                                                                    <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                                        {school.Name}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-xs text-slate-500 truncate">
+                                                                    {school.Email || school.Phone || "No contact info"}
+                                                                </div>
                                                             </div>
-                                                        )}
-                                                        <div className="min-w-0">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-xs font-mono font-semibold text-slate-400">
-                                                                    #{school.ID}
+                                                        </div>
+                                                    </td>
+
+                                                    <td className="px-3.5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                                                        <div className="font-semibold text-slate-800 dark:text-slate-100">
+                                                            {school.StudentCount ?? 0} students
+                                                        </div>
+                                                        <div className="text-xs text-slate-500">
+                                                            {school.StaffCount ?? 0} staff &bull; {(school.Admins || []).length} admin(s)
+                                                        </div>
+                                                    </td>
+
+                                                    <td className="px-3.5 py-3.5">
+                                                        <div className="w-44 space-y-1">
+                                                            <div className="flex items-center justify-between text-xs">
+                                                                <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                                                    {Number(school.TrafficScore30d || 0).toLocaleString()}
                                                                 </span>
-                                                                <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                                                                    {school.Name}
+                                                                <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
+                                                                    {school.TrafficSharePct || 0}%
                                                                 </span>
                                                             </div>
-                                                            <div className="text-xs text-slate-500 truncate">
-                                                                {school.Email || school.Phone || "No contact info"}
+                                                            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                                                <div
+                                                                    className="h-full rounded-full bg-gradient-to-r from-primary-500 to-secondary-500"
+                                                                    style={{
+                                                                        width: `${Math.min(100, Math.max(2, school.TrafficSharePct || 0))}%`,
+                                                                    }}
+                                                                />
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                </td>
+                                                    </td>
 
-                                                <td className="px-3.5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                                                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                                                        {school.StudentCount ?? 0} students
-                                                    </div>
-                                                    <div className="text-xs text-slate-500">
-                                                        {school.StaffCount ?? 0} staff &bull; {(school.Admins || []).length} admin(s)
-                                                    </div>
-                                                </td>
+                                                    <td className="px-3.5 py-3.5">
+                                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                            <Icon icon="ph:clock" className="text-primary-500" />
+                                                            {formatMinutes(school.AvgDailyLoginMinutes)}
+                                                        </span>
+                                                    </td>
 
-                                                <td className="px-3.5 py-3.5">
-                                                    <div className="w-44 space-y-1">
-                                                        <div className="flex items-center justify-between text-xs">
-                                                            <span className="font-semibold text-slate-800 dark:text-slate-100">
-                                                                {Number(school.TrafficScore30d || 0).toLocaleString()}
-                                                            </span>
-                                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
-                                                                {school.TrafficSharePct || 0}%
-                                                            </span>
-                                                        </div>
-                                                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                                            <div
-                                                                className="h-full rounded-full bg-gradient-to-r from-primary-500 to-secondary-500"
-                                                                style={{
-                                                                    width: `${Math.min(100, Math.max(2, school.TrafficSharePct || 0))}%`,
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                </td>
+                                                    <td className="px-3.5 py-3.5">
+                                                        <Badge
+                                                            label={school.Status || "active"}
+                                                            className={`capitalize ${getStatusBadgeClass(school.Status || "active")}`}
+                                                        />
+                                                    </td>
 
-                                                <td className="px-3.5 py-3.5">
-                                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                                        <Icon icon="ph:clock" className="text-primary-500" />
-                                                        {formatMinutes(school.AvgDailyLoginMinutes)}
-                                                    </span>
-                                                </td>
-
-                                                <td className="px-3.5 py-3.5">
-                                                    <Badge
-                                                        label={school.Status || "active"}
-                                                        className={`capitalize ${getStatusBadgeClass(school.Status || "active")}`}
-                                                    />
-                                                </td>
-
-                                                <td className="px-3.5 py-3.5 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openDetailsModal(school)}
-                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-colors"
-                                                    >
-                                                        <Icon icon="ph:eye-bold" className="text-sm" />
-                                                        View Details
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                                                    <td className="px-3.5 py-3.5 text-right">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openDetailsModal(school)}
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm transition-colors"
+                                                        >
+                                                            <Icon icon="ph:eye-bold" className="text-sm" />
+                                                            View Details
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
                 </div>
             </main>
@@ -885,30 +1000,30 @@ const InstitutesManagement = () => {
                 fullScreen
             >
                 {selectedSchool && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                         {/* Institute Header Card */}
-                        <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
-                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-                                <div className="flex items-stretch gap-5">
+                        <div className="rounded-2xl bg-slate-50/70 dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4">
+                            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-5">
+                                <div className="flex flex-col sm:flex-row sm:items-stretch gap-3.5 sm:gap-5 min-w-0">
                                     {selectedSchool.LogoUrl ? (
                                         <div className="flex items-center shrink-0">
                                             <img
                                                 src={selectedSchool.LogoUrl}
                                                 alt={selectedSchool.Name}
-                                                className="h-full max-h-[130px] w-auto object-contain"
+                                                className="h-14 sm:h-full max-h-[120px] w-auto object-contain rounded-xl"
                                             />
                                         </div>
                                     ) : (
-                                        <div className="w-20 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-primary-300 font-bold text-xl flex items-center justify-center shrink-0">
+                                        <div className="h-14 w-14 sm:h-auto sm:w-20 rounded-xl bg-gradient-to-tr from-primary-100 to-secondary-100 dark:from-primary-500/20 dark:to-secondary-500/20 text-primary-700 dark:text-primary-300 font-bold text-lg sm:text-xl flex items-center justify-center shrink-0">
                                             {(selectedSchool.Name || "IN").slice(0, 2).toUpperCase()}
                                         </div>
                                     )}
-                                    <div className="flex flex-col justify-center">
-                                        <div className="flex items-center gap-2.5 flex-wrap">
+                                    <div className="flex flex-col justify-center min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
                                             <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                                                 ID #{selectedSchool.ID}
                                             </span>
-                                            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-0">
+                                            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-0 break-words">
                                                 {selectedSchool.Name}
                                             </h2>
                                             <Badge
@@ -917,41 +1032,41 @@ const InstitutesManagement = () => {
                                             />
                                         </div>
 
-                                        <div className="mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                        <div className="mt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
                                             {selectedSchool.Email && (
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 min-w-0">
                                                     <Icon icon="ph:envelope-simple-duotone" className="text-sm text-primary-500 shrink-0" />
-                                                    <span>{selectedSchool.Email}</span>
+                                                    <span className="break-all">{selectedSchool.Email}</span>
                                                 </div>
                                             )}
                                             {selectedSchool.Phone && (
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 min-w-0">
                                                     <Icon icon="ph:phone-duotone" className="text-sm text-primary-500 shrink-0" />
-                                                    <span>{selectedSchool.Phone}</span>
+                                                    <span className="break-words">{selectedSchool.Phone}</span>
                                                 </div>
                                             )}
                                             {selectedSchool.Address && (
-                                                <div className="flex items-center gap-2">
-                                                    <Icon icon="ph:map-pin-duotone" className="text-sm text-primary-500 shrink-0" />
-                                                    <span>{selectedSchool.Address}</span>
+                                                <div className="flex items-start gap-2 min-w-0">
+                                                    <Icon icon="ph:map-pin-duotone" className="text-sm text-primary-500 shrink-0 mt-0.5" />
+                                                    <span className="break-words">{selectedSchool.Address}</span>
                                                 </div>
                                             )}
                                             {selectedSchool.Notes && (
-                                                <div className="flex items-center gap-2">
-                                                    <Icon icon="ph:note-duotone" className="text-sm text-primary-500 shrink-0" />
-                                                    <span>{selectedSchool.Notes}</span>
+                                                <div className="flex items-start gap-2 min-w-0">
+                                                    <Icon icon="ph:note-duotone" className="text-sm text-primary-500 shrink-0 mt-0.5" />
+                                                    <span className="break-words">{selectedSchool.Notes}</span>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 flex-wrap">
+                                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:flex-wrap shrink-0">
                                     <button
                                         type="button"
                                         disabled={exportingSchoolId === selectedSchool.ID}
                                         onClick={() => handleExportInstituteData(selectedSchool)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-secondary-500/12 text-secondary-700 dark:text-secondary-400 hover:bg-secondary-500/20 disabled:opacity-60 transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-secondary-500/12 text-secondary-700 dark:text-secondary-400 hover:bg-secondary-500/20 disabled:opacity-60 transition-colors"
                                     >
                                         <Icon
                                             icon={
@@ -966,7 +1081,7 @@ const InstitutesManagement = () => {
                                     <button
                                         type="button"
                                         onClick={() => openEditModal(selectedSchool)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 transition-colors"
                                     >
                                         <Icon icon="ph:pencil-simple-bold" />
                                         Edit
@@ -974,7 +1089,7 @@ const InstitutesManagement = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleQuickToggleSchoolStatus(selectedSchool)}
-                                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${(selectedSchool.Status || "active") === "active"
+                                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${(selectedSchool.Status || "active") === "active"
                                                 ? "bg-danger-500/10 text-danger-600 hover:bg-danger-500/20"
                                                 : "bg-success-500/10 text-success-600 hover:bg-success-500/20"
                                             }`}
@@ -996,7 +1111,7 @@ const InstitutesManagement = () => {
                                             setDeleteConfirmText("");
                                             setDeleteModalOpen(true);
                                         }}
-                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-danger-600 hover:bg-danger-700 text-white transition-colors"
                                     >
                                         <Icon icon="ph:trash-bold" />
                                         Delete
@@ -1005,52 +1120,52 @@ const InstitutesManagement = () => {
                             </div>
 
                             {/* Selected Institute KPIs */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500 mb-1">Users</p>
-                                    <p className="text-lg font-bold text-slate-900 dark:text-white mb-0">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-4 sm:mt-5">
+                                <div className="rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 p-3 sm:p-3.5">
+                                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">Users</p>
+                                    <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-0">
                                         {selectedSchool.StudentCount ?? 0}{" "}
-                                        <span className="text-xs font-normal text-slate-500">students</span>
+                                        <span className="text-[11px] sm:text-xs font-normal text-slate-500">students</span>
                                     </p>
-                                    <p className="text-xs text-slate-500 mb-0">
+                                    <p className="text-[11px] sm:text-xs text-slate-500 mb-0">
                                         {selectedSchool.StaffCount ?? 0} staff &bull; {selectedSchool.UserCount ?? 0} logins
                                     </p>
                                 </div>
 
-                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500 mb-1">
-                                        Avg. Login Time / Day
+                                <div className="rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 p-3 sm:p-3.5">
+                                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">
+                                        Avg. Login / Day
                                     </p>
-                                    <p className="text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
+                                    <p className="text-base sm:text-lg font-bold text-primary-600 dark:text-primary-400 mb-0">
                                         {formatMinutes(selectedSchool.AvgDailyLoginMinutes)}
                                     </p>
-                                    <p className="text-xs text-slate-500 mb-0">
+                                    <p className="text-[11px] sm:text-xs text-slate-500 mb-0">
                                         {selectedSchool.TotalSessions30d ?? 0} sessions (30d)
                                     </p>
                                 </div>
 
-                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500 mb-1">
+                                <div className="rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 p-3 sm:p-3.5">
+                                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">
                                         30d Traffic Share
                                     </p>
-                                    <p className="text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
+                                    <p className="text-base sm:text-lg font-bold text-secondary-600 dark:text-secondary-400 mb-0">
                                         {selectedSchool.TrafficSharePct || 0}%
                                     </p>
-                                    <p className="text-xs text-slate-500 mb-0">
+                                    <p className="text-[11px] sm:text-xs text-slate-500 mb-0">
                                         {Number(selectedSchool.PageViews30d || 0).toLocaleString()} views &bull;{" "}
                                         {Number(selectedSchool.TotalRequests30d || 0).toLocaleString()} hits
                                     </p>
                                 </div>
 
-                                <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500 mb-1">
+                                <div className="rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 p-3 sm:p-3.5">
+                                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">
                                         Active Today
                                     </p>
-                                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
+                                    <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-0">
                                         {selectedSchool.ActiveUsersToday ?? 0}{" "}
-                                        <span className="text-xs font-normal text-slate-500">users</span>
+                                        <span className="text-[11px] sm:text-xs font-normal text-slate-500">users</span>
                                     </p>
-                                    <p className="text-xs text-slate-500 mb-0">
+                                    <p className="text-[11px] sm:text-xs text-slate-500 mb-0">
                                         {selectedSchool.LoginsToday ?? 0} logins &bull;{" "}
                                         {selectedSchool.PageViewsToday ?? 0} views
                                     </p>
@@ -1059,7 +1174,7 @@ const InstitutesManagement = () => {
                         </div>
 
                         {/* 14-Day Traffic & Daily Login Time Chart */}
-                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4">
+                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
@@ -1069,38 +1184,38 @@ const InstitutesManagement = () => {
                                         Track ad-monetizable page views, API activity, and daily login duration
                                     </p>
                                 </div>
-                                <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                                <div className="grid grid-cols-2 sm:inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 w-full sm:w-auto">
                                     <button
                                         type="button"
                                         onClick={() => setChartMetric("traffic")}
-                                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "traffic"
+                                        className={`px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "traffic"
                                                 ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
                                                 : "text-slate-500"
                                             }`}
                                     >
-                                        Traffic &amp; Page Views
+                                        Traffic &amp; Views
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setChartMetric("time")}
-                                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "time"
+                                        className={`px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors ${chartMetric === "time"
                                                 ? "bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm"
                                                 : "text-slate-500"
                                             }`}
                                     >
-                                        Login Time (mins)
+                                        Login Time
                                     </button>
                                 </div>
                             </div>
 
                             {analyticsLoading ? (
-                                <div className="h-[240px] flex items-center justify-center text-xs text-slate-500">
+                                <div className="h-[200px] sm:h-[240px] flex items-center justify-center text-xs text-slate-500">
                                     Loading analytics...
                                 </div>
                             ) : (
-                                <div className="h-[240px] w-full">
+                                <div className="h-[200px] sm:h-[240px] w-full">
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <AreaChart data={analytics.timeline || []}>
+                                        <AreaChart data={analytics.timeline || []} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
                                             <defs>
                                                 <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1">
                                                     <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
@@ -1157,8 +1272,8 @@ const InstitutesManagement = () => {
                         </div>
 
                         {/* Admin Accounts & Password Reset for Selected Institute */}
-                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-4 space-y-4">
-                            <div className="flex items-center justify-between">
+                        <div className="rounded-2xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-0">
                                         Institute Admin Accounts
@@ -1170,7 +1285,7 @@ const InstitutesManagement = () => {
                                 <Button
                                     text={showAddAdminForm ? "Close" : "Add Admin"}
                                     icon={showAddAdminForm ? "ph:x" : "ph:user-plus-bold"}
-                                    className="btn-primary py-1.5 px-3 text-xs"
+                                    className="btn-primary py-1.5 px-3 text-xs w-full sm:w-auto justify-center"
                                     onClick={() => {
                                         setShowAddAdminForm((v) => !v);
                                         setResetTargetAdmin(null);
@@ -1186,7 +1301,7 @@ const InstitutesManagement = () => {
                             {showAddAdminForm && (
                                 <form
                                     onSubmit={handleAddAdmin}
-                                    className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
+                                    className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
                                 >
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <input
@@ -1199,7 +1314,7 @@ const InstitutesManagement = () => {
                                             }
                                             className="form-control py-2 text-xs"
                                         />
-                                        <div className="flex gap-1.5">
+                                        <div className="flex gap-1.5 min-w-0">
                                             <input
                                                 type="text"
                                                 required
@@ -1208,12 +1323,12 @@ const InstitutesManagement = () => {
                                                 onChange={(e) =>
                                                     setNewAdminForm({ ...newAdminForm, password: e.target.value })
                                                 }
-                                                className="form-control py-2 text-xs"
+                                                className="form-control py-2 text-xs min-w-0"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => copyToClipboard(newAdminForm.password, "Password")}
-                                                className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700"
+                                                className="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
                                             >
                                                 <Icon icon="ph:copy" />
                                             </button>
@@ -1223,7 +1338,7 @@ const InstitutesManagement = () => {
                                         <Button
                                             type="submit"
                                             text={addingAdmin ? "Creating..." : "Create Admin"}
-                                            className="btn-primary py-1.5 px-4 text-xs"
+                                            className="btn-primary py-1.5 px-4 text-xs w-full sm:w-auto justify-center"
                                             isLoading={addingAdmin}
                                         />
                                     </div>
@@ -1233,22 +1348,22 @@ const InstitutesManagement = () => {
                             {resetTargetAdmin && (
                                 <form
                                     onSubmit={handleResetAdminPassword}
-                                    className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
+                                    className="p-3.5 sm:p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-3"
                                 >
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400 break-all">
                                             Reset Password for {resetTargetAdmin.Email} (#{resetTargetAdmin.ID})
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => setResetTargetAdmin(null)}
-                                            className="text-slate-400 hover:text-slate-600"
+                                            className="text-slate-400 hover:text-slate-600 shrink-0"
                                         >
                                             <Icon icon="ph:x" />
                                         </button>
                                     </div>
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
+                                    <div className="flex items-stretch gap-1.5 sm:gap-2">
+                                        <div className="relative flex-1 min-w-0">
                                             <input
                                                 type={showResetPass ? "text" : "password"}
                                                 required
@@ -1273,7 +1388,7 @@ const InstitutesManagement = () => {
                                                 setResetNewPassword(generateStrongPassword());
                                                 setShowResetPass(true);
                                             }}
-                                            className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                            className="px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
                                         >
                                             <Icon icon="ph:arrows-clockwise" />
                                         </button>
@@ -1281,12 +1396,12 @@ const InstitutesManagement = () => {
                                             type="button"
                                             title="Copy"
                                             onClick={() => copyToClipboard(resetNewPassword, "Password")}
-                                            className="px-3 rounded-lg border border-slate-200 dark:border-slate-700"
+                                            className="px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
                                         >
                                             <Icon icon="ph:copy" />
                                         </button>
                                     </div>
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                         <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
                                             <input
                                                 type="checkbox"
@@ -1299,7 +1414,7 @@ const InstitutesManagement = () => {
                                         <Button
                                             type="submit"
                                             text={resetSubmitting ? "Resetting..." : "Confirm Reset"}
-                                            className="btn-warning py-1.5 px-4 text-xs"
+                                            className="btn-warning py-1.5 px-4 text-xs w-full sm:w-auto justify-center"
                                             isLoading={resetSubmitting}
                                         />
                                     </div>
@@ -1315,14 +1430,14 @@ const InstitutesManagement = () => {
                                     (selectedSchool.Admins || []).map((admin) => (
                                         <div
                                             key={admin.ID}
-                                            className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                                            className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                                         >
-                                            <div>
-                                                <div className="flex items-center gap-2">
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2 flex-wrap">
                                                     <span className="text-xs font-mono text-slate-400">
                                                         #{admin.ID}
                                                     </span>
-                                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 break-all">
                                                         {admin.Email}
                                                     </span>
                                                     <Badge
@@ -1330,11 +1445,11 @@ const InstitutesManagement = () => {
                                                         className={`capitalize text-xs ${getStatusBadgeClass(admin.Status)}`}
                                                     />
                                                 </div>
-                                                <p className="text-xs text-slate-500 mb-0">
+                                                <p className="text-xs text-slate-500 mb-0 mt-0.5">
                                                     Role: {admin.RoleName}
                                                 </p>
                                             </div>
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                                                 <button
                                                     type="button"
                                                     onClick={() => {
@@ -1455,12 +1570,12 @@ const InstitutesManagement = () => {
                 title="Onboard New Institute"
                 className="max-w-3xl"
             >
-                <form onSubmit={handleOnboardSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto px-1">
+                <form onSubmit={handleOnboardSubmit} className="space-y-3.5 max-h-[80vh] overflow-y-auto px-1">
                     <div>
-                        <h4 className="text-xs font-bold text-slate-400 mb-3.5">
+                        <h4 className="text-xs font-bold text-slate-400 mb-2">
                             Institute Details
                         </h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-2.5">
                             <div className="sm:col-span-2">
                                 <Textinput
                                     name="onboard-name"
@@ -1505,11 +1620,11 @@ const InstitutesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="border-t border-slate-200 dark:border-slate-700 pt-5">
-                        <h4 className="text-xs font-bold text-slate-400 mb-3.5">
+                    <div className="border-t border-slate-200 dark:border-slate-700 pt-3.5">
+                        <h4 className="text-xs font-bold text-slate-400 mb-2">
                             Initial Admin Credentials
                         </h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-2.5">
                             <Textinput
                                 name="onboard-admin-email"
                                 type="email"
@@ -1521,7 +1636,7 @@ const InstitutesManagement = () => {
                                 disabled={onboardSubmitting}
                             />
                             <div className="flex items-start gap-2">
-                                <div className="flex-1">
+                                <div className="flex-1 min-w-0">
                                     <Textinput
                                         name="onboard-admin-password"
                                         type="password"
@@ -1543,7 +1658,7 @@ const InstitutesManagement = () => {
                                     onClick={() =>
                                         setOnboardForm({ ...onboardForm, adminPassword: generateStrongPassword() })
                                     }
-                                    className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                                    className="h-[48px] px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shrink-0"
                                 >
                                     <Icon icon="ph:arrows-clockwise" className="text-lg" />
                                 </button>
@@ -1551,14 +1666,14 @@ const InstitutesManagement = () => {
                                     type="button"
                                     title="Copy Password"
                                     onClick={() => copyToClipboard(onboardForm.adminPassword, "Password")}
-                                    className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                                    className="h-[48px] px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shrink-0"
                                 >
                                     <Icon icon="ph:copy" className="text-lg" />
                                 </button>
                             </div>
                         </div>
 
-                        <div className="mt-4">
+                        <div className="mt-2.5">
                             <Checkbox
                                 id="onboard-send-welcome"
                                 label="Email login credentials to this admin"
@@ -1573,92 +1688,107 @@ const InstitutesManagement = () => {
                         </div>
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <Button text="Cancel" className="btn-outline-dark" onClick={() => setOnboardOpen(false)} />
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <Button text="Cancel" className="btn-outline-dark w-full sm:w-auto justify-center" onClick={() => setOnboardOpen(false)} />
                         <Button
                             type="submit"
                             text={onboardSubmitting ? "Onboarding..." : "Onboard Institute"}
-                            className="btn-primary"
+                            className="btn-primary w-full sm:w-auto justify-center"
                             isLoading={onboardSubmitting}
                         />
                     </div>
                 </form>
             </Modal>
 
-            {/* â”€â”€ Modal 2: Edit Institute â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+            {/* ── Modal 2: Edit Institute ──────────────────────────────────── */}
             <Modal
                 activeModal={editOpen}
                 onClose={() => setEditOpen(false)}
                 title={selectedSchool ? `Edit Institute #${selectedSchool.ID}` : "Edit Institute"}
-                className="max-w-xl"
+                className="max-w-2xl"
             >
-                <form onSubmit={handleEditSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="sm:col-span-2">
-                            <label className="form-label">Institute Name *</label>
-                            <input
-                                type="text"
-                                required
-                                value={editForm.name || ""}
-                                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Email</label>
-                            <input
-                                type="email"
-                                value={editForm.email || ""}
-                                onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Phone</label>
-                            <input
-                                type="text"
-                                value={editForm.phone || ""}
-                                onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div>
-                            <label className="form-label">Status</label>
-                            <select
-                                value={editForm.status || "active"}
-                                onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                                className="form-control py-2"
-                            >
-                                <option value="active">Active</option>
-                                <option value="suspended">Suspended</option>
-                                <option value="inactive">Inactive</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label className="form-label">Address</label>
-                            <input
-                                type="text"
-                                value={editForm.address || ""}
-                                onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                        <div className="sm:col-span-2">
-                            <label className="form-label">Notes</label>
-                            <textarea
-                                rows={2}
-                                value={editForm.notes || ""}
-                                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                                className="form-control py-2"
-                            />
-                        </div>
-                    </div>
-                    <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <Button text="Cancel" className="btn-outline-dark" onClick={() => setEditOpen(false)} />
+                <form onSubmit={handleEditSubmit} className="space-y-3.5">
+                    {(() => {
+                        const statusOptions = [
+                            { value: "active", label: "Active" },
+                            { value: "suspended", label: "Suspended" },
+                            { value: "inactive", label: "Inactive" },
+                        ];
+                        const selectedStatusOption =
+                            statusOptions.find((o) => o.value === (editForm.status || "active")) ||
+                            statusOptions[0];
+
+                        return (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-2.5">
+                                <div className="sm:col-span-2">
+                                    <Textinput
+                                        name="edit-name"
+                                        type="text"
+                                        label="Institute Name *"
+                                        icon="ph:buildings-duotone"
+                                        required
+                                        value={editForm.name || ""}
+                                        onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                                        disabled={editSubmitting}
+                                    />
+                                </div>
+                                <Textinput
+                                    name="edit-email"
+                                    type="email"
+                                    label="Contact Email"
+                                    icon="ph:envelope-simple-duotone"
+                                    value={editForm.email || ""}
+                                    onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                                    disabled={editSubmitting}
+                                />
+                                <Textinput
+                                    name="edit-phone"
+                                    type="text"
+                                    label="Phone"
+                                    icon="ph:phone-duotone"
+                                    value={editForm.phone || ""}
+                                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                                    disabled={editSubmitting}
+                                />
+                                <Select
+                                    label="Status"
+                                    icon="ph:toggle-right-duotone"
+                                    options={statusOptions}
+                                    value={selectedStatusOption}
+                                    onChange={(opt) =>
+                                        setEditForm({ ...editForm, status: opt ? opt.value : "active" })
+                                    }
+                                    isDisabled={editSubmitting}
+                                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                                />
+                                <Textinput
+                                    name="edit-address"
+                                    type="text"
+                                    label="Address"
+                                    icon="ph:map-pin-duotone"
+                                    value={editForm.address || ""}
+                                    onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                                    disabled={editSubmitting}
+                                />
+                                <div className="sm:col-span-2">
+                                    <Textarea
+                                        name="edit-notes"
+                                        label="Notes"
+                                        row={3}
+                                        value={editForm.notes || ""}
+                                        onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                                        disabled={editSubmitting}
+                                    />
+                                </div>
+                            </div>
+                        );
+                    })()}
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <Button text="Cancel" className="btn-outline-dark w-full sm:w-auto justify-center" onClick={() => setEditOpen(false)} />
                         <Button
                             type="submit"
                             text={editSubmitting ? "Saving..." : "Save Changes"}
-                            className="btn-primary"
+                            className="btn-primary w-full sm:w-auto justify-center"
                             isLoading={editSubmitting}
                         />
                     </div>
@@ -1728,7 +1858,7 @@ const InstitutesManagement = () => {
                     })()}
 
                     <div className="flex items-start gap-2">
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                             <Textinput
                                 name="quick-reset-password"
                                 type="password"
@@ -1746,7 +1876,7 @@ const InstitutesManagement = () => {
                             type="button"
                             title="Generate Password"
                             onClick={() => setQuickResetPassword(generateStrongPassword())}
-                            className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                            className="h-[48px] px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shrink-0"
                         >
                             <Icon icon="ph:arrows-clockwise" className="text-lg" />
                         </button>
@@ -1754,7 +1884,7 @@ const InstitutesManagement = () => {
                             type="button"
                             title="Copy Password"
                             onClick={() => copyToClipboard(quickResetPassword, "Password")}
-                            className="h-[48px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
+                            className="h-[48px] px-2.5 sm:px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shrink-0"
                         >
                             <Icon icon="ph:copy" className="text-lg" />
                         </button>
@@ -1767,12 +1897,12 @@ const InstitutesManagement = () => {
                         onChange={() => setQuickResetSendEmail((v) => !v)}
                     />
 
-                    <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <Button text="Cancel" className="btn-outline-dark" onClick={() => setQuickResetOpen(false)} />
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <Button text="Cancel" className="btn-outline-dark w-full sm:w-auto justify-center" onClick={() => setQuickResetOpen(false)} />
                         <Button
                             type="submit"
                             text={quickResetSubmitting ? "Resetting..." : "Reset Password"}
-                            className="btn-primary"
+                            className="btn-primary w-full sm:w-auto justify-center"
                             isLoading={quickResetSubmitting}
                         />
                     </div>
@@ -1826,10 +1956,10 @@ const InstitutesManagement = () => {
                             />
                         </div>
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                             <Button
                                 text="Cancel"
-                                className="btn-outline-dark"
+                                className="btn-outline-dark w-full sm:w-auto justify-center"
                                 disabled={deletingSchool}
                                 onClick={() => setDeleteModalOpen(false)}
                             />
@@ -1837,7 +1967,7 @@ const InstitutesManagement = () => {
                                 type="submit"
                                 text={deletingSchool ? "Deleting..." : "Permanently Delete"}
                                 icon="ph:trash-bold"
-                                className="btn-danger"
+                                className="btn-danger w-full sm:w-auto justify-center"
                                 disabled={
                                     deletingSchool ||
                                     deleteConfirmText.trim().toLowerCase() !==
@@ -1936,10 +2066,10 @@ const InstitutesManagement = () => {
                             </p>
                         )}
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                             <Button
                                 text="Cancel"
-                                className="btn-outline-dark"
+                                className="btn-outline-dark w-full sm:w-auto justify-center"
                                 disabled={deletingAdmin}
                                 onClick={() => setDeleteAdminModalOpen(false)}
                             />
@@ -1953,7 +2083,7 @@ const InstitutesManagement = () => {
                                             : "Delete Admin"
                                 }
                                 icon="ph:trash-bold"
-                                className="btn-danger"
+                                className="btn-danger w-full sm:w-auto justify-center"
                                 disabled={deletingAdmin || adminRefsLoading}
                                 isLoading={deletingAdmin}
                             />
