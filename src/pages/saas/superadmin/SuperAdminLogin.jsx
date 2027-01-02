@@ -10,11 +10,15 @@ import { setUser } from "@/store/api/auth/authSlice";
 import { post } from "@/lib/apiClient";
 import LogoLight from "@/assets/images/logo/logo-light.png";
 
+const isSuperAdminAccount = (u) => {
+    if (!u) return false;
+    const norm = String(u.RoleName || "").trim().toLowerCase().replace(/\s+/g, "");
+    return norm === "superadmin" || Number(u.RoleID) === 1;
+};
+
 const SuperAdminLogin = () => {
     const { isAuth, user } = useSelector((state) => state.auth);
-    const isSuperAdmin = Boolean(
-        isAuth && user && (user.RoleName === "SuperAdmin" || Number(user.RoleID) === 1)
-    );
+    const isSuperAdmin = Boolean(isAuth && isSuperAdminAccount(user));
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -50,13 +54,12 @@ const SuperAdminLogin = () => {
             const res = await post("/auth/login", {
                 email: formData.email.trim(),
                 password: formData.password,
+                portal: "superadmin",
             });
             const data = res.data || res;
             const loggedUser = data.user;
 
-            const hasSuperRole =
-                loggedUser &&
-                (loggedUser.RoleName === "SuperAdmin" || Number(loggedUser.RoleID) === 1);
+            const hasSuperRole = isSuperAdminAccount(loggedUser);
 
             if (!hasSuperRole) {
                 toast.error("Access denied: This portal is restricted to Master Admin accounts.");

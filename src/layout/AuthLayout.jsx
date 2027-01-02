@@ -4,9 +4,12 @@ import { useSelector } from "react-redux";
 import Loading from "@/components/Loading";
 
 const AuthLayout = () => {
-  const { isAuth } = useSelector((state) => state.auth);
+  const { isAuth, user } = useSelector((state) => state.auth);
+  const roleNorm = String(user?.RoleName || "").trim().toLowerCase().replace(/\s+/g, "");
+  const isSuperAdmin = Boolean(isAuth && user && (roleNorm === "superadmin" || Number(user.RoleID) === 1));
 
-  // Already logged in → send to dashboard
+  // Already logged in → send to appropriate workspace
+  if (isSuperAdmin) return <Navigate to="/superadmin/institutes" replace />;
   if (isAuth) return <Navigate to="/dashboard" replace />;
 
   return (

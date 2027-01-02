@@ -35,6 +35,9 @@ const Layout = () => {
     const [mobileMenu, setMobileMenu] = useMobileMenu();
     const nodeRef = useRef(null);
 
+    const roleNorm = String(user?.RoleName || "").trim().toLowerCase().replace(/\s+/g, "");
+    const isSuperAdmin = Boolean(isAuth && user && (roleNorm === "superadmin" || Number(user.RoleID) === 1));
+
     useEffect(() => {
         if (!isAuth || !user) {
             const isPortalPath =
@@ -44,8 +47,12 @@ const Layout = () => {
                 state: { from: location.pathname },
                 replace: true,
             });
+            return;
         }
-    }, [isAuth, user, navigate, location.pathname]);
+        if (isSuperAdmin) {
+            navigate("/superadmin/institutes", { replace: true });
+        }
+    }, [isAuth, user, isSuperAdmin, navigate, location.pathname]);
 
     // Granular Route Guard
     useEffect(() => {
@@ -76,7 +83,7 @@ const Layout = () => {
     }, [width, breakpoints.xl, setMenuCollapsed]);
 
     // Guard: render nothing before redirect fires (prevents dashboard flash)
-    if (!isAuth || !user) return null;
+    if (!isAuth || !user || isSuperAdmin) return null;
 
     const switchHeaderClass = () => {
         if (menuType === "horizontal" || menuHidden) {

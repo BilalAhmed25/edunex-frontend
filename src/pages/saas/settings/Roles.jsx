@@ -90,7 +90,10 @@ const RolesManagement = () => {
         const parents = findParentIds(masterNavigation, id) || [];
 
         setFormData(prev => {
-            const isSelected = prev.access.includes(idStr);
+            const hasChildren = descendants.length > 0;
+            const isSelected = hasChildren
+                ? descendants.some(d => prev.access.includes(d)) || prev.access.includes(idStr)
+                : prev.access.includes(idStr);
             let newAccess = [...prev.access];
 
             if (isSelected) {
@@ -161,7 +164,11 @@ const RolesManagement = () => {
     const renderPermissionSection = (item) => {
         const isHeader = item.isHeadr;
         const idStr = String(item.id);
-        const isSelected = formData.access.includes(idStr);
+        const totalChildren = item.child?.length || 0;
+        const selectedChildren = totalChildren
+            ? item.child.filter((c) => formData.access.includes(String(c.id))).length
+            : 0;
+        const isSelected = totalChildren > 0 ? selectedChildren > 0 : formData.access.includes(idStr);
         const isRequired = ["1", "1.1"].includes(idStr);
 
         if (isHeader) {
@@ -173,11 +180,6 @@ const RolesManagement = () => {
                 </div>
             );
         }
-
-        const totalChildren = item.child?.length || 0;
-        const selectedChildren = totalChildren
-            ? item.child.filter((c) => formData.access.includes(String(c.id))).length
-            : 0;
 
         return (
             <div
@@ -313,7 +315,11 @@ const RolesManagement = () => {
                             String(role.Name || "").trim().toLowerCase().replace(/\s+/g, "")
                         );
                     const accessSet = new Set(Array.isArray(role.Access) ? role.Access.map(String) : []);
-                    const matchedModules = topModules.filter((m) => accessSet.has(String(m.id)));
+                    const matchedModules = topModules.filter(
+                        (m) =>
+                            accessSet.has(String(m.id)) ||
+                            (Array.isArray(m.child) && m.child.some((c) => accessSet.has(String(c.id))))
+                    );
                     const assignedCount = role.Access?.length || 0;
                     const coveragePct = topModules.length
                         ? Math.min(100, Math.round((matchedModules.length / topModules.length) * 100))

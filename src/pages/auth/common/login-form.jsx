@@ -60,6 +60,11 @@ const LoginForm = () => {
                 portal: "staff",
             });
             const data = response.data || response;
+            const roleNorm = String(data?.user?.RoleName || "").trim().toLowerCase().replace(/\s+/g, "");
+            if (roleNorm === "superadmin" || Number(data?.user?.RoleID) === 1) {
+                toast.error("Master Admin accounts cannot sign in here. Please use the Master Admin login.");
+                return;
+            }
 
             dispatch(setUser(data.user));
             dispatch(setSchool(data.school || null));
