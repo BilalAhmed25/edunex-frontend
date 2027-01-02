@@ -415,13 +415,13 @@ export const masterNavigation = [
     id: 4,
   },
   {
-    title: "School Settings",
+    title: "Institute Settings",
     icon: "ph:gear-fill",
     link: "#",
     id: 4.1,
     child: [
       {
-        childtitle: "School Profile",
+        childtitle: "Institute Profile",
         childlink: "settings/profile",
         childicon: "ph:buildings",
         id: "4.1.1",

@@ -444,7 +444,7 @@ const Collections = () => {
                     title={`Fee Voucher #${activeVoucher.VoucherNumber}`}
                     onClose={() => setIsPreviewOpen(false)}
                 >
-                    <FeeVoucher voucher={activeVoucher} copyTitle="Office Copy" />
+                    <FeeVoucher voucher={activeVoucher} copyTitle="Student Copy" />
                 </ReportViewer>
             )}
         </div>

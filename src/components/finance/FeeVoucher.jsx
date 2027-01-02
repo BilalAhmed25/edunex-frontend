@@ -3,7 +3,7 @@ import moment from "moment";
 import ReportHeader from "@/components/ui/ReportHeader";
 import BlankProfile from "@/assets/images/placeholder/blank-profile.png";
 
-const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
+const FeeVoucher = ({ voucher, copyTitle = "Student Copy" }) => {
     if (!voucher) return null;
 
     const payable = parseFloat(voucher.PayableAmount || 0);
@@ -16,26 +16,18 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                 : 0;
     const remainingBalance = Math.max(0, payable - paidAmount);
 
-    const qrValue = [
-        `Voucher: ${voucher.VoucherNumber}`,
-        `Student: ${voucher.FirstName || ""} ${voucher.LastName || ""}`.trim(),
-        `GR: ${voucher.AdmissionNumber || voucher.StudentID || "—"}`,
-        `Payable: Rs. ${payable.toLocaleString()}`,
-        `Paid: Rs. ${paidAmount.toLocaleString()}`,
-        `Balance: Rs. ${remainingBalance.toLocaleString()}`,
-        `Status: ${voucher.Status || "Paid"}`,
-        `Date: ${moment(voucher.CreatedAt).format("DD MMM YYYY")}`,
-    ].join("\n");
-
     return (
-        <div className="printable-paper bg-white text-slate-900 w-full sm:w-[794px] min-h-[374px] flex flex-col border border-dashed border-slate-300 last:mb-0 print:border-solid print:rounded-none print:shadow-none print:mb-0 print:w-[210mm] print:min-h-[99mm] print:border-b-2">
+        <div className="printable-paper bg-white text-slate-900 w-full sm:w-[794px] flex flex-col border border-dashed border-slate-300 last:mb-0 print:border-solid print:rounded-none print:shadow-none print:mb-0 print:w-[210mm] print:border-b-2">
             {/* Branding Header (Compact for Voucher) */}
-            <ReportHeader compact className="bg-slate-50/50 px-6" qrValue={qrValue} />
+            <ReportHeader compact />
 
             {/* Sub Header / Voucher Type */}
             <div className="flex justify-between items-center px-6 py-2 bg-white">
                 <div className="flex flex-col">
                     <span className="text-xs font-bold text-primary-600">{copyTitle}</span>
+                    <span className="text-[10px] text-slate-500 leading-snug">
+                        This is a computer-generated document, issued without overwrite.
+                    </span>
                 </div>
                 <div className="text-right">
                     <div className="text-[10px] text-slate-500 font-medium leading-none">Voucher #</div>
@@ -44,7 +36,7 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
             </div>
 
             {/* Content Body */}
-            <div className="px-6 py-2 flex gap-6">
+            <div className="px-6 pt-2 pb-2.5 flex gap-6">
                 {/* Student Info */}
                 <div className="w-[36%] space-y-4 border-r border-slate-200 pr-5">
                     <div className="flex items-center gap-3">
@@ -143,11 +135,6 @@ const FeeVoucher = ({ voucher, copyTitle = "Office Copy" }) => {
                         </div>
                     </div>
                 </div>
-            </div>
-
-            {/* Footer Notice */}
-            <div className="px-6 py-2 bg-slate-50 border-t border-slate-200 text-center">
-                <p className="text-[10px] text-slate-500 mb-0">This is a computer generated document. Physical signatures are not required for validation.</p>
             </div>
         </div>
     );

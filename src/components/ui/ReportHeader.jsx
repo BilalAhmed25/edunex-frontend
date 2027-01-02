@@ -39,22 +39,16 @@ const ReportHeader = ({
         : school?.HeaderPortraitUrl || DEFAULT_PORTRAIT_HEADER;
     const schoolName = school?.Name || "Educational Institute";
 
-    const maxHeightClass = isLandscape
-        ? compact
-            ? "max-h-[72px]"
-            : "max-h-[96px]"
-        : compact
-            ? "max-h-[76px]"
-            : "max-h-[100px]";
+    const aspectClass = isLandscape ? "aspect-[12/1]" : "aspect-[8/1]";
 
     if (!qrValue) {
         return (
-            <div className={`edunex-report-header w-full overflow-hidden flex justify-center ${className}`}>
+            <div className={`edunex-report-header w-full overflow-hidden ${className}`}>
                 <img
                     src={headerImageUrl}
                     alt={`${schoolName} ${isLandscape ? "Landscape" : "Portrait"} Header`}
                     crossOrigin="anonymous"
-                    className={`max-w-full w-auto h-auto ${maxHeightClass} block`}
+                    className={`w-full ${aspectClass} block object-cover object-center`}
                 />
             </div>
         );
@@ -64,12 +58,12 @@ const ReportHeader = ({
         <div
             className={`edunex-report-header w-full flex items-center justify-between gap-3 overflow-hidden ${className}`}
         >
-            <div className="flex-1 min-w-0 flex items-center">
+            <div className="flex-1 min-w-0">
                 <img
                     src={headerImageUrl}
                     alt={`${schoolName} ${isLandscape ? "Landscape" : "Portrait"} Header`}
                     crossOrigin="anonymous"
-                    className={`max-w-full w-auto h-auto ${maxHeightClass} block`}
+                    className={`w-full ${aspectClass} block object-cover object-center`}
                 />
             </div>
             <div className="shrink-0 flex flex-col items-center justify-center pr-2 py-0.5">
