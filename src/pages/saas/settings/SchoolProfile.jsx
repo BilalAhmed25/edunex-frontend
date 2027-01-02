@@ -52,6 +52,7 @@ const SchoolProfile = () => {
     const [cropTarget, setCropTarget] = useState("logo");
     const [rawCropSrc, setRawCropSrc] = useState(null);
     const [loadingHeaderTarget, setLoadingHeaderTarget] = useState(null);
+    const [dragTarget, setDragTarget] = useState(null);
     const logoFileInputRef = useRef(null);
     const portraitFileInputRef = useRef(null);
     const landscapeFileInputRef = useRef(null);
@@ -160,6 +161,16 @@ const SchoolProfile = () => {
     const handleHeaderFileChange = (target) => (e) => {
         openFileForCrop(e.target.files?.[0], target);
         e.target.value = "";
+    };
+
+    const handleHeaderDrop = (target) => (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragTarget(null);
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith("image/")) {
+            openFileForCrop(file, target);
+        }
     };
 
     const openUrlForCrop = async (currentUrl, target, setBusy) => {
@@ -480,136 +491,207 @@ const SchoolProfile = () => {
                         disabled={submitting}
                     />
 
-                    <div className="grid grid-cols-1 gap-4">
-                        {/* Portrait Header Variant */}
-                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3 bg-slate-50/50 dark:bg-slate-900/30">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                                        Portrait Header
-                                    </span>
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-500/10 text-primary-600 dark:text-primary-400 whitespace-nowrap">
-                                        1600 × 320 px (5:1)
-                                    </span>
-                                    <Tooltip
-                                        content="Used on A4 Portrait documents: Fee Vouchers, Invoices, Enrollment Receipts, Ledgers, Fee Dues & Salary Slips."
-                                        placement="top"
-                                        arrow
-                                    >
-                                        <span className="inline-flex items-center translate-y-[3px] text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 cursor-help transition-colors">
-                                            <Icon icon="ph:info-bold" className="w-4 h-4" />
-                                        </span>
-                                    </Tooltip>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleEditCurrentHeader("portrait")}
-                                        disabled={submitting || loadingHeaderTarget === "portrait"}
-                                        className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
-                                    >
-                                        <Icon
-                                            icon={loadingHeaderTarget === "portrait" ? "ph:spinner-gap-bold" : "ph:crop-bold"}
-                                            className={`w-3.5 h-3.5 shrink-0 ${loadingHeaderTarget === "portrait" ? "animate-spin" : ""}`}
-                                        />
-                                        <span>Crop</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => portraitFileInputRef.current?.click()}
-                                        disabled={submitting}
-                                        className="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
-                                    >
-                                        <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5 shrink-0" />
-                                        <span>Upload Portrait</span>
-                                    </button>
-                                    {formData.headerPortraitUrl && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setFormData((prev) => ({ ...prev, headerPortraitUrl: "" }))}
-                                            disabled={submitting}
-                                            className="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-medium inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
-                                            title="Revert to default placeholder"
-                                        >
-                                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3.5 h-3.5 shrink-0" />
-                                            <span>Reset</span>
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
-                                <img
-                                    src={formData.headerPortraitUrl || DEFAULT_PORTRAIT_HEADER}
-                                    alt="Portrait Report Header Preview"
-                                    className="w-full h-auto block object-cover"
-                                />
-                            </div>
-                        </div>
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        {[
+                            {
+                                key: "portrait",
+                                title: "Portrait Letterhead",
+                                dims: "1600 × 200 px",
+                                ratio: "8:1",
+                                usage: "Fee Vouchers, Invoices, Receipts, Ledgers & Salary Slips",
+                                icon: "ph:file-text-duotone",
+                                url: formData.headerPortraitUrl,
+                                defaultUrl: DEFAULT_PORTRAIT_HEADER,
+                                inputRef: portraitFileInputRef,
+                                aspectClass: "aspect-[8/1]",
+                                sheetWidthClass: "max-w-[390px]",
+                                accentText: "text-primary-600 dark:text-primary-400",
+                                accentBg: "bg-primary-500/10",
+                                isLandscape: false,
+                            },
+                            {
+                                key: "landscape",
+                                title: "Landscape Letterhead",
+                                dims: "2400 × 200 px",
+                                ratio: "12:1",
+                                usage: "Marksheets, Date Sheets, Weekly Timetables & Wide Reports",
+                                icon: "ph:table-duotone",
+                                url: formData.headerLandscapeUrl,
+                                defaultUrl: DEFAULT_LANDSCAPE_HEADER,
+                                inputRef: landscapeFileInputRef,
+                                aspectClass: "aspect-[12/1]",
+                                sheetWidthClass: "max-w-[520px]",
+                                accentText: "text-indigo-600 dark:text-indigo-400",
+                                accentBg: "bg-indigo-500/10",
+                                isLandscape: true,
+                            },
+                        ].map((variant) => {
+                            const isCustom = Boolean(variant.url);
+                            const isDragging = dragTarget === variant.key;
+                            const isBusy = loadingHeaderTarget === variant.key;
 
-                        {/* Landscape Header Variant */}
-                        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3 bg-slate-50/50 dark:bg-slate-900/30">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                                        Landscape Header
-                                    </span>
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
-                                        2400 × 320 px (7.5:1)
-                                    </span>
-                                    <Tooltip
-                                        content="Used on A4 Landscape documents: Weekly Timetables and wide tabular reports."
-                                        placement="top"
-                                        arrow
-                                    >
-                                        <span className="inline-flex items-center translate-y-[3px] text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-help transition-colors">
-                                            <Icon icon="ph:info-bold" className="w-4 h-4" />
-                                        </span>
-                                    </Tooltip>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleEditCurrentHeader("landscape")}
-                                        disabled={submitting || loadingHeaderTarget === "landscape"}
-                                        className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
-                                    >
-                                        <Icon
-                                            icon={loadingHeaderTarget === "landscape" ? "ph:spinner-gap-bold" : "ph:crop-bold"}
-                                            className={`w-3.5 h-3.5 shrink-0 ${loadingHeaderTarget === "landscape" ? "animate-spin" : ""}`}
-                                        />
-                                        <span>Crop</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => landscapeFileInputRef.current?.click()}
-                                        disabled={submitting}
-                                        className="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
-                                    >
-                                        <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5 shrink-0" />
-                                        <span>Upload Landscape</span>
-                                    </button>
-                                    {formData.headerLandscapeUrl && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setFormData((prev) => ({ ...prev, headerLandscapeUrl: "" }))}
-                                            disabled={submitting}
-                                            className="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-medium inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
-                                            title="Revert to default placeholder"
+                            return (
+                                <div
+                                    key={variant.key}
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        if (!submitting) setDragTarget(variant.key);
+                                    }}
+                                    onDragLeave={() => setDragTarget((prev) => (prev === variant.key ? null : prev))}
+                                    onDrop={handleHeaderDrop(variant.key)}
+                                    className={`rounded-2xl border transition-all overflow-hidden flex flex-col justify-between ${
+                                        isDragging
+                                            ? "border-primary-500 ring-2 ring-primary-500/20 bg-primary-50/40 dark:bg-primary-500/10"
+                                            : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#14161F]"
+                                    }`}
+                                >
+                                    {/* Top Meta Row */}
+                                    <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className={`h-8 w-8 rounded-lg ${variant.accentBg} ${variant.accentText} flex items-center justify-center shrink-0`}>
+                                                <Icon icon={variant.icon} className="w-4 h-4" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                                                        {variant.title}
+                                                    </span>
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 text-[10.5px] font-semibold ${
+                                                            isCustom
+                                                                ? "text-emerald-600 dark:text-emerald-400"
+                                                                : "text-slate-400 dark:text-slate-500"
+                                                        }`}
+                                                    >
+                                                        <span
+                                                            className={`h-1.5 w-1.5 rounded-full ${
+                                                                isCustom ? "bg-emerald-500" : "bg-slate-400"
+                                                            }`}
+                                                        />
+                                                        {isCustom ? "Custom" : "Default"}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-0 truncate">
+                                                    {variant.dims} · Ratio {variant.ratio}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <Tooltip content={variant.usage} placement="top" arrow>
+                                            <span className="h-7 w-7 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-help transition-colors shrink-0">
+                                                <Icon icon="ph:info-bold" className="w-4 h-4" />
+                                            </span>
+                                        </Tooltip>
+                                    </div>
+
+                                    {/* Live Miniature A4 Paper Mockup Stage */}
+                                    <div className="p-4 bg-gradient-to-b from-slate-100/90 to-slate-50/70 dark:from-slate-900/90 dark:to-slate-900/50 flex-1 flex flex-col justify-center">
+                                        <div
+                                            className={`w-full ${variant.sheetWidthClass} mx-auto rounded-lg bg-white shadow-[0_6px_22px_-8px_rgba(15,23,42,0.22)] border border-slate-200/90 overflow-hidden`}
                                         >
-                                            <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3.5 h-3.5 shrink-0" />
-                                            <span>Reset</span>
-                                        </button>
-                                    )}
+                                            {/* Interactive Header Banner Slot */}
+                                            <div
+                                                onClick={() => !submitting && variant.inputRef.current?.click()}
+                                                className={`group relative w-full ${variant.aspectClass} bg-[#180d40] overflow-hidden cursor-pointer`}
+                                                title={`Click or drop image to upload ${variant.title}`}
+                                            >
+                                                <img
+                                                    src={variant.url || variant.defaultUrl}
+                                                    alt={`${variant.title} Preview`}
+                                                    className="w-full h-full object-cover block transition-transform duration-300 group-hover:scale-[1.01]"
+                                                />
+                                                <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2">
+                                                    <span className="px-2.5 py-1 rounded-md bg-white/95 text-slate-900 text-[11px] font-semibold inline-flex items-center gap-1 shadow-sm">
+                                                        <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5 text-primary-600" />
+                                                        Replace Banner
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Subtle Miniature Document Body Lines (Shows Real Proportions) */}
+                                            <div className="p-3 space-y-2 select-none pointer-events-none">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div className="h-2 w-28 rounded-full bg-slate-300/80" />
+                                                    <div className="h-1.5 w-16 rounded-full bg-slate-200" />
+                                                </div>
+                                                {variant.isLandscape ? (
+                                                    <div className="grid grid-cols-6 gap-1.5 pt-1">
+                                                        <div className="col-span-6 h-3 rounded bg-slate-200/85" />
+                                                        {[...Array(12)].map((_, idx) => (
+                                                            <div key={idx} className="h-2 rounded bg-slate-100" />
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <div className="space-y-1.5 pt-1">
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <div className="h-2 rounded bg-slate-100" />
+                                                            <div className="h-2 rounded bg-slate-100" />
+                                                        </div>
+                                                        <div className="h-2.5 rounded bg-slate-200/80" />
+                                                        <div className="h-2 w-5/6 rounded bg-slate-100" />
+                                                        <div className="h-2 w-4/6 rounded bg-slate-100" />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2.5 mb-0">
+                                            {isDragging
+                                                ? "Drop image here to crop & apply"
+                                                : "Click banner or drag & drop an image to update"}
+                                        </p>
+                                    </div>
+
+                                    {/* Bottom Action Footer */}
+                                    <div className="px-4 py-2.5 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-[#14161F] flex flex-wrap items-center justify-between gap-2">
+                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[230px]">
+                                            {variant.usage}
+                                        </span>
+                                        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEditCurrentHeader(variant.key)}
+                                                disabled={submitting || isBusy}
+                                                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                                            >
+                                                <Icon
+                                                    icon={isBusy ? "ph:spinner-gap-bold" : "ph:crop-bold"}
+                                                    className={`w-3.5 h-3.5 ${isBusy ? "animate-spin" : ""}`}
+                                                />
+                                                <span>Crop</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => variant.inputRef.current?.click()}
+                                                disabled={submitting}
+                                                className="h-8 px-3 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                                            >
+                                                <Icon icon="ph:upload-simple-bold" className="w-3.5 h-3.5" />
+                                                <span>Upload</span>
+                                            </button>
+                                            {isCustom && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            [variant.key === "portrait"
+                                                                ? "headerPortraitUrl"
+                                                                : "headerLandscapeUrl"]: "",
+                                                        }))
+                                                    }
+                                                    disabled={submitting}
+                                                    className="h-8 w-8 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 inline-flex items-center justify-center transition-colors"
+                                                    title="Revert to default placeholder"
+                                                >
+                                                    <Icon icon="ph:arrow-counter-clockwise-bold" className="w-3.5 h-3.5" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
-                                <img
-                                    src={formData.headerLandscapeUrl || DEFAULT_LANDSCAPE_HEADER}
-                                    alt="Landscape Report Header Preview"
-                                    className="w-full h-auto block object-cover"
-                                />
-                            </div>
-                        </div>
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -840,24 +922,24 @@ const SchoolProfile = () => {
                 onCrop={handleImageCropped}
                 title={
                     cropTarget === "portrait"
-                        ? "Crop Portrait Header (1600 × 320 px)"
+                        ? "Crop Portrait Header (1600 × 200 px)"
                         : cropTarget === "landscape"
-                            ? "Crop Landscape Header (2400 × 320 px)"
+                            ? "Crop Landscape Header (2400 × 200 px)"
                             : "Crop Institute Logo"
                 }
                 subtitle={
                     cropTarget === "portrait"
-                        ? "Exact 5:1 portrait document header (1600 × 320 px). Drag to reposition and zoom to fit."
+                        ? "Exact 8:1 portrait document header (1600 × 200 px). Drag to reposition and zoom to fit."
                         : cropTarget === "landscape"
-                            ? "Exact 7.5:1 landscape document header (2400 × 320 px). Drag to reposition and zoom to fit."
+                            ? "Exact 12:1 landscape document header (2400 × 200 px). Drag to reposition and zoom to fit."
                             : "Cropped as a square (1:1) for the sidebar. Drag to reposition and zoom to fit."
                 }
                 circular={false}
                 aspect={
                     cropTarget === "portrait"
-                        ? 1600 / 320
+                        ? 1600 / 200
                         : cropTarget === "landscape"
-                            ? 2400 / 320
+                            ? 2400 / 200
                             : 1
                 }
                 outputWidth={

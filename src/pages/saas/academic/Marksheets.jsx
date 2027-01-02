@@ -905,8 +905,8 @@ const Marksheets = () => {
             ) : activeGroup ? (
                 /* LEVEL 2: Opened Exam Term Detail (Classes + Date Sheet) */
                 <div className="space-y-4">
-                    {/* Top Exam Header Bar */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#14161F] p-4">
+                    {/* Top Exam Header Bar (Cardless) */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="flex items-start sm:items-center gap-3 min-w-0">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide">
@@ -978,14 +978,14 @@ const Marksheets = () => {
 
                     {/* Inner Tabs: Classes & Marksheets | Date Sheet Preview */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="inline-flex rounded-xl bg-white dark:bg-[#14161F] border border-slate-200/80 dark:border-slate-800 p-1">
+                        <div className="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => setGroupActiveTab("classes")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+                                className={`h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                                     groupActiveTab === "classes"
                                         ? "bg-primary-600 text-white shadow-sm"
-                                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                        : "bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 <Icon icon="ph:chalkboard-teacher-duotone" className="w-4 h-4" />
@@ -994,10 +994,10 @@ const Marksheets = () => {
                             <button
                                 type="button"
                                 onClick={() => setGroupActiveTab("datesheet")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+                                className={`h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                                     groupActiveTab === "datesheet"
                                         ? "bg-primary-600 text-white shadow-sm"
-                                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                        : "bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 <Icon icon="ph:calendar-dots-duotone" className="w-4 h-4" />
@@ -1028,7 +1028,7 @@ const Marksheets = () => {
                                     />
                                 </div>
                                 {dsFilterTarget === "all" && activeGroupDateSheetPreview.targets.length > 1 && (
-                                    <div className="inline-flex rounded-lg bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-800 p-0.5">
+                                    <div className="flex items-center gap-1.5">
                                         {[
                                             { id: "matrix", label: "Matrix" },
                                             { id: "list", label: "List" },
@@ -1037,10 +1037,10 @@ const Marksheets = () => {
                                                 key={m.id}
                                                 type="button"
                                                 onClick={() => setDsLayoutMode(m.id)}
-                                                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold ${
+                                                className={`h-9 px-3 rounded-lg text-xs font-semibold transition-all ${
                                                     dsLayoutMode === m.id
-                                                        ? "bg-primary-600 text-white"
-                                                        : "text-slate-600 dark:text-slate-300"
+                                                        ? "bg-primary-600 text-white shadow-sm"
+                                                        : "bg-white dark:bg-[#14161F] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                                                 }`}
                                             >
                                                 {m.label}
